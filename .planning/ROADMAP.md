@@ -1,0 +1,98 @@
+# Roadmap: Cyphron
+
+## Overview
+
+Cyphron delivers a complete internal security monitoring platform in four phases. We start with the operational foundation (auth, client management, dashboard shell), then layer in simple deterministic monitors (uptime, SSL, domain, blacklist), followed by deep monitoring capabilities (log analysis, CVE scanning, Cloudflare integration, AI summaries), and finally the client-facing output (reports and security score). Each phase delivers a coherent, verifiable capability that builds on the previous one.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation** - Auth, client CRUD, and operator dashboard with alert center
+- [ ] **Phase 2: Simple Monitors** - Uptime, SSL, domain, blacklist monitoring with alert pipeline
+- [ ] **Phase 3: Deep Monitoring** - Log analysis, CVE scanning, Cloudflare integration, and AI summaries
+- [ ] **Phase 4: Reports and Score** - PDF report generation and unified security score
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: Operators can log in, manage clients, and see a functional multi-client dashboard ready to receive monitoring data
+**Depends on**: Nothing (first phase)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, CLNT-01, CLNT-02, CLNT-03, CLNT-04, DASH-01, DASH-02, DASH-03, DASH-04
+**Success Criteria** (what must be TRUE):
+  1. Operator can log in with email/password and session persists across browser refreshes
+  2. Operator can add a new client with name, domains, and endpoints, and see it in the client list
+  3. Operator can edit and remove existing clients
+  4. Dashboard shows multi-client cards with placeholder health status areas (uptime, SSL, CVEs, blacklist)
+  5. Dashboard has a notification center where alerts appear with read/unread state and can be filtered by client and severity
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: TBD
+- [ ] 01-02: TBD
+- [ ] 01-03: TBD
+
+### Phase 2: Simple Monitors
+**Goal**: System actively monitors all registered client endpoints for uptime, SSL expiration, domain expiration, and IP blacklisting, and alerts operators when issues are detected
+**Depends on**: Phase 1
+**Requirements**: UPTM-01, UPTM-02, UPTM-03, CERT-01, CERT-02, DOMN-01, DOMN-02, BLST-01, BLST-02, ALRT-01
+**Success Criteria** (what must be TRUE):
+  1. System checks endpoint health every 1-5 minutes and operator can see response times and status codes in the dashboard
+  2. System alerts the operator when an endpoint is down, response time exceeds threshold, SSL certificate is expiring (30/14/7 days), or domain is expiring (60/30/14 days)
+  3. System checks client IPs against DNSBLs and alerts when an IP is blacklisted
+  4. Operator receives internal dashboard notification (and optional Telegram) for HIGH/CRITICAL events from any monitor
+  5. Dashboard health status cards now show live data from all four simple monitors
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: TBD
+- [ ] 02-02: TBD
+- [ ] 02-03: TBD
+
+### Phase 3: Deep Monitoring
+**Goal**: System ingests access logs and detects attack patterns, scans for known CVEs via technology fingerprinting, pulls Cloudflare security data, and generates AI-powered anomaly summaries
+**Depends on**: Phase 2
+**Requirements**: LOGS-01, LOGS-02, LOGS-03, LOGS-04, LOGS-05, LOGS-06, LOGS-07, LOGS-08, LOGS-09, LOGS-10, VULN-01, VULN-02, VULN-03, TECH-01, TECH-02, AISM-01, AISM-02, CFIR-01, CFIR-02, CFIR-03
+**Success Criteria** (what must be TRUE):
+  1. System ingests nginx/Apache/Cloudflare access logs and detects rate spikes, suspicious geolocations, and malicious user-agents, generating alerts in the dashboard
+  2. System detects attack patterns in logs (SQL injection, XSS, brute force, directory traversal, SSRF) and alerts the operator
+  3. System auto-detects client site technologies (CMS, frameworks, JS libs) and scans them against NVD/CVE database, classifying findings by CVSS severity
+  4. System pulls WAF events, DDoS stats, and bot scores from Cloudflare API and displays them on the client dashboard
+  5. System generates natural-language AI summaries of detected anomalies, available for inclusion in reports
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: TBD
+- [ ] 03-02: TBD
+- [ ] 03-03: TBD
+
+### Phase 4: Reports and Score
+**Goal**: Operators can generate professional PDF reports with a unified security score that justify monthly billing to clients
+**Depends on**: Phase 3
+**Requirements**: REPT-01, REPT-02, REPT-03, REPT-04, SCOR-01, SCOR-02
+**Success Criteria** (what must be TRUE):
+  1. System generates a report template pre-filled with aggregated monitoring data for a selected client
+  2. Operator can edit and customize the report content before exporting
+  3. Operator can export the final report as a professional PDF
+  4. Report and dashboard display a unified security score (0-100) calculated from uptime, SSL, CVEs, blacklist, and anomaly data
+**Plans**: TBD
+
+Plans:
+- [ ] 04-01: TBD
+- [ ] 04-02: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/3 | Not started | - |
+| 2. Simple Monitors | 0/3 | Not started | - |
+| 3. Deep Monitoring | 0/3 | Not started | - |
+| 4. Reports and Score | 0/2 | Not started | - |

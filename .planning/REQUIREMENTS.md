@@ -136,59 +136,59 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | — | Pending |
-| AUTH-02 | — | Pending |
-| AUTH-03 | — | Pending |
-| CLNT-01 | — | Pending |
-| CLNT-02 | — | Pending |
-| CLNT-03 | — | Pending |
-| CLNT-04 | — | Pending |
-| DASH-01 | — | Pending |
-| DASH-02 | — | Pending |
-| DASH-03 | — | Pending |
-| DASH-04 | — | Pending |
-| UPTM-01 | — | Pending |
-| UPTM-02 | — | Pending |
-| UPTM-03 | — | Pending |
-| CERT-01 | — | Pending |
-| CERT-02 | — | Pending |
-| DOMN-01 | — | Pending |
-| DOMN-02 | — | Pending |
-| BLST-01 | — | Pending |
-| BLST-02 | — | Pending |
-| LOGS-01 | — | Pending |
-| LOGS-02 | — | Pending |
-| LOGS-03 | — | Pending |
-| LOGS-04 | — | Pending |
-| LOGS-05 | — | Pending |
-| LOGS-06 | — | Pending |
-| LOGS-07 | — | Pending |
-| LOGS-08 | — | Pending |
-| LOGS-09 | — | Pending |
-| LOGS-10 | — | Pending |
-| ALRT-01 | — | Pending |
-| VULN-01 | — | Pending |
-| VULN-02 | — | Pending |
-| VULN-03 | — | Pending |
-| TECH-01 | — | Pending |
-| TECH-02 | — | Pending |
-| AISM-01 | — | Pending |
-| AISM-02 | — | Pending |
-| CFIR-01 | — | Pending |
-| CFIR-02 | — | Pending |
-| CFIR-03 | — | Pending |
-| REPT-01 | — | Pending |
-| REPT-02 | — | Pending |
-| REPT-03 | — | Pending |
-| REPT-04 | — | Pending |
-| SCOR-01 | — | Pending |
-| SCOR-02 | — | Pending |
+| AUTH-01 | Phase 1 | Pending |
+| AUTH-02 | Phase 1 | Pending |
+| AUTH-03 | Phase 1 | Pending |
+| CLNT-01 | Phase 1 | Pending |
+| CLNT-02 | Phase 1 | Pending |
+| CLNT-03 | Phase 1 | Pending |
+| CLNT-04 | Phase 1 | Pending |
+| DASH-01 | Phase 1 | Pending |
+| DASH-02 | Phase 1 | Pending |
+| DASH-03 | Phase 1 | Pending |
+| DASH-04 | Phase 1 | Pending |
+| UPTM-01 | Phase 2 | Pending |
+| UPTM-02 | Phase 2 | Pending |
+| UPTM-03 | Phase 2 | Pending |
+| CERT-01 | Phase 2 | Pending |
+| CERT-02 | Phase 2 | Pending |
+| DOMN-01 | Phase 2 | Pending |
+| DOMN-02 | Phase 2 | Pending |
+| BLST-01 | Phase 2 | Pending |
+| BLST-02 | Phase 2 | Pending |
+| ALRT-01 | Phase 2 | Pending |
+| LOGS-01 | Phase 3 | Pending |
+| LOGS-02 | Phase 3 | Pending |
+| LOGS-03 | Phase 3 | Pending |
+| LOGS-04 | Phase 3 | Pending |
+| LOGS-05 | Phase 3 | Pending |
+| LOGS-06 | Phase 3 | Pending |
+| LOGS-07 | Phase 3 | Pending |
+| LOGS-08 | Phase 3 | Pending |
+| LOGS-09 | Phase 3 | Pending |
+| LOGS-10 | Phase 3 | Pending |
+| VULN-01 | Phase 3 | Pending |
+| VULN-02 | Phase 3 | Pending |
+| VULN-03 | Phase 3 | Pending |
+| TECH-01 | Phase 3 | Pending |
+| TECH-02 | Phase 3 | Pending |
+| AISM-01 | Phase 3 | Pending |
+| AISM-02 | Phase 3 | Pending |
+| CFIR-01 | Phase 3 | Pending |
+| CFIR-02 | Phase 3 | Pending |
+| CFIR-03 | Phase 3 | Pending |
+| REPT-01 | Phase 4 | Pending |
+| REPT-02 | Phase 4 | Pending |
+| REPT-03 | Phase 4 | Pending |
+| REPT-04 | Phase 4 | Pending |
+| SCOR-01 | Phase 4 | Pending |
+| SCOR-02 | Phase 4 | Pending |
 
 **Coverage:**
-- v1 requirements: 48 total
-- Mapped to phases: 0
-- Unmapped: 48 ⚠️
+- v1 requirements: 47 total
+- Mapped to phases: 47/47
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-19*
-*Last updated: 2026-03-19 after initial definition*
+*Last updated: 2026-03-19 after roadmap creation*
