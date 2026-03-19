@@ -1,0 +1,194 @@
+# Requirements: AIOps
+
+**Defined:** 2026-03-19
+**Core Value:** Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um único dashboard e gerar relatórios profissionais que justificam a cobrança mensal.
+
+## v1 Requirements
+
+Requirements for initial release. Each maps to roadmap phases.
+
+### Authentication
+
+- [ ] **AUTH-01**: Operador pode fazer login com email e password
+- [ ] **AUTH-02**: Sessão do operador persiste entre refreshes do browser
+- [ ] **AUTH-03**: Operador pode fazer logout de qualquer página
+
+### Client Management
+
+- [ ] **CLNT-01**: Operador pode adicionar novo cliente com nome, domínios e endpoints
+- [ ] **CLNT-02**: Operador pode editar configurações de um cliente existente
+- [ ] **CLNT-03**: Operador pode remover um cliente e seus dados associados
+- [ ] **CLNT-04**: Operador pode visualizar lista de todos os clientes com status resumido
+
+### Dashboard
+
+- [ ] **DASH-01**: Operador vê dashboard multi-cliente com cards de status por cliente
+- [ ] **DASH-02**: Dashboard mostra health status consolidado (uptime, SSL, CVEs, blacklist) por cliente
+- [ ] **DASH-03**: Dashboard tem centro de notificações com histórico de alertas (read/unread)
+- [ ] **DASH-04**: Operador pode filtrar alertas por cliente e severidade
+
+### Uptime Monitoring
+
+- [ ] **UPTM-01**: Sistema verifica HTTP health de endpoints cadastrados a cada 1-5 minutos
+- [ ] **UPTM-02**: Sistema registra response time e HTTP status code de cada check
+- [ ] **UPTM-03**: Sistema gera alerta no dashboard quando endpoint está down ou response time excede threshold
+
+### SSL & Domain Monitoring
+
+- [ ] **CERT-01**: Sistema verifica expiração de certificado SSL de cada domínio cadastrado
+- [ ] **CERT-02**: Sistema gera alerta 30, 14 e 7 dias antes da expiração do SSL
+- [ ] **DOMN-01**: Sistema verifica expiração de domínio via WHOIS lookup
+- [ ] **DOMN-02**: Sistema gera alerta 60, 30 e 14 dias antes da expiração do domínio
+
+### IP Blacklist Monitoring
+
+- [ ] **BLST-01**: Sistema verifica IPs dos clientes contra DNSBLs (Spamhaus, Barracuda, etc.)
+- [ ] **BLST-02**: Sistema gera alerta quando IP é detectado em blacklist
+
+### Log Analysis & Anomaly Detection
+
+- [ ] **LOGS-01**: Sistema ingere e armazena access logs (nginx/Apache/Cloudflare JSON)
+- [ ] **LOGS-02**: Sistema detecta picos anormais de requisições (rate spikes)
+- [ ] **LOGS-03**: Sistema detecta geolocalizações suspeitas em acessos
+- [ ] **LOGS-04**: Sistema detecta user-agents maliciosos conhecidos
+- [ ] **LOGS-05**: Sistema gera alertas no dashboard para anomalias detectadas
+- [ ] **LOGS-06**: Sistema detecta tentativas de SQL Injection (patterns em parâmetros de URL/body)
+- [ ] **LOGS-07**: Sistema detecta tentativas de XSS (patterns de script injection em requests)
+- [ ] **LOGS-08**: Sistema detecta brute force (threshold de falhas de auth por IP em janela de tempo)
+- [ ] **LOGS-09**: Sistema detecta directory traversal e fuzzing (patterns de path manipulation)
+- [ ] **LOGS-10**: Sistema detecta SSRF patterns (requests internos/metadata endpoints)
+
+### CVE Scanning
+
+- [ ] **VULN-01**: Sistema escaneia tecnologias do cliente (CMS, frameworks, JS libs, headers) contra base NVD/CVE
+- [ ] **VULN-02**: Sistema classifica vulnerabilidades encontradas por severidade (CVSS)
+- [ ] **VULN-03**: Sistema gera alerta para CVEs de severidade alta/crítica
+
+### Technology Fingerprinting
+
+- [ ] **TECH-01**: Sistema auto-detecta CMS, frameworks e bibliotecas JS do site do cliente
+- [ ] **TECH-02**: Resultados do fingerprinting alimentam automaticamente o scan de CVE
+
+### AI Log Summaries
+
+- [ ] **AISM-01**: Sistema gera resumo em linguagem natural das anomalias detectadas nos logs
+- [ ] **AISM-02**: Resumos AI são incluídos nos dados disponíveis para relatórios
+
+### Operator Alerts
+
+- [ ] **ALRT-01**: Operador recebe notificação interna (dashboard + opcional Telegram pessoal) quando evento HIGH ou CRITICAL é detectado em qualquer monitor
+
+### Cloudflare Integration
+
+- [ ] **CFIR-01**: Sistema puxa WAF events da API Cloudflare para clientes que usam Cloudflare
+- [ ] **CFIR-02**: Sistema puxa DDoS mitigation stats e bot scores da API Cloudflare
+- [ ] **CFIR-03**: Dados do Cloudflare são exibidos no dashboard do cliente
+
+### Reports
+
+- [ ] **REPT-01**: Sistema gera dados agregados em template de relatório para operador revisar
+- [ ] **REPT-02**: Operador pode editar/customizar o relatório antes de exportar
+- [ ] **REPT-03**: Operador pode exportar relatório final em PDF
+- [ ] **REPT-04**: Relatório inclui security score unificado (0-100) por cliente
+
+### Security Score
+
+- [ ] **SCOR-01**: Sistema calcula score 0-100 baseado em uptime, SSL, CVEs, blacklist e anomalias
+- [ ] **SCOR-02**: Score é exibido no dashboard e incluído nos relatórios
+
+## v2 Requirements
+
+Deferred to future release. Tracked but not in current roadmap.
+
+### Alertas para Cliente (v2 — modelo operador-centric no v1)
+
+- **ALRT-02**: Alertas por email direto ao cliente (configurável por severidade)
+- **ALRT-03**: Alertas via Telegram bot para cliente
+- **ALRT-04**: Alertas via WhatsApp Business API para cliente
+
+### Análise Avançada
+
+- **ADVN-01**: Trend analysis com comparação mês a mês de métricas
+- **ADVN-02**: Incident timeline (cronologia de eventos correlacionados)
+- **ADVN-03**: Custom alert rules (operador define thresholds customizados)
+- **ADVN-04**: Automated remediation suggestions por CVE encontrado
+
+### Portal do Cliente
+
+- **PORT-01**: Cliente acessa portal read-only para ver seus relatórios
+- **PORT-02**: SaaS multi-tenant com login próprio por cliente
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Full penetration testing automation | Henrique já tem stack manual (Burp Suite, ZAP). Automação de pentest é outro produto. |
+| Real-time log streaming UI | Complexidade alta (WebSockets, virtual scrolling), pouco valor para workflow check-twice-daily |
+| Mobile app | Dashboard responsivo no browser é suficiente para 2 operadores |
+| Complex RBAC / permissions | 2 operadores com acesso idêntico. Roles quando equipe crescer |
+| Client self-service onboarding | Igor faz onboarding presencial |
+| SIEM-grade log correlation | Outro produto. AIOps foca em website monitoring, não SIEM genérico |
+| Compliance mapping (SOC2, ISO) | PMEs brasileiras não exigem. Só se enterprise demandar |
+| Plugin/extension system | 2 operadores, sem devs terceiros. Hardcode integrações |
+| Alertas diretos ao cliente (v1) | Modelo operador-centric: operador filtra falsos positivos e apresenta com propriedade profissional. Cliente nunca vê dado bruto. |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| AUTH-01 | — | Pending |
+| AUTH-02 | — | Pending |
+| AUTH-03 | — | Pending |
+| CLNT-01 | — | Pending |
+| CLNT-02 | — | Pending |
+| CLNT-03 | — | Pending |
+| CLNT-04 | — | Pending |
+| DASH-01 | — | Pending |
+| DASH-02 | — | Pending |
+| DASH-03 | — | Pending |
+| DASH-04 | — | Pending |
+| UPTM-01 | — | Pending |
+| UPTM-02 | — | Pending |
+| UPTM-03 | — | Pending |
+| CERT-01 | — | Pending |
+| CERT-02 | — | Pending |
+| DOMN-01 | — | Pending |
+| DOMN-02 | — | Pending |
+| BLST-01 | — | Pending |
+| BLST-02 | — | Pending |
+| LOGS-01 | — | Pending |
+| LOGS-02 | — | Pending |
+| LOGS-03 | — | Pending |
+| LOGS-04 | — | Pending |
+| LOGS-05 | — | Pending |
+| LOGS-06 | — | Pending |
+| LOGS-07 | — | Pending |
+| LOGS-08 | — | Pending |
+| LOGS-09 | — | Pending |
+| LOGS-10 | — | Pending |
+| ALRT-01 | — | Pending |
+| VULN-01 | — | Pending |
+| VULN-02 | — | Pending |
+| VULN-03 | — | Pending |
+| TECH-01 | — | Pending |
+| TECH-02 | — | Pending |
+| AISM-01 | — | Pending |
+| AISM-02 | — | Pending |
+| CFIR-01 | — | Pending |
+| CFIR-02 | — | Pending |
+| CFIR-03 | — | Pending |
+| REPT-01 | — | Pending |
+| REPT-02 | — | Pending |
+| REPT-03 | — | Pending |
+| REPT-04 | — | Pending |
+| SCOR-01 | — | Pending |
+| SCOR-02 | — | Pending |
+
+**Coverage:**
+- v1 requirements: 48 total
+- Mapped to phases: 0
+- Unmapped: 48 ⚠️
+
+---
+*Requirements defined: 2026-03-19*
+*Last updated: 2026-03-19 after initial definition*
