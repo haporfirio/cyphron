@@ -29,12 +29,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Operator can edit and remove existing clients
   4. Dashboard shows multi-client cards with placeholder health status areas (uptime, SSL, CVEs, blacklist)
   5. Dashboard has a notification center where alerts appear with read/unread state and can be filtered by client and severity
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
-- [ ] 01-01: TBD
-- [ ] 01-02: TBD
-- [ ] 01-03: TBD
+- [ ] 01-01-PLAN.md — Project scaffolding: backend (FastAPI + DB models + migrations + test stubs), frontend (React + Vite + shadcn/ui + dark theme), dev infra (Docker Compose)
+- [ ] 01-02-PLAN.md — Backend API: auth system (login, logout, session, password reset), client CRUD, alert management, dashboard data endpoint
+- [ ] 01-03-PLAN.md — Frontend auth + app shell: TypeScript types, API client, login/reset pages, navbar, protected routes
+- [ ] 01-04-PLAN.md — Frontend pages: dashboard (expandable client list), clients (CRUD form + delete confirmation), alerts (tabs, filters, detail page)
+- [ ] 01-05-PLAN.md — Integration: seed sample data, start full stack, end-to-end visual verification checkpoint
 
 ### Phase 2: Simple Monitors
 **Goal**: System actively monitors all registered client endpoints for uptime, SSL expiration, domain expiration, and IP blacklisting, and alerts operators when issues are detected
@@ -92,7 +94,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/3 | Not started | - |
+| 1. Foundation | 0/5 | Planning complete | - |
 | 2. Simple Monitors | 0/3 | Not started | - |
 | 3. Deep Monitoring | 0/3 | Not started | - |
 | 4. Reports and Score | 0/2 | Not started | - |
