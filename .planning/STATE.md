@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-03-20T02:13:54Z"
+status: unknown
+stopped_at: Completed 01-02-PLAN.md
+last_updated: "2026-03-20T02:29:18.822Z"
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
 ---
 
 # Project State
@@ -24,26 +24,26 @@ See: .planning/PROJECT.md (updated 2026-03-19)
 ## Current Position
 
 Phase: 01 (foundation) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 
 ## Performance Metrics
 
 **Velocity:**
 
-- Total plans completed: 1
-- Average duration: 13min
-- Total execution time: 0.22 hours
+- Total plans completed: 2
+- Average duration: 11.5min
+- Total execution time: 0.38 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-foundation | 1 | 13min | 13min |
+| 01-foundation | 2 | 23min | 11.5min |
 
 **Recent Trend:**
 
-- Last 5 plans: 01-01 (13min)
-- Trend: baseline
+- Last 5 plans: 01-01 (13min), 01-02 (10min)
+- Trend: improving
 
 *Updated after each plan completion*
 
@@ -59,6 +59,10 @@ Recent decisions affecting current work:
 - [01-01]: Used >= version constraints for Python 3.14 compatibility (pinned versions lacked pre-built wheels)
 - [01-01]: shadcn/ui v4 deprecated toast; using sonner component instead
 - [01-01]: shadcn Nova preset with Geist font, overridden with Inter per UI-SPEC
+- [Phase 01-02]: Shared limiter module (app/limiter.py) to avoid duplicate Limiter instances causing rate limit state desync
+- [Phase 01-02]: Cookie secure flag conditional on BACKEND_URL for testability; auto-enabled in production HTTPS
+- [Phase 01-02]: Timezone-naive UTC datetimes (datetime.now(UTC).replace(tzinfo=None)) for Python 3.14 compat and SQLite test DB
+- [Phase 01-02]: Client schemas use nested DomainCreate/EndpointCreate objects (not flat strings) for future extensibility
 
 ### Pending Todos
 
@@ -73,6 +77,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T02:13:54Z
-Stopped at: Completed 01-01-PLAN.md
-Resume file: .planning/phases/01-foundation/01-02-PLAN.md
+Last session: 2026-03-20T02:29:18.817Z
+Stopped at: Completed 01-02-PLAN.md
+Resume file: .planning/phases/01-foundation/01-03-PLAN.md

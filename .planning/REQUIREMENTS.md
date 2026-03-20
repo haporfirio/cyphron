@@ -23,7 +23,7 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Dashboard
 
 - [x] **DASH-01**: Operador vê dashboard multi-cliente com cards de status por cliente
-- [ ] **DASH-02**: Dashboard mostra health status consolidado (uptime, SSL, CVEs, blacklist) por cliente
+- [x] **DASH-02**: Dashboard mostra health status consolidado (uptime, SSL, CVEs, blacklist) por cliente
 - [x] **DASH-03**: Dashboard tem centro de notificações com histórico de alertas (read/unread)
 - [x] **DASH-04**: Operador pode filtrar alertas por cliente e severidade
 
@@ -144,7 +144,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | CLNT-03 | Phase 1 | Complete |
 | CLNT-04 | Phase 1 | Complete |
 | DASH-01 | Phase 1 | Complete |
-| DASH-02 | Phase 1 | Pending |
+| DASH-02 | Phase 1 | Complete |
 | DASH-03 | Phase 1 | Complete |
 | DASH-04 | Phase 1 | Complete |
 | UPTM-01 | Phase 2 | Pending |
