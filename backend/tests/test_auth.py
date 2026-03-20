@@ -1,7 +1,3 @@
-import pytest
-
-
-@pytest.mark.skip(reason="API not implemented yet")
 async def test_login_success(async_client, auth_helper):
     """AUTH-01: Login with valid credentials returns session cookie."""
     response = await async_client.post(
@@ -12,7 +8,6 @@ async def test_login_success(async_client, auth_helper):
     assert "session_token" in response.cookies
 
 
-@pytest.mark.skip(reason="API not implemented yet")
 async def test_login_wrong_password(async_client, auth_helper):
     """AUTH-01: Login with wrong password returns 401."""
     response = await async_client.post(
@@ -22,7 +17,6 @@ async def test_login_wrong_password(async_client, auth_helper):
     assert response.status_code == 401
 
 
-@pytest.mark.skip(reason="API not implemented yet")
 async def test_login_rate_limit(async_client, auth_helper):
     """AUTH-01: Rate limiting blocks after 5 failed login attempts."""
     for _ in range(5):
@@ -38,7 +32,6 @@ async def test_login_rate_limit(async_client, auth_helper):
     assert response.status_code == 429
 
 
-@pytest.mark.skip(reason="API not implemented yet")
 async def test_session_persistence(async_client, auth_helper):
     """AUTH-02: Session persists across requests with valid cookie."""
     # Login first
@@ -57,7 +50,6 @@ async def test_session_persistence(async_client, auth_helper):
     assert data["name"] == auth_helper["name"]
 
 
-@pytest.mark.skip(reason="API not implemented yet")
 async def test_logout(async_client, auth_helper):
     """AUTH-03: Logout clears session, subsequent request returns 401."""
     # Login

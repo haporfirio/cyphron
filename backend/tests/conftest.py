@@ -8,6 +8,18 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from app.models import Base, User, Client, Domain, Endpoint, Alert, AlertSeverity, AlertStatus
 from app.main import app
 from app.database import get_db
+from app.utils.security import hash_password
+
+
+@pytest.fixture(autouse=True)
+def _reset_rate_limiter():
+    """Reset slowapi rate limiter state before and after tests to prevent leakage."""
+    from app.limiter import limiter
+    # Reset before test
+    limiter.reset()
+    yield
+    # Reset after test too
+    limiter.reset()
 
 
 @pytest.fixture(scope="session")
@@ -69,22 +81,15 @@ async def async_client(test_engine):
 
 @pytest.fixture
 async def auth_helper(async_client, test_engine):
-    """Create a test operator and return a helper with the session cookie.
+    """Create a test operator and return a helper with user info.
 
     Creates user: operator@cyphron.com / TestPass123!
-    Returns a dict with user info and cookies for authenticated requests.
+    Returns a dict with user info. Use login endpoint to get cookies.
     """
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async with session_factory() as session:
-        # Import here to avoid circular issues if security utils aren't built yet
-        try:
-            from app.utils.security import hash_password
-            hashed = hash_password("TestPass123!")
-        except ImportError:
-            # Security utils not yet implemented; use placeholder
-            hashed = "$2b$12$placeholder_hash_for_test_setup"
-
+        hashed = hash_password("TestPass123!")
         user = User(
             email="operator@cyphron.com",
             name="Test Operator",
@@ -168,5 +173,8 @@ async def sample_alerts(test_engine, sample_client):
 
         session.add_all([alert_critical, alert_high, alert_info])
         await session.commit()
+        await session.refresh(alert_critical)
+        await session.refresh(alert_high)
+        await session.refresh(alert_info)
 
     return [alert_critical, alert_high, alert_info]
