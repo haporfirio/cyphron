@@ -24,8 +24,13 @@ class Alert(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"))
-    severity: Mapped[AlertSeverity] = mapped_column(Enum(AlertSeverity))
-    status: Mapped[AlertStatus] = mapped_column(Enum(AlertStatus), default=AlertStatus.UNREAD)
+    severity: Mapped[AlertSeverity] = mapped_column(
+        Enum(AlertSeverity, values_callable=lambda x: [e.value for e in x])
+    )
+    status: Mapped[AlertStatus] = mapped_column(
+        Enum(AlertStatus, values_callable=lambda x: [e.value for e in x]),
+        default=AlertStatus.UNREAD,
+    )
     alert_type: Mapped[str] = mapped_column(String(100))
     title: Mapped[str] = mapped_column(String(500))
     description: Mapped[str] = mapped_column(Text)
