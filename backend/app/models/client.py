@@ -1,0 +1,49 @@
+import datetime
+
+from sqlalchemy import String, ForeignKey, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .base import Base
+
+
+class Client(Base):
+    __tablename__ = "clients"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(255), unique=True)
+    contact_email: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
+    updated_at: Mapped[datetime.datetime | None] = mapped_column(
+        onupdate=func.now(),
+        nullable=True,
+    )
+
+    domains: Mapped[list["Domain"]] = relationship(
+        back_populates="client", cascade="all, delete-orphan", lazy="selectin"
+    )
+    endpoints: Mapped[list["Endpoint"]] = relationship(
+        back_populates="client", cascade="all, delete-orphan", lazy="selectin"
+    )
+    alerts: Mapped[list["Alert"]] = relationship(
+        back_populates="client", cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class Domain(Base):
+    __tablename__ = "domains"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"))
+    domain: Mapped[str] = mapped_column(String(255))
+
+    client: Mapped["Client"] = relationship(back_populates="domains")
+
+
+class Endpoint(Base):
+    __tablename__ = "endpoints"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"))
+    url: Mapped[str] = mapped_column(String(2048))
+
+    client: Mapped["Client"] = relationship(back_populates="endpoints")
