@@ -1,10 +1,10 @@
 import { Navigate } from "react-router";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuth } from "@/hooks/useAuth";
 import { LoginForm } from "@/components/features/auth/LoginForm";
 import { Card, CardContent } from "@/components/ui/card";
 
 export function LoginPage() {
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading } = useAuth();
 
   if (!isLoading && isAuthenticated) {
     return <Navigate to="/" replace />;
