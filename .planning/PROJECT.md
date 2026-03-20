@@ -12,19 +12,18 @@ Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um únic
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Autenticação para operadores (Henrique + Igor) — Validated in Phase 01: Foundation
+- [x] Dashboard interno multi-cliente para operadores (Henrique + Igor) — Validated in Phase 01: Foundation
+- [x] Gerenciamento de clientes (adicionar/remover sites monitorados) — Validated in Phase 01: Foundation
+- [x] Alertas automáticos via email e dashboard — Validated in Phase 01: Foundation (dashboard alerts; email pending Phase 02)
 
 ### Active
 
-- [ ] Dashboard interno multi-cliente para operadores (Henrique + Igor)
 - [ ] Monitoramento contínuo de logs de acesso e detecção de anomalias (picos de requisição, geolocalizações suspeitas, user-agents maliciosos)
 - [ ] Scan periódico automatizado de vulnerabilidades conhecidas (CVEs)
 - [ ] Monitoramento de certificados SSL e expiração de domínios
 - [ ] Verificação contínua de blacklists e reputação de IP
-- [ ] Alertas automáticos via email e dashboard
 - [ ] Geração semi-automática de relatórios (dashboard gera dados, operador monta relatório final em PDF)
-- [ ] Autenticação para operadores (Henrique + Igor)
-- [ ] Gerenciamento de clientes (adicionar/remover sites monitorados)
 - [ ] Suporte para 1-5 clientes simultâneos no MVP
 
 ### Out of Scope
@@ -67,4 +66,4 @@ Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um únic
 | Sem site portfólio | Igor faz vendas presenciais, investir tempo no produto não em marketing | — Pending |
 
 ---
-*Last updated: 2026-03-19 after initialization*
+*Last updated: 2026-03-20 after Phase 01 completion*
