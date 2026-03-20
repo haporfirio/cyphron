@@ -66,13 +66,13 @@ Exceptions:
 | Role | Size | Weight | Line Height | Usage |
 |------|------|--------|-------------|-------|
 | Body | 14px | 400 (regular) | 1.5 | Default text, descriptions, alert bodies, form help text |
-| Label | 12px | 500 (medium) | 1.4 | Form labels, table headers, metadata text, status indicator labels, tab counts, relative timestamps |
+| Label | 12px | 400 (regular) | 1.4 | Form labels, table headers, metadata text, status indicator labels, tab counts, relative timestamps. Use `uppercase` + `letter-spacing: 0.05em` for visual separation from body text. |
 | Heading | 20px | 600 (semibold) | 1.3 | Page titles ("Dashboard", "Clientes", "Alertas"), section headings, client names in expanded view |
-| Display | 28px | 700 (bold) | 1.2 | Login page title ("Cyphron"), large numeric stats (alert count summary blocks) |
+| Display | 28px | 600 (semibold) | 1.2 | Login page title ("Cyphron"), large numeric stats (alert count summary blocks) |
 
 **Font rendering:** Use `-webkit-font-smoothing: antialiased` and `-moz-osx-font-smoothing: grayscale` on the body for crisp text on dark backgrounds.
 
-**Monospace (technical data):** `"JetBrains Mono", "Fira Code", ui-monospace, monospace` at 13px / weight 400 / line-height 1.6. Used for: raw technical data sections in alert detail, IP addresses, domain names in data tables, HTTP status codes.
+**Monospace (technical data):** `"JetBrains Mono", "Fira Code", ui-monospace, monospace` at 14px / weight 400 / line-height 1.6. Used for: raw technical data sections in alert detail, IP addresses, domain names in data tables, HTTP status codes. Visually distinct from regular 14px body text due to the monospace typeface difference.
 
 ---
 
@@ -188,7 +188,8 @@ All user-facing copy is in Portuguese (pt-BR), matching the operators' language.
 | Client form: endpoint placeholder | https://exemplo.com.br/api/health |
 | Client form: save CTA (create) | Salvar Cliente |
 | Client form: save CTA (edit) | Salvar Alteracoes |
-| Client form: cancel | Cancelar |
+| Client form: cancel (create) | Cancelar Cadastro |
+| Client form: cancel (edit) | Cancelar Edicao |
 | Delete confirmation heading | Remover Cliente |
 | Delete confirmation body | Esta acao e irreversivel. Todos os dados associados a {client.name} serao permanentemente removidos, incluindo dominios, endpoints e alertas. |
 | Delete confirmation instruction | Digite "{client.name}" para confirmar: |
