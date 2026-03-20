@@ -9,23 +9,23 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Authentication
 
-- [ ] **AUTH-01**: Operador pode fazer login com email e password
-- [ ] **AUTH-02**: Sessão do operador persiste entre refreshes do browser
-- [ ] **AUTH-03**: Operador pode fazer logout de qualquer página
+- [x] **AUTH-01**: Operador pode fazer login com email e password
+- [x] **AUTH-02**: Sessão do operador persiste entre refreshes do browser
+- [x] **AUTH-03**: Operador pode fazer logout de qualquer página
 
 ### Client Management
 
-- [ ] **CLNT-01**: Operador pode adicionar novo cliente com nome, domínios e endpoints
-- [ ] **CLNT-02**: Operador pode editar configurações de um cliente existente
-- [ ] **CLNT-03**: Operador pode remover um cliente e seus dados associados
-- [ ] **CLNT-04**: Operador pode visualizar lista de todos os clientes com status resumido
+- [x] **CLNT-01**: Operador pode adicionar novo cliente com nome, domínios e endpoints
+- [x] **CLNT-02**: Operador pode editar configurações de um cliente existente
+- [x] **CLNT-03**: Operador pode remover um cliente e seus dados associados
+- [x] **CLNT-04**: Operador pode visualizar lista de todos os clientes com status resumido
 
 ### Dashboard
 
-- [ ] **DASH-01**: Operador vê dashboard multi-cliente com cards de status por cliente
+- [x] **DASH-01**: Operador vê dashboard multi-cliente com cards de status por cliente
 - [ ] **DASH-02**: Dashboard mostra health status consolidado (uptime, SSL, CVEs, blacklist) por cliente
-- [ ] **DASH-03**: Dashboard tem centro de notificações com histórico de alertas (read/unread)
-- [ ] **DASH-04**: Operador pode filtrar alertas por cliente e severidade
+- [x] **DASH-03**: Dashboard tem centro de notificações com histórico de alertas (read/unread)
+- [x] **DASH-04**: Operador pode filtrar alertas por cliente e severidade
 
 ### Uptime Monitoring
 
@@ -136,17 +136,17 @@ Deferred to future release. Tracked but not in current roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| AUTH-01 | Phase 1 | Pending |
-| AUTH-02 | Phase 1 | Pending |
-| AUTH-03 | Phase 1 | Pending |
-| CLNT-01 | Phase 1 | Pending |
-| CLNT-02 | Phase 1 | Pending |
-| CLNT-03 | Phase 1 | Pending |
-| CLNT-04 | Phase 1 | Pending |
-| DASH-01 | Phase 1 | Pending |
+| AUTH-01 | Phase 1 | Complete |
+| AUTH-02 | Phase 1 | Complete |
+| AUTH-03 | Phase 1 | Complete |
+| CLNT-01 | Phase 1 | Complete |
+| CLNT-02 | Phase 1 | Complete |
+| CLNT-03 | Phase 1 | Complete |
+| CLNT-04 | Phase 1 | Complete |
+| DASH-01 | Phase 1 | Complete |
 | DASH-02 | Phase 1 | Pending |
-| DASH-03 | Phase 1 | Pending |
-| DASH-04 | Phase 1 | Pending |
+| DASH-03 | Phase 1 | Complete |
+| DASH-04 | Phase 1 | Complete |
 | UPTM-01 | Phase 2 | Pending |
 | UPTM-02 | Phase 2 | Pending |
 | UPTM-03 | Phase 2 | Pending |
