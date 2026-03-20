@@ -3,33 +3,10 @@ import { AppShell } from "@/components/layout/AppShell";
 import { LoginPage } from "@/pages/LoginPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
-
-// Placeholder pages -- real content comes in Plan 04
-function DashboardPage() {
-  return (
-    <h1 className="text-xl font-semibold text-text-primary">Dashboard</h1>
-  );
-}
-
-function ClientsPage() {
-  return (
-    <h1 className="text-xl font-semibold text-text-primary">Clientes</h1>
-  );
-}
-
-function AlertsPage() {
-  return (
-    <h1 className="text-xl font-semibold text-text-primary">Alertas</h1>
-  );
-}
-
-function AlertDetailPage() {
-  return (
-    <h1 className="text-xl font-semibold text-text-primary">
-      Detalhe do Alerta
-    </h1>
-  );
-}
+import { DashboardPage } from "@/pages/DashboardPage";
+import { ClientsPage } from "@/pages/ClientsPage";
+import { AlertsPage } from "@/pages/AlertsPage";
+import { AlertDetailPage } from "@/pages/AlertDetailPage";
 
 function App() {
   return (
