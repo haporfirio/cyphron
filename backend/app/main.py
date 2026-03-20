@@ -5,6 +5,9 @@ from slowapi.errors import RateLimitExceeded
 
 from app.limiter import limiter
 from app.api.auth import router as auth_router
+from app.api.clients import router as clients_router
+from app.api.alerts import router as alerts_router
+from app.api.dashboard import router as dashboard_router
 
 app = FastAPI(title="Cyphron API", version="0.1.0")
 
@@ -20,6 +23,9 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(clients_router)
+app.include_router(alerts_router)
+app.include_router(dashboard_router)
 
 
 @app.get("/")

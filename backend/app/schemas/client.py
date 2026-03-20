@@ -1,0 +1,60 @@
+import datetime
+
+from pydantic import BaseModel, EmailStr
+
+
+class DomainCreate(BaseModel):
+    domain: str
+
+
+class DomainResponse(BaseModel):
+    id: int
+    domain: str
+
+    model_config = {"from_attributes": True}
+
+
+class EndpointCreate(BaseModel):
+    url: str
+
+
+class EndpointResponse(BaseModel):
+    id: int
+    url: str
+
+    model_config = {"from_attributes": True}
+
+
+class ClientCreate(BaseModel):
+    name: str
+    contact_email: EmailStr
+    domains: list[DomainCreate] = []
+    endpoints: list[EndpointCreate] = []
+
+
+class ClientUpdate(BaseModel):
+    name: str | None = None
+    contact_email: EmailStr | None = None
+    domains: list[DomainCreate] | None = None
+    endpoints: list[EndpointCreate] | None = None
+
+
+class ClientResponse(BaseModel):
+    id: int
+    name: str
+    contact_email: str
+    domains: list[DomainResponse]
+    endpoints: list[EndpointResponse]
+    created_at: datetime.datetime
+    updated_at: datetime.datetime | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class ClientListResponse(BaseModel):
+    id: int
+    name: str
+    contact_email: str
+    domain_count: int
+    endpoint_count: int
+    created_at: datetime.datetime

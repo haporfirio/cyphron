@@ -1,0 +1,131 @@
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.api.deps import get_current_user
+from app.models.user import User
+from app.repositories.alert_repo import AlertRepository
+from app.services.alert_service import AlertService
+from app.schemas.alert import (
+    AlertResponse,
+    AlertUpdateRequest,
+    AlertListResponse,
+    AlertSummary,
+)
+
+router = APIRouter(prefix="/api/alerts", tags=["alerts"])
+
+
+@router.get("/", response_model=AlertListResponse)
+async def list_alerts(
+    client_id: int | None = Query(None),
+    severity: str | None = Query(None),
+    status: str | None = Query(None),
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List alerts with optional filters by client, severity, and status."""
+    service = AlertService(AlertRepository(session))
+    alerts, total = await service.list_alerts(client_id, severity, status, limit, offset)
+
+    alert_responses = []
+    for alert in alerts:
+        alert_responses.append(
+            AlertResponse(
+                id=alert.id,
+                client_id=alert.client_id,
+                client_name=alert.client.name if alert.client else "Unknown",
+                severity=alert.severity,
+                status=alert.status,
+                alert_type=alert.alert_type,
+                title=alert.title,
+                description=alert.description,
+                technical_data=alert.technical_data,
+                recommended_action=alert.recommended_action,
+                operator_notes=alert.operator_notes,
+                created_at=alert.created_at,
+                read_at=alert.read_at,
+                resolved_at=alert.resolved_at,
+            )
+        )
+
+    return AlertListResponse(alerts=alert_responses, total=total)
+
+
+@router.get("/summary", response_model=AlertSummary)
+async def alert_summary(
+    client_id: int | None = Query(None),
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get alert counts by severity and status."""
+    service = AlertService(AlertRepository(session))
+    return await service.get_summary(client_id)
+
+
+@router.get("/unread-count")
+async def unread_count(
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get total unread alert count (for nav badge)."""
+    service = AlertService(AlertRepository(session))
+    count = await service.get_unread_count()
+    return {"count": count}
+
+
+@router.get("/{alert_id}", response_model=AlertResponse)
+async def get_alert(
+    alert_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get full alert detail."""
+    service = AlertService(AlertRepository(session))
+    alert = await service.get_alert(alert_id)
+    return AlertResponse(
+        id=alert.id,
+        client_id=alert.client_id,
+        client_name=alert.client.name if alert.client else "Unknown",
+        severity=alert.severity,
+        status=alert.status,
+        alert_type=alert.alert_type,
+        title=alert.title,
+        description=alert.description,
+        technical_data=alert.technical_data,
+        recommended_action=alert.recommended_action,
+        operator_notes=alert.operator_notes,
+        created_at=alert.created_at,
+        read_at=alert.read_at,
+        resolved_at=alert.resolved_at,
+    )
+
+
+@router.patch("/{alert_id}", response_model=AlertResponse)
+async def update_alert(
+    alert_id: int,
+    data: AlertUpdateRequest,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update alert status and/or operator notes."""
+    service = AlertService(AlertRepository(session))
+    alert = await service.update_alert(alert_id, data)
+    return AlertResponse(
+        id=alert.id,
+        client_id=alert.client_id,
+        client_name=alert.client.name if alert.client else "Unknown",
+        severity=alert.severity,
+        status=alert.status,
+        alert_type=alert.alert_type,
+        title=alert.title,
+        description=alert.description,
+        technical_data=alert.technical_data,
+        recommended_action=alert.recommended_action,
+        operator_notes=alert.operator_notes,
+        created_at=alert.created_at,
+        read_at=alert.read_at,
+        resolved_at=alert.resolved_at,
+    )

@@ -1,0 +1,42 @@
+import datetime
+
+from pydantic import BaseModel
+
+from app.models.alert import AlertSeverity, AlertStatus
+
+
+class AlertResponse(BaseModel):
+    id: int
+    client_id: int
+    client_name: str
+    severity: AlertSeverity
+    status: AlertStatus
+    alert_type: str
+    title: str
+    description: str
+    technical_data: dict | None = None
+    recommended_action: str | None = None
+    operator_notes: str | None = None
+    created_at: datetime.datetime
+    read_at: datetime.datetime | None = None
+    resolved_at: datetime.datetime | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class AlertUpdateRequest(BaseModel):
+    status: AlertStatus | None = None
+    operator_notes: str | None = None
+
+
+class AlertListResponse(BaseModel):
+    alerts: list[AlertResponse]
+    total: int
+
+
+class AlertSummary(BaseModel):
+    critical_count: int
+    high_count: int
+    info_count: int
+    unread_count: int
+    total_30d: int
