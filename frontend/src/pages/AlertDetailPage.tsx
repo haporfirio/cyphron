@@ -30,7 +30,7 @@ export function AlertDetailPage() {
   const [operatorNotes, setOperatorNotes] = useState("");
   const [rawDataOpen, setRawDataOpen] = useState(false);
 
-  const { data: alert, isLoading } = useQuery({
+  const { data: alert, isLoading, isError } = useQuery({
     queryKey: ["alert", alertId],
     queryFn: () => getAlert(alertId),
     enabled: !isNaN(alertId),
@@ -51,6 +51,9 @@ export function AlertDetailPage() {
       queryClient.invalidateQueries({ queryKey: ["alerts"] });
       queryClient.invalidateQueries({ queryKey: ["alertSummary"] });
     },
+    onError: () => {
+      toast.error("Erro ao marcar alerta como lido.");
+    },
   });
 
   useEffect(() => {
@@ -69,6 +72,9 @@ export function AlertDetailPage() {
       queryClient.invalidateQueries({ queryKey: ["alerts"] });
       queryClient.invalidateQueries({ queryKey: ["alertSummary"] });
     },
+    onError: () => {
+      toast.error("Erro ao resolver alerta. Tente novamente.");
+    },
   });
 
   // Save notes mutation
@@ -78,6 +84,9 @@ export function AlertDetailPage() {
     onSuccess: () => {
       toast.success("Notas salvas com sucesso.");
       queryClient.invalidateQueries({ queryKey: ["alert", alertId] });
+    },
+    onError: () => {
+      toast.error("Erro ao salvar notas. Tente novamente.");
     },
   });
 
@@ -89,6 +98,18 @@ export function AlertDetailPage() {
         <Skeleton className="h-6 w-96 bg-[#1e293b]" />
         <Skeleton className="h-32 w-full bg-[#1e293b]" />
         <Skeleton className="h-48 w-full bg-[#1e293b]" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="py-24 text-center">
+        <p className="mb-2 text-[#e2e8f0]">Erro ao carregar alerta.</p>
+        <p className="mb-4 text-sm text-[#94a3b8]">Verifique sua conexao e tente novamente.</p>
+        <Link to="/alertas" className="text-[#3b82f6] hover:underline">
+          Voltar para Alertas
+        </Link>
       </div>
     );
   }

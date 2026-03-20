@@ -37,13 +37,13 @@ export function ExpandedClientView({ client }: ExpandedClientViewProps) {
         <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
           Alertas Recentes
         </h4>
-        {client.recent_alerts.length === 0 ? (
+        {!client.recent_alerts?.length ? (
           <p className="text-sm text-[#94a3b8]">
             Nenhum alerta registrado
           </p>
         ) : (
           <div className="flex flex-col gap-2">
-            {client.recent_alerts.slice(0, 3).map((alert) => (
+            {(client.recent_alerts ?? []).slice(0, 3).map((alert) => (
               <div
                 key={alert.id}
                 className="flex items-center gap-3 text-sm"

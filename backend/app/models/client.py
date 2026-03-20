@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import String, ForeignKey, func
+from sqlalchemy import String, ForeignKey, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -31,6 +31,7 @@ class Client(Base):
 
 class Domain(Base):
     __tablename__ = "domains"
+    __table_args__ = (UniqueConstraint("client_id", "domain", name="uq_domain_per_client"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"))
@@ -41,6 +42,7 @@ class Domain(Base):
 
 class Endpoint(Base):
     __tablename__ = "endpoints"
+    __table_args__ = (UniqueConstraint("client_id", "url", name="uq_endpoint_per_client"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"))

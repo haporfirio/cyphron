@@ -10,7 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, AlertTriangle, RefreshCw } from "lucide-react";
 import { AlertSummaryBlock } from "@/components/features/alerts/AlertSummaryBlock";
 import { AlertList } from "@/components/features/alerts/AlertList";
 
@@ -42,7 +42,7 @@ export function AlertsPage() {
   });
 
   // Fetch alerts
-  const { data: alertsResponse, isLoading: isLoadingAlerts } = useQuery({
+  const { data: alertsResponse, isLoading: isLoadingAlerts, isError: isAlertsError, refetch: refetchAlerts } = useQuery({
     queryKey: ["alerts", activeClientId, severityFilter, readFilter],
     queryFn: () =>
       listAlerts({
@@ -142,7 +142,23 @@ export function AlertsPage() {
 
         {/* Alert list -- TabsContent for each tab renders the same list */}
         <TabsContent value={activeClientId === null ? "all" : String(activeClientId)} forceMount>
-          <AlertList alerts={alerts} isLoading={isLoadingAlerts} />
+          {isAlertsError ? (
+            <div className="flex flex-col items-center justify-center py-24 text-center">
+              <AlertTriangle className="mb-4 size-10 text-[#f59e0b]" />
+              <h3 className="mb-2 text-xl font-semibold text-[#e2e8f0]">
+                Erro ao carregar alertas
+              </h3>
+              <p className="mb-6 text-sm text-[#94a3b8]">
+                Nao foi possivel carregar os alertas. Verifique sua conexao.
+              </p>
+              <Button variant="secondary" onClick={() => refetchAlerts()} className="gap-2">
+                <RefreshCw className="size-4" />
+                Tentar novamente
+              </Button>
+            </div>
+          ) : (
+            <AlertList alerts={alerts} isLoading={isLoadingAlerts} />
+          )}
         </TabsContent>
       </Tabs>
     </div>

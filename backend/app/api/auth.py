@@ -85,7 +85,9 @@ async def logout(
 
 
 @router.post("/forgot-password", response_model=MessageResponse)
+@limiter.limit("3/15minutes")
 async def forgot_password(
+    request: Request,
     data: ForgotPasswordRequest,
     session: AsyncSession = Depends(get_db),
 ):
@@ -99,7 +101,9 @@ async def forgot_password(
 
 
 @router.post("/reset-password", response_model=MessageResponse)
+@limiter.limit("5/15minutes")
 async def reset_password(
+    request: Request,
     data: ResetPasswordRequest,
     session: AsyncSession = Depends(get_db),
 ):
