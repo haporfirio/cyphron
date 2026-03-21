@@ -1,7 +1,7 @@
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { DashboardClient } from "@/types";
-import { StatusIndicator } from "./StatusIndicator";
+import { MonitorGrid } from "./MonitorGrid";
 import { SeverityBadge } from "@/components/features/alerts/SeverityBadge";
 
 interface ExpandedClientViewProps {
@@ -9,27 +9,11 @@ interface ExpandedClientViewProps {
 }
 
 export function ExpandedClientView({ client }: ExpandedClientViewProps) {
-  const indicators = Object.entries(client.health_status) as [
-    string,
-    { status: "ok" | "warn" | "crit" | "pending"; label: string },
-  ][];
-
   return (
     <div className="border-t border-[#334155] p-6">
-      {/* Indicadores section */}
+      {/* Monitor Grid replaces old indicator grid */}
       <div className="mb-6">
-        <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
-          Indicadores
-        </h4>
-        <div className="grid grid-cols-2 gap-4">
-          {indicators.map(([key, indicator]) => (
-            <StatusIndicator
-              key={key}
-              status={indicator.status}
-              label={indicator.label}
-            />
-          ))}
-        </div>
+        <MonitorGrid client={client} />
       </div>
 
       {/* Alertas Recentes section */}

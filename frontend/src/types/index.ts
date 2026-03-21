@@ -119,6 +119,7 @@ export interface DashboardClient {
   health_status: {
     Uptime: MonitorHealthIndicator;
     SSL: MonitorHealthIndicator;
+    Domain: MonitorHealthIndicator;
     CVE: MonitorHealthIndicator;
     Blacklist: MonitorHealthIndicator;
   };

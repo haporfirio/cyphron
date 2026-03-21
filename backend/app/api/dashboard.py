@@ -222,6 +222,7 @@ async def dashboard(
             "health_status": {
                 "Uptime": _uptime_indicator(uptime_pct, avg_response, has_uptime_data),
                 "SSL": _ssl_indicator(ssl_result),
+                "Domain": _domain_indicator(domain_result),
                 "CVE": {"status": "pending", "label": "Aguardando", "value": None, "details": None},
                 "Blacklist": _blacklist_indicator(blacklist_result),
             },

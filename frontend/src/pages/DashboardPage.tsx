@@ -10,6 +10,7 @@ export function DashboardPage() {
   const { data: clients, isLoading, isError, refetch } = useQuery({
     queryKey: ["dashboard"],
     queryFn: getDashboardData,
+    refetchInterval: 60_000,
   });
 
   return (
