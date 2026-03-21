@@ -98,20 +98,31 @@ export interface AlertUpdateRequest {
 }
 
 // Dashboard
-export interface HealthIndicator {
+export interface MonitorHealthIndicator {
   status: "ok" | "warn" | "crit" | "pending";
   label: string;
+  value?: string | null;
+  details?: Record<string, unknown> | null;
+}
+
+// Phase 1 compat -- use MonitorHealthIndicator going forward
+export type HealthIndicator = MonitorHealthIndicator;
+
+export interface SparklinePoint {
+  time: string;
+  ms: number;
 }
 
 export interface DashboardClient {
   id: number;
   name: string;
   health_status: {
-    Uptime: HealthIndicator;
-    SSL: HealthIndicator;
-    CVE: HealthIndicator;
-    Blacklist: HealthIndicator;
+    Uptime: MonitorHealthIndicator;
+    SSL: MonitorHealthIndicator;
+    CVE: MonitorHealthIndicator;
+    Blacklist: MonitorHealthIndicator;
   };
+  sparkline: SparklinePoint[];
   recent_alerts: Alert[];
   alert_summary: {
     critical: number;
@@ -119,4 +130,28 @@ export interface DashboardClient {
     info: number;
     unread: number;
   };
+}
+
+// Monitor types (Phase 2)
+export interface MonitorConfig {
+  client_id: number;
+  uptime_interval_minutes: number;
+  blacklist_interval_minutes: number;
+  telegram_muted: boolean;
+}
+
+export interface MonitorConfigUpdate {
+  uptime_interval_minutes?: number;
+  blacklist_interval_minutes?: number;
+  telegram_muted?: boolean;
+}
+
+export interface OperatorSettings {
+  telegram_chat_id: string | null;
+  telegram_enabled: boolean;
+}
+
+export interface OperatorSettingsUpdate {
+  telegram_chat_id?: string | null;
+  telegram_enabled?: boolean;
 }
