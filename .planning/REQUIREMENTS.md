@@ -35,15 +35,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### SSL & Domain Monitoring
 
-- [ ] **CERT-01**: Sistema verifica expiração de certificado SSL de cada domínio cadastrado
-- [ ] **CERT-02**: Sistema gera alerta 30, 14 e 7 dias antes da expiração do SSL
-- [ ] **DOMN-01**: Sistema verifica expiração de domínio via WHOIS lookup
-- [ ] **DOMN-02**: Sistema gera alerta 60, 30 e 14 dias antes da expiração do domínio
+- [x] **CERT-01**: Sistema verifica expiração de certificado SSL de cada domínio cadastrado
+- [x] **CERT-02**: Sistema gera alerta 30, 14 e 7 dias antes da expiração do SSL
+- [x] **DOMN-01**: Sistema verifica expiração de domínio via WHOIS lookup
+- [x] **DOMN-02**: Sistema gera alerta 60, 30 e 14 dias antes da expiração do domínio
 
 ### IP Blacklist Monitoring
 
-- [ ] **BLST-01**: Sistema verifica IPs dos clientes contra DNSBLs (Spamhaus, Barracuda, etc.)
-- [ ] **BLST-02**: Sistema gera alerta quando IP é detectado em blacklist
+- [x] **BLST-01**: Sistema verifica IPs dos clientes contra DNSBLs (Spamhaus, Barracuda, etc.)
+- [x] **BLST-02**: Sistema gera alerta quando IP é detectado em blacklist
 
 ### Log Analysis & Anomaly Detection
 
@@ -150,12 +150,12 @@ Deferred to future release. Tracked but not in current roadmap.
 | UPTM-01 | Phase 2 | Complete |
 | UPTM-02 | Phase 2 | Complete |
 | UPTM-03 | Phase 2 | Complete |
-| CERT-01 | Phase 2 | Pending |
-| CERT-02 | Phase 2 | Pending |
-| DOMN-01 | Phase 2 | Pending |
-| DOMN-02 | Phase 2 | Pending |
-| BLST-01 | Phase 2 | Pending |
-| BLST-02 | Phase 2 | Pending |
+| CERT-01 | Phase 2 | Complete |
+| CERT-02 | Phase 2 | Complete |
+| DOMN-01 | Phase 2 | Complete |
+| DOMN-02 | Phase 2 | Complete |
+| BLST-01 | Phase 2 | Complete |
+| BLST-02 | Phase 2 | Complete |
 | ALRT-01 | Phase 2 | Complete |
 | LOGS-01 | Phase 3 | Pending |
 | LOGS-02 | Phase 3 | Pending |
