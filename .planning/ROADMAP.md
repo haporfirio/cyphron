@@ -55,7 +55,7 @@ Plans:
 - [x] 02-02-PLAN.md — Monitor tasks: uptime HTTP check, SSL certificate expiry, domain WHOIS expiry (.com.br handling), DNSBL blacklist check with curated 15-provider list
 - [x] 02-03-PLAN.md — API + Telegram: dashboard API with live data (replacing placeholders), Telegram notification service, monitor config and operator settings APIs, frontend TypeScript types
 - [x] 02-04-PLAN.md — Frontend UI: MonitorGrid with UptimeSparkline, MonitorMetric blocks, MonitorConfigSection in client edit, TelegramSettings page, Navbar dropdown
-- [ ] 02-05-PLAN.md — Integration: seed monitor data, docker-compose Celery services, full test suite, visual verification checkpoint
+- [x] 02-05-PLAN.md — Integration: seed monitor data, docker-compose Celery services, full test suite, visual verification checkpoint
 
 ### Phase 3: Deep Monitoring
 **Goal**: System ingests access logs and detects attack patterns, scans for known CVEs via technology fingerprinting, pulls Cloudflare security data, and generates AI-powered anomaly summaries
