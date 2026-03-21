@@ -76,7 +76,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Operator Alerts
 
-- [ ] **ALRT-01**: Operador recebe notificação interna (dashboard + opcional Telegram pessoal) quando evento HIGH ou CRITICAL é detectado em qualquer monitor
+- [x] **ALRT-01**: Operador recebe notificação interna (dashboard + opcional Telegram pessoal) quando evento HIGH ou CRITICAL é detectado em qualquer monitor
 
 ### Cloudflare Integration
 
@@ -156,7 +156,7 @@ Deferred to future release. Tracked but not in current roadmap.
 | DOMN-02 | Phase 2 | Pending |
 | BLST-01 | Phase 2 | Pending |
 | BLST-02 | Phase 2 | Pending |
-| ALRT-01 | Phase 2 | Pending |
+| ALRT-01 | Phase 2 | Complete |
 | LOGS-01 | Phase 3 | Pending |
 | LOGS-02 | Phase 3 | Pending |
 | LOGS-03 | Phase 3 | Pending |
