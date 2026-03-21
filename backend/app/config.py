@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     SMTP_FROM: str = ""
     FRONTEND_URL: str = "http://localhost:5173"
     BACKEND_URL: str = "http://localhost:8000"
+    TELEGRAM_BOT_TOKEN: str = ""
 
     model_config = {"env_file": ".env"}
 
