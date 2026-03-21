@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Client } from "@/types";
+import { MonitorConfigSection } from "./MonitorConfigSection";
 
 interface ClientFormProps {
   client: Client | null;
@@ -252,6 +253,11 @@ export function ClientForm({
           {isEdit ? "Cancelar Edicao" : "Cancelar Cadastro"}
         </Button>
       </div>
+
+      {/* Monitoring config -- only in edit mode */}
+      {isEdit && client && (
+        <MonitorConfigSection clientId={client.id} />
+      )}
     </form>
   );
 }

@@ -3,7 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { getUnreadCount } from "@/api/alerts";
 import { Button } from "@/components/ui/button";
-import { LogOut } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
@@ -74,20 +81,29 @@ export function Navbar() {
           </NavLink>
         </div>
 
-        {/* Right: User + Logout */}
-        <div className="flex items-center gap-3">
-          {user && (
-            <span className="text-sm text-text-muted">{user.name}</span>
-          )}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleLogout}
-            className="text-text-muted hover:text-text-primary gap-1.5"
-          >
-            <LogOut className="size-4" />
-            Sair
-          </Button>
+        {/* Right: User dropdown */}
+        <div className="flex items-center">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-text-muted hover:text-text-primary gap-1.5">
+                {user?.name ?? "Operador"}
+                <ChevronDown className="size-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link to="/configuracoes" className="flex items-center gap-2">
+                  <Settings className="size-4" />
+                  Configuracoes
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout} className="flex items-center gap-2">
+                <LogOut className="size-4" />
+                Sair
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
     </nav>

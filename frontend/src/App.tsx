@@ -7,6 +7,7 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { ClientsPage } from "@/pages/ClientsPage";
 import { AlertsPage } from "@/pages/AlertsPage";
 import { AlertDetailPage } from "@/pages/AlertDetailPage";
+import { SettingsPage } from "@/pages/SettingsPage";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/clientes" element={<ClientsPage />} />
         <Route path="/alertas" element={<AlertsPage />} />
         <Route path="/alertas/:id" element={<AlertDetailPage />} />
+        <Route path="/configuracoes" element={<SettingsPage />} />
       </Route>
     </Routes>
   );
