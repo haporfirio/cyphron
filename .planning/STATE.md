@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: unknown
-stopped_at: Completed 01-04-PLAN.md
-last_updated: "2026-03-20T03:59:47.397Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-03-21T21:15:50.056Z"
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
+  total_plans: 10
+  completed_plans: 6
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-19)
 
 **Core value:** Operadores (Henrique e Igor) conseguem monitorar multiplos clientes em um unico dashboard e gerar relatorios profissionais que justificam a cobranca mensal.
-**Current focus:** Phase 01 — foundation
+**Current focus:** Phase 02 — simple-monitors
 
 ## Current Position
 
-Phase: 01 (foundation) — EXECUTING
-Plan: 1 of 5
+Phase: 02 (simple-monitors) — EXECUTING
+Plan: 2 of 5
 
 ## Performance Metrics
 
@@ -46,6 +46,7 @@ Plan: 1 of 5
 - Trend: improving
 
 *Updated after each plan completion*
+| Phase 02-01 P01 | 4min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,10 @@ Recent decisions affecting current work:
 - [Phase 01-04]: SeverityBadge created early (Task 1) since ExpandedClientView references it for recent alerts display
 - [Phase 01-04]: AlertsPage uses forceMount on TabsContent to keep alert list rendered while tabs switch
 - [Phase 01-04]: Auto-mark-as-read uses useRef guard to prevent double mutation in StrictMode
+- [Phase 02-01]: Sync psycopg driver for Celery workers (convert asyncpg URL to psycopg at runtime)
+- [Phase 02-01]: Beat fires at fastest interval, should_check_client() skips clients checked too recently (D-15)
+- [Phase 02-01]: Lazy import of telegram_service in _dispatch_telegram (Plan 03 dependency)
+- [Phase 02-01]: ESCALATION_MINUTES=10 for HIGH->CRITICAL, FLAPPING_THRESHOLD=3 in 10min window
 
 ### Pending Todos
 
@@ -83,6 +88,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-20T02:48:16Z
-Stopped at: Completed 01-04-PLAN.md
-Resume file: .planning/phases/01-foundation/01-05-PLAN.md
+Last session: 2026-03-21T21:15:50.051Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None

@@ -29,9 +29,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Uptime Monitoring
 
-- [ ] **UPTM-01**: Sistema verifica HTTP health de endpoints cadastrados a cada 1-5 minutos
-- [ ] **UPTM-02**: Sistema registra response time e HTTP status code de cada check
-- [ ] **UPTM-03**: Sistema gera alerta no dashboard quando endpoint está down ou response time excede threshold
+- [x] **UPTM-01**: Sistema verifica HTTP health de endpoints cadastrados a cada 1-5 minutos
+- [x] **UPTM-02**: Sistema registra response time e HTTP status code de cada check
+- [x] **UPTM-03**: Sistema gera alerta no dashboard quando endpoint está down ou response time excede threshold
 
 ### SSL & Domain Monitoring
 
@@ -147,9 +147,9 @@ Deferred to future release. Tracked but not in current roadmap.
 | DASH-02 | Phase 1 | Complete |
 | DASH-03 | Phase 1 | Complete |
 | DASH-04 | Phase 1 | Complete |
-| UPTM-01 | Phase 2 | Pending |
-| UPTM-02 | Phase 2 | Pending |
-| UPTM-03 | Phase 2 | Pending |
+| UPTM-01 | Phase 2 | Complete |
+| UPTM-02 | Phase 2 | Complete |
+| UPTM-03 | Phase 2 | Complete |
 | CERT-01 | Phase 2 | Pending |
 | CERT-02 | Phase 2 | Pending |
 | DOMN-01 | Phase 2 | Pending |
