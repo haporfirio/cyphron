@@ -48,12 +48,14 @@ Plans:
   3. System checks client IPs against DNSBLs and alerts when an IP is blacklisted
   4. Operator receives internal dashboard notification (and optional Telegram) for HIGH/CRITICAL events from any monitor
   5. Dashboard health status cards now show live data from all four simple monitors
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
-- [ ] 02-01: TBD
-- [ ] 02-02: TBD
-- [ ] 02-03: TBD
+- [ ] 02-01-PLAN.md — Backend infrastructure: Celery app + Beat schedule, sync DB engine, MonitorResult/MonitorConfig/OperatorSettings models, Alembic migration, monitor service (dedup, escalation, auto-resolve, anti-flapping)
+- [ ] 02-02-PLAN.md — Monitor tasks: uptime HTTP check, SSL certificate expiry, domain WHOIS expiry (.com.br handling), DNSBL blacklist check with curated 15-provider list
+- [ ] 02-03-PLAN.md — API + Telegram: dashboard API with live data (replacing placeholders), Telegram notification service, monitor config and operator settings APIs, frontend TypeScript types
+- [ ] 02-04-PLAN.md — Frontend UI: MonitorGrid with UptimeSparkline, MonitorMetric blocks, MonitorConfigSection in client edit, TelegramSettings page, Navbar dropdown
+- [ ] 02-05-PLAN.md — Integration: seed monitor data, docker-compose Celery services, full test suite, visual verification checkpoint
 
 ### Phase 3: Deep Monitoring
 **Goal**: System ingests access logs and detects attack patterns, scans for known CVEs via technology fingerprinting, pulls Cloudflare security data, and generates AI-powered anomaly summaries
@@ -95,6 +97,6 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 3/5 | In Progress|  |
-| 2. Simple Monitors | 0/3 | Not started | - |
+| 2. Simple Monitors | 0/5 | Not started | - |
 | 3. Deep Monitoring | 0/3 | Not started | - |
 | 4. Reports and Score | 0/2 | Not started | - |
