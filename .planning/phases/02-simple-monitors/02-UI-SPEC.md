@@ -1,7 +1,8 @@
 ---
 phase: 2
 slug: simple-monitors
-status: draft
+status: approved
+reviewed_at: 2026-03-21
 shadcn_initialized: true
 preset: radix-nova (neutral base, dark mode)
 created: 2026-03-21
