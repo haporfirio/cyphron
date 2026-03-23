@@ -23,6 +23,9 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://cyphron:cyphron_dev@postgres:5432/cyphron
       REDIS_URL: redis://redis:6379/0
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      GEOIP_DB_PATH: ${GEOIP_DB_PATH:-data/GeoLite2-Country.mmdb}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on:
       - postgres
       - redis
@@ -34,6 +37,9 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://cyphron:cyphron_dev@postgres:5432/cyphron
       REDIS_URL: redis://redis:6379/0
+      NVD_API_KEY: ${NVD_API_KEY:-}
+      GEOIP_DB_PATH: ${GEOIP_DB_PATH:-data/GeoLite2-Country.mmdb}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on:
       - postgres
       - redis
