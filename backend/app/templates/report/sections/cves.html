@@ -1,0 +1,39 @@
+<h2 class="section-heading">Vulnerabilidades (CVEs)</h2>
+
+<div class="section-content">
+  {% if report_data and report_data.cves and report_data.cves.findings %}
+    <p>
+      Total de vulnerabilidades encontradas:
+      <strong>{{ report_data.cves.findings | length }}</strong>
+    </p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>CVE ID</th>
+          <th>Tecnologia</th>
+          <th>CVSS</th>
+          <th>Severidade</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cve in report_data.cves.findings %}
+          <tr>
+            <td class="mono">{{ cve.cve_id }}</td>
+            <td>{{ cve.technology }}</td>
+            <td>{{ cve.cvss_score if cve.cvss_score else 'N/A' }}</td>
+            <td class="{% if cve.severity == 'CRITICAL' %}status-crit{% elif cve.severity == 'HIGH' %}status-warn{% elif cve.severity == 'MEDIUM' %}status-ok{% else %}muted{% endif %}">
+              {{ cve.severity }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="no-data">Nenhuma vulnerabilidade encontrada no periodo.</p>
+  {% endif %}
+
+  {% if section.content %}
+    <p class="summary-text">{{ section.content }}</p>
+  {% endif %}
+</div>

@@ -1,0 +1,49 @@
+<h2 class="section-heading">Uptime &amp; Performance</h2>
+
+<div class="section-content">
+  {% if report_data and report_data.uptime %}
+    <p>
+      Disponibilidade no periodo:
+      <strong class="{% if report_data.uptime.percentage >= 99.9 %}status-ok{% elif report_data.uptime.percentage >= 95 %}status-warn{% else %}status-crit{% endif %}">
+        {{ "%.2f" | format(report_data.uptime.percentage) }}%
+      </strong>
+    </p>
+
+    {% if report_data.uptime.sparkline_svg %}
+      <h3>Historico de Resposta (30 dias)</h3>
+      <div class="chart-container">
+        {{ report_data.uptime.sparkline_svg | safe }}
+      </div>
+    {% endif %}
+
+    {% if report_data.uptime.incidents %}
+      <h3>Incidentes de Indisponibilidade</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Endpoint</th>
+            <th>Duracao</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for incident in report_data.uptime.incidents %}
+            <tr>
+              <td>{{ incident.date }}</td>
+              <td class="mono">{{ incident.endpoint }}</td>
+              <td>{{ incident.duration }}</td>
+              <td class="status-crit">{{ incident.status }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  {% else %}
+    <p class="no-data">Dados de uptime nao disponiveis para o periodo.</p>
+  {% endif %}
+
+  {% if section.content %}
+    <p class="summary-text">{{ section.content }}</p>
+  {% endif %}
+</div>

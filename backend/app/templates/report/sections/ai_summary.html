@@ -1,0 +1,16 @@
+<h2 class="section-heading">Resumo AI</h2>
+
+<div class="section-content">
+  {% if report_data and report_data.ai_summaries %}
+    {% for summary in report_data.ai_summaries %}
+      <div style="margin-bottom: 16px;">
+        <p class="muted">{{ summary.date }} - {{ summary.type }}</p>
+        <div class="summary-text">{{ summary.content }}</div>
+      </div>
+    {% endfor %}
+  {% elif section.content %}
+    <div class="summary-text">{{ section.content }}</div>
+  {% else %}
+    <p class="no-data">Nenhum resumo AI gerado para o periodo.</p>
+  {% endif %}
+</div>

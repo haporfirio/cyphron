@@ -1,0 +1,19 @@
+<h2 class="section-heading">Recomendacoes</h2>
+
+<div class="section-content">
+  {% if section.content %}
+    {% for line in section.content.split('\n') %}
+      {% if line.strip() %}
+        <div class="recommendation-item">{{ line.strip() }}</div>
+      {% endif %}
+    {% endfor %}
+  {% elif report_data and report_data.recommendations %}
+    {% for rec in report_data.recommendations %}
+      <div class="recommendation-item">
+        <strong>{{ rec.priority }}.</strong> {{ rec.text }}
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="no-data">Nenhuma recomendacao gerada.</p>
+  {% endif %}
+</div>

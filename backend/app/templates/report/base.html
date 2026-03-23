@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-date="{{ generated_date }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatorio de Seguranca - {{ client_name }}</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+{% include "cover.html" %}
+
+{% for section in sections %}
+  {% if section.enabled %}
+    <div class="page-break"></div>
+    {% include "sections/" + section.key + ".html" %}
+  {% endif %}
+{% endfor %}
+
+</body>
+</html>

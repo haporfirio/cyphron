@@ -1,0 +1,59 @@
+<h2 class="section-heading">Security Score</h2>
+
+<div class="section-content">
+  <div class="chart-container">
+    <div class="gauge-container">
+      {{ gauge_svg | safe }}
+    </div>
+  </div>
+
+  <p>
+    Score geral: <strong style="color: {{ score_color }};">{{ score }}/100</strong>
+    — Nivel: <span class="score-label" style="color: {{ score_color }};">{{ score_level }}</span>
+  </p>
+
+  {% if report_data and report_data.score_breakdown and report_data.score_breakdown.categories_svg %}
+    <h3>Categorias</h3>
+    <div class="chart-container">
+      {{ report_data.score_breakdown.categories_svg | safe }}
+    </div>
+  {% endif %}
+
+  {% if report_data and report_data.score_breakdown and report_data.score_breakdown.categories %}
+    <table>
+      <thead>
+        <tr>
+          <th>Categoria</th>
+          <th>Score</th>
+          <th>Peso</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cat in report_data.score_breakdown.categories %}
+          <tr>
+            <td>{{ cat.name }}</td>
+            <td>
+              <span class="{% if cat.score >= 90 %}status-ok{% elif cat.score >= 70 %}accent{% elif cat.score >= 50 %}status-warn{% else %}status-crit{% endif %}">
+                {{ cat.score }}
+              </span>
+            </td>
+            <td class="muted">{{ (cat.weight * 100) | int }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if report_data and report_data.score_breakdown and report_data.score_breakdown.penalties %}
+    <h3>Penalidades Ativas</h3>
+    {% for penalty in report_data.score_breakdown.penalties %}
+      <div class="penalty-item">
+        {{ penalty.reason }} — <span class="penalty-points">-{{ penalty.points }} pts</span>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if section.content %}
+    <p class="summary-text">{{ section.content }}</p>
+  {% endif %}
+</div>

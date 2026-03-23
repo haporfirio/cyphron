@@ -1,0 +1,29 @@
+<div class="cover-page">
+  <div class="cover-logo">CYPHRON</div>
+
+  <div class="cover-title">{{ client_name }}</div>
+
+  <div class="cover-subtitle">
+    Relatorio de Seguranca Mensal
+  </div>
+
+  <div class="cover-period">
+    Periodo: {{ period_start }} a {{ period_end }}
+  </div>
+
+  <div class="cover-gauge">
+    {{ gauge_svg | safe }}
+  </div>
+
+  <div class="score-value" style="color: {{ score_color }};">
+    {{ score }}
+  </div>
+
+  <div class="score-label" style="color: {{ score_color }};">
+    {{ score_level }}
+  </div>
+
+  <p class="muted" style="margin-top: 48px;">
+    Gerado em {{ generated_date }}
+  </p>
+</div>

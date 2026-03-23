@@ -1,0 +1,32 @@
+<h2 class="section-heading">Blacklist / Reputacao IP</h2>
+
+<div class="section-content">
+  {% if report_data and report_data.blacklist and report_data.blacklist.results %}
+    <table>
+      <thead>
+        <tr>
+          <th>IP</th>
+          <th>Status</th>
+          <th>Listas Verificadas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for result in report_data.blacklist.results %}
+          <tr>
+            <td class="mono">{{ result.ip }}</td>
+            <td class="{% if result.listed %}status-crit{% else %}status-ok{% endif %}">
+              {% if result.listed %}Listado{% else %}Limpo{% endif %}
+            </td>
+            <td class="muted">{{ result.lists_checked }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="no-data">Nenhuma verificacao de blacklist disponivel.</p>
+  {% endif %}
+
+  {% if section.content %}
+    <p class="summary-text">{{ section.content }}</p>
+  {% endif %}
+</div>

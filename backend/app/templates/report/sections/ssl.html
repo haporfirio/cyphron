@@ -1,0 +1,34 @@
+<h2 class="section-heading">Certificados SSL</h2>
+
+<div class="section-content">
+  {% if report_data and report_data.ssl and report_data.ssl.certificates %}
+    <table>
+      <thead>
+        <tr>
+          <th>Dominio</th>
+          <th>Validade</th>
+          <th>Dias Restantes</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cert in report_data.ssl.certificates %}
+          <tr>
+            <td class="mono">{{ cert.domain }}</td>
+            <td>{{ cert.expiry_date }}</td>
+            <td>{{ cert.days_remaining }}</td>
+            <td class="{% if cert.days_remaining > 30 %}status-ok{% elif cert.days_remaining > 7 %}status-warn{% else %}status-crit{% endif %}">
+              {% if cert.days_remaining > 30 %}Valido{% elif cert.days_remaining > 7 %}Expirando{% elif cert.days_remaining > 0 %}Critico{% else %}Expirado{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="no-data">Nenhum certificado SSL monitorado.</p>
+  {% endif %}
+
+  {% if section.content %}
+    <p class="summary-text">{{ section.content }}</p>
+  {% endif %}
+</div>
