@@ -48,6 +48,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.log_analyzer.purge_old_logs",
         "schedule": crontab(hour=3, minute=0),
     },
+    "scan-cves-weekly": {
+        "task": "app.monitors.cve_scanner.scan_all_cves",
+        "schedule": crontab(day_of_week=1, hour=4, minute=0),  # Monday 4am UTC
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])
