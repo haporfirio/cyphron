@@ -86,7 +86,7 @@ Carried forward from Phase 1+2 (no changes to base scale):
 **AI Summary typography (new for Phase 3):**
 - Summary body: 14px, weight 400, line-height 1.6 (slightly taller than standard body for readability of multi-line AI text).
 - Summary timestamp: 12px, weight 400, line-height 1.4, color text-muted.
-- Summary model badge: 10px, weight 500, line-height 1.0, uppercase, letter-spacing 0.08em, bg slate-700, text slate-400. Displays "HAIKU" or "SONNET".
+- Summary model badge: 12px, weight 600, line-height 1.0, uppercase, letter-spacing 0.10em, bg slate-700, text slate-400. Displays "HAIKU" or "SONNET".
 
 **Monospace (carried from Phase 1):** `"JetBrains Mono", "Fira Code", ui-monospace, monospace` at 14px / weight 400 / line-height 1.6. Used for: API keys, CVE IDs (CVE-2024-XXXXX), IP addresses in log detections, regex pattern matches in attack details, NVD URLs, Cloudflare Ray IDs.
 
@@ -428,11 +428,11 @@ Phase 3 extends the expanded client view with new monitor blocks and conditional
     - DDoS: mitigated request count + detail
     - Bots: percentage distribution (automated / likely automated / human) using Progress bars
     - Bandwidth: total + cached with percentage
-  - Each accordion item: trigger text (14px, weight 500) + metric summary right-aligned (12px, muted)
+  - Each accordion item: trigger text (14px, weight 600) + metric summary right-aligned (12px, muted)
 - **AI Summary block (new, conditional):**
   - Only rendered when a daily summary exists for this client.
   - Container: full-width card, bg secondary, border slate-700, distinct left border 3px accent blue
-  - Top row: Sparkles icon (16px, blue-500) + "Resumo AI" (Label) + model badge (10px, uppercase) + timestamp (muted)
+  - Top row: Sparkles icon (16px, blue-500) + "Resumo AI" (Label) + model badge (12px, uppercase) + timestamp (muted)
   - Body: AI-generated summary text (14px, line-height 1.6)
   - Footer: "Gerar Resumo" button (accent, small) for manual trigger
 
