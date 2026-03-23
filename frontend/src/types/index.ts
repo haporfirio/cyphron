@@ -122,6 +122,7 @@ export interface DashboardClient {
     Domain: MonitorHealthIndicator;
     CVE: MonitorHealthIndicator;
     Blacklist: MonitorHealthIndicator;
+    Logs?: MonitorHealthIndicator;
   };
   sparkline: SparklinePoint[];
   recent_alerts: Alert[];
@@ -131,6 +132,83 @@ export interface DashboardClient {
     info: number;
     unread: number;
   };
+  cve_data?: CveData;
+  log_data?: LogData;
+  cloudflare_data?: CloudflareData | null;
+  ai_summary?: AiSummaryData | null;
+}
+
+// Phase 3 types
+export interface CveFinding {
+  id: number;
+  cve_id: string;
+  technology_name: string;
+  technology_version: string | null;
+  description: string;
+  cvss_score: number | null;
+  cvss_severity: string | null;
+  nvd_url: string;
+  found_at: string;
+}
+
+export interface DetectedTechnology {
+  id: number;
+  name: string;
+  version: string | null;
+  category: string;
+}
+
+export interface LogDetection {
+  id: number;
+  detection_type: string;
+  severity: string;
+  source_ip: string | null;
+  path: string | null;
+  description: string;
+  count: number;
+  detected_at: string;
+}
+
+export interface LogVolumePoint {
+  time: string;
+  count: number;
+}
+
+export interface CveData {
+  findings: CveFinding[];
+  technologies: DetectedTechnology[];
+  last_scan: string | null;
+  next_scan: string | null;
+  severity_counts: {
+    critical: number;
+    high: number;
+    medium: number;
+    low: number;
+  };
+}
+
+export interface LogData {
+  volume: LogVolumePoint[];
+  detections: LogDetection[];
+  detection_count: number;
+  baseline_avg: number | null;
+  baseline_days: number;
+  has_api_key: boolean;
+}
+
+export interface CloudflareData {
+  waf: { events: Array<Record<string, unknown>>; count: number };
+  ddos: { mitigated_count: number; details: Record<string, unknown> | null };
+  bots: { automated: number; likely_automated: number; human: number };
+  bandwidth: { total: string; cached: string; cache_pct: number };
+  last_pull: string;
+  error?: string;
+}
+
+export interface AiSummaryData {
+  content: string;
+  model_used: string;
+  generated_at: string;
 }
 
 // Monitor types (Phase 2)

@@ -6,3 +6,15 @@ export function getDashboardData(): Promise<DashboardClient[]> {
     (res) => res.clients,
   );
 }
+
+export function triggerCveScan(clientId: number): Promise<void> {
+  return apiClient<void>(`/api/clients/${clientId}/cve-scan`, {
+    method: "POST",
+  });
+}
+
+export function triggerAiSummary(clientId: number): Promise<void> {
+  return apiClient<void>(`/api/clients/${clientId}/ai-summary`, {
+    method: "POST",
+  });
+}
