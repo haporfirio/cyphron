@@ -39,6 +39,9 @@ class Client(Base):
     alerts: Mapped[list["Alert"]] = relationship(
         back_populates="client", cascade="all, delete-orphan", lazy="selectin"
     )
+    reports: Mapped[list["Report"]] = relationship(
+        back_populates="client", cascade="all, delete-orphan", lazy="selectin"
+    )
 
 
 class Domain(Base):

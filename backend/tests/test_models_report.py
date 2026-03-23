@@ -23,13 +23,11 @@ class TestReportModel:
         assert "period_end" in mapper.columns
 
     def test_report_status_defaults_to_draft(self):
-        r = Report(
-            client_id=1,
-            period_start=datetime.datetime(2026, 1, 1),
-            period_end=datetime.datetime(2026, 1, 31),
-            sections={},
-        )
-        assert r.status == "draft"
+        mapper = inspect(Report)
+        col = mapper.columns["status"]
+        # Check that the column has a default of "draft"
+        assert col.default is not None
+        assert col.default.arg == "draft"
 
     def test_report_security_score_nullable(self):
         mapper = inspect(Report)

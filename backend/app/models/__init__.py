@@ -12,6 +12,8 @@ from .technology import Technology
 from .cve_finding import CveFinding
 from .cloudflare_snapshot import CloudflareSnapshot
 from .ai_summary import AiSummary
+from .report import Report
+from .security_score import SecurityScore
 
 __all__ = [
     "Base",
@@ -33,4 +35,6 @@ __all__ = [
     "CveFinding",
     "CloudflareSnapshot",
     "AiSummary",
+    "Report",
+    "SecurityScore",
 ]
