@@ -12,6 +12,8 @@ from app.api.dashboard import router as dashboard_router
 from app.api.monitors import router as monitors_router
 from app.api.settings import router as settings_router
 from app.api.log_ingest import router as log_ingest_router
+from app.api.reports import router as reports_router
+from app.api.scores import router as scores_router
 
 app = FastAPI(title="Cyphron API", version="0.1.0")
 
@@ -33,6 +35,8 @@ app.include_router(dashboard_router)
 app.include_router(monitors_router)
 app.include_router(settings_router)
 app.include_router(log_ingest_router)
+app.include_router(reports_router)
+app.include_router(scores_router)
 
 
 @app.get("/")

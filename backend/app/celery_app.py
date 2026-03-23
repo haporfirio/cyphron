@@ -60,6 +60,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.ai_summary.generate_daily_summaries",
         "schedule": crontab(hour=6, minute=0),
     },
+    "calculate-scores-daily": {
+        "task": "app.monitors.score_calculator.calculate_all_scores",
+        "schedule": crontab(hour=6, minute=30),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])

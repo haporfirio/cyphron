@@ -1,0 +1,266 @@
+"""Report API: CRUD, preview, and PDF export.
+
+REPT-01: POST generates report with 30-day data
+REPT-02: PATCH updates sections and status
+REPT-03: GET /pdf returns downloadable PDF
+"""
+
+import asyncio
+import io
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import HTMLResponse, StreamingResponse
+from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.api.deps import get_current_user
+from app.models.user import User
+from app.repositories.report_repo import ReportRepository
+from app.services.report_service import ReportService
+from app.services.report_data_service import ReportDataService
+from app.services.pdf_service import PdfService
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/api/reports", tags=["reports"])
+
+
+# --- Request/Response schemas ---
+
+
+class ReportCreateRequest(BaseModel):
+    client_id: int
+    ai_prefill: bool = False
+
+
+class SectionUpdate(BaseModel):
+    key: str
+    heading: str | None = None
+    enabled: bool | None = None
+    content: str | None = None
+    ai_generated: bool | None = None
+
+
+class ReportUpdateRequest(BaseModel):
+    sections: list[SectionUpdate] | None = None
+    status: str | None = None
+
+
+# --- Endpoints ---
+
+
+@router.post("/", status_code=201)
+async def create_report(
+    data: ReportCreateRequest,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Generate a new report with 30-day aggregated data."""
+    service = ReportService(session)
+    try:
+        report = await service.generate_report(
+            client_id=data.client_id,
+            ai_prefill=data.ai_prefill,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    await session.commit()
+
+    return {
+        "id": report.id,
+        "client_id": report.client_id,
+        "client_name": report.client.name if report.client else None,
+        "period_start": report.period_start.isoformat() if report.period_start else None,
+        "period_end": report.period_end.isoformat() if report.period_end else None,
+        "status": report.status,
+        "security_score": report.security_score,
+        "sections": report.sections,
+        "created_at": report.created_at.isoformat() if report.created_at else None,
+    }
+
+
+@router.get("/")
+async def list_reports(
+    client_id: int | None = None,
+    status: str | None = None,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List reports with optional filters. Does NOT return full sections."""
+    repo = ReportRepository(session)
+    reports = await repo.list_reports(client_id=client_id, status=status)
+    return [
+        {
+            "id": r.id,
+            "client_id": r.client_id,
+            "client_name": r.client.name if r.client else None,
+            "period_start": r.period_start.isoformat() if r.period_start else None,
+            "period_end": r.period_end.isoformat() if r.period_end else None,
+            "status": r.status,
+            "security_score": r.security_score,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in reports
+    ]
+
+
+@router.get("/{report_id}")
+async def get_report(
+    report_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get a single report with full sections."""
+    repo = ReportRepository(session)
+    report = await repo.get_by_id(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    return {
+        "id": report.id,
+        "client_id": report.client_id,
+        "client_name": report.client.name if report.client else None,
+        "period_start": report.period_start.isoformat() if report.period_start else None,
+        "period_end": report.period_end.isoformat() if report.period_end else None,
+        "status": report.status,
+        "security_score": report.security_score,
+        "score_breakdown": report.score_breakdown,
+        "sections": report.sections,
+        "created_at": report.created_at.isoformat() if report.created_at else None,
+        "updated_at": report.updated_at.isoformat() if report.updated_at else None,
+    }
+
+
+@router.patch("/{report_id}")
+async def update_report(
+    report_id: int,
+    data: ReportUpdateRequest,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update report sections and/or status (D-05, D-06)."""
+    repo = ReportRepository(session)
+    report = await repo.get_by_id(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    if data.sections is not None:
+        # Update sections by key, merging with existing
+        existing_sections = report.sections or []
+        section_map = {s["key"]: s for s in existing_sections}
+
+        for update in data.sections:
+            if update.key in section_map:
+                if update.heading is not None:
+                    section_map[update.key]["heading"] = update.heading
+                if update.enabled is not None:
+                    section_map[update.key]["enabled"] = update.enabled
+                if update.content is not None:
+                    section_map[update.key]["content"] = update.content
+                if update.ai_generated is not None:
+                    section_map[update.key]["ai_generated"] = update.ai_generated
+
+        report.sections = list(section_map.values())
+
+    if data.status is not None:
+        if data.status not in ("draft", "published"):
+            raise HTTPException(
+                status_code=422, detail="Status must be 'draft' or 'published'"
+            )
+        report.status = data.status
+
+    report = await repo.update(report)
+    await session.commit()
+
+    return {
+        "id": report.id,
+        "client_id": report.client_id,
+        "client_name": report.client.name if report.client else None,
+        "period_start": report.period_start.isoformat() if report.period_start else None,
+        "period_end": report.period_end.isoformat() if report.period_end else None,
+        "status": report.status,
+        "security_score": report.security_score,
+        "score_breakdown": report.score_breakdown,
+        "sections": report.sections,
+        "created_at": report.created_at.isoformat() if report.created_at else None,
+        "updated_at": report.updated_at.isoformat() if report.updated_at else None,
+    }
+
+
+@router.delete("/{report_id}", status_code=204)
+async def delete_report(
+    report_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a report."""
+    repo = ReportRepository(session)
+    deleted = await repo.delete(report_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Report not found")
+    await session.commit()
+
+
+@router.get("/{report_id}/preview", response_class=HTMLResponse)
+async def preview_report(
+    report_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Render report as HTML for iframe preview."""
+    repo = ReportRepository(session)
+    report = await repo.get_by_id(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    data_service = ReportDataService(session)
+    report_data = await data_service.collect_report_data(
+        report.client_id, report.period_start, report.period_end
+    )
+
+    pdf_service = PdfService()
+    html = pdf_service.render_html(report, report_data)
+    return HTMLResponse(content=html)
+
+
+@router.get("/{report_id}/pdf")
+async def export_pdf(
+    report_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Export report as downloadable PDF via WeasyPrint.
+
+    Runs PDF generation in a thread pool (CPU-bound, per RESEARCH Pitfall 6).
+    """
+    repo = ReportRepository(session)
+    report = await repo.get_by_id(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    data_service = ReportDataService(session)
+    report_data = await data_service.collect_report_data(
+        report.client_id, report.period_start, report.period_end
+    )
+
+    pdf_service = PdfService()
+    pdf_bytes = await asyncio.to_thread(
+        pdf_service.render_pdf, report, report_data
+    )
+
+    client_name = (
+        report.client.name.lower().replace(" ", "-") if report.client else "report"
+    )
+    period = (
+        report.period_end.strftime("%Y-%m") if report.period_end else "unknown"
+    )
+    filename = f"relatorio-{client_name}-{period}.pdf"
+
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )

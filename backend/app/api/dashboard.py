@@ -30,6 +30,7 @@ from app.repositories.cve_repo import CveRepository
 from app.repositories.log_repo import LogRepository
 from app.repositories.ai_summary_repo import AiSummaryRepository
 from app.repositories.cloudflare_repo import CloudflareRepository
+from app.repositories.score_repo import ScoreRepository
 
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
@@ -269,6 +270,7 @@ async def dashboard(
     log_repo = LogRepository(session)
     ai_summary_repo = AiSummaryRepository(session)
     cf_repo = CloudflareRepository(session)
+    score_repo = ScoreRepository(session)
 
     clients = await client_repo.find_all()
     dashboard_clients = []
@@ -396,6 +398,18 @@ async def dashboard(
         if client.api_key:
             health_status["Logs"] = logs_indicator
 
+        # Phase 4: Security score
+        score = await score_repo.get_latest(client.id)
+        security_score_data = None
+        if score:
+            security_score_data = {
+                "total": score.total,
+                "level": score.level,
+                "categories": score.categories,
+                "penalties": score.penalties,
+                "calculated_at": score.calculated_at.isoformat() if score.calculated_at else None,
+            }
+
         dashboard_clients.append({
             "id": client.id,
             "name": client.name,
@@ -412,6 +426,7 @@ async def dashboard(
             "log_data": log_data,
             "cloudflare_data": cloudflare_data,
             "ai_summary": ai_summary,
+            "security_score": security_score_data,
         })
 
     return {"clients": dashboard_clients}
