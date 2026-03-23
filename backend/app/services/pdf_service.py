@@ -11,11 +11,6 @@ import os
 from jinja2 import Environment, FileSystemLoader
 
 from app.models.report import Report
-from app.services.chart_service import (
-    render_sparkline_svg,
-    render_gauge_svg,
-    render_severity_bars_svg,
-)
 from app.services.score_service import LEVEL_COLORS
 
 logger = logging.getLogger(__name__)
@@ -43,6 +38,12 @@ class PdfService:
         Returns:
             HTML string ready for browser preview or PDF conversion.
         """
+        from app.services.chart_service import (
+            render_sparkline_svg,
+            render_gauge_svg,
+            render_severity_bars_svg,
+        )
+
         template = self.env.get_template("base.html")
 
         # Score data

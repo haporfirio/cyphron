@@ -7,14 +7,21 @@ Charts:
   - Sparkline: time series line chart (uptime, response time)
   - Gauge: circular score gauge with level coloring
   - Severity bars: horizontal bar chart for category scores
-"""
-import matplotlib
-matplotlib.use("Agg")  # Headless backend -- MUST be before pyplot import
 
-import matplotlib.pyplot as plt  # noqa: E402
-import matplotlib.patches as patches  # noqa: E402
-import numpy as np  # noqa: E402
-from io import BytesIO  # noqa: E402
+matplotlib/numpy are lazy-imported so the module can be imported
+without them installed (prevents router load failure).
+"""
+from io import BytesIO
+
+
+def _get_plt():
+    """Lazy-load matplotlib with Agg backend."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import matplotlib.patches as patches
+    import numpy as np
+    return plt, patches, np
 
 
 def _svg_to_inline(buf: BytesIO) -> str:
@@ -43,6 +50,8 @@ def render_sparkline_svg(
     Returns:
         Inline SVG string (no XML declaration).
     """
+    plt, patches, np = _get_plt()
+
     fig, ax = plt.subplots(figsize=(width / 72, height / 72), dpi=72)
 
     if data_points:
@@ -81,6 +90,8 @@ def render_gauge_svg(
     Returns:
         Inline SVG string (no XML declaration).
     """
+    plt, patches, np = _get_plt()
+
     fig, ax = plt.subplots(figsize=(size / 72, size / 72), dpi=72)
 
     # Background arc (full circle)
@@ -174,6 +185,8 @@ def render_severity_bars_svg(
     Returns:
         Inline SVG string (no XML declaration).
     """
+    plt, patches, np = _get_plt()
+
     fig, ax = plt.subplots(figsize=(width / 72, height / 72), dpi=72)
 
     if not categories:
