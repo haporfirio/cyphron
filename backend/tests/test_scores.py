@@ -25,12 +25,12 @@ class TestCalculateScore:
         assert result["level"] == "excellent"
 
     def test_weighted_average_calculation(self):
-        """Weighted average: 80*0.25 + 70*0.25 + 90*0.20 + 85*0.15 + 100*0.15 = 82.25 -> 82."""
+        """Weighted average: 80*0.25 + 70*0.25 + 90*0.20 + 85*0.15 + 100*0.15 = 83.25 -> 83."""
         result = calculate_score(
             {"cve": 80, "logs": 70, "uptime": 90, "ssl_domain": 85, "blacklist": 100},
             [],
         )
-        assert result["total"] == 82
+        assert result["total"] == 83
         assert result["level"] == "good"
 
     def test_penalty_deduction(self):
