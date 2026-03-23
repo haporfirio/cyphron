@@ -47,32 +47,32 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Log Analysis & Anomaly Detection
 
-- [ ] **LOGS-01**: Sistema ingere e armazena access logs (nginx/Apache/Cloudflare JSON)
-- [ ] **LOGS-02**: Sistema detecta picos anormais de requisições (rate spikes)
-- [ ] **LOGS-03**: Sistema detecta geolocalizações suspeitas em acessos
-- [ ] **LOGS-04**: Sistema detecta user-agents maliciosos conhecidos
-- [ ] **LOGS-05**: Sistema gera alertas no dashboard para anomalias detectadas
-- [ ] **LOGS-06**: Sistema detecta tentativas de SQL Injection (patterns em parâmetros de URL/body)
-- [ ] **LOGS-07**: Sistema detecta tentativas de XSS (patterns de script injection em requests)
-- [ ] **LOGS-08**: Sistema detecta brute force (threshold de falhas de auth por IP em janela de tempo)
-- [ ] **LOGS-09**: Sistema detecta directory traversal e fuzzing (patterns de path manipulation)
-- [ ] **LOGS-10**: Sistema detecta SSRF patterns (requests internos/metadata endpoints)
+- [x] **LOGS-01**: Sistema ingere e armazena access logs (nginx/Apache/Cloudflare JSON)
+- [x] **LOGS-02**: Sistema detecta picos anormais de requisições (rate spikes)
+- [x] **LOGS-03**: Sistema detecta geolocalizações suspeitas em acessos
+- [x] **LOGS-04**: Sistema detecta user-agents maliciosos conhecidos
+- [x] **LOGS-05**: Sistema gera alertas no dashboard para anomalias detectadas
+- [x] **LOGS-06**: Sistema detecta tentativas de SQL Injection (patterns em parâmetros de URL/body)
+- [x] **LOGS-07**: Sistema detecta tentativas de XSS (patterns de script injection em requests)
+- [x] **LOGS-08**: Sistema detecta brute force (threshold de falhas de auth por IP em janela de tempo)
+- [x] **LOGS-09**: Sistema detecta directory traversal e fuzzing (patterns de path manipulation)
+- [x] **LOGS-10**: Sistema detecta SSRF patterns (requests internos/metadata endpoints)
 
 ### CVE Scanning
 
-- [ ] **VULN-01**: Sistema escaneia tecnologias do cliente (CMS, frameworks, JS libs, headers) contra base NVD/CVE
-- [ ] **VULN-02**: Sistema classifica vulnerabilidades encontradas por severidade (CVSS)
-- [ ] **VULN-03**: Sistema gera alerta para CVEs de severidade alta/crítica
+- [x] **VULN-01**: Sistema escaneia tecnologias do cliente (CMS, frameworks, JS libs, headers) contra base NVD/CVE
+- [x] **VULN-02**: Sistema classifica vulnerabilidades encontradas por severidade (CVSS)
+- [x] **VULN-03**: Sistema gera alerta para CVEs de severidade alta/crítica
 
 ### Technology Fingerprinting
 
-- [ ] **TECH-01**: Sistema auto-detecta CMS, frameworks e bibliotecas JS do site do cliente
-- [ ] **TECH-02**: Resultados do fingerprinting alimentam automaticamente o scan de CVE
+- [x] **TECH-01**: Sistema auto-detecta CMS, frameworks e bibliotecas JS do site do cliente
+- [x] **TECH-02**: Resultados do fingerprinting alimentam automaticamente o scan de CVE
 
 ### AI Log Summaries
 
-- [ ] **AISM-01**: Sistema gera resumo em linguagem natural das anomalias detectadas nos logs
-- [ ] **AISM-02**: Resumos AI são incluídos nos dados disponíveis para relatórios
+- [x] **AISM-01**: Sistema gera resumo em linguagem natural das anomalias detectadas nos logs
+- [x] **AISM-02**: Resumos AI são incluídos nos dados disponíveis para relatórios
 
 ### Operator Alerts
 
@@ -80,9 +80,9 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Cloudflare Integration
 
-- [ ] **CFIR-01**: Sistema puxa WAF events da API Cloudflare para clientes que usam Cloudflare
-- [ ] **CFIR-02**: Sistema puxa DDoS mitigation stats e bot scores da API Cloudflare
-- [ ] **CFIR-03**: Dados do Cloudflare são exibidos no dashboard do cliente
+- [x] **CFIR-01**: Sistema puxa WAF events da API Cloudflare para clientes que usam Cloudflare
+- [x] **CFIR-02**: Sistema puxa DDoS mitigation stats e bot scores da API Cloudflare
+- [x] **CFIR-03**: Dados do Cloudflare são exibidos no dashboard do cliente
 
 ### Reports
 
@@ -157,26 +157,26 @@ Deferred to future release. Tracked but not in current roadmap.
 | BLST-01 | Phase 2 | Complete |
 | BLST-02 | Phase 2 | Complete |
 | ALRT-01 | Phase 2 | Complete |
-| LOGS-01 | Phase 3 | Pending |
-| LOGS-02 | Phase 3 | Pending |
-| LOGS-03 | Phase 3 | Pending |
-| LOGS-04 | Phase 3 | Pending |
-| LOGS-05 | Phase 3 | Pending |
-| LOGS-06 | Phase 3 | Pending |
-| LOGS-07 | Phase 3 | Pending |
-| LOGS-08 | Phase 3 | Pending |
-| LOGS-09 | Phase 3 | Pending |
-| LOGS-10 | Phase 3 | Pending |
-| VULN-01 | Phase 3 | Pending |
-| VULN-02 | Phase 3 | Pending |
-| VULN-03 | Phase 3 | Pending |
-| TECH-01 | Phase 3 | Pending |
-| TECH-02 | Phase 3 | Pending |
-| AISM-01 | Phase 3 | Pending |
-| AISM-02 | Phase 3 | Pending |
-| CFIR-01 | Phase 3 | Pending |
-| CFIR-02 | Phase 3 | Pending |
-| CFIR-03 | Phase 3 | Pending |
+| LOGS-01 | Phase 3 | Complete |
+| LOGS-02 | Phase 3 | Complete |
+| LOGS-03 | Phase 3 | Complete |
+| LOGS-04 | Phase 3 | Complete |
+| LOGS-05 | Phase 3 | Complete |
+| LOGS-06 | Phase 3 | Complete |
+| LOGS-07 | Phase 3 | Complete |
+| LOGS-08 | Phase 3 | Complete |
+| LOGS-09 | Phase 3 | Complete |
+| LOGS-10 | Phase 3 | Complete |
+| VULN-01 | Phase 3 | Complete |
+| VULN-02 | Phase 3 | Complete |
+| VULN-03 | Phase 3 | Complete |
+| TECH-01 | Phase 3 | Complete |
+| TECH-02 | Phase 3 | Complete |
+| AISM-01 | Phase 3 | Complete |
+| AISM-02 | Phase 3 | Complete |
+| CFIR-01 | Phase 3 | Complete |
+| CFIR-02 | Phase 3 | Complete |
+| CFIR-03 | Phase 3 | Complete |
 | REPT-01 | Phase 4 | Pending |
 | REPT-02 | Phase 4 | Pending |
 | REPT-03 | Phase 4 | Pending |
