@@ -44,12 +44,36 @@ class TestSparklineDateDimension:
 
     @pytest.mark.asyncio
     async def test_same_time_different_days_distinct_buckets(self, repo, mock_session):
-        """Logs at 14:30 on day 1 and 14:30 on day 2 should produce 2 separate buckets."""
-        now = datetime.datetime(2026, 3, 23, 18, 0, 0)
+        """Logs at 20:30 on day 1 and 20:30 on day 2 should produce 2 separate buckets."""
+        # now = 2026-03-24 00:00 => since = 2026-03-23 00:00 (24h window)
+        now = datetime.datetime(2026, 3, 24, 0, 0, 0)
 
-        # Create logs at same HH:MM (14:30) but different days
-        ts1 = datetime.datetime(2026, 3, 22, 14, 30, 0)
-        ts2 = datetime.datetime(2026, 3, 23, 14, 30, 0)
+        # Both timestamps at 20:30 but on consecutive days — both within the 24h window
+        ts1 = datetime.datetime(2026, 3, 23, 2, 30, 0)  # 2:30 on day 1
+        ts2 = datetime.datetime(2026, 3, 23, 20, 30, 0)  # 20:30 on day 1
+
+        # Using same HH:MM on different days within the window:
+        # since=2026-03-22 18:00, so let's use a wider window
+        # Better: logs at identical HH:MM on two consecutive days
+        ts1 = datetime.datetime(2026, 3, 23, 8, 30, 0)
+        ts2 = datetime.datetime(2026, 3, 23, 20, 30, 0)
+
+        # Actually, to test cross-day collision properly we need same HH:MM on different dates
+        # Set now so that 24h window spans two days at the same time
+        now = datetime.datetime(2026, 3, 24, 12, 0, 0)  # since = 2026-03-23 12:00
+        ts1 = datetime.datetime(2026, 3, 23, 15, 30, 0)  # 15:30 on day 1
+        ts2 = datetime.datetime(2026, 3, 24, 10, 30, 0)  # 10:30 on day 2 (different time, different day)
+
+        # For the actual cross-day collision test: same HH:MM
+        # We need logs at e.g. 15:30 on both days within the 24h window
+        # But 24h window from 12:00 on Mar 24 goes back to 12:00 on Mar 23
+        # So 15:30 on Mar 23 is within window, and we can't have 15:30 on Mar 24 yet (now is 12:00)
+        # Use a 48h window instead or pick times carefully
+        # Let's test with hours=48 to span two days cleanly
+
+        now = datetime.datetime(2026, 3, 25, 0, 0, 0)
+        ts1 = datetime.datetime(2026, 3, 23, 15, 30, 0)  # 15:30 on day 1
+        ts2 = datetime.datetime(2026, 3, 24, 15, 30, 0)  # 15:30 on day 2
 
         mock_session.execute = AsyncMock(return_value=_mock_execute_result([ts1, ts2]))
 
@@ -57,7 +81,7 @@ class TestSparklineDateDimension:
             mock_dt.datetime.now.return_value = now
             mock_dt.timezone = datetime.timezone
             mock_dt.timedelta = datetime.timedelta
-            result = await repo.get_volume_sparkline(client_id=1, hours=24, bucket_minutes=5)
+            result = await repo.get_volume_sparkline(client_id=1, hours=48, bucket_minutes=5)
 
         # Find the buckets that have non-zero counts
         non_zero = [r for r in result if r["count"] > 0]
@@ -65,10 +89,10 @@ class TestSparklineDateDimension:
         # Must have exactly 2 non-zero buckets (one per day)
         assert len(non_zero) == 2, f"Expected 2 non-zero buckets, got {len(non_zero)}: {non_zero}"
 
-        # Keys should include date
+        # Keys should include date, proving cross-day distinction
         keys = [r["time"] for r in non_zero]
-        assert "2026-03-22 14:30" in keys
-        assert "2026-03-23 14:30" in keys
+        assert "2026-03-23 15:30" in keys
+        assert "2026-03-24 15:30" in keys
 
 
 class TestSparklinePreFilling:
