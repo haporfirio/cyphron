@@ -19,3 +19,7 @@ pytest>=8.3.5
 pytest-asyncio>=0.26.0
 pytest-timeout>=2.3.1
 aiosqlite>=0.21.0
+nvdlib>=0.8.3
+geoip2>=5.2.0
+cloudflare>=4.3.1
+anthropic>=0.86.0
