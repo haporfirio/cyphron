@@ -36,3 +36,55 @@ export function deleteClient(id: number): Promise<void> {
     method: "DELETE",
   });
 }
+
+// Phase 3: API Key management
+
+export async function generateApiKey(
+  clientId: number,
+): Promise<{ api_key: string }> {
+  return apiClient<{ api_key: string }>(`/api/clients/${clientId}/api-key`, {
+    method: "POST",
+  });
+}
+
+export async function regenerateApiKey(
+  clientId: number,
+): Promise<{ api_key: string }> {
+  return apiClient<{ api_key: string }>(
+    `/api/clients/${clientId}/api-key/regenerate`,
+    { method: "POST" },
+  );
+}
+
+// Phase 3: Cloudflare token
+
+export async function validateCfToken(
+  clientId: number,
+  token: string,
+): Promise<{ valid: boolean }> {
+  return apiClient<{ valid: boolean }>(
+    `/api/clients/${clientId}/cloudflare/validate`,
+    {
+      method: "POST",
+      body: JSON.stringify({ token }),
+    },
+  );
+}
+
+export async function removeCfToken(clientId: number): Promise<void> {
+  return apiClient<void>(`/api/clients/${clientId}/cloudflare`, {
+    method: "DELETE",
+  });
+}
+
+// Phase 3: Expected countries
+
+export async function updateExpectedCountries(
+  clientId: number,
+  countries: string[],
+): Promise<void> {
+  return apiClient<void>(`/api/clients/${clientId}/countries`, {
+    method: "PUT",
+    body: JSON.stringify({ countries }),
+  });
+}

@@ -113,6 +113,75 @@ export interface SparklinePoint {
   ms: number;
 }
 
+// Phase 3: CVE types
+export interface CveFinding {
+  id: number;
+  cve_id: string;
+  technology_name: string;
+  technology_version: string | null;
+  description: string;
+  cvss_score: number | null;
+  cvss_severity: string | null;
+  nvd_url: string;
+  found_at: string;
+}
+
+export interface DetectedTechnology {
+  id: number;
+  name: string;
+  version: string | null;
+  category: string;
+}
+
+// Phase 3: Log types
+export interface LogDetection {
+  id: number;
+  detection_type: string;
+  severity: string;
+  source_ip: string | null;
+  path: string | null;
+  description: string;
+  count: number;
+  detected_at: string;
+}
+
+export interface LogVolumePoint {
+  time: string;
+  count: number;
+}
+
+// Phase 3: Cloudflare types
+export interface CloudflareData {
+  waf: {
+    events: Array<{
+      action: string;
+      source_ip: string;
+      rule_id: string;
+      path: string;
+      datetime: string;
+    }>;
+  } | null;
+  ddos: { mitigated_requests: number; attacks_count: number } | null;
+  bots: {
+    automated_pct: number;
+    likely_automated_pct: number;
+    human_pct: number;
+  } | null;
+  bandwidth: {
+    total_bytes: number;
+    cached_bytes: number;
+    cache_pct: number;
+  } | null;
+  last_pull: string | null;
+}
+
+// Phase 3: AI Summary types
+export interface AiSummaryData {
+  content: string;
+  model_used: string;
+  generated_at: string;
+}
+
 export interface DashboardClient {
   id: number;
   name: string;
@@ -122,6 +191,7 @@ export interface DashboardClient {
     Domain: MonitorHealthIndicator;
     CVE: MonitorHealthIndicator;
     Blacklist: MonitorHealthIndicator;
+    Logs?: MonitorHealthIndicator | null;
   };
   sparkline: SparklinePoint[];
   recent_alerts: Alert[];
@@ -131,6 +201,20 @@ export interface DashboardClient {
     info: number;
     unread: number;
   };
+  cve_data: {
+    summary: { critical: number; high: number; medium: number; low: number };
+    findings: CveFinding[];
+    technologies: DetectedTechnology[];
+    last_scan: string | null;
+  } | null;
+  log_data: {
+    volume_sparkline: LogVolumePoint[];
+    detection_summary: Record<string, number>;
+    recent_detections: LogDetection[];
+    baseline: { avg: number; learning_days: number };
+  } | null;
+  cloudflare_data: CloudflareData | null;
+  ai_summary: AiSummaryData | null;
 }
 
 // Monitor types (Phase 2)
