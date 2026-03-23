@@ -217,6 +217,13 @@ export interface DashboardClient {
   } | null;
   cloudflare_data: CloudflareData | null;
   ai_summary: AiSummaryData | null;
+  security_score: {
+    total: number;
+    level: "critical" | "low" | "medium" | "high" | "excellent";
+    categories: Record<string, { name: string; score: number; weight: number }>;
+    penalties: string[];
+    calculated_at: string;
+  } | null;
 }
 
 // Phase 3: Derived convenience types for components
