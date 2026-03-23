@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/collapsible";
 import type { DashboardClient } from "@/types";
 import { StatusIndicator } from "./StatusIndicator";
+import { SecurityScoreBadge } from "./SecurityScoreBadge";
 import { ExpandedClientView } from "./ExpandedClientView";
 
 interface ClientRowProps {
@@ -40,6 +41,7 @@ export function ClientRow({ client }: ClientRowProps) {
           <span className="flex-1 text-left font-medium text-[#e2e8f0]">
             {client.name}
           </span>
+          <SecurityScoreBadge score={client.security_score} />
           <div className="flex items-center gap-4">
             {indicators.map(([key, indicator]) => (
               <StatusIndicator
