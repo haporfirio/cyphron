@@ -14,7 +14,7 @@ interface CveMonitorBlockProps {
   clientId: number;
 }
 
-function getHighestSeverityColor(counts: CveData["severity_counts"]): string {
+function getHighestSeverityColor(counts: CveData["summary"]): string {
   if (counts.critical > 0) return "text-[#ef4444]";
   if (counts.high > 0) return "text-[#ef4444]";
   if (counts.medium > 0) return "text-[#f59e0b]";
@@ -72,16 +72,14 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
     );
   }
 
-  const { severity_counts, findings, technologies, last_scan } = cveData;
+  const { summary: severity_counts, findings, technologies, last_scan } = cveData;
   const iconColor = getHighestSeverityColor(severity_counts);
   const totalCves = findings.length;
 
   // Clean state: scan done but no CVEs
   if (totalCves === 0) {
     const lastScanDate = new Date(last_scan).toLocaleDateString("pt-BR");
-    const nextScanDate = cveData.next_scan
-      ? new Date(cveData.next_scan).toLocaleDateString("pt-BR")
-      : "automatico";
+    const nextScanDate = "automatico";
 
     return (
       <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">

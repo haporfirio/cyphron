@@ -12,6 +12,13 @@ interface CloudflareSectionProps {
   cfData: CloudflareData;
 }
 
+function formatBytes(bytes: number): string {
+  if (bytes >= 1_073_741_824) return `${(bytes / 1_073_741_824).toFixed(1)} GB`;
+  if (bytes >= 1_048_576) return `${(bytes / 1_048_576).toFixed(1)} MB`;
+  if (bytes >= 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${bytes} B`;
+}
+
 export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   // Error state
   if (cfData.error) {
@@ -33,6 +40,15 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   const lastPullDate = cfData.last_pull
     ? new Date(cfData.last_pull).toLocaleString("pt-BR")
     : null;
+
+  const wafCount = cfData.waf?.events?.length ?? 0;
+  const ddosMitigated = cfData.ddos?.mitigated_requests ?? 0;
+  const botsAutomated = cfData.bots?.automated_pct ?? 0;
+  const botsLikelyAutomated = cfData.bots?.likely_automated_pct ?? 0;
+  const botsHuman = cfData.bots?.human_pct ?? 0;
+  const bandwidthTotal = cfData.bandwidth?.total_bytes ?? 0;
+  const bandwidthCached = cfData.bandwidth?.cached_bytes ?? 0;
+  const bandwidthCachePct = cfData.bandwidth?.cache_pct ?? 0;
 
   return (
     <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
@@ -57,15 +73,15 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
             <div className="flex w-full items-center justify-between pr-2">
               <span>Eventos WAF</span>
               <span className="text-xs text-[#94a3b8]">
-                {cfData.waf.count} eventos
+                {wafCount} eventos
               </span>
             </div>
           </AccordionTrigger>
           <AccordionContent className="text-sm text-[#94a3b8]">
-            {cfData.waf.count === 0 ? (
+            {wafCount === 0 ? (
               <p>Nenhum evento WAF nas ultimas 24h</p>
             ) : (
-              <p>{cfData.waf.count} eventos nas ultimas 24h</p>
+              <p>{wafCount} eventos nas ultimas 24h</p>
             )}
           </AccordionContent>
         </AccordionItem>
@@ -76,16 +92,16 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
             <div className="flex w-full items-center justify-between pr-2">
               <span>Mitigacao DDoS</span>
               <span className="text-xs text-[#94a3b8]">
-                {cfData.ddos.mitigated_count} mitigadas
+                {ddosMitigated} mitigadas
               </span>
             </div>
           </AccordionTrigger>
           <AccordionContent className="text-sm text-[#94a3b8]">
-            {cfData.ddos.mitigated_count === 0 ? (
+            {ddosMitigated === 0 ? (
               <p>Nenhuma atividade DDoS detectada</p>
             ) : (
               <p>
-                {cfData.ddos.mitigated_count} requisicoes mitigadas nas ultimas 24h
+                {ddosMitigated} requisicoes mitigadas nas ultimas 24h
               </p>
             )}
           </AccordionContent>
@@ -97,7 +113,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
             <div className="flex w-full items-center justify-between pr-2">
               <span>Bot Scores</span>
               <span className="text-xs text-[#94a3b8]">
-                {cfData.bots.automated}% auto
+                {botsAutomated}% auto
               </span>
             </div>
           </AccordionTrigger>
@@ -106,23 +122,23 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="text-[#94a3b8]">Automatizado</span>
-                  <span className="text-[#e2e8f0]">{cfData.bots.automated}%</span>
+                  <span className="text-[#e2e8f0]">{botsAutomated}%</span>
                 </div>
-                <Progress value={cfData.bots.automated} className="h-1.5" />
+                <Progress value={botsAutomated} className="h-1.5" />
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="text-[#94a3b8]">Provavelmente automatizado</span>
-                  <span className="text-[#e2e8f0]">{cfData.bots.likely_automated}%</span>
+                  <span className="text-[#e2e8f0]">{botsLikelyAutomated}%</span>
                 </div>
-                <Progress value={cfData.bots.likely_automated} className="h-1.5" />
+                <Progress value={botsLikelyAutomated} className="h-1.5" />
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
                   <span className="text-[#94a3b8]">Humano</span>
-                  <span className="text-[#e2e8f0]">{cfData.bots.human}%</span>
+                  <span className="text-[#e2e8f0]">{botsHuman}%</span>
                 </div>
-                <Progress value={cfData.bots.human} className="h-1.5" />
+                <Progress value={botsHuman} className="h-1.5" />
               </div>
             </div>
           </AccordionContent>
@@ -134,14 +150,14 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
             <div className="flex w-full items-center justify-between pr-2">
               <span>Bandwidth e Cache</span>
               <span className="text-xs text-[#94a3b8]">
-                {cfData.bandwidth.total}
+                {formatBytes(bandwidthTotal)}
               </span>
             </div>
           </AccordionTrigger>
           <AccordionContent className="text-sm text-[#94a3b8]">
             <div className="space-y-1">
-              <p>Total: {cfData.bandwidth.total}</p>
-              <p>Em cache: {cfData.bandwidth.cached} ({cfData.bandwidth.cache_pct}%)</p>
+              <p>Total: {formatBytes(bandwidthTotal)}</p>
+              <p>Em cache: {formatBytes(bandwidthCached)} ({bandwidthCachePct}%)</p>
             </div>
           </AccordionContent>
         </AccordionItem>

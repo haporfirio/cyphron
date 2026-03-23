@@ -219,6 +219,10 @@ export interface DashboardClient {
   ai_summary: AiSummaryData | null;
 }
 
+// Phase 3: Derived convenience types for components
+export type CveData = NonNullable<DashboardClient["cve_data"]>;
+export type LogData = NonNullable<DashboardClient["log_data"]>;
+
 // Monitor types (Phase 2)
 export interface MonitorConfig {
   client_id: number;

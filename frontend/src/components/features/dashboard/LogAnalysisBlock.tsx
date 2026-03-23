@@ -16,8 +16,8 @@ function getThresholdColor(detectionCount: number): string {
 }
 
 export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
-  // No log data at all
-  if (!logData || !logData.has_api_key) {
+  // No log data at all (client has no api_key — log_data will be null)
+  if (!logData) {
     return (
       <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
         <div className="mb-2 flex items-center gap-2">
@@ -34,9 +34,10 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
     );
   }
 
-  const { volume, detections, detection_count, baseline_avg, baseline_days } = logData;
+  const { volume_sparkline, detection_summary, recent_detections, baseline } = logData;
+  const detection_count = Object.values(detection_summary).reduce((a, b) => a + b, 0);
   const iconColor = getThresholdColor(detection_count);
-  const recentDetections = detections.slice(0, 5);
+  const recentDetections = recent_detections.slice(0, 5);
 
   return (
     <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
@@ -55,25 +56,25 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
 
       {/* Volume sparkline */}
       <div className="mb-3">
-        <LogVolumeSparkline data={volume} />
+        <LogVolumeSparkline data={volume_sparkline} />
         <div className="mt-1 flex items-center justify-between">
           <span className="text-xs text-[#94a3b8]">
             Volume de Requisicoes (24h)
           </span>
-          {baseline_avg !== null && (
+          {baseline.avg > 0 && (
             <span className="text-xs text-[#64748b]">
-              Baseline: {baseline_avg.toFixed(0)} req/5min
+              Baseline: {baseline.avg.toFixed(0)} req/5min
             </span>
           )}
         </div>
       </div>
 
       {/* Baseline learning notice */}
-      {baseline_days < 7 && (
+      {baseline.learning_days < 7 && (
         <Alert className="mb-3 border-[#334155] bg-[#0f172a]">
           <Info className="size-4 text-[#0066FF]" />
           <AlertDescription className="text-xs text-[#94a3b8]">
-            Aprendendo baseline -- {baseline_days}/7 dias de dados coletados
+            Aprendendo baseline -- {baseline.learning_days}/7 dias de dados coletados
           </AlertDescription>
         </Alert>
       )}
