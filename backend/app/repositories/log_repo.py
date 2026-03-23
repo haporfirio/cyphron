@@ -100,7 +100,11 @@ class LogRepository:
     async def get_volume_sparkline(
         self, client_id: int, hours: int = 24, bucket_minutes: int = 5
     ) -> list[dict]:
-        """Get log volume in time buckets for sparkline display."""
+        """Get log volume in time buckets for sparkline display.
+
+        Returns up to 288 entries (24h / 5min) with ISO date+time keys
+        ("YYYY-MM-DD HH:MM") and pre-filled zero counts for empty slots.
+        """
         since = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
         result = await self.session.execute(
             select(AccessLog.ingested_at)
@@ -114,15 +118,24 @@ class LogRepository:
         )
         rows = result.scalars().all()
 
-        # Bucket into time windows
+        # Bucket into time windows with date dimension
         buckets: dict[str, int] = {}
         for ts in rows:
             # Round down to nearest bucket
             minute = (ts.minute // bucket_minutes) * bucket_minutes
-            key = ts.replace(minute=minute, second=0, microsecond=0).strftime("%H:%M")
+            key = ts.replace(minute=minute, second=0, microsecond=0).strftime("%Y-%m-%d %H:%M")
             buckets[key] = buckets.get(key, 0) + 1
 
-        return [{"time": k, "count": v} for k, v in buckets.items()]
+        # Pre-fill all expected time slots with zero counts
+        all_slots: dict[str, int] = {}
+        current = since.replace(minute=(since.minute // bucket_minutes) * bucket_minutes, second=0, microsecond=0)
+        end = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        while current <= end:
+            slot_key = current.strftime("%Y-%m-%d %H:%M")
+            all_slots[slot_key] = buckets.get(slot_key, 0)
+            current += datetime.timedelta(minutes=bucket_minutes)
+
+        return [{"time": k, "count": v} for k, v in all_slots.items()]
 
     async def get_detection_summary(self, client_id: int, hours: int = 24) -> dict:
         """Count detections by type in the last N hours."""
