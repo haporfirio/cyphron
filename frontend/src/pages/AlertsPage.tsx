@@ -13,6 +13,7 @@ import {
 import { ChevronDown, AlertTriangle, RefreshCw } from "lucide-react";
 import { AlertSummaryBlock } from "@/components/features/alerts/AlertSummaryBlock";
 import { AlertList } from "@/components/features/alerts/AlertList";
+import { AlertTypeFilter, ALERT_TYPE_CATEGORY_MAP } from "@/components/features/alerts/AlertTypeFilter";
 
 type ReadFilter = "all" | "unread";
 
@@ -26,6 +27,7 @@ const severityOptions = [
 export function AlertsPage() {
   const [activeClientId, setActiveClientId] = useState<number | null>(null);
   const [severityFilter, setSeverityFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
   const [readFilter, setReadFilter] = useState<ReadFilter>("all");
 
   // Fetch clients for tabs
@@ -52,8 +54,17 @@ export function AlertsPage() {
       }),
   });
 
-  const alerts = alertsResponse?.alerts ?? [];
+  const allAlerts = alertsResponse?.alerts ?? [];
   const totalAlerts = alertsResponse?.total ?? 0;
+
+  // Client-side type filtering (AND logic with severity filter)
+  const alerts =
+    typeFilter === "all"
+      ? allAlerts
+      : allAlerts.filter((a) => {
+          const typesInCategory = ALERT_TYPE_CATEGORY_MAP[typeFilter];
+          return typesInCategory?.includes(a.alert_type);
+        });
 
   // Compute label for severity filter
   const selectedSeverityLabel =
@@ -95,7 +106,7 @@ export function AlertsPage() {
         )}
 
         {/* Filters */}
-        <div className="mb-6 flex items-center gap-4">
+        <div className="mb-6 flex items-center gap-3">
           {/* Severity dropdown */}
           <div className="flex items-center gap-2">
             <span className="text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
@@ -120,6 +131,9 @@ export function AlertsPage() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
+
+          {/* Type filter */}
+          <AlertTypeFilter value={typeFilter} onChange={setTypeFilter} />
 
           {/* Read filter */}
           <div className="flex items-center gap-1">

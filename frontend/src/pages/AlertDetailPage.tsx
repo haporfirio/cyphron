@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { getAlert, updateAlert } from "@/api/alerts";
 import { SeverityBadge } from "@/components/features/alerts/SeverityBadge";
 import { AlertTimeline } from "@/components/features/alerts/AlertTimeline";
+import { AiSummaryInline } from "@/components/features/alerts/AiSummaryInline";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -154,6 +155,50 @@ export function AlertDetailPage() {
         </h2>
         <p className="text-sm text-[#e2e8f0]">{alert.description}</p>
       </section>
+
+      {/* AI Summary -- for log-type and CVE alerts */}
+      <AiSummaryInline
+        alertId={alert.id}
+        alertType={alert.alert_type}
+        existingSummary={
+          (alert as Record<string, unknown>).ai_summary as
+            | { content: string; model_used: string; generated_at: string }
+            | null
+            | undefined
+        }
+      />
+
+      {/* CVE-specific: NVD link + tech details */}
+      {(alert.alert_type === "cve_critical" || alert.alert_type === "cve_high") &&
+        alert.technical_data && (
+          <section className="flex flex-wrap items-center gap-2">
+            {(alert.technical_data as Record<string, unknown>).technology && (
+              <Badge variant="secondary">
+                {String((alert.technical_data as Record<string, unknown>).technology)}
+                {(alert.technical_data as Record<string, unknown>).version &&
+                  ` ${String((alert.technical_data as Record<string, unknown>).version)}`}
+              </Badge>
+            )}
+            {(alert.technical_data as Record<string, unknown>).cvss_score && (
+              <Badge className="border-transparent bg-[#f59e0b] text-white">
+                CVSS {String((alert.technical_data as Record<string, unknown>).cvss_score)}
+              </Badge>
+            )}
+            {(alert.technical_data as Record<string, unknown>).cve_id && (
+              <a
+                href={`https://nvd.nist.gov/vuln/detail/${String((alert.technical_data as Record<string, unknown>).cve_id)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm text-[#0066FF] hover:underline"
+              >
+                Ver no NVD
+                <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+                </svg>
+              </a>
+            )}
+          </section>
+        )}
 
       {/* Dados Tecnicos */}
       {alert.technical_data && (

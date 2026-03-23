@@ -5,6 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Client } from "@/types";
 import { MonitorConfigSection } from "./MonitorConfigSection";
+import { ApiKeySection } from "./ApiKeySection";
+import { CountrySelect } from "./CountrySelect";
+import { CloudflareTokenSection } from "./CloudflareTokenSection";
+import { CveScanConfigSection } from "./CveScanConfigSection";
 
 interface ClientFormProps {
   client: Client | null;
@@ -44,6 +48,17 @@ export function ClientForm({
     client?.endpoints.map((e) => e.url) ?? [""],
   );
   const [errors, setErrors] = useState<FormErrors>({});
+
+  // Phase 3 config state (edit mode only)
+  const [apiKey, setApiKey] = useState<string | null>(
+    (client as Record<string, unknown>)?.api_key as string | null ?? null,
+  );
+  const [expectedCountries, setExpectedCountries] = useState<string[]>(
+    ((client as Record<string, unknown>)?.expected_countries as string[]) ?? [],
+  );
+  const [hasCfToken, setHasCfToken] = useState(
+    !!(client as Record<string, unknown>)?.cloudflare_token,
+  );
 
   function validate(): boolean {
     const newErrors: FormErrors = {};
@@ -257,6 +272,35 @@ export function ClientForm({
       {/* Monitoring config -- only in edit mode */}
       {isEdit && client && (
         <MonitorConfigSection clientId={client.id} />
+      )}
+
+      {/* Phase 3 config sections -- only in edit mode */}
+      {isEdit && client && (
+        <>
+          <ApiKeySection
+            clientId={client.id}
+            apiKey={apiKey}
+            onApiKeyChange={setApiKey}
+          />
+          <CountrySelect
+            clientId={client.id}
+            selectedCountries={expectedCountries}
+            onCountriesChange={setExpectedCountries}
+          />
+          <CloudflareTokenSection
+            clientId={client.id}
+            hasToken={hasCfToken}
+            onTokenChange={setHasCfToken}
+          />
+          <CveScanConfigSection
+            clientId={client.id}
+            lastScan={
+              ((client as Record<string, unknown>)?.cve_data as Record<string, unknown>)
+                ?.last_scan as string | null ?? null
+            }
+            cveEnabled={true}
+          />
+        </>
       )}
     </form>
   );
