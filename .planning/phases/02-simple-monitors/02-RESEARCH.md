@@ -437,7 +437,7 @@ export function UptimeSparkline({ data }: SparklineProps) {
           <Line
             type="monotone"
             dataKey="ms"
-            stroke="#3b82f6"
+            stroke="#0066FF"
             strokeWidth={1.5}
             dot={false}
           />

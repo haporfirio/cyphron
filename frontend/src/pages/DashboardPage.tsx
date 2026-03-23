@@ -56,7 +56,7 @@ export function DashboardPage() {
           <p className="mb-6 text-sm text-[#94a3b8]">
             Adicione seu primeiro cliente para comecar o monitoramento.
           </p>
-          <Button asChild className="bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90">
+          <Button asChild className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90">
             <Link to="/clientes">Adicionar Cliente</Link>
           </Button>
         </div>

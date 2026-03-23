@@ -9,7 +9,7 @@ interface SeverityBadgeProps {
 const colorMap: Record<AlertSeverity, string> = {
   critical: "bg-[#ef4444] text-white hover:bg-[#ef4444]/90",
   high: "bg-[#f59e0b] text-white hover:bg-[#f59e0b]/90",
-  info: "bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90",
+  info: "bg-[#0066FF] text-white hover:bg-[#0066FF]/90",
 };
 
 const labelMap: Record<AlertSeverity, string> = {

@@ -11,7 +11,7 @@ const items: {
 }[] = [
   { key: "critical_count", label: "Criticos", colorClass: "text-[#ef4444]" },
   { key: "high_count", label: "Altos", colorClass: "text-[#f59e0b]" },
-  { key: "info_count", label: "Info", colorClass: "text-[#3b82f6]" },
+  { key: "info_count", label: "Info", colorClass: "text-[#0066FF]" },
   { key: "unread_count", label: "Nao lidos", colorClass: "text-[#e2e8f0]" },
   {
     key: "total_30d",

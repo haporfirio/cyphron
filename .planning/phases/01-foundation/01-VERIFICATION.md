@@ -71,7 +71,7 @@ re_verification: false
 | `frontend/src/components/features/alerts/AlertTimeline.tsx` | Status timeline | VERIFIED | "Alerta criado", "Marcado como lido", "Marcado como resolvido" events with timestamps |
 | `frontend/src/App.tsx` | Route definitions | VERIFIED | All routes wired: /, /clientes, /alertas, /alertas/:id — all using real page components (no placeholders) |
 | `frontend/src/main.tsx` | App entry point | VERIFIED | BrowserRouter, QueryClientProvider, globals.css import |
-| `frontend/src/styles/globals.css` | Dark theme CSS | VERIFIED | `--color-bg-primary: #0f172a`, `--color-bg-card: #1e293b`, `--color-text-primary: #e2e8f0`, `--color-accent: #3b82f6`, `--color-status-pending: #64748b` |
+| `frontend/src/styles/globals.css` | Dark theme CSS | VERIFIED | `--color-bg-primary: #0A1024`, `--color-bg-card: #1e293b`, `--color-text-primary: #e2e8f0`, `--color-accent: #0066FF`, `--color-status-pending: #64748b` |
 
 ---
 
@@ -136,7 +136,7 @@ The following items were confirmed by human operator in Plan 05 ("approved" sign
    - Status: Approved by operator
 
 2. **Dashboard dark mode visual appearance**
-   - Test: Verify #0f172a background, #1e293b cards, slate-200 text throughout
+   - Test: Verify #0A1024 background, #1e293b cards, slate-200 text throughout
    - Status: Approved by operator
 
 3. **Client form dynamic fields UX**

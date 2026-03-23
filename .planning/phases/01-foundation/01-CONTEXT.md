@@ -22,8 +22,8 @@ Operators (Henrique + Igor) can log in, manage clients (CRUD), and see a functio
 
 ### Tema visual
 - Dark mode exclusivo (sem toggle light/dark no MVP)
-- Paleta: bg #0f172a (slate-900), cards #1e293b (slate-800), text #e2e8f0 (slate-200)
-- Cores de status: ok #22c55e (green-500), warn #f59e0b (amber-500), crit #ef4444 (red-500), accent #3b82f6 (blue-500)
+- Paleta: bg #0A1024 (slate-900), cards #1e293b (slate-800), text #e2e8f0 (slate-200)
+- Cores de status: ok #22c55e (green-500), warn #f59e0b (amber-500), crit #ef4444 (red-500), accent #0066FF (blue-500)
 - Estilo visual inspirado em Grafana/Datadog — vibe de SOC/monitoramento
 
 ### Auth model

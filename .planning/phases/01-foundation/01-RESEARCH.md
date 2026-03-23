@@ -17,7 +17,7 @@ The frontend is a dark-mode-only dashboard styled like Grafana/Datadog (SOC aest
 
 ### Locked Decisions
 - Dashboard layout: Lista vertical com detalhes expansiveis (nao grid de cards, nao sidebar+detalhe). Cada cliente e uma linha colapsavel -- colapsado mostra nome + icones de status + score. Expandido mostra mini-dashboard embutido: sparklines de tendencia por indicador, metricas resumidas, ultimos alertas inline. Na Phase 1 os 4 indicadores (Uptime, SSL, CVE, Blacklist) aparecem em estado cinza "Aguardando" com icone de hourglass. Clicar no nome do cliente expandido leva pra pagina de detalhes completos.
-- Tema visual: Dark mode exclusivo (sem toggle light/dark no MVP). Paleta: bg #0f172a (slate-900), cards #1e293b (slate-800), text #e2e8f0 (slate-200). Cores de status: ok #22c55e (green-500), warn #f59e0b (amber-500), crit #ef4444 (red-500), accent #3b82f6 (blue-500). Estilo visual inspirado em Grafana/Datadog -- vibe de SOC/monitoramento.
+- Tema visual: Dark mode exclusivo (sem toggle light/dark no MVP). Paleta: bg #0A1024 (slate-900), cards #1e293b (slate-800), text #e2e8f0 (slate-200). Cores de status: ok #22c55e (green-500), warn #f59e0b (amber-500), crit #ef4444 (red-500), accent #0066FF (blue-500). Estilo visual inspirado em Grafana/Datadog -- vibe de SOC/monitoramento.
 - Auth model: Login com email/senha -- formulario minimalista (logo Cyphron + email + senha + botao "Entrar" + link "Esqueci minha senha"). Usuarios pre-cadastrados no banco (seed ou admin command), sem registro publico. Sessao longa de 7 dias, renovada automaticamente a cada acesso. Logout manual disponivel em todas as paginas. Reset de senha por email (flow completo: "esqueci senha" -> email com link -> nova senha). SMTP precisa ser configurado. Acesso identico para ambos operadores -- sem roles, sem hierarquia, sem RBAC. Rate limiting no login: bloqueia apos 5 tentativas falhas (lockout 15min). Senha com hash bcrypt, session token httponly+secure, HTTPS obrigatorio.
 - Client management: Pagina separada /clientes (nao integrado ao dashboard). Navegacao principal: [Dashboard] [Clientes] [Alertas]. Dados do cliente: nome da empresa, email de contato, lista de dominios, lista de endpoints. Dominios e endpoints com campos dinamicos (botao "+" adiciona campo, "x" remove). Remocao com confirmacao por digitacao do nome do cliente (padrao GitHub/AWS). Todos os dados associados sao removidos junto com o cliente.
 - Notification center (pagina /alertas): Pagina dedicada /alertas (nao dropdown, nao sidebar). Badge de contagem de nao-lidos no item "Alertas" do menu de navegacao. Abas por cliente no topo: [Todos (N)] [Cliente A (N)] [Cliente B (N)] ... Cada aba tem bloco de resumo: contagem por severidade (Critical/High/Info), nao-lidos, total ultimos 30 dias. Filtros abaixo do resumo: severidade (dropdown) + toggle todos/nao-lidos. Lista cronologica (mais recentes no topo). Cada alerta mostra: icone severidade, tipo, descricao curta, tempo relativo. Clique no alerta abre pagina dedicada /alertas/:id.
@@ -343,7 +343,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 @import "tailwindcss";
 
 @theme {
-  --color-bg-primary: #0f172a;    /* slate-900 */
+  --color-bg-primary: #0A1024;    /* slate-900 */
   --color-bg-card: #1e293b;       /* slate-800 */
   --color-bg-hover: #334155;      /* slate-700 */
   --color-text-primary: #e2e8f0;  /* slate-200 */
@@ -351,7 +351,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   --color-status-ok: #22c55e;     /* green-500 */
   --color-status-warn: #f59e0b;   /* amber-500 */
   --color-status-crit: #ef4444;   /* red-500 */
-  --color-accent: #3b82f6;        /* blue-500 */
+  --color-accent: #0066FF;        /* blue-500 */
 }
 ```
 

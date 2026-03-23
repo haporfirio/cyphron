@@ -89,9 +89,9 @@ Carried forward from Phase 1. No new palette colors. Phase 2 uses the existing s
 
 | Role | Value | Tailwind | Usage |
 |------|-------|----------|-------|
-| Dominant (60%) | #0f172a | slate-900 | Page background, root surface |
+| Dominant (60%) | #0A1024 | Orbit Navy (custom) | Page background, root surface |
 | Secondary (30%) | #1e293b | slate-800 | Cards, client rows, config sections, metric containers |
-| Accent (10%) | #3b82f6 | blue-500 | See reserved list below |
+| Accent (10%) | #0066FF | Electric Blue (custom) | See reserved list below |
 | Destructive | #ef4444 | red-500 | Critical severity badges, expired indicators |
 
 ### Extended palette (carried from Phase 1)
@@ -100,7 +100,7 @@ Carried forward from Phase 1. No new palette colors. Phase 2 uses the existing s
 |-------|-------|----------|-------|
 | bg-hover | #334155 | slate-700 | Hover state on cards, rows, config items |
 | border | #334155 | slate-700 | Card borders, separators, config section border |
-| border-focus | #3b82f6 | blue-500 | Input focus rings, select focus rings |
+| border-focus | #0066FF | Electric Blue (custom) | Input focus rings, select focus rings |
 | text-primary | #e2e8f0 | slate-200 | Primary text, metric values (when no threshold color) |
 | text-muted | #94a3b8 | slate-400 | Secondary text, timestamps, metric sub-labels |
 | status-ok | #22c55e | green-500 | Healthy threshold indicators |
@@ -118,7 +118,7 @@ Carried forward from Phase 1. No new palette colors. Phase 2 uses the existing s
 | Domain expiry | > 60 days | 14-60 days | < 14 days |
 | Blacklist | Not listed | N/A (binary clean/listed) | Listed on any DNSBL |
 
-**Sparkline color:** Use `#3b82f6` (accent blue) for the response time line. Use `#ef4444` (red-500) for data points that exceed the 2000ms threshold. No fill/area under the curve -- line only.
+**Sparkline color:** Use `#0066FF` (accent blue) for the response time line. Use `#ef4444` (red-500) for data points that exceed the 2000ms threshold. No fill/area under the curve -- line only.
 
 ### Accent reserved for (Phase 2 additions to Phase 1 list):
 
@@ -301,7 +301,7 @@ Phase 2 replaces the placeholder "Aguardando" indicators with live data. The lay
 - **Sparkline (Uptime block only):**
   - Container: full width of the monitor block, height 40px
   - Recharts `ResponsiveContainer` wrapping `LineChart`
-  - Single `Line` element: stroke `#3b82f6`, strokeWidth 1.5, dot={false}
+  - Single `Line` element: stroke `#0066FF`, strokeWidth 1.5, dot={false}
   - No `XAxis`, no `YAxis`, no `CartesianGrid`
   - `Tooltip` with custom formatter showing "{time}: {value}ms"
   - Data: 24 hours of response time data points (one per check at 3-minute intervals = ~480 points, subsample to ~48 for rendering)

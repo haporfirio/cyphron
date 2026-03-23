@@ -81,9 +81,9 @@ Exceptions:
 
 | Role | Value | Tailwind | Usage |
 |------|-------|----------|-------|
-| Dominant (60%) | #0f172a | slate-900 | Page background, root surface |
+| Dominant (60%) | #0A1024 | Orbit Navy (custom) | Page background, root surface |
 | Secondary (30%) | #1e293b | slate-800 | Cards, client rows, form containers, alert list items, nav bar |
-| Accent (10%) | #3b82f6 | blue-500 | See reserved list below |
+| Accent (10%) | #0066FF | Electric Blue (custom) | See reserved list below |
 | Destructive | #ef4444 | red-500 | Delete buttons, critical severity badges, destructive confirmations |
 
 ### Extended palette
@@ -92,15 +92,15 @@ Exceptions:
 |-------|-------|----------|-------|
 | bg-hover | #334155 | slate-700 | Hover state on cards, rows, nav items |
 | border | #334155 | slate-700 | Card borders, separators, input borders |
-| border-focus | #3b82f6 | blue-500 | Input focus rings |
+| border-focus | #0066FF | Electric Blue (custom) | Input focus rings |
 | text-primary | #e2e8f0 | slate-200 | Primary body text, headings |
 | text-muted | #94a3b8 | slate-400 | Secondary text, timestamps, placeholders, disabled text |
-| text-inverse | #0f172a | slate-900 | Text on accent-colored buttons |
+| text-inverse | #0A1024 | Orbit Navy (custom) | Text on accent-colored buttons |
 | status-ok | #22c55e | green-500 | Healthy status indicators (Phase 2+), success toasts |
 | status-warn | #f59e0b | amber-500 | Warning severity badges, expiring-soon indicators |
 | status-crit | #ef4444 | red-500 | Critical severity badges, down indicators |
 | status-pending | #64748b | slate-500 | "Aguardando" placeholder state (Phase 1 indicators) |
-| unread-dot | #3b82f6 | blue-500 | Unread alert indicator dot |
+| unread-dot | #0066FF | Electric Blue (custom) | Unread alert indicator dot |
 
 ### Accent reserved for (explicit list):
 1. Primary CTA buttons ("Entrar", "Salvar Cliente", "Adicionar Cliente")

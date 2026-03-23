@@ -98,9 +98,9 @@ Carried forward from Phase 1+2. No new palette colors needed. Phase 3 uses exist
 
 | Role | Value | Tailwind | Usage |
 |------|-------|----------|-------|
-| Dominant (60%) | #0f172a | slate-900 | Page background, root surface |
+| Dominant (60%) | #0A1024 | Orbit Navy (custom) | Page background, root surface |
 | Secondary (30%) | #1e293b | slate-800 | Cards, monitor blocks, accordion sections, AI summary cards |
-| Accent (10%) | #3b82f6 | blue-500 | See reserved list below |
+| Accent (10%) | #0066FF | Electric Blue (custom) | See reserved list below |
 | Destructive | #ef4444 | red-500 | Critical CVEs, critical attack detections |
 
 ### Extended palette (carried from Phase 1+2)
@@ -109,7 +109,7 @@ Carried forward from Phase 1+2. No new palette colors needed. Phase 3 uses exist
 |-------|-------|----------|-------|
 | bg-hover | #334155 | slate-700 | Hover state on CVE list items, accordion triggers, detection items |
 | border | #334155 | slate-700 | Card borders, accordion borders, section separators |
-| border-focus | #3b82f6 | blue-500 | Input focus rings (country select, API key field) |
+| border-focus | #0066FF | Electric Blue (custom) | Input focus rings (country select, API key field) |
 | text-primary | #e2e8f0 | slate-200 | Primary text, CVE titles, detection titles |
 | text-muted | #94a3b8 | slate-400 | Secondary text, timestamps, CVSS detail, AI model badge |
 | status-ok | #22c55e | green-500 | No CVEs found, clean log analysis, low bot score |

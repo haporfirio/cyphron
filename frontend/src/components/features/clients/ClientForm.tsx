@@ -236,7 +236,7 @@ export function ClientForm({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90"
+          className="w-full bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
         >
           {isSubmitting
             ? "Salvando..."

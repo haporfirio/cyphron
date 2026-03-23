@@ -154,7 +154,7 @@ export function ClientsPage() {
       <div className="mb-12 flex items-center justify-between">
         <h1 className="text-xl font-semibold text-[#e2e8f0]">Clientes</h1>
         <Button
-          className="bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90"
+          className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
           onClick={() => setViewMode("create")}
         >
           Adicionar Cliente
@@ -170,7 +170,7 @@ export function ClientsPage() {
             Cadastre seu primeiro cliente para iniciar o monitoramento.
           </p>
           <Button
-            className="bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90"
+            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
             onClick={() => setViewMode("create")}
           >
             Adicionar Cliente

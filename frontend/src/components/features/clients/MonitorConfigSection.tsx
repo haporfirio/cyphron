@@ -114,7 +114,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             {/* SSL/Domain check -- read-only */}
             <div className="flex flex-col gap-1.5">
               <Label>Verificacao de SSL e Dominio</Label>
-              <div className="rounded-md border border-[#334155] bg-[#0f172a] px-3 py-2 text-sm text-[#94a3b8]">
+              <div className="rounded-md border border-[#334155] bg-[#0A1024] px-3 py-2 text-sm text-[#94a3b8]">
                 Diaria as 03:00 UTC
               </div>
               <p className="text-xs text-[#94a3b8]">
@@ -153,7 +153,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             <Button
               onClick={handleSave}
               disabled={mutation.isPending}
-              className="w-full bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90"
+              className="w-full bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
             >
               {mutation.isPending ? "Salvando..." : "Salvar Configuracoes"}
             </Button>

@@ -12,7 +12,7 @@ interface AlertListProps {
 const severityColorMap: Record<string, string> = {
   critical: "bg-[#ef4444]",
   high: "bg-[#f59e0b]",
-  info: "bg-[#3b82f6]",
+  info: "bg-[#0066FF]",
 };
 
 export function AlertList({ alerts, isLoading }: AlertListProps) {
@@ -56,7 +56,7 @@ export function AlertList({ alerts, isLoading }: AlertListProps) {
           {/* Unread dot */}
           <div className="flex w-3 shrink-0 justify-center">
             {alert.status === "unread" && (
-              <span className="inline-block size-2 rounded-full bg-[#3b82f6]" />
+              <span className="inline-block size-2 rounded-full bg-[#0066FF]" />
             )}
           </div>
 

@@ -107,7 +107,7 @@ export function AlertDetailPage() {
       <div className="py-24 text-center">
         <p className="mb-2 text-[#e2e8f0]">Erro ao carregar alerta.</p>
         <p className="mb-4 text-sm text-[#94a3b8]">Verifique sua conexao e tente novamente.</p>
-        <Link to="/alertas" className="text-[#3b82f6] hover:underline">
+        <Link to="/alertas" className="text-[#0066FF] hover:underline">
           Voltar para Alertas
         </Link>
       </div>
@@ -118,7 +118,7 @@ export function AlertDetailPage() {
     return (
       <div className="py-24 text-center">
         <p className="text-[#94a3b8]">Alerta nao encontrado.</p>
-        <Link to="/alertas" className="text-[#3b82f6] hover:underline">
+        <Link to="/alertas" className="text-[#0066FF] hover:underline">
           Voltar para Alertas
         </Link>
       </div>
@@ -200,7 +200,7 @@ export function AlertDetailPage() {
           Notas do Operador
         </h2>
         <textarea
-          className="min-h-[120px] w-full rounded-lg border border-[#334155] bg-[#1e293b] p-4 text-sm text-[#e2e8f0] placeholder:text-[#94a3b8] focus:border-[#3b82f6] focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/50"
+          className="min-h-[120px] w-full rounded-lg border border-[#334155] bg-[#1e293b] p-4 text-sm text-[#e2e8f0] placeholder:text-[#94a3b8] focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-[#0066FF]/50"
           placeholder="Adicione notas sobre as acoes tomadas..."
           value={operatorNotes}
           onChange={(e) => setOperatorNotes(e.target.value)}
@@ -237,7 +237,7 @@ export function AlertDetailPage() {
       {alert.status !== "resolved" && (
         <div className="border-t border-[#334155] pt-6">
           <Button
-            className="bg-[#3b82f6] text-white hover:bg-[#3b82f6]/90"
+            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
             onClick={() => resolveMutation.mutate()}
             disabled={resolveMutation.isPending}
           >
