@@ -67,12 +67,17 @@ Plans:
   3. System auto-detects client site technologies (CMS, frameworks, JS libs) and scans them against NVD/CVE database, classifying findings by CVSS severity
   4. System pulls WAF events, DDoS stats, and bot scores from Cloudflare API and displays them on the client dashboard
   5. System generates natural-language AI summaries of detected anomalies, available for inclusion in reports
-**Plans**: TBD
+**Plans**: 8 plans
 
 Plans:
-- [ ] 03-01: TBD
-- [ ] 03-02: TBD
-- [ ] 03-03: TBD
+- [ ] 03-01-PLAN.md — Data foundation: 6 new models (AccessLog, LogDetection, Technology, CveFinding, CloudflareSnapshot, AiSummary), extend Client/MonitorConfig, Alembic migration, new Python deps (nvdlib, geoip2, cloudflare, anthropic)
+- [ ] 03-02-PLAN.md — Log parser + attack detector (TDD): nginx/Apache/Cloudflare parsers, regex-based attack detection (SQLi, XSS, traversal, SSRF, malicious UA, brute force, geo anomaly), GeoIP service
+- [ ] 03-03-PLAN.md — Log ingest API + analyzer task: POST /api/logs/ingest with API key auth, Celery task for attack detection pipeline, rate spike and brute force periodic checks
+- [ ] 03-04-PLAN.md — CVE scanning: active technology fingerprinting (headers, HTML, JS, path probes), NVD API lookup via nvdlib, weekly Beat schedule + manual trigger, alerts for HIGH/CRITICAL CVEs
+- [ ] 03-05-PLAN.md — Cloudflare + AI summaries: CF SDK wrapper (WAF/DDoS/bots/bandwidth), hourly data pull, Anthropic SDK wrapper (Haiku on-demand + Sonnet daily), daily summary at 06:00 UTC
+- [ ] 03-06-PLAN.md — Dashboard API + UI: extend dashboard with CVE/log/CF/AI data, 8 new dashboard components (CveMonitorBlock, LogAnalysisBlock, CloudflareSection, AiSummaryCard, etc.), updated types
+- [ ] 03-07-PLAN.md — Client config + alerts UI: ApiKeySection, CountrySelect, CloudflareTokenSection, CveScanConfigSection in client edit, AlertTypeFilter, AiSummaryInline in alert detail
+- [ ] 03-08-PLAN.md — Integration: seed Phase 3 data, docker-compose env config, full-stack visual verification checkpoint
 
 ### Phase 4: Reports and Score
 **Goal**: Operators can generate professional PDF reports with a unified security score that justify monthly billing to clients
@@ -96,7 +101,7 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 3/5 | In Progress|  |
-| 2. Simple Monitors | 0/5 | Not started | - |
-| 3. Deep Monitoring | 0/3 | Not started | - |
+| 1. Foundation | 5/5 | Complete |  |
+| 2. Simple Monitors | 5/5 | Complete | - |
+| 3. Deep Monitoring | 0/8 | Not started | - |
 | 4. Reports and Score | 0/2 | Not started | - |
