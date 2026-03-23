@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: unknown
-stopped_at: Phase 3 UI-SPEC approved
-last_updated: "2026-03-23T10:09:41.006Z"
+status: Ready to execute
+stopped_at: Completed 03-06-PLAN.md
+last_updated: "2026-03-23T11:22:10.900Z"
 progress:
   total_phases: 4
   completed_phases: 2
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 19
+  completed_plans: 15
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-19)
 
 **Core value:** Operadores (Henrique e Igor) conseguem monitorar multiplos clientes em um unico dashboard e gerar relatorios profissionais que justificam a cobranca mensal.
-**Current focus:** Phase 02 — simple-monitors
+**Current focus:** Phase 03 — deep-monitoring
 
 ## Current Position
 
-Phase: 3
-Plan: Not started
+Phase: 03 (deep-monitoring) — EXECUTING
+Plan: 9 of 9
 
 ## Performance Metrics
 
@@ -51,6 +51,14 @@ Plan: Not started
 | Phase 02 P02 | 5min | 2 tasks | 5 files |
 | Phase 02 P04 | 4min | 2 tasks | 17 files |
 | Phase 02 P05 | 3min | 2 tasks | 4 files |
+| Phase 03 P01 | 3min | 2 tasks | 12 files |
+| Phase 03 P02 | 4min | 3 tasks | 6 files |
+| Phase 03 P05 | 3min | 2 tasks | 9 files |
+| Phase 03 P04 | 5min | 2 tasks | 7 files |
+| Phase 03 P03 | 7min | 2 tasks | 8 files |
+| Phase 03 P09 | 5min | 2 tasks | 16 files |
+| Phase 03 P07 | 4min | 2 tasks | 10 files |
+| Phase 03 P06 | 5min | 2 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -85,6 +93,21 @@ Recent decisions affecting current work:
 - [Phase 02-04]: Added Domain key to backend health_status -- _domain_indicator existed but was not wired into response
 - [Phase 02-04]: MonitorConfigSection uses independent mutations, placed after form actions inside form element
 - [Phase 02]: Visual verification confirmed all Phase 2 UI elements render correctly with live seeded data
+- [Phase 03]: Composite indexes on access_logs (client_id+logged_at, client_id+source_ip) for efficient time-range and IP queries
+- [Phase 03]: UniqueConstraint per client on technologies (name+version) and cve_findings (cve_id) to prevent duplicates
+- [Phase 03]: Apache combined format uses same regex as nginx combined (identical format)
+- [Phase 03]: GeoIP uses lazy singleton with _reader_initialized flag; GEOIP_DB_PATH defaults empty for graceful fallback
+- [Phase 03]: Used httpx for CF GraphQL queries (SDK lacks GraphQL analytics wrapper)
+- [Phase 03]: Sync httpx in fingerprint_service for Celery worker compatibility
+- [Phase 03]: Sync DB upsert helpers in cve_scanner.py (not async repo) for Celery context
+- [Phase 03]: Nginx/Apache logged_at strings parsed via strptime with timezone-naive UTC convention
+- [Phase 03]: Detections aggregated by (type, source_ip) to reduce alert noise
+- [Phase 03]: Lazy import of ai_summary module to avoid circular dependency with Plan 05
+- [Phase 03]: Phase 3 types added to types/index.ts inline (Plan 06 not yet executed in worktree)
+- [Phase 03]: API functions defined inline in components (endpoints not in shared api module yet)
+- [Phase 03]: Alert type filter uses client-side filtering via ALERT_TYPE_CATEGORY_MAP
+- [Phase 03]: Logs indicator returns None when client has no api_key (conditional display)
+- [Phase 03]: Phase 3 API functions placed in existing frontend/src/api/ modules (not lib/api.ts) per project convention
 
 ### Pending Todos
 
@@ -99,6 +122,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-23T10:09:40.994Z
-Stopped at: Phase 3 UI-SPEC approved
-Resume file: .planning/phases/03-deep-monitoring/03-UI-SPEC.md
+Last session: 2026-03-23T11:22:10.896Z
+Stopped at: Completed 03-06-PLAN.md
+Resume file: None

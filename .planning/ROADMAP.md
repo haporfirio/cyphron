@@ -70,15 +70,15 @@ Plans:
 **Plans**: 9 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Data foundation: 6 new models (AccessLog, LogDetection, Technology, CveFinding, CloudflareSnapshot, AiSummary), extend Client/MonitorConfig, Alembic migration, new Python deps (nvdlib, geoip2, cloudflare, anthropic)
-- [ ] 03-02-PLAN.md — Log parser + attack detector (TDD): nginx/Apache/Cloudflare parsers, regex-based attack detection (SQLi, XSS, traversal, SSRF, malicious UA, brute force, geo anomaly), GeoIP service
-- [ ] 03-03-PLAN.md — Log ingest API + analyzer task: POST /api/logs/ingest with API key auth, Celery task for attack detection pipeline, rate spike and brute force periodic checks, 90-day log purge, AI summary dispatch for HIGH/CRITICAL alerts
-- [ ] 03-04-PLAN.md — CVE scanning: active technology fingerprinting (headers, HTML, JS, path probes), NVD API lookup via nvdlib, weekly Beat schedule + manual trigger, alerts for HIGH/CRITICAL CVEs
-- [ ] 03-05-PLAN.md — Cloudflare + AI summaries: CF SDK wrapper (WAF/DDoS/bots/bandwidth), hourly data pull, Anthropic SDK wrapper (Haiku on-demand + Sonnet daily), daily summary at 06:00 UTC
-- [ ] 03-06-PLAN.md — Dashboard API + types: extend dashboard API with CVE/log/CF/AI data, new API endpoints for manual triggers and client config, frontend TypeScript types and API client
-- [ ] 03-07-PLAN.md — Client config + alerts UI: ApiKeySection, CountrySelect, CloudflareTokenSection, CveScanConfigSection in client edit, AlertTypeFilter, AiSummaryInline in alert detail
-- [ ] 03-09-PLAN.md — Dashboard UI components: 8 new components (CveMonitorBlock, LogAnalysisBlock, CloudflareSection, AiSummaryCard, etc.), wire into ExpandedClientView and ClientRow
-- [ ] 03-08-PLAN.md — Integration: seed Phase 3 data, docker-compose env config, full-stack visual verification checkpoint
+- [x] 03-01-PLAN.md — Data foundation: 6 new models (AccessLog, LogDetection, Technology, CveFinding, CloudflareSnapshot, AiSummary), extend Client/MonitorConfig, Alembic migration, new Python deps (nvdlib, geoip2, cloudflare, anthropic)
+- [x] 03-02-PLAN.md — Log parser + attack detector (TDD): nginx/Apache/Cloudflare parsers, regex-based attack detection (SQLi, XSS, traversal, SSRF, malicious UA, brute force, geo anomaly), GeoIP service
+- [x] 03-03-PLAN.md — Log ingest API + analyzer task: POST /api/logs/ingest with API key auth, Celery task for attack detection pipeline, rate spike and brute force periodic checks, 90-day log purge, AI summary dispatch for HIGH/CRITICAL alerts
+- [x] 03-04-PLAN.md — CVE scanning: active technology fingerprinting (headers, HTML, JS, path probes), NVD API lookup via nvdlib, weekly Beat schedule + manual trigger, alerts for HIGH/CRITICAL CVEs
+- [x] 03-05-PLAN.md — Cloudflare + AI summaries: CF SDK wrapper (WAF/DDoS/bots/bandwidth), hourly data pull, Anthropic SDK wrapper (Haiku on-demand + Sonnet daily), daily summary at 06:00 UTC
+- [x] 03-06-PLAN.md — Dashboard API + types: extend dashboard API with CVE/log/CF/AI data, new API endpoints for manual triggers and client config, frontend TypeScript types and API client
+- [x] 03-07-PLAN.md — Client config + alerts UI: ApiKeySection, CountrySelect, CloudflareTokenSection, CveScanConfigSection in client edit, AlertTypeFilter, AiSummaryInline in alert detail
+- [x] 03-09-PLAN.md — Dashboard UI components: 8 new components (CveMonitorBlock, LogAnalysisBlock, CloudflareSection, AiSummaryCard, etc.), wire into ExpandedClientView and ClientRow
+- [x] 03-08-PLAN.md — Integration: seed Phase 3 data, docker-compose env config, full-stack visual verification checkpoint
 
 ### Phase 4: Reports and Score
 **Goal**: Operators can generate professional PDF reports with a unified security score that justify monthly billing to clients
@@ -104,5 +104,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 |-------|----------------|--------|-----------|
 | 1. Foundation | 5/5 | Complete |  |
 | 2. Simple Monitors | 5/5 | Complete | - |
-| 3. Deep Monitoring | 0/9 | Not started | - |
+| 3. Deep Monitoring | 5/9 | In Progress|  |
 | 4. Reports and Score | 0/2 | Not started | - |
