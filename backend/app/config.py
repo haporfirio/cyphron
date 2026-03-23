@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     FRONTEND_URL: str = "http://localhost:5173"
     BACKEND_URL: str = "http://localhost:8000"
     TELEGRAM_BOT_TOKEN: str = ""
+    GEOIP_DB_PATH: str = ""
 
     model_config = {"env_file": ".env"}
 
