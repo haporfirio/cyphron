@@ -92,7 +92,7 @@ Plans:
 **Plans**: TBD
 
 Plans:
-- [ ] 04-01: TBD
+- [x] 04-01: TBD
 - [ ] 04-02: TBD
 
 ## Progress

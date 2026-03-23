@@ -89,11 +89,11 @@ Requirements for initial release. Each maps to roadmap phases.
 - [ ] **REPT-01**: Sistema gera dados agregados em template de relatório para operador revisar
 - [ ] **REPT-02**: Operador pode editar/customizar o relatório antes de exportar
 - [ ] **REPT-03**: Operador pode exportar relatório final em PDF
-- [ ] **REPT-04**: Relatório inclui security score unificado (0-100) por cliente
+- [x] **REPT-04**: Relatório inclui security score unificado (0-100) por cliente
 
 ### Security Score
 
-- [ ] **SCOR-01**: Sistema calcula score 0-100 baseado em uptime, SSL, CVEs, blacklist e anomalias
+- [x] **SCOR-01**: Sistema calcula score 0-100 baseado em uptime, SSL, CVEs, blacklist e anomalias
 - [ ] **SCOR-02**: Score é exibido no dashboard e incluído nos relatórios
 
 ## v2 Requirements
@@ -180,8 +180,8 @@ Deferred to future release. Tracked but not in current roadmap.
 | REPT-01 | Phase 4 | Pending |
 | REPT-02 | Phase 4 | Pending |
 | REPT-03 | Phase 4 | Pending |
-| REPT-04 | Phase 4 | Pending |
-| SCOR-01 | Phase 4 | Pending |
+| REPT-04 | Phase 4 | Complete |
+| SCOR-01 | Phase 4 | Complete |
 | SCOR-02 | Phase 4 | Pending |
 
 **Coverage:**
