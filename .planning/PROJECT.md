@@ -19,11 +19,11 @@ Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um únic
 
 ### Active
 
-- [ ] Monitoramento contínuo de logs de acesso e detecção de anomalias (picos de requisição, geolocalizações suspeitas, user-agents maliciosos)
-- [ ] Scan periódico automatizado de vulnerabilidades conhecidas (CVEs)
+- [x] Monitoramento contínuo de logs de acesso e detecção de anomalias (picos de requisição, geolocalizações suspeitas, user-agents maliciosos) — Validated in Phase 03: Deep Monitoring
+- [x] Scan periódico automatizado de vulnerabilidades conhecidas (CVEs) — Validated in Phase 03: Deep Monitoring
 - [x] Monitoramento de certificados SSL e expiração de domínios — Validated in Phase 02: Simple Monitors
 - [x] Verificação contínua de blacklists e reputação de IP — Validated in Phase 02: Simple Monitors
-- [ ] Geração semi-automática de relatórios (dashboard gera dados, operador monta relatório final em PDF)
+- [x] Geração semi-automática de relatórios (dashboard gera dados, operador monta relatório final em PDF) — Validated in Phase 04: Reports and Score
 - [ ] Suporte para 1-5 clientes simultâneos no MVP
 
 ### Out of Scope
@@ -66,4 +66,4 @@ Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um únic
 | Sem site portfólio | Igor faz vendas presenciais, investir tempo no produto não em marketing | — Pending |
 
 ---
-*Last updated: 2026-03-21 after Phase 02 completion*
+*Last updated: 2026-03-23 after Phase 04 completion*
