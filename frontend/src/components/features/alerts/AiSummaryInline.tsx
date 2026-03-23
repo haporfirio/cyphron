@@ -31,7 +31,7 @@ function triggerAlertAiSummary(
   alertId: number,
 ): Promise<AiSummaryData> {
   return apiClient<AiSummaryData>(
-    `/api/alerts/${alertId}/ai-summary`,
+    `/api/monitors/ai/summary/alert/${alertId}`,
     { method: "POST" },
   );
 }

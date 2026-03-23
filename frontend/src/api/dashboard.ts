@@ -8,13 +8,13 @@ export function getDashboardData(): Promise<DashboardClient[]> {
 }
 
 export function triggerCveScan(clientId: number): Promise<void> {
-  return apiClient<void>(`/api/clients/${clientId}/cve-scan`, {
+  return apiClient<void>(`/api/monitors/cve/scan/${clientId}`, {
     method: "POST",
   });
 }
 
 export function triggerAiSummary(clientId: number): Promise<void> {
-  return apiClient<void>(`/api/clients/${clientId}/ai-summary`, {
+  return apiClient<void>(`/api/monitors/ai/summary/${clientId}`, {
     method: "POST",
   });
 }
