@@ -156,3 +156,10 @@ export interface OperatorSettingsUpdate {
   telegram_chat_id?: string | null;
   telegram_enabled?: boolean;
 }
+
+// Phase 3 — AI Summary
+export interface AiSummaryData {
+  content: string;
+  model_used: string;
+  generated_at: string;
+}
