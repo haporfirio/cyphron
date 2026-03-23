@@ -160,6 +160,7 @@ export interface CloudflareData {
       path: string;
       datetime: string;
     }>;
+    count?: number;
   } | null;
   ddos: { mitigated_requests: number; attacks_count: number } | null;
   bots: {
@@ -173,6 +174,7 @@ export interface CloudflareData {
     cache_pct: number;
   } | null;
   last_pull: string | null;
+  error?: string;
 }
 
 // Phase 3: AI Summary types
@@ -239,11 +241,4 @@ export interface OperatorSettings {
 export interface OperatorSettingsUpdate {
   telegram_chat_id?: string | null;
   telegram_enabled?: boolean;
-}
-
-// Phase 3 — AI Summary
-export interface AiSummaryData {
-  content: string;
-  model_used: string;
-  generated_at: string;
 }
