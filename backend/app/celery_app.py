@@ -36,6 +36,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.domain_monitor.check_all_domains",
         "schedule": crontab(hour=3, minute=30),
     },
+    "pull-cloudflare-every-hour": {
+        "task": "app.monitors.cloudflare_monitor.pull_all_cloudflare_data",
+        "schedule": timedelta(hours=1),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])
