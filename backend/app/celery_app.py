@@ -52,6 +52,14 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.cve_scanner.scan_all_cves",
         "schedule": crontab(day_of_week=1, hour=4, minute=0),  # Monday 4am UTC
     },
+    "pull-cloudflare-every-hour": {
+        "task": "app.monitors.cloudflare_monitor.pull_all_cloudflare_data",
+        "schedule": timedelta(hours=1),
+    },
+    "generate-daily-summaries": {
+        "task": "app.monitors.ai_summary.generate_daily_summaries",
+        "schedule": crontab(hour=6, minute=0),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])
