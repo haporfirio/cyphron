@@ -105,4 +105,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Foundation | 5/5 | Complete |  |
 | 2. Simple Monitors | 5/5 | Complete | - |
 | 3. Deep Monitoring | 5/9 | In Progress|  |
-| 4. Reports and Score | 0/2 | Not started | - |
+| 4. Reports and Score | 1/2 | In Progress|  |
