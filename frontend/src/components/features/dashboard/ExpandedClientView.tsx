@@ -7,6 +7,7 @@ import { CveMonitorBlock } from "./CveMonitorBlock";
 import { LogAnalysisBlock } from "./LogAnalysisBlock";
 import { CloudflareSection } from "./CloudflareSection";
 import { AiSummaryCard } from "./AiSummaryCard";
+import { SecurityScoreCard } from "./SecurityScoreCard";
 
 interface ExpandedClientViewProps {
   client: DashboardClient;
@@ -15,6 +16,13 @@ interface ExpandedClientViewProps {
 export function ExpandedClientView({ client }: ExpandedClientViewProps) {
   return (
     <div className="border-t border-[#334155] p-6">
+      {/* Security Score — most prominent metric */}
+      {client.security_score && (
+        <div className="mb-6">
+          <SecurityScoreCard score={client.security_score} />
+        </div>
+      )}
+
       {/* Monitor Grid replaces old indicator grid */}
       <div className="mb-6">
         <MonitorGrid client={client} />
