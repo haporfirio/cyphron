@@ -81,7 +81,7 @@ Carried forward from Phase 1+2+3 (no changes to base scale):
 - Score level label (e.g. "Excelente", "Bom"): 12px, weight 600, line-height 1.0, uppercase, same color as score value.
 
 **Report editor typography:**
-- Section heading in editor: 16px, weight 600, line-height 1.3. Slightly smaller than page Heading to establish hierarchy within the editor card.
+- Section heading in editor: 14px, weight 600, line-height 1.5. Uses body size at semibold weight to provide sufficient visual distinction from regular body text (14px/400) without introducing a 5th font size.
 - Textarea pre-filled text: 14px, weight 400, line-height 1.6 (same as AI summary from Phase 3 -- comfortable reading for multi-line generated text).
 
 **PDF typography (light theme -- separate from dashboard):**
@@ -161,12 +161,22 @@ Carried forward from Phase 1+2+3 (no changes to base scale):
 14. Log volume sparkline line color (carried)
 15. **NEW:** "Gerar Relatorio" primary CTA on reports page
 16. **NEW:** "Exportar PDF" primary CTA in report editor
-17. **NEW:** "Pre-visualizar" preview toggle button
+17. **NEW:** "Pre-visualizar PDF" preview toggle button
 18. **NEW:** Score gauge filled arc (when score level is "Bom" 70-89 -- other levels use their own status color)
 19. **NEW:** Score circle on collapsed client row (border color, when level is "Bom")
 20. **NEW:** "Relatorios" nav item when active
 
 **Never use accent for:** Score values outside the "Bom" range (use status colors), PDF background fills, report section backgrounds, disabled section checkboxes, draft/published status badges.
+
+---
+
+## Focal Points
+
+| Screen | Focal Point | Rationale |
+|--------|-------------|-----------|
+| Reports page (/relatorios) | "Gerar Relatorio" accent CTA button, top-right of page heading row | Primary action on the page. Accent color against Orbit Navy background creates the strongest contrast point, drawing the operator's eye to generate new reports. |
+| Report Editor (/relatorios/:id) | Sticky action bar with "Exportar PDF" accent CTA button, right-aligned | The editor's purpose culminates in PDF export. The sticky bar keeps the primary action visible at all scroll positions, and accent color on "Exportar PDF" signals the completion action. |
+| Dashboard -- expanded client view | ScoreGauge (120px circular gauge with score number) | The large circular gauge with color-coded arc and centered 28px score number is the most visually prominent element in the expanded view, immediately communicating the client's security posture. |
 
 ---
 
@@ -238,7 +248,7 @@ Navigation order: Dashboard, Clientes, Alertas, Relatorios. Relatorios added to 
 | Save CTA | Salvar Rascunho |
 | Save CTA loading | Salvando... |
 | Save success toast | Rascunho salvo com sucesso. |
-| Preview CTA | Pre-visualizar |
+| Preview CTA | Pre-visualizar PDF |
 | Export CTA | Exportar PDF |
 | Export CTA loading | Gerando PDF... |
 | Export success toast | PDF exportado com sucesso. |
@@ -246,7 +256,7 @@ Navigation order: Dashboard, Clientes, Alertas, Relatorios. Relatorios added to 
 | Publish CTA | Marcar como Publicado |
 | Publish confirmation heading | Publicar Relatorio |
 | Publish confirmation body | O relatorio sera marcado como finalizado. Voce ainda pode editar depois. |
-| Publish confirmation CTA | Publicar |
+| Publish confirmation CTA | Publicar Relatorio |
 | Publish success toast | Relatorio publicado. |
 
 ### Report Editor Sections (D-01, D-05)
@@ -308,7 +318,7 @@ Each section has a checkbox (enable/disable) and a textarea (editable content).
 |---------|------|
 | Preview heading | Pre-visualizacao |
 | Preview help text | Visualizacao aproximada do PDF final. |
-| Close preview CTA | Fechar |
+| Close preview CTA | Fechar Pre-visualizacao |
 | Preview loading | Carregando pre-visualizacao... |
 
 ### Dashboard -- Score Integration (D-12, SCOR-02)
@@ -329,10 +339,11 @@ Each section has a checkbox (enable/disable) and a textarea (editable content).
 
 ### Reports Page (/relatorios)
 
+- **Focal point:** "Gerar Relatorio" accent CTA button, top-right of page heading row
 - **Page heading** left-aligned + "Gerar Relatorio" button right-aligned in same row (same pattern as Clients page)
 - **Filters** below heading: client filter (Select) + status filter (Select), inline on same row, 16px gap
 - **Report list** below filters: vertical stack of report cards, 8px gap between cards
-- **Each report card:** Client name (Heading, 16px semibold) + period (Label, muted) + status badge (draft=slate-500 bg, published=green-500 bg) + score circle (32px, colored by level) + created date (Label, muted) + action buttons right-aligned (Edit, Download PDF, Delete)
+- **Each report card:** Client name (14px semibold) + period (Label, muted) + status badge (draft=slate-500 bg, published=green-500 bg) + score circle (32px, colored by level) + created date (Label, muted) + action buttons right-aligned (Edit, Download PDF, Delete)
 - **Empty state:** Centered text block with heading + body + CTA button (same pattern as Dashboard/Clients empty states)
 
 ### Generate Report Dialog
@@ -343,14 +354,15 @@ Each section has a checkbox (enable/disable) and a textarea (editable content).
 
 ### Report Editor Page (/relatorios/:id)
 
+- **Focal point:** "Exportar PDF" accent CTA button in the sticky action bar, right-aligned
 - **Two-pane layout on desktop (>= 1024px):**
   - Left pane (60%): Report editor -- stacked sections with checkboxes + textareas
   - Right pane (40%): PDF preview -- rendered preview in light theme iframe or image. Opens via Sheet on smaller screens.
-- **Single-pane on < 1024px:** Editor full-width, preview accessible via "Pre-visualizar" button that opens Sheet (slide from right)
-- **Editor header:** Back link + page heading + period subtitle + status badge + action buttons (Save, Preview, Export PDF, Publish) in a sticky top bar
+- **Single-pane on < 1024px:** Editor full-width, preview accessible via "Pre-visualizar PDF" button that opens Sheet (slide from right)
+- **Editor header:** Back link + page heading + period subtitle + status badge + action buttons (Save, Pre-visualizar PDF, Export PDF, Publish) in a sticky top bar
 - **Action bar:** Sticky top (below navbar), bg secondary (#1e293b), border-bottom 1px slate-700, height 56px, same pattern as navbar
 - **Section list:** ScrollArea containing 11 report sections, each section is a Card with:
-  - Top row: Checkbox (enable/disable) + section heading (16px semibold) + AI indicator badge (if AI-prefilled)
+  - Top row: Checkbox (enable/disable) + section heading (14px semibold) + AI indicator badge (if AI-prefilled)
   - Body: Textarea (auto-resize, min-height 120px) with pre-filled content. Disabled styling (opacity 50%, no focus ring) when checkbox unchecked.
   - Section 2 (Security Score): No textarea -- shows score gauge (120px) + category breakdown bars (5 horizontal progress bars with labels and sub-scores) + penalties list
 - **Score breakdown in editor:**
@@ -360,7 +372,7 @@ Each section has a checkbox (enable/disable) and a textarea (editable content).
 ### Preview Pane (PDF Preview)
 
 - **Desktop (>= 1024px):** Persistent right pane, 40% width, bg white (#FFFFFF), overflow-y scroll, padded 24px. Shows scaled-down PDF render (HTML preview matching PDF layout).
-- **Mobile/Tablet (< 1024px):** Sheet component, slides from right, full height, 90% width. Opened by "Pre-visualizar" button.
+- **Mobile/Tablet (< 1024px):** Sheet component, slides from right, full height, 90% width. Opened by "Pre-visualizar PDF" button.
 - **Preview content:** Light theme container simulating PDF pages. White background, dark text, blue accents. Each section rendered as it would appear in the final PDF.
 - **Preview updates live:** As operator edits textarea content or toggles sections, preview updates after 500ms debounce.
 
