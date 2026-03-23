@@ -36,6 +36,18 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.domain_monitor.check_all_domains",
         "schedule": crontab(hour=3, minute=30),
     },
+    "check-rate-spikes-every-5-min": {
+        "task": "app.monitors.log_analyzer.check_rate_spikes",
+        "schedule": timedelta(minutes=5),
+    },
+    "check-brute-force-every-5-min": {
+        "task": "app.monitors.log_analyzer.check_brute_force",
+        "schedule": timedelta(minutes=5),
+    },
+    "purge-old-logs-daily": {
+        "task": "app.monitors.log_analyzer.purge_old_logs",
+        "schedule": crontab(hour=3, minute=0),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])
