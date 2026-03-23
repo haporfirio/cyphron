@@ -89,11 +89,13 @@ Plans:
   2. Operator can edit and customize the report content before exporting
   3. Operator can export the final report as a professional PDF
   4. Report and dashboard display a unified security score (0-100) calculated from uptime, SSL, CVEs, blacklist, and anomaly data
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [x] 04-01: TBD
-- [ ] 04-02: TBD
+- [x] 04-01-PLAN.md — Data foundation: Report/SecurityScore models, Alembic migration, score calculation service, SVG chart service, 11-section PDF template system
+- [x] 04-02-PLAN.md — Backend API layer: Report CRUD/preview/PDF endpoints, score API, dashboard score integration, Celery daily score calculator
+- [ ] 04-03-PLAN.md — Gap closure: fix runtime import chain (lazy matplotlib/weasyprint), fix log_repo sparkline date bucketing
+- [ ] 04-04-PLAN.md — Gap closure: add security_score to frontend dashboard (TypeScript type, SecurityScoreBadge, SecurityScoreCard)
 
 ## Progress
 
@@ -105,4 +107,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 | 1. Foundation | 5/5 | Complete |  |
 | 2. Simple Monitors | 5/5 | Complete | - |
 | 3. Deep Monitoring | 5/9 | In Progress|  |
-| 4. Reports and Score | 1/2 | In Progress|  |
+| 4. Reports and Score | 2/4 | In Progress|  |
