@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import String, ForeignKey, UniqueConstraint, func
+from sqlalchemy import String, ForeignKey, UniqueConstraint, JSON, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -16,6 +16,18 @@ class Client(Base):
     updated_at: Mapped[datetime.datetime | None] = mapped_column(
         onupdate=func.now(),
         nullable=True,
+    )
+    api_key: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, unique=True, index=True
+    )
+    expected_countries: Mapped[list | None] = mapped_column(
+        type_=JSON, nullable=True
+    )  # ["BR", "PT", "US"]
+    cloudflare_token: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )
+    cloudflare_zone_id: Mapped[str | None] = mapped_column(
+        String(64), nullable=True
     )
 
     domains: Mapped[list["Domain"]] = relationship(
