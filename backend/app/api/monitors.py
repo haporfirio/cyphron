@@ -1,11 +1,17 @@
-"""Monitor config and sparkline API. Per D-15: per-client intervals and mute settings."""
-from fastapi import APIRouter, Depends, HTTPException
+"""Monitor config, sparkline, CVE scan, AI summary, and log detection API.
+
+Phase 2: Per-client intervals and mute settings (D-15).
+Phase 3: CVE scan triggers, AI summary triggers, log detection queries.
+"""
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.api.deps import get_current_user
 from app.models.user import User
 from app.repositories.monitor_repo import MonitorRepository
+from app.repositories.cve_repo import CveRepository
+from app.repositories.log_repo import LogRepository
 from app.schemas.monitor import MonitorConfigResponse, MonitorConfigUpdate, SparklinePoint
 
 router = APIRouter(prefix="/api/monitors", tags=["monitors"])
@@ -58,3 +64,119 @@ async def get_sparkline(
     repo = MonitorRepository(session)
     data = await repo.get_sparkline_data(client_id)
     return [SparklinePoint(**point) for point in data]
+
+
+# --- Phase 3: CVE endpoints ---
+
+
+@router.post("/cve/scan/{client_id}")
+async def trigger_cve_scan(
+    client_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Trigger a manual CVE scan for a client. Dispatches Celery task."""
+    from app.monitors.cve_scanner import scan_single_client
+    scan_single_client.delay(client_id)
+    return {"message": "CVE scan queued", "client_id": client_id}
+
+
+@router.get("/cve/{client_id}")
+async def get_cve_findings(
+    client_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get CVE findings and technologies for a client."""
+    cve_repo = CveRepository(session)
+    findings = await cve_repo.get_cve_findings(client_id)
+    technologies = await cve_repo.get_technologies(client_id)
+    summary = await cve_repo.get_cve_summary(client_id)
+    last_scan = await cve_repo.get_last_scan_date(client_id)
+
+    return {
+        "summary": summary,
+        "findings": [
+            {
+                "id": f.id,
+                "cve_id": f.cve_id,
+                "description": f.description,
+                "cvss_score": f.cvss_score,
+                "cvss_severity": f.cvss_severity,
+                "nvd_url": f.nvd_url,
+                "found_at": f.found_at.isoformat() if f.found_at else None,
+            }
+            for f in findings
+        ],
+        "technologies": [
+            {
+                "id": t.id,
+                "name": t.name,
+                "version": t.version,
+                "category": t.category,
+            }
+            for t in technologies
+        ],
+        "last_scan": last_scan.isoformat() if last_scan else None,
+    }
+
+
+# --- Phase 3: AI Summary endpoints ---
+
+
+@router.post("/ai/summary/{client_id}")
+async def trigger_ai_summary(
+    client_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Trigger on-demand daily summary generation for a client."""
+    from app.monitors.ai_summary import generate_daily_summaries
+    generate_daily_summaries.delay()
+    return {"message": "AI summary generation queued", "client_id": client_id}
+
+
+@router.post("/ai/summary/alert/{alert_id}")
+async def trigger_alert_ai_summary(
+    alert_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Trigger on-demand AI summary for a specific alert."""
+    from app.monitors.ai_summary import generate_on_demand_summary
+    generate_on_demand_summary.delay(alert_id)
+    return {"message": "Alert AI summary queued", "alert_id": alert_id}
+
+
+# --- Phase 3: Log detection endpoints ---
+
+
+@router.get("/logs/{client_id}/detections")
+async def get_log_detections(
+    client_id: int,
+    hours: int = Query(default=24, ge=1, le=168),
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=20, ge=1, le=100),
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Get log detections for a client (paginated, default last 24h)."""
+    log_repo = LogRepository(session)
+    detections, total = await log_repo.get_detections_paginated(
+        client_id, hours=hours, offset=offset, limit=limit
+    )
+    return {
+        "detections": [
+            {
+                "id": d.id,
+                "detection_type": d.detection_type,
+                "severity": d.severity,
+                "source_ip": d.source_ip,
+                "path": d.path,
+                "description": d.description,
+                "count": d.count,
+                "detected_at": d.detected_at.isoformat() if d.detected_at else None,
+            }
+            for d in detections
+        ],
+        "total": total,
+        "offset": offset,
+        "limit": limit,
+    }

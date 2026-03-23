@@ -1,4 +1,12 @@
+"""Client management API.
+
+Phase 1: CRUD for clients with domains and endpoints.
+Phase 3: API key management, Cloudflare token validation, expected countries.
+"""
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -15,6 +23,24 @@ from app.schemas.client import (
 from app.schemas.auth import MessageResponse
 
 router = APIRouter(prefix="/api/clients", tags=["clients"])
+
+
+# --- Phase 3 request/response models ---
+
+class CloudflareValidateRequest(BaseModel):
+    token: str
+
+class CloudflareValidateResponse(BaseModel):
+    valid: bool
+
+class ApiKeyResponse(BaseModel):
+    api_key: str
+
+class ExpectedCountriesRequest(BaseModel):
+    countries: list[str]
+
+
+# --- Phase 1: CRUD ---
 
 
 @router.post("/", response_model=ClientResponse, status_code=201)
@@ -82,3 +108,99 @@ async def delete_client(
     service = ClientService(ClientRepository(session))
     await service.delete_client(client_id)
     return MessageResponse(message="Client deleted")
+
+
+# --- Phase 3: API Key Management ---
+
+
+@router.post("/{client_id}/api-key", response_model=ApiKeyResponse)
+async def generate_api_key(
+    client_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Generate a new API key for a client. Fails if client already has one."""
+    repo = ClientRepository(session)
+    client = await repo.find_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Client not found")
+    if client.api_key:
+        raise HTTPException(status_code=409, detail="Client already has an API key. Use regenerate endpoint.")
+
+    api_key = secrets.token_hex(32)
+    client.api_key = api_key
+    await session.commit()
+    return ApiKeyResponse(api_key=api_key)
+
+
+@router.post("/{client_id}/api-key/regenerate", response_model=ApiKeyResponse)
+async def regenerate_api_key(
+    client_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Regenerate the API key for a client (replaces existing)."""
+    repo = ClientRepository(session)
+    client = await repo.find_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Client not found")
+
+    api_key = secrets.token_hex(32)
+    client.api_key = api_key
+    await session.commit()
+    return ApiKeyResponse(api_key=api_key)
+
+
+# --- Phase 3: Cloudflare Token ---
+
+
+@router.post("/{client_id}/cloudflare/validate", response_model=CloudflareValidateResponse)
+async def validate_cloudflare_token(
+    client_id: int,
+    data: CloudflareValidateRequest,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Validate a Cloudflare API token before saving."""
+    from app.services.cloudflare_service import validate_token
+    valid = validate_token(data.token)
+    return CloudflareValidateResponse(valid=valid)
+
+
+@router.delete("/{client_id}/cloudflare", response_model=MessageResponse)
+async def remove_cloudflare_token(
+    client_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Remove the Cloudflare token from a client."""
+    repo = ClientRepository(session)
+    client = await repo.find_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Client not found")
+
+    client.cloudflare_token = None
+    client.cloudflare_zone_id = None
+    await session.commit()
+    return MessageResponse(message="Cloudflare token removed")
+
+
+# --- Phase 3: Expected Countries ---
+
+
+@router.put("/{client_id}/countries", response_model=MessageResponse)
+async def update_expected_countries(
+    client_id: int,
+    data: ExpectedCountriesRequest,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Update the expected countries list for geo-anomaly detection."""
+    repo = ClientRepository(session)
+    client = await repo.find_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Client not found")
+
+    client.expected_countries = data.countries
+    await session.commit()
+    return MessageResponse(message="Expected countries updated")

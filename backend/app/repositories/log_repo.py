@@ -97,6 +97,95 @@ class LogRepository:
         await self.session.flush()
         return record
 
+    async def get_volume_sparkline(
+        self, client_id: int, hours: int = 24, bucket_minutes: int = 5
+    ) -> list[dict]:
+        """Get log volume in time buckets for sparkline display."""
+        since = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
+        result = await self.session.execute(
+            select(AccessLog.ingested_at)
+            .where(
+                and_(
+                    AccessLog.client_id == client_id,
+                    AccessLog.ingested_at >= since,
+                )
+            )
+            .order_by(AccessLog.ingested_at.asc())
+        )
+        rows = result.scalars().all()
+
+        # Bucket into time windows
+        buckets: dict[str, int] = {}
+        for ts in rows:
+            # Round down to nearest bucket
+            minute = (ts.minute // bucket_minutes) * bucket_minutes
+            key = ts.replace(minute=minute, second=0, microsecond=0).strftime("%H:%M")
+            buckets[key] = buckets.get(key, 0) + 1
+
+        return [{"time": k, "count": v} for k, v in buckets.items()]
+
+    async def get_detection_summary(self, client_id: int, hours: int = 24) -> dict:
+        """Count detections by type in the last N hours."""
+        since = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
+        result = await self.session.execute(
+            select(
+                LogDetection.detection_type,
+                func.count(LogDetection.id),
+            )
+            .where(
+                and_(
+                    LogDetection.client_id == client_id,
+                    LogDetection.detected_at >= since,
+                )
+            )
+            .group_by(LogDetection.detection_type)
+        )
+        return {dtype: count for dtype, count in result.all()}
+
+    async def get_detections_paginated(
+        self, client_id: int, hours: int = 24, offset: int = 0, limit: int = 20
+    ) -> tuple[list[LogDetection], int]:
+        """Get paginated detections for a client in the last N hours."""
+        since = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
+        base_where = and_(
+            LogDetection.client_id == client_id,
+            LogDetection.detected_at >= since,
+        )
+        # Count
+        count_q = await self.session.execute(
+            select(func.count(LogDetection.id)).where(base_where)
+        )
+        total = count_q.scalar_one() or 0
+        # Fetch
+        result = await self.session.execute(
+            select(LogDetection)
+            .where(base_where)
+            .order_by(LogDetection.detected_at.desc())
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(result.scalars().all()), total
+
+    async def get_detection_count_by_severity(
+        self, client_id: int, hours: int = 24
+    ) -> dict:
+        """Count detections by severity in the last N hours."""
+        since = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
+        result = await self.session.execute(
+            select(
+                LogDetection.severity,
+                func.count(LogDetection.id),
+            )
+            .where(
+                and_(
+                    LogDetection.client_id == client_id,
+                    LogDetection.detected_at >= since,
+                )
+            )
+            .group_by(LogDetection.severity)
+        )
+        return {sev: count for sev, count in result.all()}
+
     @staticmethod
     def delete_old_logs(db: Session, client_id: int, before: datetime.datetime) -> int:
         """Delete access_logs older than `before` for a client (sync version).
