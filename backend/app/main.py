@@ -11,6 +11,7 @@ from app.api.alerts import router as alerts_router
 from app.api.dashboard import router as dashboard_router
 from app.api.monitors import router as monitors_router
 from app.api.settings import router as settings_router
+from app.api.log_ingest import router as log_ingest_router
 
 app = FastAPI(title="Cyphron API", version="0.1.0")
 
@@ -31,6 +32,7 @@ app.include_router(alerts_router)
 app.include_router(dashboard_router)
 app.include_router(monitors_router)
 app.include_router(settings_router)
+app.include_router(log_ingest_router)
 
 
 @app.get("/")
