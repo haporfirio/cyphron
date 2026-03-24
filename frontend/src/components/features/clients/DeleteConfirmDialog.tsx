@@ -44,7 +44,7 @@ export function DeleteConfirmDialog({
           <DialogTitle>Remover Cliente</DialogTitle>
           <DialogDescription>
             Esta acao e irreversivel. Todos os dados associados a{" "}
-            <span className="font-semibold text-[#e2e8f0]">
+            <span className="font-semibold text-white">
               {client?.name}
             </span>{" "}
             serao permanentemente removidos, incluindo dominios, endpoints e
@@ -52,7 +52,7 @@ export function DeleteConfirmDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-[#94a3b8]">
+          <p className="text-sm text-[#6b7a8d]">
             Digite &quot;{client?.name}&quot; para confirmar:
           </p>
           <Input
@@ -72,7 +72,7 @@ export function DeleteConfirmDialog({
             onClick={onConfirm}
             className={
               nameMatches
-                ? "bg-[#ef4444] text-white hover:bg-[#ef4444]/90"
+                ? "bg-[#E24B4A] text-white hover:bg-[#E24B4A]/90"
                 : ""
             }
           >

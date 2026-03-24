@@ -10,8 +10,8 @@ interface AlertListProps {
 }
 
 const severityColorMap: Record<string, string> = {
-  critical: "bg-[#ef4444]",
-  high: "bg-[#f59e0b]",
+  critical: "bg-[#E24B4A]",
+  high: "bg-[#EF9F27]",
   info: "bg-[#0066FF]",
 };
 
@@ -24,7 +24,7 @@ export function AlertList({ alerts, isLoading }: AlertListProps) {
         {[1, 2, 3, 4, 5].map((i) => (
           <Skeleton
             key={i}
-            className="h-14 w-full rounded-lg bg-[#1e293b]"
+            className="h-14 w-full rounded-lg bg-[#0D1630]"
           />
         ))}
       </div>
@@ -34,10 +34,10 @@ export function AlertList({ alerts, isLoading }: AlertListProps) {
   if (alerts.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center">
-        <h3 className="mb-2 text-xl font-semibold text-[#e2e8f0]">
+        <h3 className="mb-2 text-xl font-semibold text-white">
           Nenhum alerta
         </h3>
-        <p className="text-sm text-[#94a3b8]">
+        <p className="text-sm text-[#6b7a8d]">
           Alertas aparecerao aqui quando o monitoramento detectar problemas.
         </p>
       </div>
@@ -50,7 +50,7 @@ export function AlertList({ alerts, isLoading }: AlertListProps) {
         <button
           key={alert.id}
           type="button"
-          className="flex w-full items-center gap-3 border-b border-[#334155] bg-[#1e293b] p-4 text-left transition-colors duration-200 hover:bg-[#334155] first:rounded-t-lg last:rounded-b-lg last:border-b-0"
+          className="flex w-full items-center gap-3 border-b border-[#1a2844] bg-[#0D1630] p-4 text-left transition-colors duration-200 hover:bg-[#111E3A] first:rounded-t-lg last:rounded-b-lg last:border-b-0"
           onClick={() => navigate(`/alertas/${alert.id}`)}
         >
           {/* Unread dot */}
@@ -62,21 +62,21 @@ export function AlertList({ alerts, isLoading }: AlertListProps) {
 
           {/* Severity circle */}
           <span
-            className={`inline-block size-2 shrink-0 rounded-full ${severityColorMap[alert.severity] ?? "bg-[#94a3b8]"}`}
+            className={`inline-block size-2 shrink-0 rounded-full ${severityColorMap[alert.severity] ?? "bg-[#6b7a8d]"}`}
           />
 
           {/* Alert type */}
-          <span className="shrink-0 text-xs font-bold uppercase tracking-[0.05em] text-[#e2e8f0]">
+          <span className="shrink-0 text-xs font-bold uppercase tracking-[0.05em] text-white">
             {alert.alert_type}
           </span>
 
           {/* Description */}
-          <span className="min-w-0 flex-1 truncate text-sm text-[#94a3b8]">
+          <span className="min-w-0 flex-1 truncate text-sm text-[#6b7a8d]">
             {alert.description}
           </span>
 
           {/* Relative time */}
-          <span className="shrink-0 text-xs text-[#94a3b8]">
+          <span className="shrink-0 text-xs text-[#6b7a8d]">
             {formatDistanceToNow(new Date(alert.created_at), {
               addSuffix: true,
               locale: ptBR,

@@ -2,10 +2,10 @@ import { Shield } from "lucide-react";
 import type { DashboardClient } from "@/types";
 
 const LEVEL_COLORS: Record<string, string> = {
-  critical: "#ef4444",
-  low: "#f97316",
-  medium: "#f59e0b",
-  high: "#22c55e",
+  critical: "#E24B4A",
+  low: "#EF9F27",
+  medium: "#EF9F27",
+  high: "#5DCAA5",
   excellent: "#0066FF",
 };
 
@@ -26,10 +26,10 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 function getCategoryBarColor(score: number): string {
-  if (score >= 90) return "#22c55e";
+  if (score >= 90) return "#5DCAA5";
   if (score >= 70) return "#0066FF";
-  if (score >= 50) return "#f59e0b";
-  return "#ef4444";
+  if (score >= 50) return "#EF9F27";
+  return "#E24B4A";
 }
 
 function formatTimestamp(iso: string): string {
@@ -49,24 +49,24 @@ interface SecurityScoreCardProps {
 export function SecurityScoreCard({ score }: SecurityScoreCardProps) {
   if (!score) {
     return (
-      <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
-        <p className="text-sm text-[#64748b]">
+      <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
+        <p className="text-sm text-[#4a5a6d]">
           Score de seguranca ainda nao calculado
         </p>
       </div>
     );
   }
 
-  const levelColor = LEVEL_COLORS[score.level] ?? "#64748b";
+  const levelColor = LEVEL_COLORS[score.level] ?? "#4a5a6d";
   const levelLabel = LEVEL_LABELS[score.level] ?? score.level;
   const categories = Object.entries(score.categories);
 
   return (
-    <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
+    <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
       {/* Header */}
       <div className="mb-4 flex items-center gap-2">
-        <Shield className="size-4 text-[#94a3b8]" />
-        <h4 className="text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
+        <Shield className="size-4 text-[#6b7a8d]" />
+        <h4 className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
           Score de Seguranca
         </h4>
       </div>
@@ -96,10 +96,10 @@ export function SecurityScoreCard({ score }: SecurityScoreCardProps) {
             return (
               <div key={key}>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-[#94a3b8]">{label}</span>
-                  <span className="text-[#e2e8f0]">{cat.score}</span>
+                  <span className="text-[#6b7a8d]">{label}</span>
+                  <span className="text-white">{cat.score}</span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#334155]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1a2844]">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -117,10 +117,10 @@ export function SecurityScoreCard({ score }: SecurityScoreCardProps) {
       {/* Penalties */}
       {score.penalties.length > 0 && (
         <div className="mb-4">
-          <p className="mb-1 text-xs text-[#94a3b8]">Penalidades</p>
+          <p className="mb-1 text-xs text-[#6b7a8d]">Penalidades</p>
           <ul className="space-y-0.5">
             {score.penalties.map((penalty, i) => (
-              <li key={i} className="text-xs text-[#f59e0b]">
+              <li key={i} className="text-xs text-[#EF9F27]">
                 {penalty}
               </li>
             ))}
@@ -129,7 +129,7 @@ export function SecurityScoreCard({ score }: SecurityScoreCardProps) {
       )}
 
       {/* Timestamp */}
-      <p className="text-xs text-[#64748b]">
+      <p className="text-xs text-[#4a5a6d]">
         Calculado em {formatTimestamp(score.calculated_at)}
       </p>
     </div>

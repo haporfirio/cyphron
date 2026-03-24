@@ -86,15 +86,15 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Reports
 
-- [ ] **REPT-01**: Sistema gera dados agregados em template de relatório para operador revisar
-- [ ] **REPT-02**: Operador pode editar/customizar o relatório antes de exportar
-- [ ] **REPT-03**: Operador pode exportar relatório final em PDF
+- [x] **REPT-01**: Sistema gera dados agregados em template de relatório para operador revisar
+- [x] **REPT-02**: Operador pode editar/customizar o relatório antes de exportar
+- [x] **REPT-03**: Operador pode exportar relatório final em PDF
 - [x] **REPT-04**: Relatório inclui security score unificado (0-100) por cliente
 
 ### Security Score
 
 - [x] **SCOR-01**: Sistema calcula score 0-100 baseado em uptime, SSL, CVEs, blacklist e anomalias
-- [ ] **SCOR-02**: Score é exibido no dashboard e incluído nos relatórios
+- [x] **SCOR-02**: Score é exibido no dashboard e incluído nos relatórios
 
 ## v2 Requirements
 
@@ -177,12 +177,12 @@ Deferred to future release. Tracked but not in current roadmap.
 | CFIR-01 | Phase 3 | Complete |
 | CFIR-02 | Phase 3 | Complete |
 | CFIR-03 | Phase 3 | Complete |
-| REPT-01 | Phase 4 | Pending |
-| REPT-02 | Phase 4 | Pending |
-| REPT-03 | Phase 4 | Pending |
+| REPT-01 | Phase 4 | Complete |
+| REPT-02 | Phase 4 | Complete |
+| REPT-03 | Phase 4 | Complete |
 | REPT-04 | Phase 4 | Complete |
 | SCOR-01 | Phase 4 | Complete |
-| SCOR-02 | Phase 4 | Pending |
+| SCOR-02 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 47 total

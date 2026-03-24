@@ -71,17 +71,18 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
   const maskedKey = apiKey ? "\u2022".repeat(32) : "";
 
   return (
-    <div className="border-t border-[#334155] pt-6">
-      <h3 className="text-[20px] font-semibold leading-tight text-[#e2e8f0]">
+    <div className="border-t border-[#1a2844] pt-6">
+      <h3 className="text-[20px] font-semibold leading-tight text-white">
         Ingestao de Logs
       </h3>
-      <p className="mt-1 text-sm text-[#94a3b8]">
+      <p className="mt-1 text-sm text-[#6b7a8d]">
         Configure o envio automatico de logs para este cliente.
       </p>
 
       <div className="mt-4">
         {!apiKey ? (
           <Button
+            type="button"
             className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
             onClick={() => generateMutation.mutate()}
             disabled={generateMutation.isPending}
@@ -92,10 +93,11 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
           <div className="flex flex-col gap-4">
             {/* API Key display */}
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded border border-[#334155] bg-[#0f172a] px-3 py-2 font-mono text-sm text-[#e2e8f0]">
+              <code className="flex-1 rounded border border-[#1a2844] bg-[#0f172a] px-3 py-2 font-mono text-sm text-white">
                 {showKey ? apiKey : maskedKey}
               </code>
               <Button
+                type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowKey(!showKey)}
@@ -105,6 +107,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
                 <span className="ml-1">{showKey ? "Ocultar" : "Mostrar"}</span>
               </Button>
               <Button
+                type="button"
                 variant="outline"
                 size="sm"
                 onClick={handleCopy}
@@ -115,7 +118,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
               </Button>
               <Dialog open={regenDialogOpen} onOpenChange={setRegenDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button variant="destructive" size="sm">
+                  <Button type="button" variant="destructive" size="sm">
                     <RefreshCw className="size-4" />
                     <span className="ml-1">Regenerar Chave</span>
                   </Button>
@@ -148,13 +151,13 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
 
             {/* Setup instructions */}
             <div className="flex flex-col gap-2">
-              <h4 className="text-sm font-semibold text-[#e2e8f0]">
+              <h4 className="text-sm font-semibold text-white">
                 Configuracao do Envio
               </h4>
-              <p className="text-sm text-[#94a3b8]">
+              <p className="text-sm text-[#6b7a8d]">
                 Configure o rsyslog ou filebeat do cliente para enviar logs via HTTP POST para:
               </p>
-              <div className="rounded border border-[#334155] bg-[#0f172a] p-4 font-mono text-sm leading-relaxed text-[#e2e8f0]">
+              <div className="rounded border border-[#1a2844] bg-[#0f172a] p-4 font-mono text-sm leading-relaxed text-white">
                 <div>POST {API_BASE}/api/logs/ingest</div>
                 <div>Header: X-Api-Key: {apiKey}</div>
               </div>

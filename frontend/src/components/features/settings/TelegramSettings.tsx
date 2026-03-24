@@ -80,11 +80,11 @@ export function TelegramSettings() {
 
   if (isLoading) {
     return (
-      <Card className="border-[#334155] bg-[#1e293b]">
+      <Card className="border-[#1a2844] bg-[#0D1630]">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            <div className="h-6 w-48 rounded bg-[#334155]" />
-            <div className="h-20 w-full rounded bg-[#334155]" />
+            <div className="h-6 w-48 rounded bg-[#1a2844]" />
+            <div className="h-20 w-full rounded bg-[#1a2844]" />
           </div>
         </CardContent>
       </Card>
@@ -92,12 +92,12 @@ export function TelegramSettings() {
   }
 
   return (
-    <Card className="border-[#334155] bg-[#1e293b]">
+    <Card className="border-[#1a2844] bg-[#0D1630]">
       <CardContent className="p-6">
-        <h2 className="text-xl font-semibold text-[#e2e8f0]">
+        <h2 className="text-xl font-semibold text-white">
           Notificacoes Telegram
         </h2>
-        <p className="mt-2 text-sm text-[#94a3b8]">
+        <p className="mt-2 text-sm text-[#6b7a8d]">
           Para receber alertas no Telegram, envie /start para @CyphronBot e informe o Chat ID abaixo.
         </p>
 
@@ -113,12 +113,12 @@ export function TelegramSettings() {
                 setChatId(e.target.value);
                 validateChatId(e.target.value);
               }}
-              className={chatIdError ? "border-[#ef4444]" : ""}
+              className={chatIdError ? "border-[#E24B4A]" : ""}
             />
             {chatIdError && (
-              <p className="text-xs text-[#ef4444]">{chatIdError}</p>
+              <p className="text-xs text-[#E24B4A]">{chatIdError}</p>
             )}
-            <p className="text-xs text-[#94a3b8]">
+            <p className="text-xs text-[#6b7a8d]">
               Envie /start para @CyphronBot para obter seu Chat ID.
             </p>
           </div>

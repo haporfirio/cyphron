@@ -12,7 +12,7 @@ export function TechnologyBadges({ technologies }: TechnologyBadgesProps) {
       {technologies.map((tech) => (
         <span
           key={tech.id}
-          className="rounded-full bg-[#334155] px-2 py-0.5 text-xs text-[#94a3b8]"
+          className="rounded-full bg-[#1a2844] px-2 py-0.5 text-xs text-[#6b7a8d]"
         >
           {tech.name}
           {tech.version ? ` ${tech.version}` : ""}

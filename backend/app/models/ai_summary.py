@@ -15,7 +15,7 @@ class AiSummary(Base):
     )
     summary_type: Mapped[str] = mapped_column(String(20))  # "daily", "on_demand"
     content: Mapped[str] = mapped_column(Text)
-    model_used: Mapped[str] = mapped_column(String(50))  # "claude-3-5-haiku-latest", "claude-3-5-sonnet-latest"
+    model_used: Mapped[str] = mapped_column(String(100))  # e.g. "meta-llama/llama-3.3-70b-instruct"
     alert_id: Mapped[int | None] = mapped_column(
         ForeignKey("alerts.id", ondelete="SET NULL"), nullable=True
     )

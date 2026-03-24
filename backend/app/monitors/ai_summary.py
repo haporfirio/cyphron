@@ -1,7 +1,7 @@
 """AI summary monitor: daily consolidated summaries and on-demand alert summaries.
 
-AISM-01: On-demand anomaly summary via Claude Haiku.
-AISM-02: Daily consolidated summary via Claude Sonnet at 06:00 UTC.
+AISM-01: On-demand anomaly summary via OpenRouter LLM.
+AISM-02: Daily consolidated summary via OpenRouter LLM at 06:00 UTC.
 D-18/D-19: AI summary generation tasks.
 """
 import logging
@@ -112,7 +112,7 @@ def _generate_client_daily_summary(db, client):
         client_id=client.id,
         summary_type="daily",
         content=summary_text,
-        model_used=settings.ANTHROPIC_MODEL_DAILY,
+        model_used=settings.AI_MODEL,
     )
     db.add(ai_summary)
     logger.info(f"Daily AI summary generated for client {client.name}")
@@ -150,7 +150,7 @@ def generate_on_demand_summary(alert_id: int):
             client_id=alert.client_id,
             summary_type="on_demand",
             content=summary_text,
-            model_used=settings.ANTHROPIC_MODEL_ON_DEMAND,
+            model_used=settings.AI_MODEL,
             alert_id=alert_id,
         )
         db.add(ai_summary)

@@ -51,10 +51,10 @@ export function ClientForm({
 
   // Phase 3 config state (edit mode only)
   const [apiKey, setApiKey] = useState<string | null>(
-    (client as Record<string, unknown>)?.api_key as string | null ?? null,
+    client?.api_key ?? null,
   );
   const [expectedCountries, setExpectedCountries] = useState<string[]>(
-    ((client as Record<string, unknown>)?.expected_countries as string[]) ?? [],
+    client?.expected_countries ?? [],
   );
   const [hasCfToken, setHasCfToken] = useState(
     !!(client as Record<string, unknown>)?.cloudflare_token,
@@ -144,10 +144,10 @@ export function ClientForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-invalid={!!errors.name}
-          className={errors.name ? "border-[#ef4444]" : ""}
+          className={errors.name ? "border-[#E24B4A]" : ""}
         />
         {errors.name && (
-          <p className="text-xs text-[#ef4444]">{errors.name}</p>
+          <p className="text-xs text-[#E24B4A]">{errors.name}</p>
         )}
       </div>
 
@@ -161,10 +161,10 @@ export function ClientForm({
           value={contactEmail}
           onChange={(e) => setContactEmail(e.target.value)}
           aria-invalid={!!errors.contact_email}
-          className={errors.contact_email ? "border-[#ef4444]" : ""}
+          className={errors.contact_email ? "border-[#E24B4A]" : ""}
         />
         {errors.contact_email && (
-          <p className="text-xs text-[#ef4444]">{errors.contact_email}</p>
+          <p className="text-xs text-[#E24B4A]">{errors.contact_email}</p>
         )}
       </div>
 
@@ -177,7 +177,7 @@ export function ClientForm({
               placeholder="exemplo.com.br"
               value={domain}
               onChange={(e) => updateDomain(index, e.target.value)}
-              className={errors.domains ? "border-[#ef4444]" : ""}
+              className={errors.domains ? "border-[#E24B4A]" : ""}
             />
             <Button
               type="button"
@@ -193,7 +193,7 @@ export function ClientForm({
           </div>
         ))}
         {errors.domains && (
-          <p className="text-xs text-[#ef4444]">{errors.domains}</p>
+          <p className="text-xs text-[#E24B4A]">{errors.domains}</p>
         )}
         <Button
           type="button"
@@ -216,7 +216,7 @@ export function ClientForm({
               placeholder="https://exemplo.com.br/api/health"
               value={endpoint}
               onChange={(e) => updateEndpoint(index, e.target.value)}
-              className={errors.endpoints ? "border-[#ef4444]" : ""}
+              className={errors.endpoints ? "border-[#E24B4A]" : ""}
             />
             <Button
               type="button"
@@ -232,7 +232,7 @@ export function ClientForm({
           </div>
         ))}
         {errors.endpoints && (
-          <p className="text-xs text-[#ef4444]">{errors.endpoints}</p>
+          <p className="text-xs text-[#E24B4A]">{errors.endpoints}</p>
         )}
         <Button
           type="button"

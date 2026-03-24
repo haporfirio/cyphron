@@ -6,8 +6,8 @@ export function AppShell() {
   return (
     <ProtectedRoute>
       <Navbar />
-      <main className="pt-[56px] min-h-screen bg-bg-primary">
-        <div className="mx-auto max-w-[1200px] px-8 py-8">
+      <main className="pt-[48px] min-h-screen bg-bg-primary">
+        <div className="mx-auto max-w-[1200px] px-6 py-6">
           <Outlet />
         </div>
       </main>

@@ -1,30 +1,37 @@
-"""AI summary service using Anthropic Claude API.
+"""AI summary service using OpenRouter API (OpenAI-compatible).
 
-AISM-01: Generate on-demand anomaly summaries via Claude Haiku.
-AISM-02: Generate daily consolidated summaries via Claude Sonnet.
+AISM-01: Generate on-demand anomaly summaries.
+AISM-02: Generate daily consolidated summaries.
 
 All summaries in Brazilian Portuguese per UI-SPEC.
 """
 import json
 import logging
 
-import anthropic
+from openai import OpenAI
 
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 
-def _get_client() -> anthropic.Anthropic | None:
-    """Create Anthropic client if API key is configured."""
-    if not settings.ANTHROPIC_API_KEY:
-        logger.warning("ANTHROPIC_API_KEY not configured, AI summaries disabled")
+def _get_client() -> OpenAI | None:
+    """Create OpenRouter client if API key is configured."""
+    if not settings.OPENROUTER_API_KEY:
+        logger.warning("OPENROUTER_API_KEY not configured, AI summaries disabled")
         return None
-    return anthropic.Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    return OpenAI(
+        base_url="https://openrouter.ai/api/v1",
+        api_key=settings.OPENROUTER_API_KEY,
+        default_headers={
+            "HTTP-Referer": settings.OPENROUTER_HTTP_REFERER,
+            "X-Title": settings.OPENROUTER_X_TITLE,
+        },
+    )
 
 
 def generate_anomaly_summary(anomaly_data: dict) -> str | None:
-    """Generate an on-demand summary for a specific anomaly using Claude Haiku.
+    """Generate an on-demand summary for a specific anomaly.
 
     Args:
         anomaly_data: Dict with alert type, source IPs, paths, counts, timestamps.
@@ -44,25 +51,25 @@ def generate_anomaly_summary(anomaly_data: dict) -> str | None:
     )
 
     try:
-        message = client.messages.create(
-            model=settings.ANTHROPIC_MODEL_ON_DEMAND,
-            max_tokens=settings.ANTHROPIC_MAX_TOKENS_ON_DEMAND,
-            system=system_prompt,
+        response = client.chat.completions.create(
+            model=settings.AI_MODEL,
+            max_tokens=settings.AI_MAX_TOKENS_ON_DEMAND,
             messages=[
+                {"role": "system", "content": system_prompt},
                 {
                     "role": "user",
                     "content": json.dumps(anomaly_data, ensure_ascii=False, default=str),
-                }
+                },
             ],
         )
-        return message.content[0].text
+        return response.choices[0].message.content
     except Exception as e:
         logger.error(f"Failed to generate anomaly summary: {e}")
         return None
 
 
 def generate_daily_summary(events_data: list[dict], client_name: str) -> str | None:
-    """Generate a daily consolidated summary using Claude Sonnet.
+    """Generate a daily consolidated summary.
 
     Args:
         events_data: List of security events from last 24 hours.
@@ -89,15 +96,15 @@ def generate_daily_summary(events_data: list[dict], client_name: str) -> str | N
     )
 
     try:
-        message = client.messages.create(
-            model=settings.ANTHROPIC_MODEL_DAILY,
-            max_tokens=settings.ANTHROPIC_MAX_TOKENS_DAILY,
-            system=system_prompt,
+        response = client.chat.completions.create(
+            model=settings.AI_MODEL,
+            max_tokens=settings.AI_MAX_TOKENS_DAILY,
             messages=[
-                {"role": "user", "content": user_message}
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_message},
             ],
         )
-        return message.content[0].text
+        return response.choices[0].message.content
     except Exception as e:
         logger.error(f"Failed to generate daily summary: {e}")
         return None

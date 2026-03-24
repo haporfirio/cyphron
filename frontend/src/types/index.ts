@@ -29,6 +29,8 @@ export interface Client {
   id: number;
   name: string;
   contact_email: string;
+  api_key: string | null;
+  expected_countries: string[] | null;
   domains: Domain[];
   endpoints: Endpoint[];
   created_at: string;
@@ -252,4 +254,49 @@ export interface OperatorSettings {
 export interface OperatorSettingsUpdate {
   telegram_chat_id?: string | null;
   telegram_enabled?: boolean;
+}
+
+// Reports
+export type ReportStatus = "draft" | "published";
+
+export interface ReportSection {
+  key: string;
+  heading: string;
+  content: string;
+  enabled: boolean;
+  ai_generated?: boolean;
+}
+
+export interface ReportListItem {
+  id: number;
+  client_id: number;
+  client_name: string | null;
+  period_start: string;
+  period_end: string;
+  status: ReportStatus;
+  security_score: number | null;
+  created_at: string;
+}
+
+export interface Report extends ReportListItem {
+  score_breakdown: Record<string, unknown> | null;
+  sections: ReportSection[];
+  updated_at: string | null;
+}
+
+export interface ReportCreateRequest {
+  client_id: number;
+  ai_prefill: boolean;
+}
+
+export interface ReportSectionUpdate {
+  key: string;
+  heading?: string;
+  enabled?: boolean;
+  content?: string;
+}
+
+export interface ReportUpdateRequest {
+  sections?: ReportSectionUpdate[];
+  status?: ReportStatus;
 }

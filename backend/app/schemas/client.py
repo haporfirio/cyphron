@@ -1,3 +1,5 @@
+"""Client schemas for API serialization."""
+
 import datetime
 
 from pydantic import BaseModel, EmailStr
@@ -43,6 +45,8 @@ class ClientResponse(BaseModel):
     id: int
     name: str
     contact_email: str
+    api_key: str | None = None
+    expected_countries: list[str] | None = None
     domains: list[DomainResponse]
     endpoints: list[EndpointResponse]
     created_at: datetime.datetime

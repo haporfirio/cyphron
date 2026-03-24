@@ -64,6 +64,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.score_calculator.calculate_all_scores",
         "schedule": crontab(hour=6, minute=30),
     },
+    "purge-old-monitor-results-daily": {
+        "task": "app.monitors.maintenance.purge_old_monitor_results",
+        "schedule": crontab(hour=2, minute=0),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])

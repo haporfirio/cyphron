@@ -94,11 +94,11 @@ export function AlertDetailPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6">
-        <Skeleton className="h-6 w-48 bg-[#1e293b]" />
-        <Skeleton className="h-8 w-24 bg-[#1e293b]" />
-        <Skeleton className="h-6 w-96 bg-[#1e293b]" />
-        <Skeleton className="h-32 w-full bg-[#1e293b]" />
-        <Skeleton className="h-48 w-full bg-[#1e293b]" />
+        <Skeleton className="h-6 w-48 bg-[#0D1630]" />
+        <Skeleton className="h-8 w-24 bg-[#0D1630]" />
+        <Skeleton className="h-6 w-96 bg-[#0D1630]" />
+        <Skeleton className="h-32 w-full bg-[#0D1630]" />
+        <Skeleton className="h-48 w-full bg-[#0D1630]" />
       </div>
     );
   }
@@ -106,8 +106,8 @@ export function AlertDetailPage() {
   if (isError) {
     return (
       <div className="py-24 text-center">
-        <p className="mb-2 text-[#e2e8f0]">Erro ao carregar alerta.</p>
-        <p className="mb-4 text-sm text-[#94a3b8]">Verifique sua conexao e tente novamente.</p>
+        <p className="mb-2 text-white">Erro ao carregar alerta.</p>
+        <p className="mb-4 text-sm text-[#6b7a8d]">Verifique sua conexao e tente novamente.</p>
         <Link to="/alertas" className="text-[#0066FF] hover:underline">
           Voltar para Alertas
         </Link>
@@ -118,7 +118,7 @@ export function AlertDetailPage() {
   if (!alert) {
     return (
       <div className="py-24 text-center">
-        <p className="text-[#94a3b8]">Alerta nao encontrado.</p>
+        <p className="text-[#6b7a8d]">Alerta nao encontrado.</p>
         <Link to="/alertas" className="text-[#0066FF] hover:underline">
           Voltar para Alertas
         </Link>
@@ -131,7 +131,7 @@ export function AlertDetailPage() {
       {/* Back link */}
       <Link
         to="/alertas"
-        className="inline-flex items-center gap-2 text-sm text-[#94a3b8] hover:text-[#e2e8f0]"
+        className="inline-flex items-center gap-2 text-sm text-[#6b7a8d] hover:text-white"
       >
         <ArrowLeft className="size-4" />
         Voltar para Alertas
@@ -146,14 +146,14 @@ export function AlertDetailPage() {
       </div>
 
       {/* Title */}
-      <h1 className="text-xl font-semibold text-[#e2e8f0]">{alert.title}</h1>
+      <h1 className="text-xl font-semibold text-white">{alert.title}</h1>
 
       {/* Descricao */}
       <section>
-        <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
+        <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
           Descricao
         </h2>
-        <p className="text-sm text-[#e2e8f0]">{alert.description}</p>
+        <p className="text-sm text-white">{alert.description}</p>
       </section>
 
       {/* AI Summary -- for log-type and CVE alerts */}
@@ -180,7 +180,7 @@ export function AlertDetailPage() {
               </Badge>
             )}
             {(alert.technical_data as Record<string, unknown>).cvss_score && (
-              <Badge className="border-transparent bg-[#f59e0b] text-white">
+              <Badge className="border-transparent bg-[#EF9F27] text-white">
                 CVSS {String((alert.technical_data as Record<string, unknown>).cvss_score)}
               </Badge>
             )}
@@ -203,15 +203,15 @@ export function AlertDetailPage() {
       {/* Dados Tecnicos */}
       {alert.technical_data && (
         <section>
-          <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
+          <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
             Dados Tecnicos
           </h2>
-          <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
+          <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
             <dl className="flex flex-col gap-2 font-mono text-sm">
               {Object.entries(alert.technical_data).map(([key, value]) => (
                 <div key={key} className="flex gap-3">
-                  <dt className="shrink-0 text-[#94a3b8]">{key}:</dt>
-                  <dd className="text-[#e2e8f0]">{String(value)}</dd>
+                  <dt className="shrink-0 text-[#6b7a8d]">{key}:</dt>
+                  <dd className="text-white">{String(value)}</dd>
                 </div>
               ))}
             </dl>
@@ -222,10 +222,10 @@ export function AlertDetailPage() {
       {/* Acao Recomendada */}
       {alert.recommended_action && (
         <section>
-          <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
+          <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
             Acao Recomendada
           </h2>
-          <p className="text-sm text-[#e2e8f0]">
+          <p className="text-sm text-white">
             {alert.recommended_action}
           </p>
         </section>
@@ -233,7 +233,7 @@ export function AlertDetailPage() {
 
       {/* Historico */}
       <section>
-        <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
+        <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
           Historico
         </h2>
         <AlertTimeline alert={alert} />
@@ -241,11 +241,11 @@ export function AlertDetailPage() {
 
       {/* Notas do Operador */}
       <section>
-        <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
+        <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
           Notas do Operador
         </h2>
         <textarea
-          className="min-h-[120px] w-full rounded-lg border border-[#334155] bg-[#1e293b] p-4 text-sm text-[#e2e8f0] placeholder:text-[#94a3b8] focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-[#0066FF]/50"
+          className="min-h-[120px] w-full rounded-lg border border-[#1a2844] bg-[#0D1630] p-4 text-sm text-white placeholder:text-[#6b7a8d] focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-[#0066FF]/50"
           placeholder="Adicione notas sobre as acoes tomadas..."
           value={operatorNotes}
           onChange={(e) => setOperatorNotes(e.target.value)}
@@ -264,14 +264,14 @@ export function AlertDetailPage() {
       {/* Dados Brutos */}
       {alert.technical_data && (
         <Collapsible open={rawDataOpen} onOpenChange={setRawDataOpen}>
-          <CollapsibleTrigger className="flex items-center gap-2 text-xs uppercase tracking-[0.05em] text-[#94a3b8] hover:text-[#e2e8f0]">
+          <CollapsibleTrigger className="flex items-center gap-2 text-xs uppercase tracking-[0.05em] text-[#6b7a8d] hover:text-white">
             Dados Brutos
             <span className="text-xs">
               {rawDataOpen ? "[-]" : "[+]"}
             </span>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <pre className="mt-2 overflow-x-auto rounded-lg border border-[#334155] bg-[#1e293b] p-4 font-mono text-sm text-[#e2e8f0]">
+            <pre className="mt-2 overflow-x-auto rounded-lg border border-[#1a2844] bg-[#0D1630] p-4 font-mono text-sm text-white">
               {JSON.stringify(alert.technical_data, null, 2)}
             </pre>
           </CollapsibleContent>
@@ -280,7 +280,7 @@ export function AlertDetailPage() {
 
       {/* Resolve button */}
       {alert.status !== "resolved" && (
-        <div className="border-t border-[#334155] pt-6">
+        <div className="border-t border-[#1a2844] pt-6">
           <Button
             className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
             onClick={() => resolveMutation.mutate()}

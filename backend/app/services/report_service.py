@@ -10,12 +10,13 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.models.report import Report
 from app.repositories.report_repo import ReportRepository
 from app.repositories.client_repo import ClientRepository
 from app.services.report_data_service import ReportDataService
 from app.services import score_service
-from app.services.ai_summary_service import _get_client as get_anthropic_client
+from app.services.ai_summary_service import _get_client as get_ai_client
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +49,7 @@ class ReportService:
 
         Args:
             client_id: The client ID to generate a report for.
-            ai_prefill: If True, use Anthropic API to generate executive
+            ai_prefill: If True, use AI API to generate executive
                 summary and recommendations content.
 
         Returns:
@@ -229,10 +230,10 @@ async def _apply_ai_prefill(
     score: dict,
     client_name: str,
 ) -> list[dict]:
-    """Use Anthropic API to generate executive_summary and recommendations."""
-    anthropic_client = get_anthropic_client()
-    if not anthropic_client:
-        logger.warning("Anthropic API not configured, skipping AI prefill")
+    """Use AI API to generate executive_summary and recommendations."""
+    ai_client = get_ai_client()
+    if not ai_client:
+        logger.warning("AI API not configured, skipping AI prefill")
         return sections
 
     system_prompt = (
@@ -268,21 +269,21 @@ async def _apply_ai_prefill(
 
     # Generate executive summary
     try:
-        exec_msg = anthropic_client.messages.create(
-            model="claude-3-5-haiku-latest",
+        exec_resp = ai_client.chat.completions.create(
+            model=settings.AI_MODEL,
             max_tokens=1000,
-            system=system_prompt,
             messages=[
+                {"role": "system", "content": system_prompt},
                 {
                     "role": "user",
                     "content": (
                         f"Gere um resumo executivo de seguranca para o cliente "
                         f"'{client_name}' com base nos dados:\n{context}"
                     ),
-                }
+                },
             ],
         )
-        exec_content = exec_msg.content[0].text
+        exec_content = exec_resp.choices[0].message.content
         for i, s in enumerate(sections):
             if s["key"] == "executive_summary":
                 sections[i]["content"] = exec_content
@@ -293,21 +294,21 @@ async def _apply_ai_prefill(
 
     # Generate recommendations
     try:
-        rec_msg = anthropic_client.messages.create(
-            model="claude-3-5-haiku-latest",
+        rec_resp = ai_client.chat.completions.create(
+            model=settings.AI_MODEL,
             max_tokens=1000,
-            system=system_prompt,
             messages=[
+                {"role": "system", "content": system_prompt},
                 {
                     "role": "user",
                     "content": (
                         f"Com base nos dados de seguranca do cliente '{client_name}', "
                         f"gere recomendacoes de seguranca priorizadas:\n{context}"
                     ),
-                }
+                },
             ],
         )
-        rec_content = rec_msg.content[0].text
+        rec_content = rec_resp.choices[0].message.content
         for i, s in enumerate(sections):
             if s["key"] == "recommendations":
                 sections[i]["content"] = rec_content

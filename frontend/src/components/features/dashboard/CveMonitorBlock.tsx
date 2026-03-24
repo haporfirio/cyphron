@@ -15,11 +15,11 @@ interface CveMonitorBlockProps {
 }
 
 function getHighestSeverityColor(counts: CveData["summary"]): string {
-  if (counts.critical > 0) return "text-[#ef4444]";
-  if (counts.high > 0) return "text-[#ef4444]";
-  if (counts.medium > 0) return "text-[#f59e0b]";
-  if (counts.low > 0) return "text-[#22c55e]";
-  return "text-[#22c55e]";
+  if (counts.critical > 0) return "text-[#E24B4A]";
+  if (counts.high > 0) return "text-[#E24B4A]";
+  if (counts.medium > 0) return "text-[#EF9F27]";
+  if (counts.low > 0) return "text-[#5DCAA5]";
+  return "text-[#5DCAA5]";
 }
 
 export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
@@ -40,15 +40,15 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
   // Empty state: no scan ever run
   if (!cveData || !cveData.last_scan) {
     return (
-      <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
+      <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
         <div className="mb-2 flex items-center gap-2">
-          <ShieldAlert className="size-4 text-[#64748b]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
+          <ShieldAlert className="size-4 text-[#4a5a6d]" />
+          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
             Vulnerabilidades (CVE)
           </span>
         </div>
-        <p className="text-sm text-[#94a3b8]">Aguardando primeiro scan</p>
-        <p className="mt-1 text-xs text-[#64748b]">
+        <p className="text-sm text-[#6b7a8d]">Aguardando primeiro scan</p>
+        <p className="mt-1 text-xs text-[#4a5a6d]">
           O scan semanal sera executado automaticamente.
         </p>
         <div className="mt-3">
@@ -82,10 +82,10 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
     const nextScanDate = "automatico";
 
     return (
-      <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
+      <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
         <div className="mb-2 flex items-center gap-2">
-          <ShieldAlert className="size-4 text-[#22c55e]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
+          <ShieldAlert className="size-4 text-[#5DCAA5]" />
+          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
             Vulnerabilidades (CVE)
           </span>
         </div>
@@ -94,12 +94,12 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
             <TechnologyBadges technologies={technologies} />
           </div>
         )}
-        <p className="text-sm text-[#22c55e]">Nenhuma vulnerabilidade detectada</p>
-        <p className="mt-1 text-xs text-[#64748b]">
+        <p className="text-sm text-[#5DCAA5]">Nenhuma vulnerabilidade detectada</p>
+        <p className="mt-1 text-xs text-[#4a5a6d]">
           Ultimo scan em {lastScanDate}. Proximo scan em {nextScanDate}.
         </p>
         <div className="mt-3 flex items-center justify-between">
-          <span className="text-xs text-[#64748b]">
+          <span className="text-xs text-[#4a5a6d]">
             Ultimo scan: {lastScanDate}
           </span>
           <Button
@@ -126,11 +126,11 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
   const lastScanDate = new Date(last_scan).toLocaleDateString("pt-BR");
 
   return (
-    <div className="rounded-lg border border-[#334155] bg-[#1e293b] p-4">
+    <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
       {/* Top row: icon + label + severity badges */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <ShieldAlert className={`size-4 ${iconColor}`} />
-        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
+        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
           Vulnerabilidades (CVE)
         </span>
         <div className="flex gap-1.5">
@@ -140,17 +140,17 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
             </Badge>
           )}
           {severity_counts.high > 0 && (
-            <Badge className="bg-[#ef4444] text-xs text-white hover:bg-[#dc2626]">
+            <Badge className="bg-[#E24B4A] text-xs text-white hover:bg-[#dc2626]">
               {severity_counts.high} altos
             </Badge>
           )}
           {severity_counts.medium > 0 && (
-            <Badge className="bg-[#f59e0b] text-xs text-white hover:bg-[#d97706]">
+            <Badge className="bg-[#EF9F27] text-xs text-white hover:bg-[#d97706]">
               {severity_counts.medium} medios
             </Badge>
           )}
           {severity_counts.low > 0 && (
-            <Badge className="bg-[#22c55e] text-xs text-white hover:bg-[#16a34a]">
+            <Badge className="bg-[#5DCAA5] text-xs text-white hover:bg-[#16a34a]">
               {severity_counts.low} baixos
             </Badge>
           )}
@@ -175,7 +175,7 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
 
       {/* Footer */}
       <div className="mt-3 flex items-center justify-between">
-        <span className="text-xs text-[#64748b]">
+        <span className="text-xs text-[#4a5a6d]">
           Ultimo scan: {lastScanDate}
         </span>
         <Button

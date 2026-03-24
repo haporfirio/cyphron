@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
+import CyphronLogo from "@/assets/cyphron_logo/CyphronLogo.tsx";
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -30,26 +31,33 @@ export function Navbar() {
     navigate("/login", { replace: true });
   }
 
+  const userInitials = (user?.name ?? "Op")
+    .split(" ")
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
-      "relative px-3 py-1.5 text-sm font-medium transition-colors rounded-md",
+      "relative px-3 py-1.5 text-sm font-medium transition-colors",
       isActive
-        ? "text-text-primary after:absolute after:bottom-0 after:left-3 after:right-3 after:h-0.5 after:bg-accent after:rounded-full"
-        : "text-text-muted hover:text-text-primary hover:bg-bg-hover",
+        ? "text-white after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-[#0066FF]"
+        : "text-[#6b7a8d] hover:text-white",
     );
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 h-14 bg-bg-card border-b border-border"
-      style={{ height: "56px" }}
+      className="fixed top-0 left-0 right-0 z-50 bg-[#0D1630] border-b border-[#1a2844]"
+      style={{ height: "48px" }}
     >
       <div className="mx-auto max-w-[1200px] h-full flex items-center justify-between px-8">
         {/* Left: Logo */}
-        <Link
-          to="/"
-          className="text-xl font-semibold text-text-primary hover:text-accent transition-colors"
-        >
-          Cyphron
+        <Link to="/" className="logo-container flex items-center shrink-0">
+          <CyphronLogo variant="icon" width={32} className="logo-icon" />
+          <span style={{ fontSize: '16px', fontWeight: 500, letterSpacing: '4px', color: '#FFFFFF' }}>
+            CYPHRON
+          </span>
         </Link>
 
         {/* Center: Navigation */}
@@ -79,13 +87,27 @@ export function Navbar() {
               </span>
             )}
           </NavLink>
+          <NavLink to="/relatorios" className={navLinkClass}>
+            Relatorios
+          </NavLink>
         </div>
 
         {/* Right: User dropdown */}
         <div className="flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-text-muted hover:text-text-primary gap-1.5">
+              <Button variant="ghost" size="sm" className="text-[#6b7a8d] hover:text-white gap-2">
+                <span
+                  className="inline-flex items-center justify-center rounded-full text-[11px] font-medium"
+                  style={{
+                    width: "30px",
+                    height: "30px",
+                    backgroundColor: "#1a2844",
+                    color: "#6b7a8d",
+                  }}
+                >
+                  {userInitials}
+                </span>
                 {user?.name ?? "Operador"}
                 <ChevronDown className="size-3" />
               </Button>

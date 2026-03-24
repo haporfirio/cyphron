@@ -86,11 +86,11 @@ export function CloudflareTokenSection({
   });
 
   return (
-    <div className="border-t border-[#334155] pt-6">
-      <h3 className="text-[20px] font-semibold leading-tight text-[#e2e8f0]">
+    <div className="border-t border-[#1a2844] pt-6">
+      <h3 className="text-[20px] font-semibold leading-tight text-white">
         Integracao Cloudflare
       </h3>
-      <p className="mt-1 text-sm text-[#94a3b8]">
+      <p className="mt-1 text-sm text-[#6b7a8d]">
         Token de API read-only do Cloudflare para monitoramento de seguranca.
       </p>
 
@@ -105,12 +105,12 @@ export function CloudflareTokenSection({
                 setValidationError("");
               }}
             />
-            <p className="text-xs text-[#94a3b8]">
+            <p className="text-xs text-[#6b7a8d]">
               Permissoes necessarias: Zone:Read, Zone.Analytics:Read,
               Zone.Firewall Services:Read
             </p>
             {validationError && (
-              <p className="text-sm text-[#ef4444]">{validationError}</p>
+              <p className="text-sm text-[#E24B4A]">{validationError}</p>
             )}
             <Button
               className="w-fit bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
@@ -129,7 +129,7 @@ export function CloudflareTokenSection({
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <Badge className="border-transparent bg-[#22c55e] text-white hover:bg-[#22c55e]/90">
+            <Badge className="border-transparent bg-[#5DCAA5] text-white hover:bg-[#5DCAA5]/90">
               Conectado -- Dados sendo coletados
             </Badge>
             <Dialog open={removeDialogOpen} onOpenChange={setRemoveDialogOpen}>

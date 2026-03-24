@@ -1,12 +1,10 @@
 import type { DashboardClient } from "@/types";
 
-const LEVEL_COLORS: Record<string, string> = {
-  critical: "#ef4444",
-  low: "#f97316",
-  medium: "#f59e0b",
-  high: "#22c55e",
-  excellent: "#0066FF",
-};
+function getScoreColor(total: number): string {
+  if (total >= 80) return "#5DCAA5";
+  if (total >= 50) return "#EF9F27";
+  return "#E24B4A";
+}
 
 interface SecurityScoreBadgeProps {
   score: DashboardClient["security_score"];
@@ -14,17 +12,20 @@ interface SecurityScoreBadgeProps {
 
 export function SecurityScoreBadge({ score }: SecurityScoreBadgeProps) {
   if (!score) {
-    return (
-      <span className="px-2 py-0.5 text-xs text-[#64748b]">&mdash;</span>
-    );
+    return null;
   }
 
-  const bgColor = LEVEL_COLORS[score.level] ?? "#64748b";
+  const color = getScoreColor(score.total);
 
   return (
     <span
-      className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium text-white"
-      style={{ backgroundColor: bgColor }}
+      className="inline-flex items-center justify-center rounded-full shrink-0 text-[14px] font-medium"
+      style={{
+        width: "48px",
+        height: "48px",
+        border: `3px solid ${color}`,
+        color: color,
+      }}
     >
       {score.total}
     </span>

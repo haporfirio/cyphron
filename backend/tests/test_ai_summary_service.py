@@ -9,6 +9,17 @@ from app.services.ai_summary_service import (
 )
 
 
+def _mock_openai_response(text: str) -> MagicMock:
+    """Build a mock OpenAI ChatCompletion response."""
+    mock_message = MagicMock()
+    mock_message.content = text
+    mock_choice = MagicMock()
+    mock_choice.message = mock_message
+    mock_resp = MagicMock()
+    mock_resp.choices = [mock_choice]
+    return mock_resp
+
+
 class TestGenerateAnomalySummary:
     """Tests for generate_anomaly_summary."""
 
@@ -16,10 +27,9 @@ class TestGenerateAnomalySummary:
     def test_returns_text_for_valid_input(self, mock_get_client):
         mock_client = MagicMock()
         mock_get_client.return_value = mock_client
-
-        mock_message = MagicMock()
-        mock_message.content = [MagicMock(text="Resumo da anomalia detectada.")]
-        mock_client.messages.create.return_value = mock_message
+        mock_client.chat.completions.create.return_value = _mock_openai_response(
+            "Resumo da anomalia detectada."
+        )
 
         anomaly_data = {
             "alert_type": "brute_force",
@@ -31,11 +41,10 @@ class TestGenerateAnomalySummary:
 
         result = generate_anomaly_summary(anomaly_data)
         assert result == "Resumo da anomalia detectada."
-        mock_client.messages.create.assert_called_once()
+        mock_client.chat.completions.create.assert_called_once()
 
-        # Verify correct model used
-        call_kwargs = mock_client.messages.create.call_args[1]
-        assert "claude-3-5-haiku-latest" in call_kwargs["model"]
+        call_kwargs = mock_client.chat.completions.create.call_args[1]
+        assert "meta-llama/llama-3.3-70b-instruct" in call_kwargs["model"]
         assert call_kwargs["max_tokens"] == 500
 
     @patch("app.services.ai_summary_service._get_client")
@@ -48,7 +57,7 @@ class TestGenerateAnomalySummary:
     def test_returns_none_on_api_exception(self, mock_get_client):
         mock_client = MagicMock()
         mock_get_client.return_value = mock_client
-        mock_client.messages.create.side_effect = Exception("API error")
+        mock_client.chat.completions.create.side_effect = Exception("API error")
 
         result = generate_anomaly_summary({"alert_type": "test"})
         assert result is None
@@ -61,10 +70,9 @@ class TestGenerateDailySummary:
     def test_returns_text_for_valid_events(self, mock_get_client):
         mock_client = MagicMock()
         mock_get_client.return_value = mock_client
-
-        mock_message = MagicMock()
-        mock_message.content = [MagicMock(text="Resumo executivo diario: sem incidentes criticos.")]
-        mock_client.messages.create.return_value = mock_message
+        mock_client.chat.completions.create.return_value = _mock_openai_response(
+            "Resumo executivo diario: sem incidentes criticos."
+        )
 
         events_data = [
             {"type": "alert", "severity": "info", "title": "SSL expiring"},
@@ -73,11 +81,10 @@ class TestGenerateDailySummary:
 
         result = generate_daily_summary(events_data, "Cliente Teste")
         assert result == "Resumo executivo diario: sem incidentes criticos."
-        mock_client.messages.create.assert_called_once()
+        mock_client.chat.completions.create.assert_called_once()
 
-        # Verify correct model used
-        call_kwargs = mock_client.messages.create.call_args[1]
-        assert "claude-3-5-sonnet-latest" in call_kwargs["model"]
+        call_kwargs = mock_client.chat.completions.create.call_args[1]
+        assert "meta-llama/llama-3.3-70b-instruct" in call_kwargs["model"]
         assert call_kwargs["max_tokens"] == 1500
 
     @patch("app.services.ai_summary_service._get_client")
@@ -90,7 +97,7 @@ class TestGenerateDailySummary:
     def test_returns_none_on_api_exception(self, mock_get_client):
         mock_client = MagicMock()
         mock_get_client.return_value = mock_client
-        mock_client.messages.create.side_effect = Exception("Rate limit exceeded")
+        mock_client.chat.completions.create.side_effect = Exception("Rate limit exceeded")
 
         result = generate_daily_summary([{"type": "alert"}], "Cliente")
         assert result is None
@@ -99,13 +106,11 @@ class TestGenerateDailySummary:
     def test_includes_client_name_in_message(self, mock_get_client):
         mock_client = MagicMock()
         mock_get_client.return_value = mock_client
-
-        mock_message = MagicMock()
-        mock_message.content = [MagicMock(text="Summary")]
-        mock_client.messages.create.return_value = mock_message
+        mock_client.chat.completions.create.return_value = _mock_openai_response("Summary")
 
         generate_daily_summary([{"type": "test"}], "Acme Corp")
 
-        call_kwargs = mock_client.messages.create.call_args[1]
-        user_msg = call_kwargs["messages"][0]["content"]
-        assert "Acme Corp" in user_msg
+        call_kwargs = mock_client.chat.completions.create.call_args[1]
+        messages = call_kwargs["messages"]
+        user_msg = next(m for m in messages if m["role"] == "user")
+        assert "Acme Corp" in user_msg["content"]

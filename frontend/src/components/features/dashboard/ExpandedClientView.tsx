@@ -15,7 +15,7 @@ interface ExpandedClientViewProps {
 
 export function ExpandedClientView({ client }: ExpandedClientViewProps) {
   return (
-    <div className="border-t border-[#334155] p-6">
+    <div className="border-t border-[#1a2844] p-6">
       {/* Security Score — most prominent metric */}
       {client.security_score && (
         <div className="mb-6">
@@ -56,11 +56,11 @@ export function ExpandedClientView({ client }: ExpandedClientViewProps) {
 
       {/* Alertas Recentes section */}
       <div>
-        <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#94a3b8]">
+        <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
           Alertas Recentes
         </h4>
         {!client.recent_alerts?.length ? (
-          <p className="text-sm text-[#94a3b8]">
+          <p className="text-sm text-[#6b7a8d]">
             Nenhum alerta registrado
           </p>
         ) : (
@@ -71,10 +71,10 @@ export function ExpandedClientView({ client }: ExpandedClientViewProps) {
                 className="flex items-center gap-3 text-sm"
               >
                 <SeverityBadge severity={alert.severity} size="sm" />
-                <span className="flex-1 truncate text-[#e2e8f0]">
+                <span className="flex-1 truncate text-white">
                   {alert.title}
                 </span>
-                <span className="shrink-0 text-xs text-[#94a3b8]">
+                <span className="shrink-0 text-xs text-[#6b7a8d]">
                   {formatDistanceToNow(new Date(alert.created_at), {
                     addSuffix: true,
                     locale: ptBR,

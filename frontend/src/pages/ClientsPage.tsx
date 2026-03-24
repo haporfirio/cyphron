@@ -106,7 +106,7 @@ export function ClientsPage() {
   if (viewMode === "create") {
     return (
       <div>
-        <h1 className="mb-12 text-xl font-semibold text-[#e2e8f0]">
+        <h1 className="mb-5 text-[20px] font-medium text-white">
           Adicionar Cliente
         </h1>
         <div className="mx-auto max-w-lg">
@@ -125,15 +125,15 @@ export function ClientsPage() {
   if (viewMode === "edit") {
     return (
       <div>
-        <h1 className="mb-12 text-xl font-semibold text-[#e2e8f0]">
+        <h1 className="mb-5 text-[20px] font-medium text-white">
           Editar Cliente
         </h1>
         <div className="mx-auto max-w-lg">
           {isLoadingClient || !editingClient ? (
             <div className="flex flex-col gap-4">
-              <div className="h-10 animate-pulse rounded bg-[#1e293b]" />
-              <div className="h-10 animate-pulse rounded bg-[#1e293b]" />
-              <div className="h-10 animate-pulse rounded bg-[#1e293b]" />
+              <div className="h-10 animate-pulse rounded bg-[#0D1630]" />
+              <div className="h-10 animate-pulse rounded bg-[#0D1630]" />
+              <div className="h-10 animate-pulse rounded bg-[#0D1630]" />
             </div>
           ) : (
             <ClientForm
@@ -151,10 +151,10 @@ export function ClientsPage() {
   // List view
   return (
     <div>
-      <div className="mb-12 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-[#e2e8f0]">Clientes</h1>
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-[22px] font-medium text-white">Clientes</h1>
         <Button
-          className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+          className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90 rounded-lg px-5 py-2"
           onClick={() => setViewMode("create")}
         >
           Adicionar Cliente
@@ -163,10 +163,10 @@ export function ClientsPage() {
 
       {!isLoadingList && (!clients || clients.length === 0) ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <h2 className="mb-2 text-xl font-semibold text-[#e2e8f0]">
+          <h2 className="mb-2 text-xl font-semibold text-white">
             Nenhum cliente cadastrado
           </h2>
-          <p className="mb-6 text-sm text-[#94a3b8]">
+          <p className="mb-6 text-sm text-[#6b7a8d]">
             Cadastre seu primeiro cliente para iniciar o monitoramento.
           </p>
           <Button

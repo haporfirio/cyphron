@@ -511,7 +511,7 @@ async def seed_phase3(session: AsyncSession | None = None) -> None:
                     client_id=client.id,
                     summary_type="daily",
                     content=AI_SUMMARY_CONTENT,
-                    model_used="claude-3-5-sonnet-latest",
+                    model_used="meta-llama/llama-3.3-70b-instruct",
                 )
                 session.add(summary)
                 print("  Created daily AI summary")

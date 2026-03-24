@@ -80,7 +80,7 @@ export function AlertsPage() {
 
   return (
     <div>
-      <h1 className="mb-8 text-xl font-semibold text-[#e2e8f0]">Alertas</h1>
+      <h1 className="mb-8 text-xl font-semibold text-white">Alertas</h1>
 
       {/* Tabs */}
       <Tabs
@@ -109,7 +109,7 @@ export function AlertsPage() {
         <div className="mb-6 flex items-center gap-3">
           {/* Severity dropdown */}
           <div className="flex items-center gap-2">
-            <span className="text-xs uppercase tracking-[0.05em] text-[#94a3b8]">
+            <span className="text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
               Severidade
             </span>
             <DropdownMenu>
@@ -158,11 +158,11 @@ export function AlertsPage() {
         <TabsContent value={activeClientId === null ? "all" : String(activeClientId)} forceMount>
           {isAlertsError ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <AlertTriangle className="mb-4 size-10 text-[#f59e0b]" />
-              <h3 className="mb-2 text-xl font-semibold text-[#e2e8f0]">
+              <AlertTriangle className="mb-4 size-10 text-[#EF9F27]" />
+              <h3 className="mb-2 text-xl font-semibold text-white">
                 Erro ao carregar alertas
               </h3>
-              <p className="mb-6 text-sm text-[#94a3b8]">
+              <p className="mb-6 text-sm text-[#6b7a8d]">
                 Nao foi possivel carregar os alertas. Verifique sua conexao.
               </p>
               <Button variant="secondary" onClick={() => refetchAlerts()} className="gap-2">

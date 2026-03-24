@@ -71,30 +71,30 @@ export function AiSummaryInline({
   }
 
   return (
-    <section className="border-t border-[#334155] pt-6">
-      <h2 className="mb-3 text-sm font-semibold text-[#e2e8f0]">
+    <section className="border-t border-[#1a2844] pt-6">
+      <h2 className="mb-3 text-sm font-semibold text-white">
         Resumo AI da Anomalia
       </h2>
 
       {generateMutation.isPending ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-full bg-[#1e293b]" />
-          <Skeleton className="h-4 w-4/5 bg-[#1e293b]" />
-          <Skeleton className="h-4 w-3/5 bg-[#1e293b]" />
+          <Skeleton className="h-4 w-full bg-[#0D1630]" />
+          <Skeleton className="h-4 w-4/5 bg-[#0D1630]" />
+          <Skeleton className="h-4 w-3/5 bg-[#0D1630]" />
         </div>
       ) : summary ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm leading-relaxed text-[#e2e8f0]">
+          <p className="text-sm leading-relaxed text-white">
             {summary.content}
           </p>
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="bg-[#334155] text-xs font-semibold uppercase tracking-[0.10em] text-[#94a3b8]"
+              className="bg-[#1a2844] text-xs font-semibold uppercase tracking-[0.10em] text-[#6b7a8d]"
             >
               {summary.model_used}
             </Badge>
-            <span className="text-xs text-[#94a3b8]">
+            <span className="text-xs text-[#6b7a8d]">
               {formatTimestamp(summary.generated_at)}
             </span>
           </div>

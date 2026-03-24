@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router";
+import { Toaster } from "@/components/ui/sonner";
 import { AppShell } from "@/components/layout/AppShell";
 import { LoginPage } from "@/pages/LoginPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
@@ -8,9 +9,12 @@ import { ClientsPage } from "@/pages/ClientsPage";
 import { AlertsPage } from "@/pages/AlertsPage";
 import { AlertDetailPage } from "@/pages/AlertDetailPage";
 import { SettingsPage } from "@/pages/SettingsPage";
+import { ReportsPage } from "@/pages/ReportsPage";
 
 function App() {
   return (
+    <>
+    <Toaster />
     <Routes>
       {/* Public auth routes -- no AppShell */}
       <Route path="/login" element={<LoginPage />} />
@@ -23,9 +27,11 @@ function App() {
         <Route path="/clientes" element={<ClientsPage />} />
         <Route path="/alertas" element={<AlertsPage />} />
         <Route path="/alertas/:id" element={<AlertDetailPage />} />
+        <Route path="/relatorios" element={<ReportsPage />} />
         <Route path="/configuracoes" element={<SettingsPage />} />
       </Route>
     </Routes>
+    </>
   );
 }
 
