@@ -61,7 +61,7 @@ export function ClientList({
                 {client.name}
               </h3>
               <p style={{ fontSize: '13px', color: '#4a5a6d' }}>
-                {client.contact_email}
+                {client.email}
               </p>
               <p style={{ fontSize: '12px', color: '#4a5a6d' }}>
                 {client.domain_count} dominios, {client.endpoint_count} endpoints
