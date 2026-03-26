@@ -11,6 +11,7 @@ sync_engine = create_engine(
     pool_size=5,
     max_overflow=10,
     pool_pre_ping=True,
+    pool_recycle=1800,  # Recycle connections every 30 min (Supabase WAN stability)
 )
 
 SyncSessionLocal = sessionmaker(bind=sync_engine, class_=Session, expire_on_commit=False)
