@@ -33,7 +33,6 @@ async def get_operator_settings(
 async def update_operator_settings(
     request: Request,
     data: OperatorSettingsUpdate,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

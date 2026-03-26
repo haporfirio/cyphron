@@ -46,7 +46,6 @@ async def update_monitor_config(
     request: Request,
     client_id: int,
     data: MonitorConfigUpdate,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

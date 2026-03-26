@@ -16,6 +16,7 @@ from app.limiter import limiter
 from app.models.client import Client
 from app.repositories.log_repo import LogRepository
 from app.services.log_parser import parse_log_line
+from app.services.encryption_service import hash_value
 
 router = APIRouter(prefix="/api/logs", tags=["logs"])
 
@@ -74,12 +75,13 @@ async def verify_api_key(
     x_api_key: str = Header(...),
     session: AsyncSession = Depends(get_db),
 ) -> int:
-    """Verify API key and return client_id. Raises 401 if not found."""
+    """Verify API key via hash lookup and return client_id. Raises 401 if not found."""
     if not x_api_key:
         raise HTTPException(status_code=401, detail="Invalid API key")
 
+    hashed_key = hash_value(x_api_key)
     result = await session.execute(
-        select(Client.id).where(Client.api_key == x_api_key)
+        select(Client.id).where(Client.api_key_hash == hashed_key)
     )
     client_id = result.scalar_one_or_none()
 
