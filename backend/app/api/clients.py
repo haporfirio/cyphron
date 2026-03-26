@@ -96,7 +96,10 @@ async def list_clients(
         ClientListResponse(
             id=c.id,
             name=c.name,
-            contact_email=c.contact_email,
+            email=c.email,
+            email_alerts_enabled=c.email_alerts_enabled,
+            email_report_enabled=c.email_report_enabled,
+            setup_status=c.setup_status,
             domain_count=len(c.domains),
             endpoint_count=len(c.endpoints),
             created_at=c.created_at,

@@ -28,34 +28,40 @@ export interface Endpoint {
 export interface Client {
   id: number;
   name: string;
-  contact_email: string;
+  email: string;
   api_key: string | null;
   expected_countries: string[] | null;
   domains: Domain[];
   endpoints: Endpoint[];
   created_at: string;
   updated_at: string | null;
+  email_alerts_enabled: boolean;
+  email_report_enabled: boolean;
+  setup_status: "pending" | "active" | "suspended";
 }
 
 export interface ClientListItem {
   id: number;
   name: string;
-  contact_email: string;
+  email: string;
   domain_count: number;
   endpoint_count: number;
   created_at: string;
+  email_alerts_enabled: boolean;
+  email_report_enabled: boolean;
+  setup_status: "pending" | "active" | "suspended";
 }
 
 export interface ClientCreateRequest {
   name: string;
-  contact_email: string;
+  email: string;
   domains: { domain: string }[];
   endpoints: { url: string }[];
 }
 
 export interface ClientUpdateRequest {
   name?: string;
-  contact_email?: string;
+  email?: string;
   domains?: { domain: string }[];
   endpoints?: { url: string }[];
 }

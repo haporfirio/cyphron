@@ -27,7 +27,7 @@ def _seed_client(db: Session, api_key: str = "test-key", expected_countries=None
     """Create a test client."""
     client = Client(
         name="Test Client",
-        contact_email="test@example.com",
+        email="test@example.com",
         api_key=api_key,
         expected_countries=expected_countries,
     )

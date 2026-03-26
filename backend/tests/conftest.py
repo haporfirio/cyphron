@@ -116,7 +116,7 @@ async def sample_client(test_engine):
     async with session_factory() as session:
         client = Client(
             name="Empresa Teste",
-            contact_email="contato@empresateste.com",
+            email="contato@empresateste.com",
         )
         session.add(client)
         await session.flush()

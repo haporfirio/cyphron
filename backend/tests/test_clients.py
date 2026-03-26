@@ -11,7 +11,7 @@ async def test_create_client(async_client, auth_helper):
         "/api/clients/",
         json={
             "name": "Empresa ABC",
-            "contact_email": "contato@abc.com",
+            "email": "contato@abc.com",
             "domains": [{"domain": "abc.com.br"}],
             "endpoints": [{"url": "https://abc.com.br"}],
         },
@@ -20,7 +20,7 @@ async def test_create_client(async_client, auth_helper):
     assert response.status_code == 201
     data = response.json()
     assert data["name"] == "Empresa ABC"
-    assert data["contact_email"] == "contato@abc.com"
+    assert data["email"] == "contato@abc.com"
     assert len(data["domains"]) == 1
     assert len(data["endpoints"]) == 1
 
