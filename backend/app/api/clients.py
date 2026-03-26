@@ -5,8 +5,10 @@ Phase 3: API key management, Cloudflare token validation, expected countries.
 """
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
+
+from app.limiter import limiter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -44,7 +46,9 @@ class ExpectedCountriesRequest(BaseModel):
 
 
 @router.post("/", response_model=ClientResponse, status_code=201)
+@limiter.limit("60/minute")
 async def create_client(
+    request: Request,
     data: ClientCreate,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -87,7 +91,9 @@ async def get_client(
 
 
 @router.put("/{client_id}", response_model=ClientResponse)
+@limiter.limit("60/minute")
 async def update_client(
+    request: Request,
     client_id: int,
     data: ClientUpdate,
     session: AsyncSession = Depends(get_db),
@@ -99,7 +105,9 @@ async def update_client(
 
 
 @router.delete("/{client_id}", response_model=MessageResponse)
+@limiter.limit("60/minute")
 async def delete_client(
+    request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -114,7 +122,9 @@ async def delete_client(
 
 
 @router.post("/{client_id}/api-key", response_model=ApiKeyResponse)
+@limiter.limit("60/minute")
 async def generate_api_key(
+    request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -134,7 +144,9 @@ async def generate_api_key(
 
 
 @router.post("/{client_id}/api-key/regenerate", response_model=ApiKeyResponse)
+@limiter.limit("60/minute")
 async def regenerate_api_key(
+    request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -155,7 +167,9 @@ async def regenerate_api_key(
 
 
 @router.post("/{client_id}/cloudflare/validate", response_model=CloudflareValidateResponse)
+@limiter.limit("60/minute")
 async def validate_cloudflare_token(
+    request: Request,
     client_id: int,
     data: CloudflareValidateRequest,
     session: AsyncSession = Depends(get_db),
@@ -168,7 +182,9 @@ async def validate_cloudflare_token(
 
 
 @router.delete("/{client_id}/cloudflare", response_model=MessageResponse)
+@limiter.limit("60/minute")
 async def remove_cloudflare_token(
+    request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -189,7 +205,9 @@ async def remove_cloudflare_token(
 
 
 @router.put("/{client_id}/countries", response_model=MessageResponse)
+@limiter.limit("60/minute")
 async def update_expected_countries(
+    request: Request,
     client_id: int,
     data: ExpectedCountriesRequest,
     session: AsyncSession = Depends(get_db),

@@ -1,5 +1,8 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_user
@@ -104,7 +107,9 @@ async def get_alert(
 
 
 @router.patch("/{alert_id}", response_model=AlertResponse)
+@limiter.limit("60/minute")
 async def update_alert(
+    request: Request,
     alert_id: int,
     data: AlertUpdateRequest,
     session: AsyncSession = Depends(get_db),

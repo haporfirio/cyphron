@@ -3,8 +3,10 @@
 Phase 2: Per-client intervals and mute settings (D-15).
 Phase 3: CVE scan triggers, AI summary triggers, log detection queries.
 """
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_user
@@ -38,7 +40,9 @@ async def get_monitor_config(
 
 
 @router.put("/config/{client_id}", response_model=MonitorConfigResponse)
+@limiter.limit("60/minute")
 async def update_monitor_config(
+    request: Request,
     client_id: int,
     data: MonitorConfigUpdate,
     session: AsyncSession = Depends(get_db),
@@ -70,7 +74,9 @@ async def get_sparkline(
 
 
 @router.post("/cve/scan/{client_id}")
+@limiter.limit("60/minute")
 async def trigger_cve_scan(
+    request: Request,
     client_id: int,
     current_user: User = Depends(get_current_user),
 ):
@@ -124,7 +130,9 @@ async def get_cve_findings(
 
 
 @router.post("/ai/summary/{client_id}")
+@limiter.limit("60/minute")
 async def trigger_ai_summary(
+    request: Request,
     client_id: int,
     current_user: User = Depends(get_current_user),
 ):
@@ -135,7 +143,9 @@ async def trigger_ai_summary(
 
 
 @router.post("/ai/summary/alert/{alert_id}")
+@limiter.limit("60/minute")
 async def trigger_alert_ai_summary(
+    request: Request,
     alert_id: int,
     current_user: User = Depends(get_current_user),
 ):
