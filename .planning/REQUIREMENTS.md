@@ -9,16 +9,16 @@ Requirements for client-ready release. Each maps to roadmap phases.
 
 ### Hardening de Seguranca
 
-- [ ] **HARD-01**: Operador recebe headers HTTP de seguranca em todas as respostas (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
+- [x] **HARD-01**: Operador recebe headers HTTP de seguranca em todas as respostas (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
 - [ ] **HARD-02**: Endpoints de autenticacao sao protegidos por rate limiting (max tentativas por IP/minuto)
 - [ ] **HARD-03**: Endpoints sensiveis (API, admin) sao protegidos por rate limiting
 - [ ] **HARD-04**: Todas as entradas da API sao validadas com limites de tamanho e padroes regex nos modelos Pydantic
 - [ ] **HARD-05**: Toda acao mutavel do operador gera log de auditoria estruturado (usuario, IP, acao, timestamp)
-- [ ] **HARD-06**: Aplicacao recusa iniciar se SECRET_KEY nao estiver configurada ou for o valor default
+- [x] **HARD-06**: Aplicacao recusa iniciar se SECRET_KEY nao estiver configurada ou for o valor default
 - [ ] **HARD-07**: Credenciais de clientes (API keys, Cloudflare tokens) sao criptografadas at-rest com Fernet
 - [ ] **HARD-08**: Sessoes ativas sao invalidadas quando operador reseta senha
-- [ ] **HARD-09**: JWT usa PyJWT em vez de python-jose (abandonado desde 2021)
-- [ ] **HARD-10**: Respostas de erro em producao nao expoe stack traces ou detalhes internos
+- [x] **HARD-09**: JWT usa PyJWT em vez de python-jose (abandonado desde 2021)
+- [x] **HARD-10**: Respostas de erro em producao nao expoe stack traces ou detalhes internos
 
 ### Infraestrutura
 
@@ -85,16 +85,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HARD-01 | Phase 5 | Pending |
+| HARD-01 | Phase 5 | Complete |
 | HARD-02 | Phase 5 | Pending |
 | HARD-03 | Phase 5 | Pending |
 | HARD-04 | Phase 5 | Pending |
 | HARD-05 | Phase 5 | Pending |
-| HARD-06 | Phase 5 | Pending |
+| HARD-06 | Phase 5 | Complete |
 | HARD-07 | Phase 5 | Pending |
 | HARD-08 | Phase 5 | Pending |
-| HARD-09 | Phase 5 | Pending |
-| HARD-10 | Phase 5 | Pending |
+| HARD-09 | Phase 5 | Complete |
+| HARD-10 | Phase 5 | Complete |
 | INFRA-01 | Phase 6 | Pending |
 | INFRA-02 | Phase 6 | Pending |
 | INFRA-03 | Phase 6 | Pending |
