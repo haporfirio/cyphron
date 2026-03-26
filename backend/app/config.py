@@ -1,3 +1,5 @@
+import sys
+
 from pydantic_settings import BaseSettings
 
 
@@ -5,6 +7,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "postgresql+asyncpg://cyphron:cyphron_dev@localhost:5432/cyphron"
     REDIS_URL: str = "redis://localhost:6379/0"
     SECRET_KEY: str = "change-me-in-production-use-secrets-token-urlsafe-32"
+    ENCRYPTION_KEY: str = ""
     SESSION_EXPIRE_DAYS: int = 7
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
@@ -33,3 +36,30 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+_DEFAULT_SECRET_KEYS = {
+    "change-me-in-production-use-secrets-token-urlsafe-32",
+}
+
+
+def _validate_production_config():
+    """Refuse to start in production with insecure configuration."""
+    is_prod = not settings.BACKEND_URL.startswith("http://localhost")
+    if is_prod:
+        if settings.SECRET_KEY in _DEFAULT_SECRET_KEYS:
+            print(
+                "FATAL: SECRET_KEY is set to a default value. "
+                "Set a secure SECRET_KEY for production.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.ENCRYPTION_KEY:
+            print(
+                "FATAL: ENCRYPTION_KEY is not set. Generate one with: "
+                'python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"',
+                file=sys.stderr,
+            )
+            sys.exit(1)
+
+
+_validate_production_config()

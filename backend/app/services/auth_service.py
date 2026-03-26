@@ -1,7 +1,8 @@
 import datetime
 import logging
 
-from jose import jwt, JWTError
+import jwt
+from jwt import InvalidTokenError
 
 from app.config import settings
 from app.models.user import User
@@ -81,7 +82,7 @@ class AuthService:
             payload = jwt.decode(
                 token, settings.SECRET_KEY, algorithms=[RESET_TOKEN_ALGORITHM]
             )
-        except JWTError as exc:
+        except InvalidTokenError as exc:
             raise ValueError("Invalid or expired reset token") from exc
 
         user_id = int(payload["sub"])
