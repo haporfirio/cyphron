@@ -54,11 +54,11 @@ Source: Inherited from established project conventions. No new spacing requireme
 | Role | Size | Weight | Line Height |
 |------|------|--------|-------------|
 | Body | 14px | 400 (regular) | 1.5 |
-| Label | 12px | 500 (medium) | 1.4 |
+| Label | 12px | 400 (regular) | 1.4 |
 | Heading | 20px | 600 (semibold) | 1.2 |
-| Display | 28px | 800 (extrabold) | 1.2 |
+| Display | 28px | 600 (semibold) | 1.2 |
 
-Source: `globals.css` `.page-title` class (28px/800/1.2), body `line-height: 1.5`, existing component patterns.
+Source: `globals.css` `.page-title` class (28px/1.2), body `line-height: 1.5`, existing component patterns. Collapsed to 2 weights: 400 (regular) for body text and labels, 600 (semibold) for headings and display. The size difference between Display (28px) and Heading (20px) provides sufficient visual hierarchy without requiring a heavier weight.
 
 ---
 
