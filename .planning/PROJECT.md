@@ -1,85 +1,112 @@
-# Cyphron — Monitoramento Contínuo de Segurança
+# Cyphron — Monitoramento Continuo de Seguranca
 
 ## What This Is
 
-Plataforma interna de monitoramento contínuo de segurança para clientes da parceria Henrique (cybersecurity) + Igor (IA + web dev). O Cyphron monitora sites e aplicações web dos clientes 24/7, detecta anomalias e ataques em logs de acesso, escaneia vulnerabilidades CVE, integra dados do Cloudflare, gera resumos AI das ameaças detectadas, e produz relatórios PDF profissionais com score de segurança unificado — transformando serviços de segurança pontuais em receita recorrente mensal (MRR).
+Servico de monitoramento continuo de seguranca web, operado por Henrique (especialista em ciberseguranca), que monitora sites e aplicacoes de clientes PMEs brasileiros 24/7 — detectando anomalias, vulnerabilidades e ataques — e entrega alertas com recomendacao clara, relatorios PDF mensais com score de seguranca unificado, e documentacao que serve como evidencia de conformidade LGPD. O painel e restrito ao operador; clientes recebem relatorios e alertas por canais seguros.
 
 ## Core Value
 
-Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um único dashboard e gerar relatórios profissionais que justificam a cobrança mensal.
+Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
 
-## Current State
+## Current Milestone: v2.0 Cyphron Client-Ready
 
-**Shipped:** v1.0 MVP (2026-03-24)
-**Codebase:** ~16.7K LOC Python + ~8.1K LOC TypeScript (~24.9K total)
-**Stack:** FastAPI + SQLAlchemy (async) + Celery + React + Vite + shadcn/ui
-**Requirements:** 47/47 v1 requirements implementados
+**Goal:** Preparar o Cyphron para operar com o primeiro cliente real, com seguranca, infraestrutura profissional e fluxo operacional completo.
+
+**Target features:**
+- Hardening de seguranca (auditoria de endpoints, JWT robusto, headers HTTP, rate limiting, isolamento de dados, logs de auditoria)
+- Infraestrutura de acesso (Cloudflare Tunnel + Access zero-trust, migracao Supabase, deploy VPS Hetzner)
+- Relatorio profissional (redesign PDF com marca Cyphron, secao LGPD, envio automatico por email)
+- Operacao com cliente (fluxo de onboarding, notificacao de alertas ao cliente por email, teste E2E com dados reais)
 
 ## Requirements
 
 ### Validated
 
-- ✓ Autenticação para operadores (login, logout, sessão persistente) — v1.0
-- ✓ Dashboard interno multi-cliente com cards de status e centro de notificações — v1.0
-- ✓ Gerenciamento de clientes (CRUD com domínios e endpoints) — v1.0
+- ✓ Autenticacao para operadores (login, logout, sessao persistente) — v1.0
+- ✓ Dashboard interno multi-cliente com cards de status e centro de notificacoes — v1.0
+- ✓ Gerenciamento de clientes (CRUD com dominios e endpoints) — v1.0
 - ✓ Monitoramento de uptime com sparkline e alertas de threshold — v1.0
-- ✓ Monitoramento de SSL e domínio com alertas de expiração (30/14/7 dias) — v1.0
-- ✓ Verificação de blacklists DNSBL (15 providers) — v1.0
-- ✓ Alertas automáticos (dashboard + Telegram) com dedup/escalação/anti-flapping — v1.0
-- ✓ Ingestão de logs (nginx/Apache/Cloudflare) com detecção de ataques (SQLi, XSS, brute force, traversal, SSRF) — v1.0
+- ✓ Monitoramento de SSL e dominio com alertas de expiracao (30/14/7 dias) — v1.0
+- ✓ Verificacao de blacklists DNSBL (15 providers) — v1.0
+- ✓ Alertas automaticos (dashboard + Telegram) com dedup/escalacao/anti-flapping — v1.0
+- ✓ Ingestao de logs (nginx/Apache/Cloudflare) com deteccao de ataques (SQLi, XSS, brute force, traversal, SSRF) — v1.0
 - ✓ Fingerprinting de tecnologias e scan de CVEs via NVD — v1.0
-- ✓ Integração Cloudflare (WAF, DDoS, bots, bandwidth) — v1.0
-- ✓ Resumos AI (OpenRouter) com análise de anomalias — v1.0
-- ✓ Relatórios PDF profissionais com 11 seções e AI prefill — v1.0
-- ✓ Score de segurança unificado 0-100 (uptime, SSL, CVEs, blacklist, anomalias) — v1.0
+- ✓ Integracao Cloudflare (WAF, DDoS, bots, bandwidth) — v1.0
+- ✓ Resumos AI (OpenRouter) com analise de anomalias — v1.0
+- ✓ Relatorios PDF profissionais com 11 secoes e AI prefill — v1.0
+- ✓ Score de seguranca unificado 0-100 (uptime, SSL, CVEs, blacklist, anomalias) — v1.0
 
 ### Active
 
-- [ ] Suporte para 1-5 clientes simultâneos no MVP (validação em produção)
-- [ ] Deploy em ambiente de produção (Supabase + hosting)
-- [ ] Domínio WHOIS brasileiro (.com.br) — testing real em produção
+See: .planning/REQUIREMENTS.md (v2.0 requirements with REQ-IDs)
 
 ### Out of Scope
 
-- SaaS multi-tenant (cliente com login próprio) — v2, após validar como ferramenta interna
-- Site portfólio/vitrine — Igor faz vendas presenciais por enquanto
-- Alertas diretos ao cliente — modelo operador-centric: operador filtra falsos positivos
-- Relatórios 100% automatizados — semi-auto no MVP, operador cuida do formato final
-- App mobile — web dashboard responsivo suficiente para 2 operadores
-- SIEM-grade log correlation — AIOps foca em website monitoring
-- Compliance mapping (SOC2, ISO) — PMEs brasileiras não exigem
+- SaaS multi-tenant (cliente com login proprio) — Fase 2 do negocio, apos validar com clientes diretos
+- Portal read-only para cliente — Fase 2 do negocio
+- White-label para consultores — Fase 2 do negocio
+- Site institucional — codebase separada, nao faz parte deste milestone
+- Tiers de preco (basico/business/enterprise) — apos 3-5 clientes ativos
+- App mobile — web dashboard responsivo suficiente para operador solo
+- SIEM-grade log correlation — foco em website monitoring para PMEs
+- Expansao mercado americano — Fase 3 do negocio, apos estabilizar receita Brasil
 
 ## Context
 
-Shipped v1.0 MVP em 5 dias com 133 commits.
-Tech stack: FastAPI, SQLAlchemy async, Celery Beat, React 19, Vite, shadcn/ui v4, Recharts, WeasyPrint, matplotlib.
-AI via OpenRouter (migrado de Anthropic SDK direto).
-4 fases: Foundation → Simple Monitors → Deep Monitoring → Reports & Score.
-Próximo passo: deploy em produção e onboarding dos primeiros clientes.
+**Shipped:** v1.0 MVP em 5 dias (2026-03-19 a 2026-03-24), 133 commits, ~24.9K LOC
+**Stack:** FastAPI + SQLAlchemy async + Celery Beat + React 19 + Vite + shadcn/ui
+**AI:** OpenRouter (migrado de Anthropic SDK)
+**Modelo de negocio:** Servico direto — R$ 3.000-4.500 setup + R$ 600/mes por cliente
+**LGPD:** Principal argumento de venda — relatorio mensal como evidencia de medidas tecnicas (Art. 46, 50)
+**Seguranca:** Codigo atual foi vibecoded, hardening obrigatorio antes de dados reais
+**Acesso:** Cloudflare Tunnel + Access planejado (zero-trust, sem portas expostas)
+**Banco:** Migracao para Supabase decidida (banco gerenciado)
+**Operador unico:** Henrique opera sozinho; parcerias sao canais complementares, nao base do negocio
 
 ## Constraints
 
 - **Stack backend**: Python + FastAPI + Celery (estabelecido no v1.0)
 - **Frontend**: React + Vite + shadcn/ui (estabelecido no v1.0)
-- **Hosting**: Em decisão (Supabase para DB, hosting TBD)
-- **Escala MVP**: 1-5 clientes (não precisa otimizar para centenas)
-- **Operadores**: 2 usuários (Henrique + Igor)
-- **Budget**: Startup bootstrapped, manter custos operacionais baixos
+- **Banco**: Supabase (decisao do Henrique — banco gerenciado)
+- **Hosting**: VPS Hetzner + Cloudflare Tunnel
+- **Escala**: 1-5 clientes diretos (Fase 1 do negocio)
+- **Operador**: Henrique solo (nao mais parceria como premissa)
+- **Budget**: Bootstrap, custos operacionais baixos
+- **Seguranca**: Hardening obrigatorio antes de qualquer dado real de cliente
+- **LGPD**: Relatorio deve servir como evidencia documental de medidas tecnicas
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Ferramenta interna (não SaaS) | Validar conceito com poucos clientes antes de multi-tenancy | ✓ Good — foco correto para MVP |
+| Ferramenta interna (nao SaaS) | Validar conceito com poucos clientes antes de multi-tenancy | ✓ Good — foco correto para MVP |
 | Todos os 4 monitoramentos no MVP | Cliente precisa perceber valor completo para justificar MRR | ✓ Good — 47 requisitos entregues |
-| Relatórios semi-automáticos | Balanceia automação com qualidade — operador faz curadoria final | ✓ Good — AI prefill + edição manual |
+| Relatorios semi-automaticos | Balanceia automacao com qualidade — operador faz curadoria final | ✓ Good — AI prefill + edicao manual |
 | Dashboard + Telegram para alertas | Simplicidade no MVP | ✓ Good — Telegram implementado |
-| Sem site portfólio | Igor faz vendas presenciais | — Pending (reavaliar após primeiros clientes) |
 | FastAPI + Celery + React | Stack full-stack Python + moderno JS | ✓ Good — 24.9K LOC em 5 dias |
-| OpenRouter para AI | Flexibilidade de modelos, não ficar preso a um provider | ✓ Good — migrado sem problemas |
-| Lazy imports (matplotlib, weasyprint) | Evitar carregar deps pesados na inicialização do FastAPI | ✓ Good — resolveu import chain issues |
-| Score ponderado com penalidades | Reflete severidade real: CVE crítico = penalidade forte | ✓ Good — fórmula validada |
-| Detecções agregadas por (type, source_ip) | Reduz alert noise | ✓ Good — anti-flapping efetivo |
+| OpenRouter para AI | Flexibilidade de modelos, nao ficar preso a um provider | ✓ Good — migrado sem problemas |
+| Supabase para banco | Banco gerenciado, backups automaticos, sem manter Postgres | — Pending |
+| Cloudflare Tunnel + Access | Zero-trust, painel invisivel na internet | — Pending |
+| VPS Hetzner para deploy | Custo-beneficio, Europa (GDPR-friendly) | — Pending |
+| Negocio independente | Cyphron nao depende de nenhum parceiro para operar | ✓ Good — decisao estrategica |
+| LGPD como diferencial | Relatorio mensal como evidencia de conformidade | — Pending (validar com primeiro cliente) |
+
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd:transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd:complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
 
 ---
-*Last updated: 2026-03-25 after v1.0 milestone*
+*Last updated: 2026-03-25 after v2.0 milestone start*

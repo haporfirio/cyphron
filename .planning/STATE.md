@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: MVP
-status: v1.0 milestone archived
-stopped_at: Milestone v1.0 archived and tagged
+milestone: v2.0
+milestone_name: Cyphron Client-Ready
+status: defining requirements
+stopped_at: Milestone v2.0 started
 last_updated: "2026-03-25T00:00:00.000Z"
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 23
-  completed_plans: 23
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
@@ -18,13 +18,15 @@ progress:
 
 See: .planning/PROJECT.md (updated 2026-03-25)
 
-**Core value:** Operadores (Henrique e Igor) conseguem monitorar múltiplos clientes em um único dashboard e gerar relatórios profissionais que justificam a cobrança mensal.
-**Current focus:** Planning next milestone
+**Core value:** Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
+**Current focus:** Defining requirements for v2.0
 
 ## Current Position
 
-Milestone v1.0 MVP shipped and archived.
-Next: `/gsd:new-milestone` to define v1.1 scope.
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-03-25 — Milestone v2.0 started
 
 ## Performance Metrics
 
@@ -51,10 +53,10 @@ None.
 
 - Brazilian domain WHOIS (.com.br via Registro.br) has different format — needs real-world testing
 - LGPD compliance for access log IP addresses needs legal basis and retention policy
-- Deploy/hosting strategy not yet decided (Supabase for DB confirmed)
+- Codigo vibecoded precisa hardening completo antes de dados reais
 
 ## Session Continuity
 
 Last session: 2026-03-25
-Stopped at: Milestone v1.0 archived
+Stopped at: Milestone v2.0 started — defining requirements
 Resume file: None
