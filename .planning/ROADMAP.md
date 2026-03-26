@@ -36,11 +36,13 @@
   3. Toda acao mutavel do operador (criar cliente, editar configuracao, resolver alerta) gera log de auditoria consultavel com usuario, IP, acao e timestamp
   4. Credenciais de clientes (API keys, Cloudflare tokens) sao criptografadas at-rest no banco -- consultar o banco diretamente mostra valores cifrados, nao texto plano
   5. A aplicacao recusa iniciar se SECRET_KEY for o valor default, erros em producao nao expoe stack traces, JWT usa PyJWT, e reset de senha invalida sessoes ativas
-**Plans**: TBD
+**Plans:** 4 plans
 
 Plans:
-- [ ] 05-01: TBD
-- [ ] 05-02: TBD
+- [ ] 05-01-PLAN.md -- Config validation, security headers, PyJWT migration, error handler
+- [ ] 05-02-PLAN.md -- Rate limiting expansion and Pydantic input validation hardening
+- [ ] 05-03-PLAN.md -- Fernet credential encryption with hash-based lookup and session invalidation
+- [ ] 05-04-PLAN.md -- Audit logging for all mutating operations with Celery cleanup
 
 ### Phase 6: Infrastructure
 **Goal**: Cyphron roda em infraestrutura de producao com banco gerenciado (Supabase), acesso zero-trust (Cloudflare Tunnel + Access) e nenhuma porta inbound exposta
@@ -100,7 +102,7 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 2. Simple Monitors | v1.0 | 5/5 | Complete | 2026-03-21 |
 | 3. Deep Monitoring | v1.0 | 9/9 | Complete | 2026-03-22 |
 | 4. Reports and Score | v1.0 | 4/4 | Complete | 2026-03-24 |
-| 5. Security Hardening | v2.0 | 0/0 | Not started | - |
+| 5. Security Hardening | v2.0 | 0/4 | Planned | - |
 | 6. Infrastructure | v2.0 | 0/0 | Not started | - |
 | 7. Reports | v2.0 | 0/0 | Not started | - |
 | 8. Client Operations | v2.0 | 0/0 | Not started | - |
