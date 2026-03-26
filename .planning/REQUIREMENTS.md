@@ -46,7 +46,7 @@ Requirements for client-ready release. Each maps to roadmap phases.
 - [ ] **OPS-02**: Onboarding valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueia IP do monitor
 - [ ] **OPS-03**: Alertas criticos geram email automatico ao cliente com explicacao em linguagem clara e recomendacao de acao
 - [ ] **OPS-04**: Emails de alerta incluem recomendacao gerada por IA (reutilizando engine de AI summaries existente)
-- [ ] **OPS-05**: Fluxo completo testado end-to-end com dados reais do primeiro cliente (onboarding → monitoramento → alerta → relatorio)
+- [ ] **OPS-05**: Fluxo completo testado end-to-end com dados reais do primeiro cliente (onboarding -> monitoramento -> alerta -> relatorio)
 
 ## Future Requirements
 
@@ -85,41 +85,41 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HARD-01 | — | Pending |
-| HARD-02 | — | Pending |
-| HARD-03 | — | Pending |
-| HARD-04 | — | Pending |
-| HARD-05 | — | Pending |
-| HARD-06 | — | Pending |
-| HARD-07 | — | Pending |
-| HARD-08 | — | Pending |
-| HARD-09 | — | Pending |
-| HARD-10 | — | Pending |
-| INFRA-01 | — | Pending |
-| INFRA-02 | — | Pending |
-| INFRA-03 | — | Pending |
-| INFRA-04 | — | Pending |
-| INFRA-05 | — | Pending |
-| INFRA-06 | — | Pending |
-| INFRA-07 | — | Pending |
-| INFRA-08 | — | Pending |
-| RPT-01 | — | Pending |
-| RPT-02 | — | Pending |
-| RPT-03 | — | Pending |
-| RPT-04 | — | Pending |
-| RPT-05 | — | Pending |
-| RPT-06 | — | Pending |
-| OPS-01 | — | Pending |
-| OPS-02 | — | Pending |
-| OPS-03 | — | Pending |
-| OPS-04 | — | Pending |
-| OPS-05 | — | Pending |
+| HARD-01 | Phase 5 | Pending |
+| HARD-02 | Phase 5 | Pending |
+| HARD-03 | Phase 5 | Pending |
+| HARD-04 | Phase 5 | Pending |
+| HARD-05 | Phase 5 | Pending |
+| HARD-06 | Phase 5 | Pending |
+| HARD-07 | Phase 5 | Pending |
+| HARD-08 | Phase 5 | Pending |
+| HARD-09 | Phase 5 | Pending |
+| HARD-10 | Phase 5 | Pending |
+| INFRA-01 | Phase 6 | Pending |
+| INFRA-02 | Phase 6 | Pending |
+| INFRA-03 | Phase 6 | Pending |
+| INFRA-04 | Phase 6 | Pending |
+| INFRA-05 | Phase 6 | Pending |
+| INFRA-06 | Phase 6 | Pending |
+| INFRA-07 | Phase 6 | Pending |
+| INFRA-08 | Phase 6 | Pending |
+| RPT-01 | Phase 7 | Pending |
+| RPT-02 | Phase 7 | Pending |
+| RPT-03 | Phase 7 | Pending |
+| RPT-04 | Phase 7 | Pending |
+| RPT-05 | Phase 7 | Pending |
+| RPT-06 | Phase 7 | Pending |
+| OPS-01 | Phase 8 | Pending |
+| OPS-02 | Phase 8 | Pending |
+| OPS-03 | Phase 8 | Pending |
+| OPS-04 | Phase 8 | Pending |
+| OPS-05 | Phase 8 | Pending |
 
 **Coverage:**
 - v2.0 requirements: 29 total
-- Mapped to phases: 0
-- Unmapped: 29
+- Mapped to phases: 29
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-03-25*
-*Last updated: 2026-03-25 after initial definition*
+*Last updated: 2026-03-26 after roadmap creation*
