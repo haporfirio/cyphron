@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: Milestone Complete
-stopped_at: Completed 04-04-PLAN.md (all 4 phases done)
-last_updated: "2026-03-23T18:00:00.000Z"
+status: Phase complete — ready for verification
+stopped_at: Session resumed — Milestone v1.0 completo (4 fases, 23 planos)
+last_updated: "2026-03-26T23:19:15.528Z"
 progress:
   total_phases: 4
   completed_phases: 4
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-19)
 
 **Core value:** Operadores (Henrique e Igor) conseguem monitorar multiplos clientes em um unico dashboard e gerar relatorios profissionais que justificam a cobranca mensal.
-**Current focus:** Phase 04 — reports-and-score
+**Current focus:** Phase 06 — infrastructure
 
 ## Current Position
 
-Phase: 04 (reports-and-score) — COMPLETE ✓
-Plan: 4 of 4 — All plans done. Milestone v1.0 complete.
+Phase: 06 (infrastructure) — IN PROGRESS
+Plan: 1 of 3 — Plan 01 complete (backend engine hardening).
 
 ## Performance Metrics
 
@@ -63,6 +63,7 @@ Plan: 4 of 4 — All plans done. Milestone v1.0 complete.
 | Phase 04 P02 | 6min | 2 tasks | 13 files |
 | Phase 04 P04 | 3min | 2 tasks | 5 files |
 | Phase 04 P03 | 5min | 2 tasks | 4 files |
+| Phase 06 P01 | 2min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,10 @@ Recent decisions affecting current work:
 - [Phase 04-03]: Lazy _get_plt() helper returns (plt, patches, np) tuple for chart functions
 - [Phase 04-03]: pdf_service chart imports moved into render_html() method body (not module-level)
 - [Phase 04-03]: Sparkline strftime changed to '%Y-%m-%d %H:%M' with pre-filled 288 zero-count slots
+- [Phase 06-01]: pool_recycle=1800 on both async and sync engines for Supabase WAN stability
+- [Phase 06-01]: CF-Connecting-IP header preferred for rate limiting with get_remote_address fallback
+- [Phase 06-01]: CMD (not ENTRYPOINT) in Dockerfile for docker-compose command override compatibility
+- [Phase 06-01]: entrypoint.sh: set -e + alembic upgrade head + exec uvicorn
 
 ### Pending Todos
 
@@ -138,6 +143,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-23T18:00:00.000Z
-Stopped at: Session resumed — Milestone v1.0 completo (4 fases, 23 planos)
+Last session: 2026-03-26T23:17:17Z
+Stopped at: Completed 06-01-PLAN.md (backend engine hardening)
 Resume file: None
