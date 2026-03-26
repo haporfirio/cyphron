@@ -33,3 +33,4 @@ async def record_audit(
         details=details,
     )
     session.add(audit)
+    await session.commit()
