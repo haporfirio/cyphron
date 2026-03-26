@@ -22,13 +22,13 @@ Requirements for client-ready release. Each maps to roadmap phases.
 
 ### Infraestrutura
 
-- [ ] **INFRA-01**: Banco de dados migrado para Supabase com conexao direta (port 5432) e backups automaticos
+- [x] **INFRA-01**: Banco de dados migrado para Supabase com conexao direta (port 5432) e backups automaticos
 - [ ] **INFRA-02**: Celery workers (async e sync) conectam ao Supabase com pool_recycle e pool_pre_ping para estabilidade WAN
-- [ ] **INFRA-03**: Cloudflare Tunnel configurado via container cloudflared no Docker Compose sem portas inbound
-- [ ] **INFRA-04**: Cloudflare Access protege o dashboard com autenticacao zero-trust (email OTP)
-- [ ] **INFRA-05**: Backend valida JWT do Cloudflare Access server-side em todas as requests (exceto paths isentos)
+- [x] **INFRA-03**: Cloudflare Tunnel configurado via container cloudflared no Docker Compose sem portas inbound
+- [x] **INFRA-04**: Cloudflare Access protege o dashboard com autenticacao zero-trust (email OTP)
+- [x] **INFRA-05**: Backend valida JWT do Cloudflare Access server-side em todas as requests (exceto paths isentos)
 - [ ] **INFRA-06**: Rate limiting usa CF-Connecting-IP como chave quando atras do Tunnel (nao Docker IP)
-- [ ] **INFRA-07**: Docker Compose de producao nao expoe portas de Postgres, Redis ou backend
+- [x] **INFRA-07**: Docker Compose de producao nao expoe portas de Postgres, Redis ou backend
 - [ ] **INFRA-08**: Modelo Client estendido com campos email, email_alerts_enabled, email_report_enabled, setup_status
 
 ### Relatorios
@@ -95,13 +95,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | HARD-08 | Phase 5 | Complete |
 | HARD-09 | Phase 5 | Complete |
 | HARD-10 | Phase 5 | Complete |
-| INFRA-01 | Phase 6 | Pending |
+| INFRA-01 | Phase 6 | Complete |
 | INFRA-02 | Phase 6 | Pending |
-| INFRA-03 | Phase 6 | Pending |
-| INFRA-04 | Phase 6 | Pending |
-| INFRA-05 | Phase 6 | Pending |
+| INFRA-03 | Phase 6 | Complete |
+| INFRA-04 | Phase 6 | Complete |
+| INFRA-05 | Phase 6 | Complete |
 | INFRA-06 | Phase 6 | Pending |
-| INFRA-07 | Phase 6 | Pending |
+| INFRA-07 | Phase 6 | Complete |
 | INFRA-08 | Phase 6 | Pending |
 | RPT-01 | Phase 7 | Pending |
 | RPT-02 | Phase 7 | Pending |

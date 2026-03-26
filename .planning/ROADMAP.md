@@ -58,7 +58,7 @@ Plans:
 
 Plans:
 - [ ] 06-01-PLAN.md -- Database pool tuning, rate limiter CF-Connecting-IP, Alembic entrypoint
-- [ ] 06-02-PLAN.md -- Docker Compose prod rewrite, CF Tunnel/Access JWT middleware, nginx prod config
+- [x] 06-02-PLAN.md -- Docker Compose prod rewrite, CF Tunnel/Access JWT middleware, nginx prod config
 - [ ] 06-03-PLAN.md -- Client model extension and contact_email->email rename across all layers
 
 ### Phase 7: Reports
