@@ -2,6 +2,23 @@ import { Pencil, Trash2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ClientListItem } from "@/types";
 
+const AVATAR_GRADIENTS: Record<string, string> = {
+  I: "linear-gradient(135deg, #4d70ff, #2840cc)",
+  L: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+  Z: "linear-gradient(135deg, #1dc87a, #0d9856)",
+  A: "linear-gradient(135deg, #f5a31a, #c47d0a)",
+  B: "linear-gradient(135deg, #f03c3c, #b91c1c)",
+  C: "linear-gradient(135deg, #06b6d4, #0e7490)",
+  D: "linear-gradient(135deg, #8b5cf6, #4d70ff)",
+  E: "linear-gradient(135deg, #1dc87a, #4d70ff)",
+  F: "linear-gradient(135deg, #f5a31a, #f03c3c)",
+};
+
+function getAvatarGradient(name: string): string {
+  const initial = name.charAt(0).toUpperCase();
+  return AVATAR_GRADIENTS[initial] ?? "linear-gradient(135deg, #4d70ff, #2840cc)";
+}
+
 interface ClientListProps {
   clients: ClientListItem[];
   onEdit: (id: number) => void;
@@ -35,6 +52,7 @@ export function ClientList({
         <div
           key={client.id}
           className="client-card flex items-center justify-between"
+          style={{ opacity: 1 }}
         >
           {/* Left: avatar + info */}
           <div className="flex items-center gap-4">
@@ -44,12 +62,12 @@ export function ClientList({
               style={{
                 width: '40px',
                 height: '40px',
-                backgroundColor: '#1b2b42',
-                border: '1px solid #283d58',
+                background: getAvatarGradient(client.name),
                 borderRadius: '50%',
                 fontSize: '15px',
-                fontWeight: 500,
-                color: '#0066FF',
+                fontWeight: 600,
+                color: '#ffffff',
+                fontFamily: "'Fira Sans', sans-serif",
               }}
             >
               {client.name.charAt(0).toUpperCase()}
@@ -70,7 +88,7 @@ export function ClientList({
           </div>
 
           {/* Right: action icons */}
-          <div className="flex items-center" style={{ gap: '8px' }}>
+          <div className="client-actions flex items-center" style={{ gap: '8px' }}>
             <button
               className="action-icon edit-icon"
               onClick={() => onEdit(client.id)}
@@ -88,6 +106,11 @@ export function ClientList({
           </div>
         </div>
       ))}
+      {clients.length > 0 && (
+        <div className="list-end-indicator">
+          {clients.length} {clients.length === 1 ? "cliente" : "clientes"} · todos exibidos
+        </div>
+      )}
     </div>
   );
 }

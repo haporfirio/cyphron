@@ -131,9 +131,9 @@ export function ClientsPage() {
         <div className="mx-auto max-w-lg">
           {isLoadingClient || !editingClient ? (
             <div className="flex flex-col gap-4">
-              <div className="h-10 animate-pulse rounded bg-[#141f35]" />
-              <div className="h-10 animate-pulse rounded bg-[#141f35]" />
-              <div className="h-10 animate-pulse rounded bg-[#141f35]" />
+              <div className="h-10 animate-pulse rounded bg-[#0c1228]" />
+              <div className="h-10 animate-pulse rounded bg-[#0c1228]" />
+              <div className="h-10 animate-pulse rounded bg-[#0c1228]" />
             </div>
           ) : (
             <ClientForm
@@ -154,7 +154,7 @@ export function ClientsPage() {
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-[22px] font-medium text-white">Clientes</h1>
         <Button
-          className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90 rounded-lg px-5 py-2"
+          className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90 rounded-lg px-5 py-2"
           onClick={() => setViewMode("create")}
         >
           Adicionar Cliente
@@ -170,7 +170,7 @@ export function ClientsPage() {
             Cadastre seu primeiro cliente para iniciar o monitoramento.
           </p>
           <Button
-            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+            className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             onClick={() => setViewMode("create")}
           >
             Adicionar Cliente

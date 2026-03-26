@@ -24,13 +24,13 @@ export function DashboardPage() {
           {[1, 2, 3].map((i) => (
             <Skeleton
               key={i}
-              className="h-[72px] w-full rounded-[10px] bg-[#141f35]"
+              className="h-[72px] w-full rounded-[10px] bg-[#0c1228]"
             />
           ))}
         </div>
       ) : isError ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <AlertTriangle className="mb-4 size-10 text-[#EF9F27]" />
+          <AlertTriangle className="mb-4 size-10 text-[#f5a31a]" />
           <h2 className="mb-2 text-xl font-semibold text-white">
             Erro ao carregar dados
           </h2>
@@ -56,7 +56,7 @@ export function DashboardPage() {
           <p className="mb-6 text-sm text-[#8fa3b8]">
             Adicione seu primeiro cliente para comecar o monitoramento.
           </p>
-          <Button asChild className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90">
+          <Button asChild className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90">
             <Link to="/clientes">Adicionar Cliente</Link>
           </Button>
         </div>

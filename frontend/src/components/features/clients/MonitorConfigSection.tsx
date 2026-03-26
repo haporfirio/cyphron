@@ -67,18 +67,18 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
 
   if (isLoading) {
     return (
-      <div className="mt-6 border-t border-[#283d58] pt-6">
+      <div className="mt-6 border-t border-[rgba(140,160,220,0.07)] pt-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-5 w-64 rounded bg-[#283d58]" />
-          <div className="h-10 w-full rounded bg-[#283d58]" />
-          <div className="h-10 w-full rounded bg-[#283d58]" />
+          <div className="h-5 w-64 rounded bg-[#1a2540]" />
+          <div className="h-10 w-full rounded bg-[#1a2540]" />
+          <div className="h-10 w-full rounded bg-[#1a2540]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mt-6 border-t border-[#283d58] pt-6">
+    <div className="mt-6 border-t border-[rgba(140,160,220,0.07)] pt-6">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <CollapsibleTrigger className="flex w-full items-center justify-between">
           <h3 className="text-xl font-semibold leading-tight text-white">
@@ -114,7 +114,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             {/* SSL/Domain check -- read-only */}
             <div className="flex flex-col gap-1.5">
               <Label>Verificacao de SSL e Dominio</Label>
-              <div className="rounded-md border border-[#283d58] bg-[#0c1525] px-3 py-2 text-sm text-[#8fa3b8]">
+              <div className="rounded-md border border-[rgba(140,160,220,0.07)] bg-[#0c1525] px-3 py-2 text-sm text-[#8fa3b8]">
                 Diaria as 03:00 UTC
               </div>
               <p className="text-xs text-[#8fa3b8]">
@@ -153,7 +153,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             <Button
               onClick={handleSave}
               disabled={mutation.isPending}
-              className="w-full bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+              className="w-full bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             >
               {mutation.isPending ? "Salvando..." : "Salvar Configuracoes"}
             </Button>

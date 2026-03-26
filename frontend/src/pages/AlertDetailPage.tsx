@@ -94,11 +94,11 @@ export function AlertDetailPage() {
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6">
-        <Skeleton className="h-6 w-48 bg-[#141f35]" />
-        <Skeleton className="h-8 w-24 bg-[#141f35]" />
-        <Skeleton className="h-6 w-96 bg-[#141f35]" />
-        <Skeleton className="h-32 w-full bg-[#141f35]" />
-        <Skeleton className="h-48 w-full bg-[#141f35]" />
+        <Skeleton className="h-6 w-48 bg-[#0c1228]" />
+        <Skeleton className="h-8 w-24 bg-[#0c1228]" />
+        <Skeleton className="h-6 w-96 bg-[#0c1228]" />
+        <Skeleton className="h-32 w-full bg-[#0c1228]" />
+        <Skeleton className="h-48 w-full bg-[#0c1228]" />
       </div>
     );
   }
@@ -108,7 +108,7 @@ export function AlertDetailPage() {
       <div className="py-24 text-center">
         <p className="mb-2 text-white">Erro ao carregar alerta.</p>
         <p className="mb-4 text-sm text-[#8fa3b8]">Verifique sua conexao e tente novamente.</p>
-        <Link to="/alertas" className="text-[#0066FF] hover:underline">
+        <Link to="/alertas" className="text-[#4d70ff] hover:underline">
           Voltar para Alertas
         </Link>
       </div>
@@ -119,7 +119,7 @@ export function AlertDetailPage() {
     return (
       <div className="py-24 text-center">
         <p className="text-[#8fa3b8]">Alerta nao encontrado.</p>
-        <Link to="/alertas" className="text-[#0066FF] hover:underline">
+        <Link to="/alertas" className="text-[#4d70ff] hover:underline">
           Voltar para Alertas
         </Link>
       </div>
@@ -180,7 +180,7 @@ export function AlertDetailPage() {
               </Badge>
             )}
             {(alert.technical_data as Record<string, unknown>).cvss_score && (
-              <Badge className="border-transparent bg-[#EF9F27] text-white">
+              <Badge className="border-transparent bg-[#f5a31a] text-white">
                 CVSS {String((alert.technical_data as Record<string, unknown>).cvss_score)}
               </Badge>
             )}
@@ -189,7 +189,7 @@ export function AlertDetailPage() {
                 href={`https://nvd.nist.gov/vuln/detail/${String((alert.technical_data as Record<string, unknown>).cve_id)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-sm text-[#0066FF] hover:underline"
+                className="inline-flex items-center gap-1 text-sm text-[#4d70ff] hover:underline"
               >
                 Ver no NVD
                 <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -206,7 +206,7 @@ export function AlertDetailPage() {
           <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
             Dados Tecnicos
           </h2>
-          <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+          <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
             <dl className="flex flex-col gap-2 font-mono text-sm">
               {Object.entries(alert.technical_data).map(([key, value]) => (
                 <div key={key} className="flex gap-3">
@@ -245,7 +245,7 @@ export function AlertDetailPage() {
           Notas do Operador
         </h2>
         <textarea
-          className="min-h-[120px] w-full rounded-lg border border-[#283d58] bg-[#141f35] p-4 text-sm text-white placeholder:text-[#8fa3b8] focus:border-[#0066FF] focus:outline-none focus:ring-2 focus:ring-[#0066FF]/50"
+          className="min-h-[120px] w-full rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4 text-sm text-white placeholder:text-[#8fa3b8] focus:border-[#4d70ff] focus:outline-none focus:ring-2 focus:ring-[#4d70ff]/50"
           placeholder="Adicione notas sobre as acoes tomadas..."
           value={operatorNotes}
           onChange={(e) => setOperatorNotes(e.target.value)}
@@ -271,7 +271,7 @@ export function AlertDetailPage() {
             </span>
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <pre className="mt-2 overflow-x-auto rounded-lg border border-[#283d58] bg-[#141f35] p-4 font-mono text-sm text-white">
+            <pre className="mt-2 overflow-x-auto rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4 font-mono text-sm text-white">
               {JSON.stringify(alert.technical_data, null, 2)}
             </pre>
           </CollapsibleContent>
@@ -280,9 +280,9 @@ export function AlertDetailPage() {
 
       {/* Resolve button */}
       {alert.status !== "resolved" && (
-        <div className="border-t border-[#283d58] pt-6">
+        <div className="border-t border-[rgba(140,160,220,0.07)] pt-6">
           <Button
-            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+            className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             onClick={() => resolveMutation.mutate()}
             disabled={resolveMutation.isPending}
           >

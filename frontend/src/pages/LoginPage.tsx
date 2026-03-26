@@ -13,7 +13,7 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-bg-primary px-4">
-      <Card className="w-full max-w-[400px] bg-bg-card border-border">
+      <Card className="w-full max-w-[400px] bg-bg-card border-border" style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.4)" }}>
         <CardContent className="pt-2">
           <div className="flex justify-center mb-6">
             <CyphronLogo variant="vertical" width={220} />

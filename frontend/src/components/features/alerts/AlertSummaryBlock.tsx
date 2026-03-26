@@ -9,9 +9,9 @@ const items: {
   label: string;
   colorClass: string;
 }[] = [
-  { key: "critical_count", label: "Criticos", colorClass: "text-[#E24B4A]" },
-  { key: "high_count", label: "Altos", colorClass: "text-[#EF9F27]" },
-  { key: "info_count", label: "Info", colorClass: "text-[#0066FF]" },
+  { key: "critical_count", label: "Criticos", colorClass: "text-[#f03c3c]" },
+  { key: "high_count", label: "Altos", colorClass: "text-[#f5a31a]" },
+  { key: "info_count", label: "Info", colorClass: "text-[#4d70ff]" },
   { key: "unread_count", label: "Nao lidos", colorClass: "text-white" },
   {
     key: "total_30d",
@@ -26,7 +26,7 @@ export function AlertSummaryBlock({ summary }: AlertSummaryBlockProps) {
       {items.map((item) => (
         <div
           key={item.key}
-          className="rounded-lg border border-[#283d58] bg-[#141f35] p-4"
+          className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4"
         >
           <p className={`text-[28px] font-semibold leading-tight ${item.colorClass}`}>
             {summary[item.key]}

@@ -23,14 +23,14 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   // Error state
   if (cfData.error) {
     return (
-      <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+      <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
         <div className="flex items-center gap-2">
           <Cloud className="size-4 text-[#6a8099]" />
           <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
             Cloudflare
           </span>
         </div>
-        <p className="mt-2 text-sm text-[#E24B4A]">
+        <p className="mt-2 text-sm text-[#f03c3c]">
           Erro ao conectar com Cloudflare. Verifique o token de API.
         </p>
       </div>
@@ -51,7 +51,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   const bandwidthCachePct = cfData.bandwidth?.cache_pct ?? 0;
 
   return (
-    <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+    <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
       {/* Top row */}
       <div className="mb-3 flex items-center gap-2">
         <Cloud className="size-4 text-[#3b82f6]" />
@@ -68,7 +68,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
       {/* Accordion sections */}
       <Accordion type="multiple" className="w-full">
         {/* WAF */}
-        <AccordionItem value="waf" className="border-[#283d58]">
+        <AccordionItem value="waf" className="border-[rgba(140,160,220,0.07)]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Eventos WAF</span>
@@ -87,7 +87,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </AccordionItem>
 
         {/* DDoS */}
-        <AccordionItem value="ddos" className="border-[#283d58]">
+        <AccordionItem value="ddos" className="border-[rgba(140,160,220,0.07)]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Mitigacao DDoS</span>
@@ -108,7 +108,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </AccordionItem>
 
         {/* Bots */}
-        <AccordionItem value="bots" className="border-[#283d58]">
+        <AccordionItem value="bots" className="border-[rgba(140,160,220,0.07)]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Bot Scores</span>
@@ -145,7 +145,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </AccordionItem>
 
         {/* Bandwidth */}
-        <AccordionItem value="bandwidth" className="border-[#283d58]">
+        <AccordionItem value="bandwidth" className="border-[rgba(140,160,220,0.07)]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Bandwidth e Cache</span>

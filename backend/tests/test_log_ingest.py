@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 from app.models import Base, Client
 from app.main import app
 from app.database import get_db
+from app.services.encryption_service import hash_value, encrypt_value
 
 
 NGINX_LINE_VALID = '192.168.1.1 - - [10/Oct/2024:13:55:36 +0000] "GET /index.html HTTP/1.1" 200 612 "-" "Mozilla/5.0"'
@@ -33,12 +34,13 @@ async def log_client():
 
     app.dependency_overrides[get_db] = override_get_db
 
-    # Create a client with an API key
+    # Create a client with an API key (use hash+encrypted fields since api_key is a property)
     async with session_factory() as session:
         client = Client(
             name="Test Client",
             email="test@example.com",
-            api_key=API_KEY,
+            api_key_hash=hash_value(API_KEY),
+            api_key_encrypted=encrypt_value(API_KEY),
             expected_countries=["BR", "US"],
         )
         session.add(client)

@@ -71,16 +71,16 @@ export function AiSummaryInline({
   }
 
   return (
-    <section className="border-t border-[#283d58] pt-6">
+    <section className="border-t border-[rgba(140,160,220,0.07)] pt-6">
       <h2 className="mb-3 text-sm font-semibold text-white">
         Resumo AI da Anomalia
       </h2>
 
       {generateMutation.isPending ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-4 w-full bg-[#141f35]" />
-          <Skeleton className="h-4 w-4/5 bg-[#141f35]" />
-          <Skeleton className="h-4 w-3/5 bg-[#141f35]" />
+          <Skeleton className="h-4 w-full bg-[#0c1228]" />
+          <Skeleton className="h-4 w-4/5 bg-[#0c1228]" />
+          <Skeleton className="h-4 w-3/5 bg-[#0c1228]" />
         </div>
       ) : summary ? (
         <div className="flex flex-col gap-3">
@@ -90,7 +90,7 @@ export function AiSummaryInline({
           <div className="flex items-center gap-2">
             <Badge
               variant="secondary"
-              className="bg-[#283d58] text-xs font-semibold uppercase tracking-[0.10em] text-[#8fa3b8]"
+              className="bg-[#1a2540] text-xs font-semibold uppercase tracking-[0.10em] text-[#8fa3b8]"
             >
               {summary.model_used}
             </Badge>
@@ -101,7 +101,7 @@ export function AiSummaryInline({
         </div>
       ) : (
         <Button
-          className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+          className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
           size="sm"
           onClick={() => generateMutation.mutate()}
         >

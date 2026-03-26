@@ -23,12 +23,11 @@ def _make_session(engine) -> Session:
     return factory()
 
 
-def _seed_client(db: Session, api_key: str = "test-key", expected_countries=None) -> Client:
+def _seed_client(db: Session, expected_countries=None) -> Client:
     """Create a test client."""
     client = Client(
         name="Test Client",
         email="test@example.com",
-        api_key=api_key,
         expected_countries=expected_countries,
     )
     db.add(client)

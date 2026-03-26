@@ -7,8 +7,8 @@
 
 @theme inline {
     --font-heading: var(--font-sans);
-    --font-sans: 'Inter', 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    --font-sans: 'Fira Sans', 'Inter', 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, monospace;
 
     /* shadcn theme tokens */
     --color-sidebar-ring: var(--sidebar-ring);
@@ -50,26 +50,44 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 
-    /* Cyphron Slate Navy palette */
-    --color-bg-primary: #0c1525;
-    --color-bg-card: #141f35;
-    --color-bg-surface: #1b2b42;
-    --color-bg-hover: #213552;
-    --color-border: #283d58;
-    --color-border-hover: #3a5472;
-    --color-border-focus: #0066FF;
+    /* Cyphron Orbit Navy palette */
+    --color-bg-primary: #070b1a;
+    --color-bg-card: #0c1228;
+    --color-bg-surface: #090d1f;
+    --color-bg-hover: #111830;
+    --color-border: #1a2540;
+    --color-border-hover: #243560;
+    --color-border-focus: #4d70ff;
+    --color-border-subtle: rgba(140, 160, 220, 0.07);
+    --color-border-subtle-hover: rgba(140, 160, 220, 0.13);
     --color-text-primary: #eaf0f7;
     --color-text-secondary: #8fa3b8;
     --color-text-muted: #8fa3b8;
     --color-text-dim: #6a8099;
-    --color-text-inverse: #0c1525;
-    --color-status-ok: #5DCAA5;
-    --color-status-warn: #EF9F27;
-    --color-status-crit: #E24B4A;
+    --color-text-inverse: #070b1a;
+    --color-status-ok: #1dc87a;
+    --color-status-warn: #f5a31a;
+    --color-status-crit: #f03c3c;
     --color-status-pending: #6a8099;
-    --color-accent: #0066FF;
-    --color-unread-dot: #0066FF;
-    --color-destructive: #E24B4A;
+    --color-accent: #4d70ff;
+    --color-unread-dot: #4d70ff;
+    --color-destructive: #f03c3c;
+    /* Severity system */
+    --color-sev-crit-bg: rgba(220, 38, 38, 0.16);
+    --color-sev-crit-text: #fca5a5;
+    --color-sev-crit-border: rgba(220, 38, 38, 0.32);
+    --color-sev-high-bg: rgba(234, 88, 12, 0.14);
+    --color-sev-high-text: #fdba74;
+    --color-sev-high-border: rgba(234, 88, 12, 0.28);
+    --color-sev-medium-bg: rgba(202, 138, 4, 0.14);
+    --color-sev-medium-text: #fde047;
+    --color-sev-medium-border: rgba(202, 138, 4, 0.28);
+    --color-sev-low-bg: rgba(71, 85, 105, 0.28);
+    --color-sev-low-text: #94a3b8;
+    --color-sev-low-border: rgba(71, 85, 105, 0.45);
+    --color-sev-info-bg: rgba(29, 200, 122, 0.10);
+    --color-sev-info-text: #1dc87a;
+    --color-sev-info-border: rgba(29, 200, 122, 0.25);
 }
 
 :root {
@@ -148,8 +166,10 @@
     body {
         @apply bg-background text-foreground;
         background-color: var(--color-bg-primary);
+        background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 24px 24px;
         color: var(--color-text-primary);
-        font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        font-family: 'Fira Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif;
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -166,6 +186,50 @@
 
 .animate-pending-pulse {
     animation: status-pending-pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+    0%   { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 0;   transform: scale(1.4); }
+}
+
+.pulse-ring {
+    position: absolute;
+    inset: -5px;
+    border: 1.5px solid rgba(240, 60, 60, 0.45);
+    border-radius: inherit;
+    animation: pulse-ring 2.8s ease-out infinite;
+    pointer-events: none;
+}
+
+.list-end-indicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0 8px;
+    color: #3d4f68;
+    font-family: 'Fira Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+}
+
+.list-end-indicator::before,
+.list-end-indicator::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(140, 160, 220, 0.07);
+}
+
+/* ─── Page title typography ─── */
+.page-title {
+    font-family: 'Fira Sans', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #eaf0f7;
+    line-height: 1.2;
 }
 
 /* ─── Logo hover animation ─── */
@@ -187,24 +251,36 @@
 }
 
 .logo-container:hover .logo-icon {
-    filter: drop-shadow(0 0 8px rgba(0, 102, 255, 0.4));
+    filter: drop-shadow(0 0 8px rgba(77, 112, 255, 0.4));
 }
 
 /* ─── Client cards ─── */
 .client-card {
-    background: #141f35;
-    border: 1px solid #283d58;
+    background: #0c1228;
+    border: 1px solid rgba(140, 160, 220, 0.07);
     border-radius: 10px;
     padding: 20px;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    box-shadow: 0 2px 14px rgba(0, 0, 15, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.032);
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    cursor: pointer;
 }
 
 .client-card:hover {
-    border-color: #3a5472;
-    background: #1a2a40;
+    border-color: rgba(140, 160, 220, 0.13);
+    background: #111830;
+    box-shadow: 0 4px 24px rgba(0, 0, 15, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 /* ─── Client action icons ─── */
+.client-actions {
+    opacity: 0.3;
+    transition: opacity 0.15s ease;
+}
+
+.client-card:hover .client-actions {
+    opacity: 1;
+}
+
 .action-icon {
     display: flex;
     align-items: center;
@@ -224,9 +300,9 @@
 }
 
 .edit-icon:hover {
-    color: #0066FF;
+    color: #4d70ff;
 }
 
 .delete-icon:hover {
-    color: #E24B4A;
+    color: #f03c3c;
 }

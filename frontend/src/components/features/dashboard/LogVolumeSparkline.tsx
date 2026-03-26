@@ -23,7 +23,7 @@ export function LogVolumeSparkline({ data }: LogVolumeSparklineProps) {
               if (active && payload?.[0]) {
                 const point = payload[0].payload as LogVolumePoint;
                 return (
-                  <div className="rounded bg-[#141f35] px-2 py-1 text-xs text-white shadow">
+                  <div className="rounded bg-[#0c1228] px-2 py-1 text-xs text-white shadow">
                     {point.time}: {point.count} req/5min
                   </div>
                 );
@@ -34,10 +34,10 @@ export function LogVolumeSparkline({ data }: LogVolumeSparklineProps) {
           <Line
             type="monotone"
             dataKey="count"
-            stroke="#0066FF"
+            stroke="#4d70ff"
             strokeWidth={1.5}
             dot={false}
-            activeDot={{ r: 3, fill: "#0066FF" }}
+            activeDot={{ r: 3, fill: "#4d70ff" }}
           />
         </LineChart>
       </ResponsiveContainer>

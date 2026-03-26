@@ -71,7 +71,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
   const maskedKey = apiKey ? "\u2022".repeat(32) : "";
 
   return (
-    <div className="border-t border-[#283d58] pt-6">
+    <div className="border-t border-[rgba(140,160,220,0.07)] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
         Ingestao de Logs
       </h3>
@@ -83,7 +83,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
         {!apiKey ? (
           <Button
             type="button"
-            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+            className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             onClick={() => generateMutation.mutate()}
             disabled={generateMutation.isPending}
           >
@@ -93,7 +93,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
           <div className="flex flex-col gap-4">
             {/* API Key display */}
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded border border-[#283d58] bg-[#0f172a] px-3 py-2 font-mono text-sm text-white">
+              <code className="flex-1 rounded border border-[rgba(140,160,220,0.07)] bg-[#0f172a] px-3 py-2 font-mono text-sm text-white">
                 {showKey ? apiKey : maskedKey}
               </code>
               <Button
@@ -111,7 +111,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
                 variant="outline"
                 size="sm"
                 onClick={handleCopy}
-                className="border-[#0066FF] text-[#0066FF] hover:bg-[#0066FF]/10"
+                className="border-[#4d70ff] text-[#4d70ff] hover:bg-[#4d70ff]/10"
               >
                 <Copy className="size-4" />
                 <span className="ml-1">Copiar</span>
@@ -157,7 +157,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
               <p className="text-sm text-[#8fa3b8]">
                 Configure o rsyslog ou filebeat do cliente para enviar logs via HTTP POST para:
               </p>
-              <div className="rounded border border-[#283d58] bg-[#0f172a] p-4 font-mono text-sm leading-relaxed text-white">
+              <div className="rounded border border-[rgba(140,160,220,0.07)] bg-[#0f172a] p-4 font-mono text-sm leading-relaxed text-white">
                 <div>POST {API_BASE}/api/logs/ingest</div>
                 <div>Header: X-Api-Key: {apiKey}</div>
               </div>

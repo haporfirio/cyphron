@@ -50,7 +50,7 @@ export function CreateReportDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-[#283d58] bg-[#141f35] sm:max-w-md">
+      <DialogContent className="border-[rgba(140,160,220,0.07)] bg-[#0c1228] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Novo Relatorio</DialogTitle>
           <DialogDescription className="text-[#8fa3b8]">
@@ -65,15 +65,15 @@ export function CreateReportDialog({
               value={selectedClientId}
               onValueChange={setSelectedClientId}
             >
-              <SelectTrigger className="border-[#283d58] bg-[#0c1525] text-white">
+              <SelectTrigger className="border-[rgba(140,160,220,0.07)] bg-[#0c1525] text-white">
                 <SelectValue placeholder="Selecione um cliente" />
               </SelectTrigger>
-              <SelectContent className="border-[#283d58] bg-[#141f35]">
+              <SelectContent className="border-[rgba(140,160,220,0.07)] bg-[#0c1228]">
                 {clients?.map((client) => (
                   <SelectItem
                     key={client.id}
                     value={String(client.id)}
-                    className="text-white focus:bg-[#283d58] focus:text-white"
+                    className="text-white focus:bg-[#1a2540] focus:text-white"
                   >
                     {client.name}
                   </SelectItem>
@@ -82,9 +82,9 @@ export function CreateReportDialog({
             </Select>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-[#283d58] bg-[#0c1525] p-3">
+          <div className="flex items-center justify-between rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1525] p-3">
             <div className="flex items-center gap-2">
-              <Sparkles className="size-4 text-[#0066FF]" />
+              <Sparkles className="size-4 text-[#4d70ff]" />
               <div>
                 <Label className="text-sm text-white">
                   Prefill com IA
@@ -113,7 +113,7 @@ export function CreateReportDialog({
           <Button
             onClick={handleSubmit}
             disabled={!selectedClientId || isCreating}
-            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+            className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
           >
             {isCreating ? "Gerando..." : "Criar Rascunho"}
           </Button>

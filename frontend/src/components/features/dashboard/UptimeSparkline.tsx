@@ -25,7 +25,7 @@ export function UptimeSparkline({ data }: UptimeSparklineProps) {
               if (active && payload?.[0]) {
                 const point = payload[0].payload as SparklinePoint;
                 return (
-                  <div className="rounded bg-[#141f35] px-2 py-1 text-xs text-white shadow">
+                  <div className="rounded bg-[#0c1228] px-2 py-1 text-xs text-white shadow">
                     {point.time}: {point.ms}ms
                   </div>
                 );
@@ -36,10 +36,10 @@ export function UptimeSparkline({ data }: UptimeSparklineProps) {
           <Line
             type="monotone"
             dataKey="ms"
-            stroke="#0066FF"
+            stroke="#4d70ff"
             strokeWidth={1.5}
-            dot={showDots ? { r: 2, fill: "#0066FF" } : false}
-            activeDot={{ r: 3, fill: "#0066FF" }}
+            dot={showDots ? { r: 2, fill: "#4d70ff" } : false}
+            activeDot={{ r: 3, fill: "#4d70ff" }}
           />
         </LineChart>
       </ResponsiveContainer>

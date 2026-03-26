@@ -3,7 +3,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ShieldAlert, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { CveData } from "@/types";
 import { triggerCveScan, getCveScanStatus } from "@/api/dashboard";
@@ -21,11 +20,11 @@ const SCAN_COOLDOWN_MS = 60_000;
 const POLL_INTERVAL_MS = 10_000;
 
 function getHighestSeverityColor(counts: CveData["summary"]): string {
-  if (counts.critical > 0) return "text-[#E24B4A]";
-  if (counts.high > 0) return "text-[#E24B4A]";
-  if (counts.medium > 0) return "text-[#EF9F27]";
-  if (counts.low > 0) return "text-[#5DCAA5]";
-  return "text-[#5DCAA5]";
+  if (counts.critical > 0) return "text-[#f03c3c]";
+  if (counts.high > 0) return "text-[#f5a31a]";
+  if (counts.medium > 0) return "text-[#f5a31a]";
+  if (counts.low > 0) return "text-[#1dc87a]";
+  return "text-[#1dc87a]";
 }
 
 export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
@@ -91,7 +90,7 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
       size="sm"
       onClick={handleForceScan}
       disabled={scanDisabled}
-      className="bg-[#0066FF] text-white hover:bg-[#0052cc]"
+      className="bg-[#4d70ff] text-white hover:bg-[#3a5ae0]"
     >
       {isScanning ? (
         <>
@@ -109,16 +108,16 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
   // Empty state: no scan ever run
   if (!cveData || !cveData.last_scan) {
     return (
-      <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+      <div className="rounded-lg p-4" style={{ background: "#090d1f", border: "1px solid rgba(140,160,220,0.07)" }}>
         <div className="mb-2 flex items-center gap-2">
           <ShieldAlert className="size-4 text-[#6a8099]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
+          <span className="uppercase text-[#8fa3b8]" style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", opacity: 0.45 }}>
             Vulnerabilidades (CVE)
           </span>
         </div>
         <p className="text-sm text-[#8fa3b8]">Aguardando primeiro scan</p>
         <p className="mt-1 text-xs text-[#6a8099]">
-          O scan semanal sera executado automaticamente.
+          O scan semanal será executado automaticamente.
         </p>
         <div className="mt-3">{scanButton}</div>
       </div>
@@ -134,10 +133,10 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
     const lastScanDate = new Date(last_scan).toLocaleDateString("pt-BR");
 
     return (
-      <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+      <div className="rounded-lg p-4" style={{ background: "#090d1f", border: "1px solid rgba(140,160,220,0.07)" }}>
         <div className="mb-2 flex items-center gap-2">
-          <ShieldAlert className="size-4 text-[#5DCAA5]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
+          <ShieldAlert className="size-4 text-[#1dc87a]" />
+          <span className="uppercase text-[#8fa3b8]" style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", opacity: 0.45 }}>
             Vulnerabilidades (CVE)
           </span>
         </div>
@@ -146,13 +145,13 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
             <TechnologyBadges technologies={technologies} />
           </div>
         )}
-        <p className="text-sm text-[#5DCAA5]">Nenhuma vulnerabilidade detectada</p>
+        <p className="text-sm text-[#1dc87a]">Nenhuma vulnerabilidade detectada</p>
         <p className="mt-1 text-xs text-[#6a8099]">
-          Ultimo scan em {lastScanDate}. Proximo scan automatico.
+          Último scan em {lastScanDate}. Próximo scan automático.
         </p>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-xs text-[#6a8099]">
-            Ultimo scan: {lastScanDate}
+            Último scan: {lastScanDate}
           </span>
           {scanButton}
         </div>
@@ -164,33 +163,33 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
   const lastScanDate = new Date(last_scan).toLocaleDateString("pt-BR");
 
   return (
-    <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+    <div className="rounded-lg p-4" style={{ background: "#090d1f", border: "1px solid rgba(140,160,220,0.07)" }}>
       {/* Top row: icon + label + severity badges */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <ShieldAlert className={`size-4 ${iconColor}`} />
-        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
+        <span className="uppercase text-[#8fa3b8]" style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", opacity: 0.45 }}>
           Vulnerabilidades (CVE)
         </span>
         <div className="flex gap-1.5">
           {severity_counts.critical > 0 && (
-            <Badge variant="destructive" className="text-xs">
-              {severity_counts.critical} criticos
-            </Badge>
+            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold" style={{ background: "rgba(220,38,38,0.16)", color: "#fca5a5", border: "1px solid rgba(220,38,38,0.32)" }}>
+              {severity_counts.critical} críticos
+            </span>
           )}
           {severity_counts.high > 0 && (
-            <Badge className="bg-[#E24B4A] text-xs text-white hover:bg-[#dc2626]">
+            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold" style={{ background: "rgba(234,88,12,0.14)", color: "#fdba74", border: "1px solid rgba(234,88,12,0.28)" }}>
               {severity_counts.high} altos
-            </Badge>
+            </span>
           )}
           {severity_counts.medium > 0 && (
-            <Badge className="bg-[#EF9F27] text-xs text-white hover:bg-[#d97706]">
-              {severity_counts.medium} medios
-            </Badge>
+            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold" style={{ background: "rgba(202,138,4,0.14)", color: "#fde047", border: "1px solid rgba(202,138,4,0.28)" }}>
+              {severity_counts.medium} médios
+            </span>
           )}
           {severity_counts.low > 0 && (
-            <Badge className="bg-[#5DCAA5] text-xs text-white hover:bg-[#16a34a]">
+            <span className="inline-flex items-center rounded px-1.5 py-0.5 text-xs font-semibold" style={{ background: "rgba(71,85,105,0.28)", color: "#94a3b8", border: "1px solid rgba(71,85,105,0.45)" }}>
               {severity_counts.low} baixos
-            </Badge>
+            </span>
           )}
         </div>
       </div>
@@ -216,7 +215,7 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
       {/* Footer */}
       <div className="mt-3 flex items-center justify-between">
         <span className="text-xs text-[#6a8099]">
-          Ultimo scan: {lastScanDate}
+          Último scan: {lastScanDate}
         </span>
         {scanButton}
       </div>

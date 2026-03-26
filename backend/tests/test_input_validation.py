@@ -15,7 +15,7 @@ async def test_client_name_too_long(async_client, auth_helper):
     cookies = await _login(async_client, auth_helper)
     response = await async_client.post(
         "/api/clients/",
-        json={"name": "A" * 256, "contact_email": "test@example.com"},
+        json={"name": "A" * 256, "email": "test@example.com"},
         cookies=cookies,
     )
     assert response.status_code == 422
@@ -26,7 +26,7 @@ async def test_client_name_empty(async_client, auth_helper):
     cookies = await _login(async_client, auth_helper)
     response = await async_client.post(
         "/api/clients/",
-        json={"name": "", "contact_email": "test@example.com"},
+        json={"name": "", "email": "test@example.com"},
         cookies=cookies,
     )
     assert response.status_code == 422
@@ -39,7 +39,7 @@ async def test_domain_invalid_pattern(async_client, auth_helper):
         "/api/clients/",
         json={
             "name": "Test",
-            "contact_email": "test@example.com",
+            "email": "test@example.com",
             "domains": [{"domain": "not a valid domain!!!"}],
         },
         cookies=cookies,
@@ -54,7 +54,7 @@ async def test_endpoint_url_must_be_http(async_client, auth_helper):
         "/api/clients/",
         json={
             "name": "TestURL",
-            "contact_email": "test@example.com",
+            "email": "test@example.com",
             "endpoints": [{"url": "ftp://invalid.com/path"}],
         },
         cookies=cookies,
@@ -70,7 +70,7 @@ async def test_endpoint_url_too_long(async_client, auth_helper):
         "/api/clients/",
         json={
             "name": "TestLongURL",
-            "contact_email": "test@example.com",
+            "email": "test@example.com",
             "endpoints": [{"url": long_url}],
         },
         cookies=cookies,
@@ -84,7 +84,7 @@ async def test_too_many_domains_rejected(async_client, auth_helper):
     domains = [{"domain": f"test{i}.example.com"} for i in range(51)]
     response = await async_client.post(
         "/api/clients/",
-        json={"name": "TooManyDomains", "contact_email": "test@example.com", "domains": domains},
+        json={"name": "TooManyDomains", "email": "test@example.com", "domains": domains},
         cookies=cookies,
     )
     assert response.status_code == 422
@@ -115,7 +115,7 @@ async def test_valid_client_creation_still_works(async_client, auth_helper):
         "/api/clients/",
         json={
             "name": "Valid Client",
-            "contact_email": "valid@example.com",
+            "email": "valid@example.com",
             "domains": [{"domain": "example.com.br"}],
             "endpoints": [{"url": "https://example.com.br/health"}],
         },

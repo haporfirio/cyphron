@@ -107,6 +107,10 @@ async def get_alert(
     )
 
 
+class BulkDeleteRequest(BaseModel):
+    ids: list[int] = Field(..., min_length=1, max_length=200)
+
+
 @router.patch("/{alert_id}", response_model=AlertResponse)
 @limiter.limit("60/minute")
 async def update_alert(
@@ -135,4 +139,47 @@ async def update_alert(
         created_at=alert.created_at,
         read_at=alert.read_at,
         resolved_at=alert.resolved_at,
+    )
+
+
+@router.delete("/bulk", status_code=200)
+@limiter.limit("60/minute")
+async def bulk_delete_alerts(
+    request: Request,
+    data: BulkDeleteRequest,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete multiple alerts by IDs."""
+    service = AlertService(AlertRepository(session))
+    deleted = await service.bulk_delete_alerts(data.ids)
+    await record_audit(
+        session=session,
+        user_id=current_user.id,
+        action="delete",
+        resource_type="alert",
+        ip_address=request.client.host if request.client else "unknown",
+        details={"ids": data.ids, "count": deleted},
+    )
+    return {"deleted": deleted}
+
+
+@router.delete("/{alert_id}", status_code=204)
+@limiter.limit("60/minute")
+async def delete_alert(
+    request: Request,
+    alert_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a single alert."""
+    service = AlertService(AlertRepository(session))
+    await service.delete_alert(alert_id)
+    await record_audit(
+        session=session,
+        user_id=current_user.id,
+        action="delete",
+        resource_type="alert",
+        resource_id=alert_id,
+        ip_address=request.client.host if request.client else "unknown",
     )

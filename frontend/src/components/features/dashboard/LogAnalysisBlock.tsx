@@ -11,15 +11,15 @@ interface LogAnalysisBlockProps {
 }
 
 function getThresholdColor(detectionCount: number): string {
-  if (detectionCount === 0) return "text-[#5DCAA5]";
-  return "text-[#EF9F27]";
+  if (detectionCount === 0) return "text-[#1dc87a]";
+  return "text-[#f5a31a]";
 }
 
 export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
   // No log data at all (client has no api_key — log_data will be null)
   if (!logData) {
     return (
-      <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+      <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
         <div className="mb-2 flex items-center gap-2">
           <FileText className="size-4 text-[#6a8099]" />
           <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
@@ -40,7 +40,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
   const recentDetections = recent_detections.slice(0, 5);
 
   return (
-    <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
+    <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
       {/* Top row: icon + label + detection count */}
       <div className="mb-3 flex items-center gap-2">
         <FileText className={`size-4 ${iconColor}`} />
@@ -48,7 +48,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
           Analise de Logs
         </span>
         {detection_count > 0 && (
-          <Badge className="bg-[#EF9F27] text-xs text-white hover:bg-[#d97706]">
+          <Badge className="bg-[#f5a31a] text-xs text-white hover:bg-[#d97706]">
             {detection_count} deteccoes
           </Badge>
         )}
@@ -71,8 +71,8 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
 
       {/* Baseline learning notice */}
       {baseline.learning_days < 7 && (
-        <Alert className="mb-3 border-[#283d58] bg-[#0f172a]">
-          <Info className="size-4 text-[#0066FF]" />
+        <Alert className="mb-3 border-[rgba(140,160,220,0.07)] bg-[#0f172a]">
+          <Info className="size-4 text-[#4d70ff]" />
           <AlertDescription className="text-xs text-[#8fa3b8]">
             Aprendendo baseline -- {baseline.learning_days}/7 dias de dados coletados
           </AlertDescription>
@@ -82,7 +82,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
       {/* Detections */}
       {detection_count === 0 ? (
         <div>
-          <p className="text-sm text-[#5DCAA5]">Nenhuma anomalia detectada</p>
+          <p className="text-sm text-[#1dc87a]">Nenhuma anomalia detectada</p>
           <p className="mt-1 text-xs text-[#6a8099]">
             Trafego dentro dos padroes normais nas ultimas 24h.
           </p>
@@ -97,7 +97,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
           {detection_count > 5 && (
             <button
               type="button"
-              className="mt-2 text-xs text-[#0066FF] transition-colors hover:text-[#3388ff]"
+              className="mt-2 text-xs text-[#4d70ff] transition-colors hover:text-[#3388ff]"
             >
               Ver todas as deteccoes
             </button>

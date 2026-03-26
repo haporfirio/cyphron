@@ -15,7 +15,7 @@ interface ExpandedClientViewProps {
 
 export function ExpandedClientView({ client }: ExpandedClientViewProps) {
   return (
-    <div className="border-t border-[#283d58] p-6">
+    <div className="p-6" style={{ borderTop: "1px solid rgba(140, 160, 220, 0.07)" }}>
       {/* Security Score — most prominent metric */}
       {client.security_score && (
         <div className="mb-6">

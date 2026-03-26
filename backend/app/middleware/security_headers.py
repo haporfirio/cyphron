@@ -10,7 +10,11 @@ logger = logging.getLogger(__name__)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    _DOCS_PATHS = {"/docs", "/redoc", "/openapi.json"}
+
     async def dispatch(self, request: Request, call_next):
+        if request.url.path in self._DOCS_PATHS:
+            return await call_next(request)
         try:
             response = await call_next(request)
         except Exception as exc:

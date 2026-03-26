@@ -28,7 +28,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
   // Empty state
   if (!summary) {
     return (
-      <div className="rounded-lg border border-[#283d58] border-l-[3px] border-l-[#0066FF] bg-[#141f35] p-4">
+      <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#4d70ff] bg-[#0c1228] p-4">
         <div className="mb-2 flex items-center gap-2">
           <Sparkles className="size-4 text-[#3b82f6]" />
           <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
@@ -44,7 +44,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
             size="sm"
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="bg-[#0066FF] text-white hover:bg-[#0052cc]"
+            className="bg-[#4d70ff] text-white hover:bg-[#3a5ae0]"
           >
             {isGenerating ? (
               <>
@@ -63,14 +63,14 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
   const generatedDate = new Date(summary.generated_at).toLocaleString("pt-BR");
 
   return (
-    <div className="rounded-lg border border-[#283d58] border-l-[3px] border-l-[#0066FF] bg-[#141f35] p-4">
+    <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#4d70ff] bg-[#0c1228] p-4">
       {/* Top row */}
       <div className="mb-3 flex items-center gap-2">
         <Sparkles className="size-4 text-[#3b82f6]" />
         <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Resumo AI
         </span>
-        <span className="rounded bg-[#283d58] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.10em] text-[#8fa3b8]">
+        <span className="rounded bg-[#1a2540] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.10em] text-[#8fa3b8]">
           {summary.model_used}
         </span>
         <span className="ml-auto text-xs text-[#6a8099]">
@@ -88,7 +88,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
         size="sm"
         onClick={handleGenerate}
         disabled={isGenerating}
-        className="bg-[#0066FF] text-white hover:bg-[#0052cc]"
+        className="bg-[#4d70ff] text-white hover:bg-[#3a5ae0]"
       >
         {isGenerating ? (
           <>

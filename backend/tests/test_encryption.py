@@ -59,7 +59,7 @@ async def test_api_key_stored_encrypted(async_client, auth_helper, test_engine):
     # Create a client
     create_resp = await async_client.post(
         "/api/clients/",
-        json={"name": "EncryptTest", "contact_email": "enc@test.com"},
+        json={"name": "EncryptTest", "email": "enc@test.com"},
         cookies=cookies,
     )
     assert create_resp.status_code == 201
@@ -103,7 +103,7 @@ async def test_api_key_regeneration_updates_hash(async_client, auth_helper, test
 
     create_resp = await async_client.post(
         "/api/clients/",
-        json={"name": "RegenTest", "contact_email": "regen@test.com"},
+        json={"name": "RegenTest", "email": "regen@test.com"},
         cookies=cookies,
     )
     client_id = create_resp.json()["id"]

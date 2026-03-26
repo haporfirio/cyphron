@@ -18,14 +18,14 @@ async def test_client_create_rate_limited(async_client, auth_helper):
     for i in range(60):
         await async_client.post(
             "/api/clients/",
-            json={"name": f"RateTestClient{i}", "contact_email": f"test{i}@example.com"},
+            json={"name": f"RateTestClient{i}", "email": f"test{i}@example.com"},
             cookies=cookies,
         )
 
     # 61st request should be rate limited
     response = await async_client.post(
         "/api/clients/",
-        json={"name": "RateTestClient61", "contact_email": "test61@example.com"},
+        json={"name": "RateTestClient61", "email": "test61@example.com"},
         cookies=cookies,
     )
     assert response.status_code == 429

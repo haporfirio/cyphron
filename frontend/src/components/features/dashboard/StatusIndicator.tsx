@@ -15,9 +15,9 @@ interface StatusIndicatorProps {
 
 const valueColorMap: Record<IndicatorStatus, string> = {
   pending: "text-[#6a8099]",
-  ok: "text-[#5DCAA5]",
-  warn: "text-[#EF9F27]",
-  crit: "text-[#E24B4A]",
+  ok: "text-[#1dc87a]",
+  warn: "text-[#f5a31a]",
+  crit: "text-[#f03c3c]",
 };
 
 const tooltipMap: Record<IndicatorStatus, string> = {
@@ -31,15 +31,15 @@ const tooltipMap: Record<IndicatorStatus, string> = {
 function getValueColor(status: IndicatorStatus, label: string): string {
   const upper = label.toUpperCase();
   if (upper === "AGUARDANDO") return "text-[#6a8099]";
-  if (upper === "FORA DO AR") return "text-[#E24B4A]";
-  if (upper === "NORMAL" || upper === "LIMPO") return "text-[#5DCAA5]";
-  if (upper === "CRITICO" || upper === "CRÍTICO") return "text-[#E24B4A]";
-  if (upper === "ALTO") return "text-[#EF9F27]";
+  if (upper === "FORA DO AR") return "text-[#f03c3c]";
+  if (upper === "NORMAL" || upper === "LIMPO") return "text-[#1dc87a]";
+  if (upper === "CRITICO" || upper === "CRÍTICO") return "text-[#f03c3c]";
+  if (upper === "ALTO") return "text-[#f5a31a]";
 
   // Numeric SSL/domain day values
   const days = parseInt(label, 10);
   if (!isNaN(days)) {
-    return days < 60 ? "text-[#EF9F27]" : "text-[#5DCAA5]";
+    return days < 60 ? "text-[#f5a31a]" : "text-[#1dc87a]";
   }
 
   return valueColorMap[status];
@@ -55,7 +55,10 @@ export function StatusIndicator({ status, label, monitorKey }: StatusIndicatorPr
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="flex flex-col items-center gap-0.5 min-w-[56px]">
-            <span className="text-[11px] uppercase tracking-[1px] text-[#6a8099] leading-none">
+            <span
+              className="uppercase leading-none"
+              style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", color: "#8fa3b8", opacity: 0.45, fontFamily: "'Fira Sans', sans-serif" }}
+            >
               {monitorKey}
             </span>
             <span

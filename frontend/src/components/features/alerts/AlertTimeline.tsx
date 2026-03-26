@@ -26,9 +26,9 @@ export function AlertTimeline({ alert }: AlertTimelineProps) {
         <div key={event.label} className="flex gap-3">
           {/* Timeline visual */}
           <div className="flex flex-col items-center">
-            <div className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#0066FF]" />
+            <div className="mt-1.5 size-2.5 shrink-0 rounded-full bg-[#4d70ff]" />
             {index < visibleEvents.length - 1 && (
-              <div className="w-px flex-1 bg-[#283d58]" />
+              <div className="w-px flex-1 bg-[rgba(140,160,220,0.07)]" />
             )}
           </div>
 

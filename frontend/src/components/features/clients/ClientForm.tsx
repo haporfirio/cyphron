@@ -14,7 +14,7 @@ interface ClientFormProps {
   client: Client | null;
   onSubmit: (data: {
     name: string;
-    email: string;
+    contact_email: string;
     domains: { domain: string }[];
     endpoints: { url: string }[];
   }) => void;
@@ -24,7 +24,7 @@ interface ClientFormProps {
 
 interface FormErrors {
   name?: string;
-  email?: string;
+  contact_email?: string;
   domains?: string;
   endpoints?: string;
 }
@@ -39,7 +39,7 @@ export function ClientForm({
 
   const [name, setName] = useState(client?.name ?? "");
   const [contactEmail, setContactEmail] = useState(
-    client?.email ?? "",
+    client?.contact_email ?? "",
   );
   const [domains, setDomains] = useState<string[]>(
     client?.domains.map((d) => d.domain) ?? [""],
@@ -68,9 +68,9 @@ export function ClientForm({
     }
 
     if (!contactEmail.trim()) {
-      newErrors.email = "Email e obrigatorio.";
+      newErrors.contact_email = "Email de contato e obrigatorio.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
-      newErrors.email = "Email invalido.";
+      newErrors.contact_email = "Email invalido.";
     }
 
     const validDomains = domains.filter((d) => d.trim());
@@ -93,7 +93,7 @@ export function ClientForm({
 
     onSubmit({
       name: name.trim(),
-      email: contactEmail.trim(),
+      contact_email: contactEmail.trim(),
       domains: domains
         .filter((d) => d.trim())
         .map((d) => ({ domain: d.trim() })),
@@ -144,27 +144,27 @@ export function ClientForm({
           value={name}
           onChange={(e) => setName(e.target.value)}
           aria-invalid={!!errors.name}
-          className={errors.name ? "border-[#E24B4A]" : ""}
+          className={errors.name ? "border-[#f03c3c]" : ""}
         />
         {errors.name && (
-          <p className="text-xs text-[#E24B4A]">{errors.name}</p>
+          <p className="text-xs text-[#f03c3c]">{errors.name}</p>
         )}
       </div>
 
-      {/* Email */}
+      {/* Email de Contato */}
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="client-email">Email</Label>
+        <Label htmlFor="client-email">Email de Contato</Label>
         <Input
           id="client-email"
           type="email"
-          placeholder="email@empresa.com"
+          placeholder="contato@empresa.com"
           value={contactEmail}
           onChange={(e) => setContactEmail(e.target.value)}
-          aria-invalid={!!errors.email}
-          className={errors.email ? "border-[#E24B4A]" : ""}
+          aria-invalid={!!errors.contact_email}
+          className={errors.contact_email ? "border-[#f03c3c]" : ""}
         />
-        {errors.email && (
-          <p className="text-xs text-[#E24B4A]">{errors.email}</p>
+        {errors.contact_email && (
+          <p className="text-xs text-[#f03c3c]">{errors.contact_email}</p>
         )}
       </div>
 
@@ -177,7 +177,7 @@ export function ClientForm({
               placeholder="exemplo.com.br"
               value={domain}
               onChange={(e) => updateDomain(index, e.target.value)}
-              className={errors.domains ? "border-[#E24B4A]" : ""}
+              className={errors.domains ? "border-[#f03c3c]" : ""}
             />
             <Button
               type="button"
@@ -193,7 +193,7 @@ export function ClientForm({
           </div>
         ))}
         {errors.domains && (
-          <p className="text-xs text-[#E24B4A]">{errors.domains}</p>
+          <p className="text-xs text-[#f03c3c]">{errors.domains}</p>
         )}
         <Button
           type="button"
@@ -216,7 +216,7 @@ export function ClientForm({
               placeholder="https://exemplo.com.br/api/health"
               value={endpoint}
               onChange={(e) => updateEndpoint(index, e.target.value)}
-              className={errors.endpoints ? "border-[#E24B4A]" : ""}
+              className={errors.endpoints ? "border-[#f03c3c]" : ""}
             />
             <Button
               type="button"
@@ -232,7 +232,7 @@ export function ClientForm({
           </div>
         ))}
         {errors.endpoints && (
-          <p className="text-xs text-[#E24B4A]">{errors.endpoints}</p>
+          <p className="text-xs text-[#f03c3c]">{errors.endpoints}</p>
         )}
         <Button
           type="button"
@@ -251,7 +251,7 @@ export function ClientForm({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="w-full bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+          className="w-full bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
         >
           {isSubmitting
             ? "Salvando..."

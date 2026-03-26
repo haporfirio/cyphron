@@ -52,8 +52,8 @@ export function deleteAlert(id: number): Promise<void> {
 export function bulkDeleteAlerts(
   ids: number[],
 ): Promise<{ deleted: number }> {
-  return apiClient<{ deleted: number }>("/api/alerts/bulk-delete", {
-    method: "POST",
+  return apiClient<{ deleted: number }>("/api/alerts/bulk", {
+    method: "DELETE",
     body: JSON.stringify({ ids }),
   });
 }

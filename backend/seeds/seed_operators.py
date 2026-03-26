@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import AsyncSessionLocal
 from app.models.user import User
-from app.utils.security import hash_password
+from app.utils.security import hash_password, verify_password
 
 
 OPERATORS = [
@@ -34,7 +34,7 @@ OPERATORS = [
 
 
 async def seed_operators(session: AsyncSession | None = None) -> None:
-    """Create operator accounts. Skips if already exist (idempotent)."""
+    """Create operator accounts or repair stale password hashes (idempotent)."""
     own_session = session is None
     if own_session:
         session = AsyncSessionLocal()
@@ -46,7 +46,13 @@ async def seed_operators(session: AsyncSession | None = None) -> None:
             )
             existing = result.scalar_one_or_none()
             if existing:
-                print(f"Operator {op['email']} already exists, skipping.")
+                # Verify stored hash still works with current library;
+                # rehash if stale (e.g. after bcrypt/pwdlib upgrade).
+                if not verify_password(op["password"], existing.password_hash):
+                    existing.password_hash = hash_password(op["password"])
+                    print(f"Operator {op['email']} password hash refreshed.")
+                else:
+                    print(f"Operator {op['email']} already exists, hash OK.")
                 continue
 
             user = User(

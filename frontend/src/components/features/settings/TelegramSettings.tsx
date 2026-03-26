@@ -80,11 +80,11 @@ export function TelegramSettings() {
 
   if (isLoading) {
     return (
-      <Card className="border-[#283d58] bg-[#141f35]">
+      <Card className="border-[rgba(140,160,220,0.07)] bg-[#0c1228]">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            <div className="h-6 w-48 rounded bg-[#283d58]" />
-            <div className="h-20 w-full rounded bg-[#283d58]" />
+            <div className="h-6 w-48 rounded bg-[#1a2540]" />
+            <div className="h-20 w-full rounded bg-[#1a2540]" />
           </div>
         </CardContent>
       </Card>
@@ -92,7 +92,7 @@ export function TelegramSettings() {
   }
 
   return (
-    <Card className="border-[#283d58] bg-[#141f35]">
+    <Card className="border-[rgba(140,160,220,0.07)] bg-[#0c1228]">
       <CardContent className="p-6">
         <h2 className="text-xl font-semibold text-white">
           Notificacoes Telegram
@@ -113,10 +113,10 @@ export function TelegramSettings() {
                 setChatId(e.target.value);
                 validateChatId(e.target.value);
               }}
-              className={chatIdError ? "border-[#E24B4A]" : ""}
+              className={chatIdError ? "border-[#f03c3c]" : ""}
             />
             {chatIdError && (
-              <p className="text-xs text-[#E24B4A]">{chatIdError}</p>
+              <p className="text-xs text-[#f03c3c]">{chatIdError}</p>
             )}
             <p className="text-xs text-[#8fa3b8]">
               Envie /start para @CyphronBot para obter seu Chat ID.
@@ -136,7 +136,7 @@ export function TelegramSettings() {
             <Button
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="flex-1 bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+              className="flex-1 bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             >
               {saveMutation.isPending ? "Salvando..." : "Salvar Configuracao"}
             </Button>

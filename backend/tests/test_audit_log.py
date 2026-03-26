@@ -60,7 +60,7 @@ async def test_create_client_creates_audit_log(async_client, auth_helper, test_e
 
     await async_client.post(
         "/api/clients/",
-        json={"name": "AuditTestClient", "contact_email": "audit@test.com"},
+        json={"name": "AuditTestClient", "email": "audit@test.com"},
         cookies=cookies,
     )
 
@@ -101,7 +101,7 @@ async def test_audit_log_contains_ip_address(async_client, auth_helper, test_eng
 
     await async_client.post(
         "/api/clients/",
-        json={"name": "IPAuditTest", "contact_email": "ip@test.com"},
+        json={"name": "IPAuditTest", "email": "ip@test.com"},
         cookies=cookies,
     )
 

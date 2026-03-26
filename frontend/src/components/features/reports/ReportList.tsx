@@ -23,12 +23,12 @@ function ScorePill({ score }: { score: number | null }) {
   if (score === null) return null;
   const color =
     score >= 90
-      ? "bg-[#5DCAA5]/15 text-[#5DCAA5]"
+      ? "bg-[#1dc87a]/15 text-[#1dc87a]"
       : score >= 70
-        ? "bg-[#0066FF]/15 text-[#0066FF]"
+        ? "bg-[#4d70ff]/15 text-[#4d70ff]"
         : score >= 50
-          ? "bg-[#EF9F27]/15 text-[#EF9F27]"
-          : "bg-[#E24B4A]/15 text-[#E24B4A]";
+          ? "bg-[#f5a31a]/15 text-[#f5a31a]"
+          : "bg-[#f03c3c]/15 text-[#f03c3c]";
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${color}`}
@@ -52,7 +52,7 @@ export function ReportList({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-20 animate-pulse rounded-lg bg-[#141f35]"
+            className="h-20 animate-pulse rounded-lg bg-[#0c1228]"
           />
         ))}
       </div>
@@ -64,11 +64,11 @@ export function ReportList({
       {reports.map((report) => (
         <div
           key={report.id}
-          className="flex items-center justify-between rounded-lg border border-[#283d58] bg-[#141f35] p-4 transition-colors hover:bg-[#1b2b42]/50"
+          className="flex items-center justify-between rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4 transition-colors hover:bg-[rgba(255,255,255,0.03)]"
         >
           <div className="flex items-center gap-4">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-[#0066FF]/10">
-              <FileText className="size-5 text-[#0066FF]" />
+            <div className="flex size-10 items-center justify-center rounded-lg bg-[#4d70ff]/10">
+              <FileText className="size-5 text-[#4d70ff]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -79,8 +79,8 @@ export function ReportList({
                   variant="outline"
                   className={
                     report.status === "published"
-                      ? "border-[#5DCAA5]/30 text-[#5DCAA5]"
-                      : "border-[#EF9F27]/30 text-[#EF9F27]"
+                      ? "border-[#1dc87a]/30 text-[#1dc87a]"
+                      : "border-[#f5a31a]/30 text-[#f5a31a]"
                   }
                 >
                   {report.status === "published" ? "Publicado" : "Rascunho"}
@@ -134,7 +134,7 @@ export function ReportList({
               variant="ghost"
               size="sm"
               onClick={() => onDelete(report)}
-              className="text-[#8fa3b8] hover:text-[#E24B4A]"
+              className="text-[#8fa3b8] hover:text-[#f03c3c]"
               title="Excluir"
             >
               <Trash2 className="size-4" />

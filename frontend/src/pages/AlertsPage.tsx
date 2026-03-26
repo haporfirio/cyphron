@@ -138,7 +138,7 @@ export function AlertsPage() {
   return (
     <div>
       <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-xl font-semibold text-white">Alertas</h1>
+        <h1 className="page-title">Alertas</h1>
 
         {/* Selection mode toggle */}
         {!selectionMode ? (
@@ -167,7 +167,7 @@ export function AlertsPage() {
 
       {/* Selection toolbar */}
       {selectionMode && (
-        <div className="mb-4 flex items-center gap-3 rounded-lg border border-[#283d58] bg-[#141f35] px-4 py-2.5">
+        <div className="mb-4 flex items-center gap-3 rounded-lg px-4 py-2.5" style={{ background: "#0c1228", border: "1px solid rgba(140,160,220,0.07)" }}>
           <div className="flex items-center gap-2">
             <Checkbox
               checked={allVisibleSelected}
@@ -281,7 +281,7 @@ export function AlertsPage() {
         <TabsContent value={activeClientId === null ? "all" : String(activeClientId)} forceMount>
           {isAlertsError ? (
             <div className="flex flex-col items-center justify-center py-24 text-center">
-              <AlertTriangle className="mb-4 size-10 text-[#EF9F27]" />
+              <AlertTriangle className="mb-4 size-10 text-[#f5a31a]" />
               <h3 className="mb-2 text-xl font-semibold text-white">
                 Erro ao carregar alertas
               </h3>

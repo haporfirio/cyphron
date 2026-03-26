@@ -7,9 +7,9 @@ interface DetectionListItemProps {
 }
 
 const severityColorMap: Record<string, string> = {
-  CRITICAL: "bg-[#E24B4A]",
-  HIGH: "bg-[#E24B4A]",
-  INFO: "bg-[#EF9F27]",
+  CRITICAL: "bg-[#f03c3c]",
+  HIGH: "bg-[#f03c3c]",
+  INFO: "bg-[#f5a31a]",
 };
 
 function getSeverityDotColor(severity: string): string {

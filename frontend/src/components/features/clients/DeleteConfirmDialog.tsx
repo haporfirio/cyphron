@@ -72,7 +72,7 @@ export function DeleteConfirmDialog({
             onClick={onConfirm}
             className={
               nameMatches
-                ? "bg-[#E24B4A] text-white hover:bg-[#E24B4A]/90"
+                ? "bg-[#f03c3c] text-white hover:bg-[#f03c3c]/90"
                 : ""
             }
           >
