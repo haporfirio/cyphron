@@ -52,7 +52,6 @@ class ExpectedCountriesRequest(BaseModel):
 async def create_client(
     request: Request,
     data: ClientCreate,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -101,7 +100,6 @@ async def update_client(
     request: Request,
     client_id: int,
     data: ClientUpdate,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -117,7 +115,6 @@ async def update_client(
 async def delete_client(
     request: Request,
     client_id: int,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -136,7 +133,6 @@ async def delete_client(
 async def generate_api_key(
     request: Request,
     client_id: int,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -161,7 +157,6 @@ async def generate_api_key(
 async def regenerate_api_key(
     request: Request,
     client_id: int,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -202,7 +197,6 @@ async def validate_cloudflare_token(
 async def remove_cloudflare_token(
     request: Request,
     client_id: int,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -228,7 +222,6 @@ async def update_expected_countries(
     request: Request,
     client_id: int,
     data: ExpectedCountriesRequest,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

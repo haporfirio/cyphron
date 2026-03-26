@@ -88,3 +88,5 @@ class AuthService:
         user_id = int(payload["sub"])
         new_hash = hash_password(new_password)
         await self.user_repo.update_password(user_id, new_hash)
+        # HARD-08: Invalidate all existing sessions after password reset
+        await self.session_repo.delete_all_by_user_id(user_id)

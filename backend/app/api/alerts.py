@@ -113,7 +113,6 @@ async def update_alert(
     request: Request,
     alert_id: int,
     data: AlertUpdateRequest,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

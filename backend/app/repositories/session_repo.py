@@ -39,6 +39,14 @@ class SessionRepo:
         )
         await self.session.commit()
 
+    async def delete_all_by_user_id(self, user_id: int) -> int:
+        """Delete all sessions for a user. Returns count of deleted sessions."""
+        result = await self.session.execute(
+            delete(Session).where(Session.user_id == user_id)
+        )
+        await self.session.commit()
+        return result.rowcount
+
     async def extend_session(self, token: str, new_expires_at: datetime.datetime) -> None:
         await self.session.execute(
             update(Session)

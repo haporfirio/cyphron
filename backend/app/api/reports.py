@@ -59,7 +59,6 @@ class ReportUpdateRequest(BaseModel):
 async def create_report(
     request: Request,
     data: ReportCreateRequest,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -148,7 +147,6 @@ async def update_report(
     request: Request,
     report_id: int,
     data: ReportUpdateRequest,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -208,7 +206,6 @@ async def update_report(
 async def delete_report(
     request: Request,
     report_id: int,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
