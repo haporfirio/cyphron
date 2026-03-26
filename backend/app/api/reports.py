@@ -9,9 +9,11 @@ import asyncio
 import io
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+from app.limiter import limiter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -36,23 +38,25 @@ class ReportCreateRequest(BaseModel):
 
 
 class SectionUpdate(BaseModel):
-    key: str
-    heading: str | None = None
+    key: str = Field(min_length=1, max_length=100)
+    heading: str | None = Field(default=None, max_length=255)
     enabled: bool | None = None
-    content: str | None = None
+    content: str | None = Field(default=None, max_length=50000)
     ai_generated: bool | None = None
 
 
 class ReportUpdateRequest(BaseModel):
-    sections: list[SectionUpdate] | None = None
-    status: str | None = None
+    sections: list[SectionUpdate] | None = Field(default=None, max_length=50)
+    status: str | None = Field(default=None, max_length=20)
 
 
 # --- Endpoints ---
 
 
 @router.post("/", status_code=201)
+@limiter.limit("60/minute")
 async def create_report(
+    request: Request,
     data: ReportCreateRequest,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -135,7 +139,9 @@ async def get_report(
 
 
 @router.patch("/{report_id}")
+@limiter.limit("60/minute")
 async def update_report(
+    request: Request,
     report_id: int,
     data: ReportUpdateRequest,
     session: AsyncSession = Depends(get_db),
@@ -191,7 +197,9 @@ async def update_report(
 
 
 @router.delete("/{report_id}", status_code=204)
+@limiter.limit("60/minute")
 async def delete_report(
+    request: Request,
     report_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),

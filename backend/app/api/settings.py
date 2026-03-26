@@ -1,6 +1,8 @@
 """Operator settings API for Telegram configuration."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_user
@@ -26,7 +28,9 @@ async def get_operator_settings(
 
 
 @router.put("/", response_model=OperatorSettingsResponse)
+@limiter.limit("60/minute")
 async def update_operator_settings(
+    request: Request,
     data: OperatorSettingsUpdate,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -42,7 +46,9 @@ async def update_operator_settings(
 
 
 @router.post("/telegram-test")
+@limiter.limit("60/minute")
 async def test_telegram(
+    request: Request,
     data: TelegramTestRequest,
     current_user: User = Depends(get_current_user),
 ):
