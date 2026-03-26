@@ -1,0 +1,125 @@
+# Requirements: Cyphron v2.0 Client-Ready
+
+**Defined:** 2026-03-25
+**Core Value:** Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
+
+## v2.0 Requirements
+
+Requirements for client-ready release. Each maps to roadmap phases.
+
+### Hardening de Seguranca
+
+- [ ] **HARD-01**: Operador recebe headers HTTP de seguranca em todas as respostas (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
+- [ ] **HARD-02**: Endpoints de autenticacao sao protegidos por rate limiting (max tentativas por IP/minuto)
+- [ ] **HARD-03**: Endpoints sensiveis (API, admin) sao protegidos por rate limiting
+- [ ] **HARD-04**: Todas as entradas da API sao validadas com limites de tamanho e padroes regex nos modelos Pydantic
+- [ ] **HARD-05**: Toda acao mutavel do operador gera log de auditoria estruturado (usuario, IP, acao, timestamp)
+- [ ] **HARD-06**: Aplicacao recusa iniciar se SECRET_KEY nao estiver configurada ou for o valor default
+- [ ] **HARD-07**: Credenciais de clientes (API keys, Cloudflare tokens) sao criptografadas at-rest com Fernet
+- [ ] **HARD-08**: Sessoes ativas sao invalidadas quando operador reseta senha
+- [ ] **HARD-09**: JWT usa PyJWT em vez de python-jose (abandonado desde 2021)
+- [ ] **HARD-10**: Respostas de erro em producao nao expoe stack traces ou detalhes internos
+
+### Infraestrutura
+
+- [ ] **INFRA-01**: Banco de dados migrado para Supabase com conexao direta (port 5432) e backups automaticos
+- [ ] **INFRA-02**: Celery workers (async e sync) conectam ao Supabase com pool_recycle e pool_pre_ping para estabilidade WAN
+- [ ] **INFRA-03**: Cloudflare Tunnel configurado via container cloudflared no Docker Compose sem portas inbound
+- [ ] **INFRA-04**: Cloudflare Access protege o dashboard com autenticacao zero-trust (email OTP)
+- [ ] **INFRA-05**: Backend valida JWT do Cloudflare Access server-side em todas as requests (exceto paths isentos)
+- [ ] **INFRA-06**: Rate limiting usa CF-Connecting-IP como chave quando atras do Tunnel (nao Docker IP)
+- [ ] **INFRA-07**: Docker Compose de producao nao expoe portas de Postgres, Redis ou backend
+- [ ] **INFRA-08**: Modelo Client estendido com campos email, email_alerts_enabled, email_report_enabled, setup_status
+
+### Relatorios
+
+- [ ] **RPT-01**: Relatorio PDF tem design profissional com marca Cyphron, cover page e layout polido
+- [ ] **RPT-02**: Relatorio PDF inclui secao de conformidade LGPD mapeando capacidades de monitoramento para artigos especificos (46, 48, 37, 50)
+- [ ] **RPT-03**: Relatorio PDF inclui grafico de tendencia do security score ao longo do tempo
+- [ ] **RPT-04**: Relatorio PDF e enviado automaticamente por email ao operador e/ou cliente apos geracao
+- [ ] **RPT-05**: Geracao de relatorio mensal e agendada automaticamente via Celery Beat
+- [ ] **RPT-06**: Templates de email sao profissionais em HTML com marca Cyphron
+
+### Operacao com Cliente
+
+- [ ] **OPS-01**: Operador pode adicionar cliente via wizard de onboarding multi-step com validacao em cada etapa
+- [ ] **OPS-02**: Onboarding valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueia IP do monitor
+- [ ] **OPS-03**: Alertas criticos geram email automatico ao cliente com explicacao em linguagem clara e recomendacao de acao
+- [ ] **OPS-04**: Emails de alerta incluem recomendacao gerada por IA (reutilizando engine de AI summaries existente)
+- [ ] **OPS-05**: Fluxo completo testado end-to-end com dados reais do primeiro cliente (onboarding → monitoramento → alerta → relatorio)
+
+## Future Requirements
+
+Deferred to v3.0+. Tracked but not in current roadmap.
+
+### Multi-tenant / Plataforma
+
+- **PLAT-01**: Clientes podem acessar portal read-only com seus proprios dados
+- **PLAT-02**: White-label theming para consultores revendedores
+- **PLAT-03**: RBAC com roles diferenciados (operador, viewer, admin)
+
+### Expansao
+
+- **EXP-01**: Suporte a internacionalizacao (i18n) para mercado americano
+- **EXP-02**: Integracao com sistema de billing/invoicing
+
+## Out of Scope
+
+Explicitly excluded. Documented to prevent scope creep.
+
+| Feature | Reason |
+|---------|--------|
+| Client login portal | Multi-tenant complexity nao justificada para 1-5 clientes |
+| White-label theming | So faz sentido com parceiros revendedores (Fase 2 negocio) |
+| RBAC | Operador unico, nao ha roles para gerenciar |
+| Real-time WebSocket alerts | Telegram + email suficiente; complexidade desnecessaria |
+| Billing/invoicing | Preocupacao separada; usar ferramenta externa |
+| Custom monitoring intervals | UI e Celery scheduling complexity desnecessaria para 1-5 clientes |
+| i18n | Todos os clientes sao PMEs brasileiras |
+| App mobile | Dashboard web responsivo suficiente para operador solo |
+| Site institucional | Codebase separada, nao faz parte deste milestone |
+
+## Traceability
+
+Which phases cover which requirements. Updated during roadmap creation.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| HARD-01 | — | Pending |
+| HARD-02 | — | Pending |
+| HARD-03 | — | Pending |
+| HARD-04 | — | Pending |
+| HARD-05 | — | Pending |
+| HARD-06 | — | Pending |
+| HARD-07 | — | Pending |
+| HARD-08 | — | Pending |
+| HARD-09 | — | Pending |
+| HARD-10 | — | Pending |
+| INFRA-01 | — | Pending |
+| INFRA-02 | — | Pending |
+| INFRA-03 | — | Pending |
+| INFRA-04 | — | Pending |
+| INFRA-05 | — | Pending |
+| INFRA-06 | — | Pending |
+| INFRA-07 | — | Pending |
+| INFRA-08 | — | Pending |
+| RPT-01 | — | Pending |
+| RPT-02 | — | Pending |
+| RPT-03 | — | Pending |
+| RPT-04 | — | Pending |
+| RPT-05 | — | Pending |
+| RPT-06 | — | Pending |
+| OPS-01 | — | Pending |
+| OPS-02 | — | Pending |
+| OPS-03 | — | Pending |
+| OPS-04 | — | Pending |
+| OPS-05 | — | Pending |
+
+**Coverage:**
+- v2.0 requirements: 29 total
+- Mapped to phases: 0
+- Unmapped: 29
+
+---
+*Requirements defined: 2026-03-25*
+*Last updated: 2026-03-25 after initial definition*
