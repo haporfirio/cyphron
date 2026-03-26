@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 05-04-PLAN.md (audit logging)
-last_updated: "2026-03-26T13:26:46.024Z"
-last_activity: 2026-03-26 -- Plan 05-04 completed (audit logging, AuditLog model, Celery cleanup)
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-03-26T13:54:05.544Z"
+last_activity: 2026-03-26
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 4
-  completed_plans: 3
+  completed_plans: 4
   percent: 75
 ---
 
@@ -26,9 +26,9 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 ## Current Position
 
 Phase: 5 of 8 (Security Hardening) -- first phase of v2.0
-Plan: 3 of 4 -- Complete (Wave 1 done)
-Status: Executing
-Last activity: 2026-03-26 -- Plan 05-04 completed
+Plan: 4 of 4 -- Complete (Wave 1 done)
+Status: Ready to execute
+Last activity: 2026-03-26
 
 Progress: [######░░░░] 75% (v2.0)
 
@@ -74,6 +74,7 @@ Progress: [######░░░░] 75% (v2.0)
 | Phase 04 P02 | 6min | 2 tasks | 13 files |
 | Phase 04 P04 | 3min | 2 tasks | 5 files |
 | Phase 04 P03 | 5min | 2 tasks | 4 files |
+| Phase 05 P03 | 14min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -142,6 +143,9 @@ Decisions are logged in PROJECT.md Key Decisions table.
 - [Phase 04-03]: Lazy _get_plt() helper returns (plt, patches, np) tuple for chart functions
 - [Phase 04-03]: pdf_service chart imports moved into render_html() method body (not module-level)
 - [Phase 04-03]: Sparkline strftime changed to '%Y-%m-%d %H:%M' with pre-filled 288 zero-count slots
+- [Phase 05]: Property-based decrypt on Client model for backward-compatible reads across dashboard, monitors, and reports
+- [Phase 05]: Fernet lazy-init with dev fallback key; prod blocked by _validate_production_config
+- [Phase 05]: Alembic 006 migration slots between 005-007; updated 007 down_revision to chain from 006
 
 ### Pending Todos
 
@@ -155,6 +159,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-26T13:26:46.018Z
-Stopped at: Completed 05-04-PLAN.md (audit logging)
-Resume file: .planning/phases/05-security-hardening/05-04-SUMMARY.md
+Last session: 2026-03-26T13:54:05.533Z
+Stopped at: Completed 05-03-PLAN.md
+Resume file: None

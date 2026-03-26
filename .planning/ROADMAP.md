@@ -40,9 +40,9 @@
 
 Plans:
 - [x] 05-01-PLAN.md -- Config validation, security headers, PyJWT migration, error handler
-- [ ] 05-02-PLAN.md -- Rate limiting expansion and Pydantic input validation hardening
-- [ ] 05-03-PLAN.md -- Fernet credential encryption with hash-based lookup and session invalidation
-- [ ] 05-04-PLAN.md -- Audit logging for all mutating operations with Celery cleanup
+- [x] 05-02-PLAN.md -- Rate limiting expansion and Pydantic input validation hardening
+- [x] 05-03-PLAN.md -- Fernet credential encryption with hash-based lookup and session invalidation
+- [x] 05-04-PLAN.md -- Audit logging for all mutating operations with Celery cleanup
 
 ### Phase 6: Infrastructure
 **Goal**: Cyphron roda em infraestrutura de producao com banco gerenciado (Supabase), acesso zero-trust (Cloudflare Tunnel + Access) e nenhuma porta inbound exposta
