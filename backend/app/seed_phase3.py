@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import AsyncSessionLocal
 from app.models.client import Client
+from app.services.encryption_service import encrypt_value, hash_value
 from app.models.access_log import AccessLog
 from app.models.log_detection import LogDetection
 from app.models.technology import Technology
@@ -397,12 +398,14 @@ async def seed_phase3(session: AsyncSession | None = None) -> None:
         for client in clients:
             print(f"\n--- Seeding Phase 3 data for: {client.name} ---")
 
-            # a. Generate and set api_key
-            if not client.api_key:
-                client.api_key = secrets.token_hex(32)
-                print(f"  Set api_key: {client.api_key[:16]}...")
+            # a. Generate and set api_key (encrypted, HARD-07)
+            if not client.api_key_hash:
+                api_key = secrets.token_hex(32)
+                client.api_key_hash = hash_value(api_key)
+                client.api_key_encrypted = encrypt_value(api_key)
+                print(f"  Set api_key: {api_key[:16]}...")
             else:
-                print(f"  api_key already set: {client.api_key[:16]}...")
+                print(f"  api_key already set (hash: {client.api_key_hash[:16]}...)")
 
             # b. Set expected_countries
             if not client.expected_countries:
@@ -518,10 +521,10 @@ async def seed_phase3(session: AsyncSession | None = None) -> None:
 
             # h. Cloudflare data (first client only)
             if is_first_client:
-                if not client.cloudflare_token:
-                    client.cloudflare_token = "cf_test_token_placeholder"
+                if not client.cloudflare_token_encrypted:
+                    client.cloudflare_token_encrypted = encrypt_value("cf_test_token_placeholder")
                     client.cloudflare_zone_id = "test_zone_id"
-                    print("  Set cloudflare_token and cloudflare_zone_id")
+                    print("  Set cloudflare_token (encrypted) and cloudflare_zone_id")
 
                 existing_cf = await session.execute(
                     select(CloudflareSnapshot).where(

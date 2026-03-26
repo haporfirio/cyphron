@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from app.limiter import limiter
+from app.services.encryption_service import encrypt_value, hash_value
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -144,11 +145,12 @@ async def generate_api_key(
     client = await repo.find_by_id(client_id)
     if client is None:
         raise HTTPException(status_code=404, detail="Client not found")
-    if client.api_key:
+    if client.api_key_hash:
         raise HTTPException(status_code=409, detail="Client already has an API key. Use regenerate endpoint.")
 
     api_key = secrets.token_hex(32)
-    client.api_key = api_key
+    client.api_key_hash = hash_value(api_key)
+    client.api_key_encrypted = encrypt_value(api_key)
     await session.commit()
     await record_audit(session=session, user_id=current_user.id, action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return ApiKeyResponse(api_key=api_key)
@@ -170,7 +172,8 @@ async def regenerate_api_key(
         raise HTTPException(status_code=404, detail="Client not found")
 
     api_key = secrets.token_hex(32)
-    client.api_key = api_key
+    client.api_key_hash = hash_value(api_key)
+    client.api_key_encrypted = encrypt_value(api_key)
     await session.commit()
     await record_audit(session=session, user_id=current_user.id, action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"regenerated": True})
     return ApiKeyResponse(api_key=api_key)
@@ -209,7 +212,7 @@ async def remove_cloudflare_token(
     if client is None:
         raise HTTPException(status_code=404, detail="Client not found")
 
-    client.cloudflare_token = None
+    client.cloudflare_token_encrypted = None
     client.cloudflare_zone_id = None
     await session.commit()
     await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="cloudflare_token", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
