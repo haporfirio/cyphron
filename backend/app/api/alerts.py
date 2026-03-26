@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -12,6 +12,7 @@ from app.schemas.alert import (
     AlertListResponse,
     AlertSummary,
 )
+from app.utils.audit import record_audit
 
 router = APIRouter(prefix="/api/alerts", tags=["alerts"])
 
@@ -107,12 +108,14 @@ async def get_alert(
 async def update_alert(
     alert_id: int,
     data: AlertUpdateRequest,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update alert status and/or operator notes."""
     service = AlertService(AlertRepository(session))
     alert = await service.update_alert(alert_id, data)
+    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="alert", resource_id=alert_id, ip_address=request.client.host if request.client else "unknown")
     return AlertResponse(
         id=alert.id,
         client_id=alert.client_id,

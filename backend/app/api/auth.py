@@ -18,6 +18,7 @@ from app.schemas.auth import (
     ResetPasswordRequest,
     MessageResponse,
 )
+from app.utils.audit import record_audit
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -55,6 +56,15 @@ async def login(
         samesite="lax",
         max_age=7 * 24 * 60 * 60,  # 7 days
     )
+
+    await record_audit(
+        session=session,
+        user_id=user.id,
+        action="login",
+        resource_type="session",
+        ip_address=request.client.host if request.client else "unknown",
+    )
+
     return response
 
 
@@ -75,6 +85,14 @@ async def logout(
     if token:
         session_repo = SessionRepo(session)
         await session_repo.delete_by_token(token)
+
+    await record_audit(
+        session=session,
+        user_id=current_user.id,
+        action="logout",
+        resource_type="session",
+        ip_address=request.client.host if request.client else "unknown",
+    )
 
     response = JSONResponse(
         content=MessageResponse(message="Logged out successfully").model_dump(),

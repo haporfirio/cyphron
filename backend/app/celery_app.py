@@ -68,6 +68,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.maintenance.purge_old_monitor_results",
         "schedule": crontab(hour=2, minute=0),
     },
+    "purge-old-audit-logs-daily": {
+        "task": "app.monitors.maintenance.purge_old_audit_logs",
+        "schedule": crontab(hour=2, minute=30),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])

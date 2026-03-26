@@ -3,7 +3,7 @@
 Phase 2: Per-client intervals and mute settings (D-15).
 Phase 3: CVE scan triggers, AI summary triggers, log detection queries.
 """
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -13,6 +13,7 @@ from app.repositories.monitor_repo import MonitorRepository
 from app.repositories.cve_repo import CveRepository
 from app.repositories.log_repo import LogRepository
 from app.schemas.monitor import MonitorConfigResponse, MonitorConfigUpdate, SparklinePoint
+from app.utils.audit import record_audit
 
 router = APIRouter(prefix="/api/monitors", tags=["monitors"])
 
@@ -41,6 +42,7 @@ async def get_monitor_config(
 async def update_monitor_config(
     client_id: int,
     data: MonitorConfigUpdate,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -51,6 +53,7 @@ async def update_monitor_config(
 
     repo = MonitorRepository(session)
     config = await repo.upsert_monitor_config(client_id, update_data)
+    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="config", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MonitorConfigResponse.model_validate(config)
 
 

@@ -1,5 +1,5 @@
 """Operator settings API for Telegram configuration."""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -8,6 +8,7 @@ from app.models.user import User
 from app.repositories.monitor_repo import MonitorRepository
 from app.schemas.settings import OperatorSettingsResponse, OperatorSettingsUpdate, TelegramTestRequest
 from app.services.telegram_service import send_telegram_message
+from app.utils.audit import record_audit
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
@@ -28,6 +29,7 @@ async def get_operator_settings(
 @router.put("/", response_model=OperatorSettingsResponse)
 async def update_operator_settings(
     data: OperatorSettingsUpdate,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -38,6 +40,7 @@ async def update_operator_settings(
 
     repo = MonitorRepository(session)
     op_settings = await repo.upsert_operator_settings(current_user.id, update_data)
+    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="config", ip_address=request.client.host if request.client else "unknown", details={"type": "operator_settings"})
     return OperatorSettingsResponse.model_validate(op_settings)
 
 

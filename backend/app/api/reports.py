@@ -9,7 +9,7 @@ import asyncio
 import io
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,6 +21,7 @@ from app.repositories.report_repo import ReportRepository
 from app.services.report_service import ReportService
 from app.services.report_data_service import ReportDataService
 from app.services.pdf_service import PdfService
+from app.utils.audit import record_audit
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +55,7 @@ class ReportUpdateRequest(BaseModel):
 @router.post("/", status_code=201)
 async def create_report(
     data: ReportCreateRequest,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -68,6 +70,8 @@ async def create_report(
         raise HTTPException(status_code=404, detail=str(e))
 
     await session.commit()
+
+    await record_audit(session=session, user_id=current_user.id, action="create", resource_type="report", resource_id=report.id, ip_address=request.client.host if request.client else "unknown", details={"client_id": data.client_id})
 
     return {
         "id": report.id,
@@ -138,6 +142,7 @@ async def get_report(
 async def update_report(
     report_id: int,
     data: ReportUpdateRequest,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -175,6 +180,8 @@ async def update_report(
     report = await repo.update(report)
     await session.commit()
 
+    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
+
     return {
         "id": report.id,
         "client_id": report.client_id,
@@ -193,6 +200,7 @@ async def update_report(
 @router.delete("/{report_id}", status_code=204)
 async def delete_report(
     report_id: int,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -202,6 +210,7 @@ async def delete_report(
     if not deleted:
         raise HTTPException(status_code=404, detail="Report not found")
     await session.commit()
+    await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
 
 
 @router.get("/{report_id}/preview", response_class=HTMLResponse)
