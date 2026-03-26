@@ -14,7 +14,7 @@ interface ClientFormProps {
   client: Client | null;
   onSubmit: (data: {
     name: string;
-    contact_email: string;
+    email: string;
     domains: { domain: string }[];
     endpoints: { url: string }[];
   }) => void;
@@ -24,7 +24,7 @@ interface ClientFormProps {
 
 interface FormErrors {
   name?: string;
-  contact_email?: string;
+  email?: string;
   domains?: string;
   endpoints?: string;
 }
@@ -39,7 +39,7 @@ export function ClientForm({
 
   const [name, setName] = useState(client?.name ?? "");
   const [contactEmail, setContactEmail] = useState(
-    client?.contact_email ?? "",
+    client?.email ?? "",
   );
   const [domains, setDomains] = useState<string[]>(
     client?.domains.map((d) => d.domain) ?? [""],
@@ -68,9 +68,9 @@ export function ClientForm({
     }
 
     if (!contactEmail.trim()) {
-      newErrors.contact_email = "Email de contato e obrigatorio.";
+      newErrors.email = "Email e obrigatorio.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
-      newErrors.contact_email = "Email invalido.";
+      newErrors.email = "Email invalido.";
     }
 
     const validDomains = domains.filter((d) => d.trim());
@@ -93,7 +93,7 @@ export function ClientForm({
 
     onSubmit({
       name: name.trim(),
-      contact_email: contactEmail.trim(),
+      email: contactEmail.trim(),
       domains: domains
         .filter((d) => d.trim())
         .map((d) => ({ domain: d.trim() })),
@@ -153,18 +153,18 @@ export function ClientForm({
 
       {/* Email de Contato */}
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="client-email">Email de Contato</Label>
+        <Label htmlFor="client-email">Email</Label>
         <Input
           id="client-email"
           type="email"
-          placeholder="contato@empresa.com"
+          placeholder="email@empresa.com"
           value={contactEmail}
           onChange={(e) => setContactEmail(e.target.value)}
-          aria-invalid={!!errors.contact_email}
-          className={errors.contact_email ? "border-[#f03c3c]" : ""}
+          aria-invalid={!!errors.email}
+          className={errors.email ? "border-[#f03c3c]" : ""}
         />
-        {errors.contact_email && (
-          <p className="text-xs text-[#f03c3c]">{errors.contact_email}</p>
+        {errors.email && (
+          <p className="text-xs text-[#f03c3c]">{errors.email}</p>
         )}
       </div>
 

@@ -57,9 +57,9 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 06-01-PLAN.md -- Database pool tuning, rate limiter CF-Connecting-IP, Alembic entrypoint
+- [x] 06-01-PLAN.md -- Database pool tuning, rate limiter CF-Connecting-IP, Alembic entrypoint
 - [x] 06-02-PLAN.md -- Docker Compose prod rewrite, CF Tunnel/Access JWT middleware, nginx prod config
-- [ ] 06-03-PLAN.md -- Client model extension and contact_email->email rename across all layers
+- [x] 06-03-PLAN.md -- Client model extension and contact_email->email rename across all layers
 
 ### Phase 7: Reports
 **Goal**: Relatorios PDF profissionais com marca Cyphron e secao LGPD sao gerados e enviados automaticamente por email com templates HTML polidos
