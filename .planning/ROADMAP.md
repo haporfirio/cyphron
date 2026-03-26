@@ -1,109 +1,111 @@
 # Roadmap: Cyphron
 
-## Milestones
+## Overview
 
-- ✅ **v1.0 MVP** -- Phases 1-4 (shipped 2026-03-24) -- [archive](milestones/v1.0-ROADMAP.md)
-- 🚧 **v2.0 Client-Ready** -- Phases 5-8 (in progress)
+Cyphron delivers a complete internal security monitoring platform in four phases. We start with the operational foundation (auth, client management, dashboard shell), then layer in simple deterministic monitors (uptime, SSL, domain, blacklist), followed by deep monitoring capabilities (log analysis, CVE scanning, Cloudflare integration, AI summaries), and finally the client-facing output (reports and security score). Each phase delivers a coherent, verifiable capability that builds on the previous one.
 
 ## Phases
 
-<details>
-<summary>✅ v1.0 MVP (Phases 1-4) -- SHIPPED 2026-03-24</summary>
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
 
-- [x] Phase 1: Foundation (5/5 plans) -- Auth, client CRUD, dashboard shell
-- [x] Phase 2: Simple Monitors (5/5 plans) -- Uptime, SSL, domain, blacklist
-- [x] Phase 3: Deep Monitoring (9/9 plans) -- Log analysis, CVE scan, Cloudflare, AI summaries
-- [x] Phase 4: Reports and Score (4/4 plans) -- PDF reports, security score 0-100
+Decimal phases appear between their surrounding integers in numeric order.
 
-</details>
-
-### v2.0 Client-Ready
-
-- [ ] **Phase 5: Security Hardening** - Codebase seguro para receber dados reais de clientes
-- [ ] **Phase 6: Infrastructure** - Infraestrutura de producao com zero-trust e banco gerenciado
-- [ ] **Phase 7: Reports** - Relatorios profissionais com marca Cyphron, LGPD e envio por email
-- [ ] **Phase 8: Client Operations** - Fluxo operacional completo: onboarding, alertas e teste E2E
+- [ ] **Phase 1: Foundation** - Auth, client CRUD, and operator dashboard with alert center
+- [ ] **Phase 2: Simple Monitors** - Uptime, SSL, domain, blacklist monitoring with alert pipeline
+- [ ] **Phase 3: Deep Monitoring** - Log analysis, CVE scanning, Cloudflare integration, and AI summaries
+- [ ] **Phase 4: Reports and Score** - PDF report generation and unified security score
 
 ## Phase Details
 
-### Phase 5: Security Hardening
-**Goal**: A aplicacao e segura o suficiente para processar dados reais de clientes sem risco de exposicao de credenciais, sessoes ou informacoes internas
-**Depends on**: Phase 4 (v1.0 complete)
-**Requirements**: HARD-01, HARD-02, HARD-03, HARD-04, HARD-05, HARD-06, HARD-07, HARD-08, HARD-09, HARD-10
+### Phase 1: Foundation
+**Goal**: Operators can log in, manage clients, and see a functional multi-client dashboard ready to receive monitoring data
+**Depends on**: Nothing (first phase)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, CLNT-01, CLNT-02, CLNT-03, CLNT-04, DASH-01, DASH-02, DASH-03, DASH-04
 **Success Criteria** (what must be TRUE):
-  1. Operador acessa o dashboard e recebe headers de seguranca (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) em todas as respostas HTTP
-  2. Tentativas de login em excesso (>10/min do mesmo IP) sao bloqueadas com HTTP 429, e endpoints sensiveis da API tambem sao protegidos por rate limiting
-  3. Toda acao mutavel do operador (criar cliente, editar configuracao, resolver alerta) gera log de auditoria consultavel com usuario, IP, acao e timestamp
-  4. Credenciais de clientes (API keys, Cloudflare tokens) sao criptografadas at-rest no banco -- consultar o banco diretamente mostra valores cifrados, nao texto plano
-  5. A aplicacao recusa iniciar se SECRET_KEY for o valor default, erros em producao nao expoe stack traces, JWT usa PyJWT, e reset de senha invalida sessoes ativas
-**Plans:** 4 plans
+  1. Operator can log in with email/password and session persists across browser refreshes
+  2. Operator can add a new client with name, domains, and endpoints, and see it in the client list
+  3. Operator can edit and remove existing clients
+  4. Dashboard shows multi-client cards with placeholder health status areas (uptime, SSL, CVEs, blacklist)
+  5. Dashboard has a notification center where alerts appear with read/unread state and can be filtered by client and severity
+**Plans**: 5 plans
 
 Plans:
-- [x] 05-01-PLAN.md -- Config validation, security headers, PyJWT migration, error handler
-- [x] 05-02-PLAN.md -- Rate limiting expansion and Pydantic input validation hardening
-- [x] 05-03-PLAN.md -- Fernet credential encryption with hash-based lookup and session invalidation
-- [x] 05-04-PLAN.md -- Audit logging for all mutating operations with Celery cleanup
+- [ ] 01-01-PLAN.md — Project scaffolding: backend (FastAPI + DB models + migrations + test stubs), frontend (React + Vite + shadcn/ui + dark theme), dev infra (Docker Compose)
+- [ ] 01-02-PLAN.md — Backend API: auth system (login, logout, session, password reset), client CRUD, alert management, dashboard data endpoint
+- [ ] 01-03-PLAN.md — Frontend auth + app shell: TypeScript types, API client, login/reset pages, navbar, protected routes
+- [ ] 01-04-PLAN.md — Frontend pages: dashboard (expandable client list), clients (CRUD form + delete confirmation), alerts (tabs, filters, detail page)
+- [ ] 01-05-PLAN.md — Integration: seed sample data, start full stack, end-to-end visual verification checkpoint
 
-### Phase 6: Infrastructure
-**Goal**: Cyphron roda em infraestrutura de producao com banco gerenciado (Supabase), acesso zero-trust (Cloudflare Tunnel + Access) e nenhuma porta inbound exposta
-**Depends on**: Phase 5
-**Requirements**: INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-05, INFRA-06, INFRA-07, INFRA-08
+### Phase 2: Simple Monitors
+**Goal**: System actively monitors all registered client endpoints for uptime, SSL expiration, domain expiration, and IP blacklisting, and alerts operators when issues are detected
+**Depends on**: Phase 1
+**Requirements**: UPTM-01, UPTM-02, UPTM-03, CERT-01, CERT-02, DOMN-01, DOMN-02, BLST-01, BLST-02, ALRT-01
 **Success Criteria** (what must be TRUE):
-  1. Operador acessa o dashboard exclusivamente via Cloudflare Access (email OTP) -- nao existe URL publica direta para o backend
-  2. Dados persistem no Supabase com backups automaticos -- Docker Compose de producao nao roda container Postgres local e nao expoe portas de Postgres, Redis ou backend
-  3. Celery workers (async e sync) executam tasks de monitoramento conectados ao Supabase sem erros de conexao WAN (pool_recycle + pool_pre_ping configurados)
-  4. Backend valida JWT do Cloudflare Access server-side em todas as requests, e rate limiting usa CF-Connecting-IP como chave (nao IP interno do Docker)
-  5. Modelo Client possui campos email, email_alerts_enabled, email_report_enabled e setup_status para suportar fases seguintes
-**Plans:** 3 plans
+  1. System checks endpoint health every 1-5 minutes and operator can see response times and status codes in the dashboard
+  2. System alerts the operator when an endpoint is down, response time exceeds threshold, SSL certificate is expiring (30/14/7 days), or domain is expiring (60/30/14 days)
+  3. System checks client IPs against DNSBLs and alerts when an IP is blacklisted
+  4. Operator receives internal dashboard notification (and optional Telegram) for HIGH/CRITICAL events from any monitor
+  5. Dashboard health status cards now show live data from all four simple monitors
+**Plans**: 5 plans
 
 Plans:
-- [ ] 06-01-PLAN.md -- Database pool tuning, rate limiter CF-Connecting-IP, Alembic entrypoint
-- [ ] 06-02-PLAN.md -- Docker Compose prod rewrite, CF Tunnel/Access JWT middleware, nginx prod config
-- [ ] 06-03-PLAN.md -- Client model extension and contact_email->email rename across all layers
+- [x] 02-01-PLAN.md — Backend infrastructure: Celery app + Beat schedule, sync DB engine, MonitorResult/MonitorConfig/OperatorSettings models, Alembic migration, monitor service (dedup, escalation, auto-resolve, anti-flapping)
+- [x] 02-02-PLAN.md — Monitor tasks: uptime HTTP check, SSL certificate expiry, domain WHOIS expiry (.com.br handling), DNSBL blacklist check with curated 15-provider list
+- [x] 02-03-PLAN.md — API + Telegram: dashboard API with live data (replacing placeholders), Telegram notification service, monitor config and operator settings APIs, frontend TypeScript types
+- [x] 02-04-PLAN.md — Frontend UI: MonitorGrid with UptimeSparkline, MonitorMetric blocks, MonitorConfigSection in client edit, TelegramSettings page, Navbar dropdown
+- [x] 02-05-PLAN.md — Integration: seed monitor data, docker-compose Celery services, full test suite, visual verification checkpoint
 
-### Phase 7: Reports
-**Goal**: Relatorios PDF profissionais com marca Cyphron e secao LGPD sao gerados e enviados automaticamente por email com templates HTML polidos
-**Depends on**: Phase 6
-**Requirements**: RPT-01, RPT-02, RPT-03, RPT-04, RPT-05, RPT-06
+### Phase 3: Deep Monitoring
+**Goal**: System ingests access logs and detects attack patterns, scans for known CVEs via technology fingerprinting, pulls Cloudflare security data, and generates AI-powered anomaly summaries
+**Depends on**: Phase 2
+**Requirements**: LOGS-01, LOGS-02, LOGS-03, LOGS-04, LOGS-05, LOGS-06, LOGS-07, LOGS-08, LOGS-09, LOGS-10, VULN-01, VULN-02, VULN-03, TECH-01, TECH-02, AISM-01, AISM-02, CFIR-01, CFIR-02, CFIR-03
 **Success Criteria** (what must be TRUE):
-  1. Relatorio PDF gerado tem cover page com marca Cyphron, layout profissional polido e secao de conformidade LGPD mapeando capacidades para artigos especificos (46, 48, 37, 50)
-  2. Relatorio PDF inclui grafico de tendencia do security score ao longo do tempo mostrando evolucao mensal
-  3. Apos geracao do relatorio, operador e/ou cliente recebem email automatico com o PDF anexado, usando template HTML profissional com marca Cyphron
-  4. Celery Beat gera relatorio mensal automaticamente na data configurada sem intervencao do operador
-**Plans**: TBD
-**UI hint**: yes
+  1. System ingests nginx/Apache/Cloudflare access logs and detects rate spikes, suspicious geolocations, and malicious user-agents, generating alerts in the dashboard
+  2. System detects attack patterns in logs (SQL injection, XSS, brute force, directory traversal, SSRF) and alerts the operator
+  3. System auto-detects client site technologies (CMS, frameworks, JS libs) and scans them against NVD/CVE database, classifying findings by CVSS severity
+  4. System pulls WAF events, DDoS stats, and bot scores from Cloudflare API and displays them on the client dashboard
+  5. System generates natural-language AI summaries of detected anomalies, available for inclusion in reports
+**Plans**: 9 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [x] 03-01-PLAN.md — Data foundation: 6 new models (AccessLog, LogDetection, Technology, CveFinding, CloudflareSnapshot, AiSummary), extend Client/MonitorConfig, Alembic migration, new Python deps (nvdlib, geoip2, cloudflare, anthropic)
+- [x] 03-02-PLAN.md — Log parser + attack detector (TDD): nginx/Apache/Cloudflare parsers, regex-based attack detection (SQLi, XSS, traversal, SSRF, malicious UA, brute force, geo anomaly), GeoIP service
+- [x] 03-03-PLAN.md — Log ingest API + analyzer task: POST /api/logs/ingest with API key auth, Celery task for attack detection pipeline, rate spike and brute force periodic checks, 90-day log purge, AI summary dispatch for HIGH/CRITICAL alerts
+- [x] 03-04-PLAN.md — CVE scanning: active technology fingerprinting (headers, HTML, JS, path probes), NVD API lookup via nvdlib, weekly Beat schedule + manual trigger, alerts for HIGH/CRITICAL CVEs
+- [x] 03-05-PLAN.md — Cloudflare + AI summaries: CF SDK wrapper (WAF/DDoS/bots/bandwidth), hourly data pull, Anthropic SDK wrapper (Haiku on-demand + Sonnet daily), daily summary at 06:00 UTC
+- [x] 03-06-PLAN.md — Dashboard API + types: extend dashboard API with CVE/log/CF/AI data, new API endpoints for manual triggers and client config, frontend TypeScript types and API client
+- [x] 03-07-PLAN.md — Client config + alerts UI: ApiKeySection, CountrySelect, CloudflareTokenSection, CveScanConfigSection in client edit, AlertTypeFilter, AiSummaryInline in alert detail
+- [x] 03-09-PLAN.md — Dashboard UI components: 8 new components (CveMonitorBlock, LogAnalysisBlock, CloudflareSection, AiSummaryCard, etc.), wire into ExpandedClientView and ClientRow
+- [x] 03-08-PLAN.md — Integration: seed Phase 3 data, docker-compose env config, full-stack visual verification checkpoint
 
-### Phase 8: Client Operations
-**Goal**: Operador pode cadastrar um cliente real via wizard guiado, cliente recebe alertas por email com recomendacao AI, e o fluxo completo funciona end-to-end
-**Depends on**: Phase 7
-**Requirements**: OPS-01, OPS-02, OPS-03, OPS-04, OPS-05
+### Phase 4: Reports and Score
+**Goal**: Operators can generate professional PDF reports with a unified security score that justify monthly billing to clients
+**Depends on**: Phase 3
+**Requirements**: REPT-01, REPT-02, REPT-03, REPT-04, SCOR-01, SCOR-02
 **Success Criteria** (what must be TRUE):
-  1. Operador adiciona novo cliente via wizard multi-step que valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueando IP do monitor em cada etapa
-  2. Quando alerta critico e gerado, cliente recebe email automatico com explicacao em linguagem clara e recomendacao de acao gerada por IA
-  3. Fluxo completo testado end-to-end com dados reais: onboarding de cliente -> monitoramento ativo -> alerta gerado -> email enviado -> relatorio mensal entregue
-**Plans**: TBD
-**UI hint**: yes
+  1. System generates a report template pre-filled with aggregated monitoring data for a selected client
+  2. Operator can edit and customize the report content before exporting
+  3. Operator can export the final report as a professional PDF
+  4. Report and dashboard display a unified security score (0-100) calculated from uptime, SSL, CVEs, blacklist, and anomaly data
+**Plans**: 4 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
+- [x] 04-01-PLAN.md — Data foundation: Report/SecurityScore models, Alembic migration, score calculation service, SVG chart service, 11-section PDF template system
+- [x] 04-02-PLAN.md — Backend API layer: Report CRUD/preview/PDF endpoints, score API, dashboard score integration, Celery daily score calculator
+- [ ] 04-03-PLAN.md — Gap closure: fix runtime import chain (lazy matplotlib/weasyprint), fix log_repo sparkline date bucketing
+- [ ] 04-04-PLAN.md — Gap closure: add security_score to frontend dashboard (TypeScript type, SecurityScoreBadge, SecurityScoreCard)
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 5 -> 6 -> 7 -> 8
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4
 
-| Phase | Milestone | Plans Complete | Status | Completed |
-|-------|-----------|----------------|--------|-----------|
-| 1. Foundation | v1.0 | 5/5 | Complete | 2026-03-20 |
-| 2. Simple Monitors | v1.0 | 5/5 | Complete | 2026-03-21 |
-| 3. Deep Monitoring | v1.0 | 9/9 | Complete | 2026-03-22 |
-| 4. Reports and Score | v1.0 | 4/4 | Complete | 2026-03-24 |
-| 5. Security Hardening | v2.0 | 1/4 | In Progress | - |
-| 6. Infrastructure | v2.0 | 0/3 | Not started | - |
-| 7. Reports | v2.0 | 0/0 | Not started | - |
-| 8. Client Operations | v2.0 | 0/0 | Not started | - |
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 5/5 | Complete |  |
+| 2. Simple Monitors | 5/5 | Complete | - |
+| 3. Deep Monitoring | 5/9 | In Progress|  |
+| 4. Reports and Score | 2/4 | In Progress|  |
+| 6. Infrastructure | 1/3 | In Progress|  |
