@@ -6,7 +6,7 @@ Phase 3: API key management, Cloudflare token validation, expected countries.
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.limiter import limiter
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,7 +30,7 @@ router = APIRouter(prefix="/api/clients", tags=["clients"])
 # --- Phase 3 request/response models ---
 
 class CloudflareValidateRequest(BaseModel):
-    token: str
+    token: str = Field(min_length=1, max_length=1024)
 
 class CloudflareValidateResponse(BaseModel):
     valid: bool
@@ -39,7 +39,7 @@ class ApiKeyResponse(BaseModel):
     api_key: str
 
 class ExpectedCountriesRequest(BaseModel):
-    countries: list[str]
+    countries: list[str] = Field(max_length=50)
 
 
 # --- Phase 1: CRUD ---

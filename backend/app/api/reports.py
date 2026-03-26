@@ -38,16 +38,16 @@ class ReportCreateRequest(BaseModel):
 
 
 class SectionUpdate(BaseModel):
-    key: str
-    heading: str | None = None
+    key: str = Field(min_length=1, max_length=100)
+    heading: str | None = Field(default=None, max_length=255)
     enabled: bool | None = None
-    content: str | None = None
+    content: str | None = Field(default=None, max_length=50000)
     ai_generated: bool | None = None
 
 
 class ReportUpdateRequest(BaseModel):
-    sections: list[SectionUpdate] | None = None
-    status: str | None = None
+    sections: list[SectionUpdate] | None = Field(default=None, max_length=50)
+    status: str | None = Field(default=None, max_length=20)
 
 
 # --- Endpoints ---

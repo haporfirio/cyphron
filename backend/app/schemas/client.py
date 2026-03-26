@@ -2,11 +2,11 @@
 
 import datetime
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 
 class DomainCreate(BaseModel):
-    domain: str
+    domain: str = Field(min_length=1, max_length=255, pattern=r'^[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9\-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$')
 
 
 class DomainResponse(BaseModel):
@@ -17,7 +17,7 @@ class DomainResponse(BaseModel):
 
 
 class EndpointCreate(BaseModel):
-    url: str
+    url: str = Field(min_length=1, max_length=2048, pattern=r'^https?://')
 
 
 class EndpointResponse(BaseModel):
@@ -28,17 +28,17 @@ class EndpointResponse(BaseModel):
 
 
 class ClientCreate(BaseModel):
-    name: str
+    name: str = Field(min_length=1, max_length=255)
     contact_email: EmailStr
-    domains: list[DomainCreate] = []
-    endpoints: list[EndpointCreate] = []
+    domains: list[DomainCreate] = Field(default=[], max_length=50)
+    endpoints: list[EndpointCreate] = Field(default=[], max_length=100)
 
 
 class ClientUpdate(BaseModel):
-    name: str | None = None
+    name: str | None = Field(default=None, min_length=1, max_length=255)
     contact_email: EmailStr | None = None
-    domains: list[DomainCreate] | None = None
-    endpoints: list[EndpointCreate] | None = None
+    domains: list[DomainCreate] | None = Field(default=None, max_length=50)
+    endpoints: list[EndpointCreate] | None = Field(default=None, max_length=100)
 
 
 class ClientResponse(BaseModel):
