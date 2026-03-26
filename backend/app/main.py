@@ -9,6 +9,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.config import settings
 from app.limiter import limiter
+from app.middleware.cf_access import CloudflareAccessMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
 
 logger = logging.getLogger(__name__)
@@ -50,7 +51,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(CloudflareAccessMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
+
+@app.get("/health")
+async def health_check_dedicated():
+    """Dedicated health endpoint exempt from CF Access (Docker healthcheck)."""
+    return {"status": "ok", "version": "0.1.0"}
+
 
 app.include_router(auth_router)
 app.include_router(clients_router)

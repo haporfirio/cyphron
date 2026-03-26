@@ -32,6 +32,10 @@ class Settings(BaseSettings):
     BRUTE_FORCE_WINDOW_MINUTES: int = 5
     BASELINE_LEARNING_DAYS: int = 7
 
+    # Cloudflare Access (zero-trust)
+    CF_AUD_TAG: str = ""
+    CF_TEAM_DOMAIN: str = ""
+
     model_config = {"env_file": ".env"}
 
 
@@ -57,6 +61,21 @@ def _validate_production_config():
             print(
                 "FATAL: ENCRYPTION_KEY is not set. Generate one with: "
                 'python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"',
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.CF_AUD_TAG:
+            print(
+                "FATAL: CF_AUD_TAG is not set. "
+                "Find it in Cloudflare Zero Trust Dashboard -> Access -> Applications -> AUD tag.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.CF_TEAM_DOMAIN:
+            print(
+                "FATAL: CF_TEAM_DOMAIN is not set. "
+                "Find it in Cloudflare Zero Trust Dashboard -> Settings -> Team domain "
+                "(e.g. https://yourteam.cloudflareaccess.com).",
                 file=sys.stderr,
             )
             sys.exit(1)
