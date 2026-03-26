@@ -51,7 +51,6 @@ class ExpectedCountriesRequest(BaseModel):
 async def create_client(
     request: Request,
     data: ClientCreate,
-    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -59,7 +58,29 @@ async def create_client(
     service = ClientService(ClientRepository(session))
     client = await service.create_client(data)
     await record_audit(session=session, user_id=current_user.id, action="create", resource_type="client", resource_id=client.id, ip_address=request.client.host if request.client else "unknown", details={"name": data.name})
+
+    # Dispatch initial scans so new clients get data immediately
+    _dispatch_initial_scans(client.id)
+
     return client
+
+
+def _dispatch_initial_scans(client_id: int):
+    """Fire-and-forget initial monitor scans for a newly created client."""
+    from app.monitors.uptime import check_all_endpoints
+    from app.monitors.ssl_monitor import check_all_certificates
+    from app.monitors.domain_monitor import check_all_domains
+    from app.monitors.blacklist import check_all_ips
+    from app.monitors.cve_scanner import scan_single_client
+    from app.monitors.score_calculator import calculate_all_scores
+
+    check_all_endpoints.delay()
+    check_all_certificates.delay()
+    check_all_domains.delay()
+    check_all_ips.delay()
+    scan_single_client.delay(client_id)
+    # Score after other monitors (10s countdown to let checks finish first)
+    calculate_all_scores.apply_async(countdown=30)
 
 
 @router.get("/", response_model=list[ClientListResponse])

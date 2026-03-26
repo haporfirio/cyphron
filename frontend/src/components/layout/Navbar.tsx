@@ -43,12 +43,12 @@ export function Navbar() {
       "relative px-3 py-1.5 text-sm font-medium transition-colors",
       isActive
         ? "text-white after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-[#0066FF]"
-        : "text-[#6b7a8d] hover:text-white",
+        : "text-[#8fa3b8] hover:text-white",
     );
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 bg-[#0D1630] border-b border-[#1a2844]"
+      className="fixed top-0 left-0 right-0 z-50 bg-[#141f35] border-b border-[#283d58]"
       style={{ height: "48px" }}
     >
       <div className="mx-auto max-w-[1200px] h-full flex items-center justify-between px-8">
@@ -96,14 +96,14 @@ export function Navbar() {
         <div className="flex items-center">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-[#6b7a8d] hover:text-white gap-2">
+              <Button variant="ghost" size="sm" className="text-[#8fa3b8] hover:text-white gap-2">
                 <span
                   className="inline-flex items-center justify-center rounded-full text-[11px] font-medium"
                   style={{
                     width: "30px",
                     height: "30px",
-                    backgroundColor: "#1a2844",
-                    color: "#6b7a8d",
+                    backgroundColor: "#283d58",
+                    color: "#8fa3b8",
                   }}
                 >
                   {userInitials}

@@ -64,11 +64,11 @@ export function CountrySelect({
   }
 
   return (
-    <div className="border-t border-[#1a2844] pt-6">
+    <div className="border-t border-[#283d58] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
         Paises Esperados
       </h3>
-      <p className="mt-1 text-sm text-[#6b7a8d]">
+      <p className="mt-1 text-sm text-[#8fa3b8]">
         Acessos de fora dos paises configurados gerarao alerta de geolocalizacao suspeita.
       </p>
 
@@ -86,7 +86,7 @@ export function CountrySelect({
                 <button
                   type="button"
                   onClick={() => handleRemove(code)}
-                  className="ml-1 rounded-full p-0.5 hover:bg-[#111E3A]"
+                  className="ml-1 rounded-full p-0.5 hover:bg-[#1b2b42]"
                   aria-label={`Remover ${getCountryName(code)}`}
                 >
                   <X className="size-3" />
@@ -95,7 +95,7 @@ export function CountrySelect({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-[#6b7a8d]">
+          <p className="text-sm text-[#8fa3b8]">
             Nenhum pais configurado. Deteccao de geolocalizacao suspeita desativada.
           </p>
         )}

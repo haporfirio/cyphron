@@ -39,15 +39,22 @@ def check_all_endpoints():
 def _check_single_endpoint(db, client, endpoint):
     """Check one endpoint: GET request with 10s timeout, record result, manage alerts.
     Note: create_or_escalate_alert internally dispatches Telegram notifications (ALRT-01)."""
+    headers = {"User-Agent": "Cyphron-Monitor/1.0 (+https://cyphron.com)"}
     try:
         response = httpx.get(
             endpoint.url,
             timeout=10.0,
             follow_redirects=True,
+            headers=headers,
         )
         status_code = response.status_code
         response_time_ms = response.elapsed.total_seconds() * 1000
-        is_up = 200 <= status_code < 400
+        is_up = status_code > 0 and status_code < 500
+    except httpx.TimeoutException as e:
+        logger.warning(f"Uptime check timeout for {endpoint.url}: {e}")
+        status_code = 0
+        response_time_ms = 0.0
+        is_up = False
     except httpx.RequestError as e:
         logger.warning(f"Uptime check failed for {endpoint.url}: {e}")
         status_code = 0

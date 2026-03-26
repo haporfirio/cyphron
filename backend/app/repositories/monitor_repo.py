@@ -60,6 +60,7 @@ class MonitorRepository:
             .where(and_(
                 MonitorResult.client_id == client_id,
                 MonitorResult.monitor_type == "uptime",
+                MonitorResult.response_time_ms > 0,
                 MonitorResult.checked_at >= since,
             ))
             .order_by(MonitorResult.checked_at.asc())
@@ -73,7 +74,7 @@ class MonitorRepository:
 
         return [
             {
-                "time": r.checked_at.strftime("%H:%M"),
+                "time": r.checked_at.strftime("%d/%m %H:%M"),
                 "ms": round(r.response_time_ms, 1) if r.response_time_ms else 0,
             }
             for r in rows

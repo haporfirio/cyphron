@@ -40,3 +40,13 @@ class AlertService:
 
     async def get_unread_count(self) -> int:
         return await self.repo.get_unread_count()
+
+    async def delete_alert(self, alert_id: int) -> None:
+        """Delete a single alert. Raises 404 if not found."""
+        deleted = await self.repo.delete(alert_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Alert not found")
+
+    async def bulk_delete_alerts(self, alert_ids: list[int]) -> int:
+        """Delete multiple alerts. Returns count of deleted."""
+        return await self.repo.bulk_delete(alert_ids)

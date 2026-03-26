@@ -48,8 +48,8 @@ export function ClientRow({ client }: ClientRowProps) {
   return (
     <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
       <div
-        className="overflow-hidden border bg-[#0D1630] transition-[border-color] duration-200 hover:border-[#2a3a5a]"
-        style={{ borderRadius: "10px", borderColor: "#1a2844" }}
+        className="overflow-hidden border bg-[#141f35] transition-[border-color] duration-200 hover:border-[#3a5472]"
+        style={{ borderRadius: "10px", borderColor: "#283d58" }}
       >
         <CollapsibleTrigger
           className="flex w-full items-center gap-4 cursor-pointer"
@@ -66,7 +66,7 @@ export function ClientRow({ client }: ClientRowProps) {
             style={{
               width: "42px",
               height: "42px",
-              backgroundColor: "#111E3A",
+              backgroundColor: "#1b2b42",
               border: `2px solid ${strokeColor}`,
             }}
           >
@@ -100,9 +100,9 @@ export function ClientRow({ client }: ClientRowProps) {
 
           {/* Chevron */}
           {isExpanded ? (
-            <ChevronDown className="shrink-0 text-[#4a5a6d]" style={{ width: "16px", height: "16px" }} />
+            <ChevronDown className="shrink-0 text-[#6a8099]" style={{ width: "16px", height: "16px" }} />
           ) : (
-            <ChevronRight className="shrink-0 text-[#4a5a6d]" style={{ width: "16px", height: "16px" }} />
+            <ChevronRight className="shrink-0 text-[#6a8099]" style={{ width: "16px", height: "16px" }} />
           )}
         </CollapsibleTrigger>
         <CollapsibleContent className="transition-all duration-200 ease-out data-[state=closed]:animate-collapse data-[state=open]:animate-expand">

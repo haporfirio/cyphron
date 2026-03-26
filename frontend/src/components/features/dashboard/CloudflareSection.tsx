@@ -23,10 +23,10 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   // Error state
   if (cfData.error) {
     return (
-      <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
+      <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
         <div className="flex items-center gap-2">
-          <Cloud className="size-4 text-[#4a5a6d]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+          <Cloud className="size-4 text-[#6a8099]" />
+          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
             Cloudflare
           </span>
         </div>
@@ -51,15 +51,15 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   const bandwidthCachePct = cfData.bandwidth?.cache_pct ?? 0;
 
   return (
-    <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
+    <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
       {/* Top row */}
       <div className="mb-3 flex items-center gap-2">
         <Cloud className="size-4 text-[#3b82f6]" />
-        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Cloudflare
         </span>
         {lastPullDate && (
-          <span className="ml-auto text-xs text-[#4a5a6d]">
+          <span className="ml-auto text-xs text-[#6a8099]">
             Ultima atualizacao: {lastPullDate}
           </span>
         )}
@@ -68,16 +68,16 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
       {/* Accordion sections */}
       <Accordion type="multiple" className="w-full">
         {/* WAF */}
-        <AccordionItem value="waf" className="border-[#1a2844]">
+        <AccordionItem value="waf" className="border-[#283d58]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Eventos WAF</span>
-              <span className="text-xs text-[#6b7a8d]">
+              <span className="text-xs text-[#8fa3b8]">
                 {wafCount} eventos
               </span>
             </div>
           </AccordionTrigger>
-          <AccordionContent className="text-sm text-[#6b7a8d]">
+          <AccordionContent className="text-sm text-[#8fa3b8]">
             {wafCount === 0 ? (
               <p>Nenhum evento WAF nas ultimas 24h</p>
             ) : (
@@ -87,16 +87,16 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </AccordionItem>
 
         {/* DDoS */}
-        <AccordionItem value="ddos" className="border-[#1a2844]">
+        <AccordionItem value="ddos" className="border-[#283d58]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Mitigacao DDoS</span>
-              <span className="text-xs text-[#6b7a8d]">
+              <span className="text-xs text-[#8fa3b8]">
                 {ddosMitigated} mitigadas
               </span>
             </div>
           </AccordionTrigger>
-          <AccordionContent className="text-sm text-[#6b7a8d]">
+          <AccordionContent className="text-sm text-[#8fa3b8]">
             {ddosMitigated === 0 ? (
               <p>Nenhuma atividade DDoS detectada</p>
             ) : (
@@ -108,11 +108,11 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </AccordionItem>
 
         {/* Bots */}
-        <AccordionItem value="bots" className="border-[#1a2844]">
+        <AccordionItem value="bots" className="border-[#283d58]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Bot Scores</span>
-              <span className="text-xs text-[#6b7a8d]">
+              <span className="text-xs text-[#8fa3b8]">
                 {botsAutomated}% auto
               </span>
             </div>
@@ -121,21 +121,21 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
             <div className="space-y-3 py-1">
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-[#6b7a8d]">Automatizado</span>
+                  <span className="text-[#8fa3b8]">Automatizado</span>
                   <span className="text-white">{botsAutomated}%</span>
                 </div>
                 <Progress value={botsAutomated} className="h-1.5" />
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-[#6b7a8d]">Provavelmente automatizado</span>
+                  <span className="text-[#8fa3b8]">Provavelmente automatizado</span>
                   <span className="text-white">{botsLikelyAutomated}%</span>
                 </div>
                 <Progress value={botsLikelyAutomated} className="h-1.5" />
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-[#6b7a8d]">Humano</span>
+                  <span className="text-[#8fa3b8]">Humano</span>
                   <span className="text-white">{botsHuman}%</span>
                 </div>
                 <Progress value={botsHuman} className="h-1.5" />
@@ -145,16 +145,16 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </AccordionItem>
 
         {/* Bandwidth */}
-        <AccordionItem value="bandwidth" className="border-[#1a2844]">
+        <AccordionItem value="bandwidth" className="border-[#283d58]">
           <AccordionTrigger className="py-2 text-sm text-white hover:no-underline">
             <div className="flex w-full items-center justify-between pr-2">
               <span>Bandwidth e Cache</span>
-              <span className="text-xs text-[#6b7a8d]">
+              <span className="text-xs text-[#8fa3b8]">
                 {formatBytes(bandwidthTotal)}
               </span>
             </div>
           </AccordionTrigger>
-          <AccordionContent className="text-sm text-[#6b7a8d]">
+          <AccordionContent className="text-sm text-[#8fa3b8]">
             <div className="space-y-1">
               <p>Total: {formatBytes(bandwidthTotal)}</p>
               <p>Em cache: {formatBytes(bandwidthCached)} ({bandwidthCachePct}%)</p>

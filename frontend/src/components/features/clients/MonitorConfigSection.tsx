@@ -67,30 +67,30 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
 
   if (isLoading) {
     return (
-      <div className="mt-6 border-t border-[#1a2844] pt-6">
+      <div className="mt-6 border-t border-[#283d58] pt-6">
         <div className="animate-pulse space-y-4">
-          <div className="h-5 w-64 rounded bg-[#1a2844]" />
-          <div className="h-10 w-full rounded bg-[#1a2844]" />
-          <div className="h-10 w-full rounded bg-[#1a2844]" />
+          <div className="h-5 w-64 rounded bg-[#283d58]" />
+          <div className="h-10 w-full rounded bg-[#283d58]" />
+          <div className="h-10 w-full rounded bg-[#283d58]" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mt-6 border-t border-[#1a2844] pt-6">
+    <div className="mt-6 border-t border-[#283d58] pt-6">
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <CollapsibleTrigger className="flex w-full items-center justify-between">
           <h3 className="text-xl font-semibold leading-tight text-white">
             Configuracoes de Monitoramento
           </h3>
           <ChevronDown
-            className={`size-5 text-[#6b7a8d] transition-transform ${isOpen ? "rotate-180" : ""}`}
+            className={`size-5 text-[#8fa3b8] transition-transform ${isOpen ? "rotate-180" : ""}`}
           />
         </CollapsibleTrigger>
 
         <CollapsibleContent>
-          <p className="mt-2 text-sm text-[#6b7a8d]">
+          <p className="mt-2 text-sm text-[#8fa3b8]">
             Ajuste os intervalos de verificacao e notificacoes para este cliente.
           </p>
 
@@ -114,10 +114,10 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             {/* SSL/Domain check -- read-only */}
             <div className="flex flex-col gap-1.5">
               <Label>Verificacao de SSL e Dominio</Label>
-              <div className="rounded-md border border-[#1a2844] bg-[#0A1024] px-3 py-2 text-sm text-[#6b7a8d]">
+              <div className="rounded-md border border-[#283d58] bg-[#0c1525] px-3 py-2 text-sm text-[#8fa3b8]">
                 Diaria as 03:00 UTC
               </div>
-              <p className="text-xs text-[#6b7a8d]">
+              <p className="text-xs text-[#8fa3b8]">
                 Verificacao automatica executada uma vez por dia.
               </p>
             </div>
@@ -142,7 +142,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             <div className="flex items-center justify-between">
               <div>
                 <Label>Silenciar Telegram</Label>
-                <p className="text-xs text-[#6b7a8d]">
+                <p className="text-xs text-[#8fa3b8]">
                   Desativa notificacoes Telegram para este cliente. Alertas continuam no dashboard.
                 </p>
               </div>

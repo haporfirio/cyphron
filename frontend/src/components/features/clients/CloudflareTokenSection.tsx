@@ -86,11 +86,11 @@ export function CloudflareTokenSection({
   });
 
   return (
-    <div className="border-t border-[#1a2844] pt-6">
+    <div className="border-t border-[#283d58] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
         Integracao Cloudflare
       </h3>
-      <p className="mt-1 text-sm text-[#6b7a8d]">
+      <p className="mt-1 text-sm text-[#8fa3b8]">
         Token de API read-only do Cloudflare para monitoramento de seguranca.
       </p>
 
@@ -105,7 +105,7 @@ export function CloudflareTokenSection({
                 setValidationError("");
               }}
             />
-            <p className="text-xs text-[#6b7a8d]">
+            <p className="text-xs text-[#8fa3b8]">
               Permissoes necessarias: Zone:Read, Zone.Analytics:Read,
               Zone.Firewall Services:Read
             </p>

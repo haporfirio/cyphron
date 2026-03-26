@@ -72,6 +72,11 @@ def _check_ip_with_dnsbl(checker: DNSBLIpChecker, ip: str):
 @celery_app.task(name="app.monitors.blacklist.check_all_ips")
 def check_all_ips():
     """Check all client domain IPs against DNSBL blacklists."""
+    import asyncio
+    try:
+        asyncio.get_event_loop()
+    except RuntimeError:
+        asyncio.set_event_loop(asyncio.new_event_loop())
     checker = DNSBLIpChecker(providers=DNSBL_PROVIDERS)
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)

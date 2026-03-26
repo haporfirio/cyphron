@@ -54,11 +54,11 @@ export function CveScanConfigSection({
   });
 
   return (
-    <div className="border-t border-[#1a2844] pt-6">
+    <div className="border-t border-[#283d58] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
         Scan de Vulnerabilidades
       </h3>
-      <p className="mt-1 text-sm text-[#6b7a8d]">
+      <p className="mt-1 text-sm text-[#8fa3b8]">
         O scan automatico roda semanalmente. Voce pode forcar um scan manual a
         qualquer momento.
       </p>
@@ -66,15 +66,15 @@ export function CveScanConfigSection({
       <div className="mt-4 flex flex-col gap-2">
         <div className="flex flex-col gap-1 text-sm text-white">
           <span>
-            <span className="text-[#6b7a8d]">Frequencia:</span> Semanal
+            <span className="text-[#8fa3b8]">Frequencia:</span> Semanal
             (automatico)
           </span>
           <span>
-            <span className="text-[#6b7a8d]">Ultimo scan:</span>{" "}
+            <span className="text-[#8fa3b8]">Ultimo scan:</span>{" "}
             {lastScan ? formatDate(lastScan) : "Nunca"}
           </span>
           <span>
-            <span className="text-[#6b7a8d]">Proximo scan:</span>{" "}
+            <span className="text-[#8fa3b8]">Proximo scan:</span>{" "}
             {getNextMonday()}
           </span>
         </div>

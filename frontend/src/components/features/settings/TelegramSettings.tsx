@@ -80,11 +80,11 @@ export function TelegramSettings() {
 
   if (isLoading) {
     return (
-      <Card className="border-[#1a2844] bg-[#0D1630]">
+      <Card className="border-[#283d58] bg-[#141f35]">
         <CardContent className="p-6">
           <div className="animate-pulse space-y-4">
-            <div className="h-6 w-48 rounded bg-[#1a2844]" />
-            <div className="h-20 w-full rounded bg-[#1a2844]" />
+            <div className="h-6 w-48 rounded bg-[#283d58]" />
+            <div className="h-20 w-full rounded bg-[#283d58]" />
           </div>
         </CardContent>
       </Card>
@@ -92,12 +92,12 @@ export function TelegramSettings() {
   }
 
   return (
-    <Card className="border-[#1a2844] bg-[#0D1630]">
+    <Card className="border-[#283d58] bg-[#141f35]">
       <CardContent className="p-6">
         <h2 className="text-xl font-semibold text-white">
           Notificacoes Telegram
         </h2>
-        <p className="mt-2 text-sm text-[#6b7a8d]">
+        <p className="mt-2 text-sm text-[#8fa3b8]">
           Para receber alertas no Telegram, envie /start para @CyphronBot e informe o Chat ID abaixo.
         </p>
 
@@ -118,7 +118,7 @@ export function TelegramSettings() {
             {chatIdError && (
               <p className="text-xs text-[#E24B4A]">{chatIdError}</p>
             )}
-            <p className="text-xs text-[#6b7a8d]">
+            <p className="text-xs text-[#8fa3b8]">
               Envie /start para @CyphronBot para obter seu Chat ID.
             </p>
           </div>

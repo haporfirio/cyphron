@@ -71,11 +71,11 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
   const maskedKey = apiKey ? "\u2022".repeat(32) : "";
 
   return (
-    <div className="border-t border-[#1a2844] pt-6">
+    <div className="border-t border-[#283d58] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
         Ingestao de Logs
       </h3>
-      <p className="mt-1 text-sm text-[#6b7a8d]">
+      <p className="mt-1 text-sm text-[#8fa3b8]">
         Configure o envio automatico de logs para este cliente.
       </p>
 
@@ -93,7 +93,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
           <div className="flex flex-col gap-4">
             {/* API Key display */}
             <div className="flex items-center gap-2">
-              <code className="flex-1 rounded border border-[#1a2844] bg-[#0f172a] px-3 py-2 font-mono text-sm text-white">
+              <code className="flex-1 rounded border border-[#283d58] bg-[#0f172a] px-3 py-2 font-mono text-sm text-white">
                 {showKey ? apiKey : maskedKey}
               </code>
               <Button
@@ -154,10 +154,10 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
               <h4 className="text-sm font-semibold text-white">
                 Configuracao do Envio
               </h4>
-              <p className="text-sm text-[#6b7a8d]">
+              <p className="text-sm text-[#8fa3b8]">
                 Configure o rsyslog ou filebeat do cliente para enviar logs via HTTP POST para:
               </p>
-              <div className="rounded border border-[#1a2844] bg-[#0f172a] p-4 font-mono text-sm leading-relaxed text-white">
+              <div className="rounded border border-[#283d58] bg-[#0f172a] p-4 font-mono text-sm leading-relaxed text-white">
                 <div>POST {API_BASE}/api/logs/ingest</div>
                 <div>Header: X-Api-Key: {apiKey}</div>
               </div>

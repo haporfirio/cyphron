@@ -44,3 +44,16 @@ export function getAlertSummary(clientId?: number): Promise<AlertSummary> {
 export function getUnreadCount(): Promise<{ count: number }> {
   return apiClient<{ count: number }>("/api/alerts/unread-count");
 }
+
+export function deleteAlert(id: number): Promise<void> {
+  return apiClient<void>(`/api/alerts/${id}`, { method: "DELETE" });
+}
+
+export function bulkDeleteAlerts(
+  ids: number[],
+): Promise<{ deleted: number }> {
+  return apiClient<{ deleted: number }>("/api/alerts/bulk-delete", {
+    method: "POST",
+    body: JSON.stringify({ ids }),
+  });
+}

@@ -50,14 +50,14 @@ export function SectionEditor({
       <div
         className={`rounded-lg border transition-colors ${
           section.enabled
-            ? "border-[#1a2844] bg-[#0D1630]"
-            : "border-[#1a2844]/50 bg-[#0D1630]/50 opacity-60"
+            ? "border-[#283d58] bg-[#141f35]"
+            : "border-[#283d58]/50 bg-[#141f35]/50 opacity-60"
         }`}
       >
         <CollapsibleTrigger asChild>
           <button className="flex w-full items-center gap-3 p-4 text-left">
-            <GripVertical className="size-4 text-[#4a5a6d]" />
-            <span className="flex size-6 items-center justify-center rounded bg-[#1a2844] text-xs font-medium text-[#6b7a8d]">
+            <GripVertical className="size-4 text-[#6a8099]" />
+            <span className="flex size-6 items-center justify-center rounded bg-[#283d58] text-xs font-medium text-[#8fa3b8]">
               {index + 1}
             </span>
             <div className="flex-1">
@@ -82,17 +82,17 @@ export function SectionEditor({
               />
             </div>
             {isOpen ? (
-              <ChevronDown className="size-4 text-[#6b7a8d]" />
+              <ChevronDown className="size-4 text-[#8fa3b8]" />
             ) : (
-              <ChevronRight className="size-4 text-[#6b7a8d]" />
+              <ChevronRight className="size-4 text-[#8fa3b8]" />
             )}
           </button>
         </CollapsibleTrigger>
 
         <CollapsibleContent>
-          <div className="flex flex-col gap-3 border-t border-[#1a2844] p-4">
+          <div className="flex flex-col gap-3 border-t border-[#283d58] p-4">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#6b7a8d]">
+              <label className="mb-1 block text-xs font-medium text-[#8fa3b8]">
                 Titulo da secao
               </label>
               <Input
@@ -100,12 +100,12 @@ export function SectionEditor({
                 onChange={(e) =>
                   onChange(section.key, "heading", e.target.value)
                 }
-                className="border-[#1a2844] bg-[#0A1024] text-white"
+                className="border-[#283d58] bg-[#0c1525] text-white"
                 placeholder={defaultLabel}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#6b7a8d]">
+              <label className="mb-1 block text-xs font-medium text-[#8fa3b8]">
                 Conteudo
               </label>
               <Textarea
@@ -113,7 +113,7 @@ export function SectionEditor({
                 onChange={(e) =>
                   onChange(section.key, "content", e.target.value)
                 }
-                className="min-h-[120px] border-[#1a2844] bg-[#0A1024] text-white text-sm leading-relaxed"
+                className="min-h-[120px] border-[#283d58] bg-[#0c1525] text-white text-sm leading-relaxed"
                 placeholder="Conteudo da secao..."
               />
             </div>

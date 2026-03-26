@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import select, func
+from sqlalchemy import select, func, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -132,3 +132,22 @@ class AlertRepository:
             .limit(limit)
         )
         return list(result.scalars().all())
+
+    async def delete(self, alert_id: int) -> bool:
+        """Delete a single alert. Returns True if deleted, False if not found."""
+        alert = await self.find_by_id(alert_id)
+        if alert is None:
+            return False
+        await self.session.delete(alert)
+        await self.session.commit()
+        return True
+
+    async def bulk_delete(self, alert_ids: list[int]) -> int:
+        """Delete multiple alerts by IDs. Returns count of deleted rows."""
+        if not alert_ids:
+            return 0
+        result = await self.session.execute(
+            delete(Alert).where(Alert.id.in_(alert_ids))
+        )
+        await self.session.commit()
+        return result.rowcount

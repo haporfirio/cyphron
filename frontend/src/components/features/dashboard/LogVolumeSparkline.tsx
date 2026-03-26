@@ -9,7 +9,7 @@ export function LogVolumeSparkline({ data }: LogVolumeSparklineProps) {
   if (!data.length) {
     return (
       <div className="flex h-[40px] w-full items-center justify-center">
-        <span className="text-xs text-[#6b7a8d]">Sem dados de volume</span>
+        <span className="text-xs text-[#8fa3b8]">Sem dados de volume</span>
       </div>
     );
   }
@@ -23,7 +23,7 @@ export function LogVolumeSparkline({ data }: LogVolumeSparklineProps) {
               if (active && payload?.[0]) {
                 const point = payload[0].payload as LogVolumePoint;
                 return (
-                  <div className="rounded bg-[#0D1630] px-2 py-1 text-xs text-white shadow">
+                  <div className="rounded bg-[#141f35] px-2 py-1 text-xs text-white shadow">
                     {point.time}: {point.count} req/5min
                   </div>
                 );

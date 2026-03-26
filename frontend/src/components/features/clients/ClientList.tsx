@@ -21,7 +21,7 @@ export function ClientList({
         {[1, 2, 3].map((i) => (
           <Skeleton
             key={i}
-            className="h-[82px] w-full bg-[#0D1630]"
+            className="h-[82px] w-full bg-[#141f35]"
             style={{ borderRadius: '10px' }}
           />
         ))}
@@ -44,8 +44,8 @@ export function ClientList({
               style={{
                 width: '40px',
                 height: '40px',
-                backgroundColor: '#111E3A',
-                border: '1px solid #1a2844',
+                backgroundColor: '#1b2b42',
+                border: '1px solid #283d58',
                 borderRadius: '50%',
                 fontSize: '15px',
                 fontWeight: 500,
@@ -60,10 +60,10 @@ export function ClientList({
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: '#FFFFFF' }}>
                 {client.name}
               </h3>
-              <p style={{ fontSize: '13px', color: '#4a5a6d' }}>
+              <p style={{ fontSize: '13px', color: '#6a8099' }}>
                 {client.contact_email}
               </p>
-              <p style={{ fontSize: '12px', color: '#4a5a6d' }}>
+              <p style={{ fontSize: '12px', color: '#6a8099' }}>
                 {client.domain_count} dominios, {client.endpoint_count} endpoints
               </p>
             </div>

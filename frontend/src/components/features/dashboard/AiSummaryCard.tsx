@@ -28,15 +28,15 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
   // Empty state
   if (!summary) {
     return (
-      <div className="rounded-lg border border-[#1a2844] border-l-[3px] border-l-[#0066FF] bg-[#0D1630] p-4">
+      <div className="rounded-lg border border-[#283d58] border-l-[3px] border-l-[#0066FF] bg-[#141f35] p-4">
         <div className="mb-2 flex items-center gap-2">
           <Sparkles className="size-4 text-[#3b82f6]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
             Resumo AI
           </span>
         </div>
-        <p className="text-sm text-[#6b7a8d]">Nenhum resumo disponivel</p>
-        <p className="mt-1 text-xs text-[#4a5a6d]">
+        <p className="text-sm text-[#8fa3b8]">Nenhum resumo disponivel</p>
+        <p className="mt-1 text-xs text-[#6a8099]">
           O resumo diario sera gerado automaticamente as 06:00 UTC.
         </p>
         <div className="mt-3">
@@ -63,17 +63,17 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
   const generatedDate = new Date(summary.generated_at).toLocaleString("pt-BR");
 
   return (
-    <div className="rounded-lg border border-[#1a2844] border-l-[3px] border-l-[#0066FF] bg-[#0D1630] p-4">
+    <div className="rounded-lg border border-[#283d58] border-l-[3px] border-l-[#0066FF] bg-[#141f35] p-4">
       {/* Top row */}
       <div className="mb-3 flex items-center gap-2">
         <Sparkles className="size-4 text-[#3b82f6]" />
-        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Resumo AI
         </span>
-        <span className="rounded bg-[#1a2844] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.10em] text-[#6b7a8d]">
+        <span className="rounded bg-[#283d58] px-1.5 py-0.5 text-xs font-semibold uppercase tracking-[0.10em] text-[#8fa3b8]">
           {summary.model_used}
         </span>
-        <span className="ml-auto text-xs text-[#4a5a6d]">
+        <span className="ml-auto text-xs text-[#6a8099]">
           Gerado em {generatedDate}
         </span>
       </div>

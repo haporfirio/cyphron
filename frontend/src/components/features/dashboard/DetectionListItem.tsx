@@ -13,7 +13,7 @@ const severityColorMap: Record<string, string> = {
 };
 
 function getSeverityDotColor(severity: string): string {
-  return severityColorMap[severity.toUpperCase()] || "bg-[#4a5a6d]";
+  return severityColorMap[severity.toUpperCase()] || "bg-[#6a8099]";
 }
 
 export function DetectionListItem({ detection }: DetectionListItemProps) {
@@ -31,18 +31,18 @@ export function DetectionListItem({ detection }: DetectionListItemProps) {
 
       {/* Source IP */}
       {detection.source_ip && (
-        <span className="shrink-0 font-mono text-xs text-[#6b7a8d]">
+        <span className="shrink-0 font-mono text-xs text-[#8fa3b8]">
           {detection.source_ip}
         </span>
       )}
 
       {/* Description excerpt */}
-      <span className="flex-1 truncate text-xs text-[#6b7a8d]">
+      <span className="flex-1 truncate text-xs text-[#8fa3b8]">
         {detection.description}
       </span>
 
       {/* Relative time */}
-      <span className="shrink-0 text-xs text-[#4a5a6d]">
+      <span className="shrink-0 text-xs text-[#6a8099]">
         {formatDistanceToNow(new Date(detection.detected_at), {
           addSuffix: true,
           locale: ptBR,

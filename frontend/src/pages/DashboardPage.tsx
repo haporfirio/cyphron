@@ -24,7 +24,7 @@ export function DashboardPage() {
           {[1, 2, 3].map((i) => (
             <Skeleton
               key={i}
-              className="h-[72px] w-full rounded-[10px] bg-[#0D1630]"
+              className="h-[72px] w-full rounded-[10px] bg-[#141f35]"
             />
           ))}
         </div>
@@ -34,7 +34,7 @@ export function DashboardPage() {
           <h2 className="mb-2 text-xl font-semibold text-white">
             Erro ao carregar dados
           </h2>
-          <p className="mb-6 text-sm text-[#6b7a8d]">
+          <p className="mb-6 text-sm text-[#8fa3b8]">
             Nao foi possivel conectar ao servidor. Verifique se o backend esta rodando.
           </p>
           <Button variant="secondary" onClick={() => refetch()} className="gap-2">
@@ -53,7 +53,7 @@ export function DashboardPage() {
           <h2 className="mb-2 text-xl font-semibold text-white">
             Nenhum cliente cadastrado
           </h2>
-          <p className="mb-6 text-sm text-[#6b7a8d]">
+          <p className="mb-6 text-sm text-[#8fa3b8]">
             Adicione seu primeiro cliente para comecar o monitoramento.
           </p>
           <Button asChild className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90">

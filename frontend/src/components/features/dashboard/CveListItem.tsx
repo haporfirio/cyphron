@@ -10,19 +10,19 @@ const severityColorMap: Record<string, string> = {
   HIGH: "bg-[#E24B4A]",
   MEDIUM: "bg-[#EF9F27]",
   LOW: "bg-[#5DCAA5]",
-  NONE: "bg-[#4a5a6d]",
+  NONE: "bg-[#6a8099]",
 };
 
 function getSeverityDotColor(severity: string | null): string {
-  if (!severity) return "bg-[#4a5a6d]";
-  return severityColorMap[severity.toUpperCase()] || "bg-[#4a5a6d]";
+  if (!severity) return "bg-[#6a8099]";
+  return severityColorMap[severity.toUpperCase()] || "bg-[#6a8099]";
 }
 
 export function CveListItem({ finding }: CveListItemProps) {
   const dotColor = getSeverityDotColor(finding.cvss_severity);
 
   return (
-    <div className="flex items-center gap-2 rounded px-2 py-1.5 transition-colors hover:bg-[#111E3A]">
+    <div className="flex items-center gap-2 rounded px-2 py-1.5 transition-colors hover:bg-[#1b2b42]">
       {/* Severity dot */}
       <span className={`size-2 shrink-0 rounded-full ${dotColor}`} />
 
@@ -32,14 +32,14 @@ export function CveListItem({ finding }: CveListItemProps) {
       </span>
 
       {/* Technology name */}
-      <span className="truncate text-sm text-[#6b7a8d]">
+      <span className="truncate text-sm text-[#8fa3b8]">
         {finding.technology_name}
         {finding.technology_version ? ` ${finding.technology_version}` : ""}
       </span>
 
       {/* CVSS score badge */}
       {finding.cvss_score !== null && (
-        <span className="shrink-0 rounded bg-[#1a2844] px-1.5 py-0.5 text-xs text-white">
+        <span className="shrink-0 rounded bg-[#283d58] px-1.5 py-0.5 text-xs text-white">
           CVSS {finding.cvss_score.toFixed(1)}
         </span>
       )}

@@ -11,9 +11,11 @@ Per D-13: Weekly scan via Beat schedule + manual single-client trigger.
 import datetime
 import logging
 
+import redis
 from sqlalchemy import select
 
 from app.celery_app import celery_app
+from app.config import settings
 from app.database_sync import get_sync_db
 from app.models.technology import Technology
 from app.models.cve_finding import CveFinding
@@ -27,6 +29,19 @@ from app.services.monitor_service import (
 
 logger = logging.getLogger(__name__)
 
+# Redis lock TTL: prevents parallel scans for the same client (5 min max)
+_CVE_LOCK_TTL = 300
+_redis_client = redis.from_url(settings.REDIS_URL, decode_responses=True)
+
+
+def _cve_lock_key(client_id: int) -> str:
+    return f"cyphron:cve_scan_lock:{client_id}"
+
+
+def is_cve_scan_running(client_id: int) -> bool:
+    """Check if a CVE scan is currently running for a client."""
+    return _redis_client.exists(_cve_lock_key(client_id)) == 1
+
 
 @celery_app.task(name="app.monitors.cve_scanner.scan_all_cves")
 def scan_all_cves():
@@ -37,6 +52,9 @@ def scan_all_cves():
         for client in clients:
             if not should_check_client(db, client.id, "cve"):
                 continue
+            if is_cve_scan_running(client.id):
+                logger.info(f"CVE scan skipped for client {client.id}: already running")
+                continue
             _scan_client_cves(db, client)
             scanned += 1
         logger.info(f"CVE scan complete: {scanned}/{len(clients)} clients scanned")
@@ -44,16 +62,25 @@ def scan_all_cves():
 
 @celery_app.task(name="app.monitors.cve_scanner.scan_single_client")
 def scan_single_client(client_id: int):
-    """Manual scan trigger for a single client (per D-13)."""
-    with get_sync_db() as db:
-        from app.models.client import Client
-        result = db.execute(select(Client).where(Client.id == client_id))
-        client = result.scalar_one_or_none()
-        if not client:
-            logger.warning(f"CVE scan: client {client_id} not found")
-            return
-        _scan_client_cves(db, client)
-        logger.info(f"CVE manual scan complete for client {client_id}")
+    """Manual scan trigger for a single client (per D-13). Uses Redis lock to prevent parallel runs."""
+    lock_key = _cve_lock_key(client_id)
+    acquired = _redis_client.set(lock_key, "1", nx=True, ex=_CVE_LOCK_TTL)
+    if not acquired:
+        logger.info(f"CVE scan skipped for client {client_id}: already running")
+        return
+
+    try:
+        with get_sync_db() as db:
+            from app.models.client import Client
+            result = db.execute(select(Client).where(Client.id == client_id))
+            client = result.scalar_one_or_none()
+            if not client:
+                logger.warning(f"CVE scan: client {client_id} not found")
+                return
+            _scan_client_cves(db, client)
+            logger.info(f"CVE manual scan complete for client {client_id}")
+    finally:
+        _redis_client.delete(lock_key)
 
 
 def _scan_client_cves(db, client):
@@ -209,18 +236,33 @@ def _upsert_cve_finding_sync(db, client_id, technology_id, cve_data, now):
         existing.description = cve_data.get("description", existing.description)
         return existing, False
 
-    finding = CveFinding(
-        client_id=client_id,
-        technology_id=technology_id,
-        cve_id=cve_data["cve_id"],
-        description=cve_data.get("description", ""),
-        cvss_score=cve_data.get("cvss_score"),
-        cvss_severity=cve_data.get("cvss_severity"),
-        published=cve_data.get("published"),
-        nvd_url=cve_data.get("nvd_url", ""),
-        found_at=now,
-        last_checked=now,
-    )
-    db.add(finding)
-    db.flush()
-    return finding, True
+    try:
+        finding = CveFinding(
+            client_id=client_id,
+            technology_id=technology_id,
+            cve_id=cve_data["cve_id"],
+            description=cve_data.get("description", ""),
+            cvss_score=cve_data.get("cvss_score"),
+            cvss_severity=cve_data.get("cvss_severity"),
+            published=cve_data.get("published"),
+            nvd_url=cve_data.get("nvd_url", ""),
+            found_at=now,
+            last_checked=now,
+        )
+        db.add(finding)
+        db.flush()
+        return finding, True
+    except Exception:
+        db.rollback()
+        # Re-fetch after conflict (duplicate from another technology lookup)
+        result = db.execute(
+            select(CveFinding).where(
+                CveFinding.client_id == client_id,
+                CveFinding.cve_id == cve_data["cve_id"],
+            )
+        )
+        existing = result.scalar_one_or_none()
+        if existing:
+            existing.last_checked = now
+            return existing, False
+        raise

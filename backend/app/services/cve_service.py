@@ -68,15 +68,15 @@ def search_cves_for_technology(name: str, version: str | None = None) -> list[di
     """
     keyword = f"{name} {version}" if version else name
     api_key = settings.NVD_API_KEY or None
-    # NVD rate limits: 0.6s with key, 6s without
-    delay = 0.6 if api_key else 6.0
 
     try:
-        results = nvdlib.searchCVE(
-            keywordSearch=keyword,
-            key=api_key,
-            delay=delay,
-        )
+        # NVD rate limits: 0.6s with key, 6s without (nvdlib default)
+        # nvdlib rejects delay param when key is None, so only pass it with a valid key
+        kwargs = {"keywordSearch": keyword}
+        if api_key:
+            kwargs["key"] = api_key
+            kwargs["delay"] = 0.6
+        results = nvdlib.searchCVE(**kwargs)
     except Exception as e:
         logger.error(f"NVD API error searching '{keyword}': {e}")
         return []

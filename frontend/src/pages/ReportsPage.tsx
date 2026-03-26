@@ -121,14 +121,14 @@ export function ReportsPage() {
       return (
         <div>
           <div className="mb-8">
-            <div className="mb-3 h-4 w-32 animate-pulse rounded bg-[#0D1630]" />
-            <div className="h-6 w-48 animate-pulse rounded bg-[#0D1630]" />
+            <div className="mb-3 h-4 w-32 animate-pulse rounded bg-[#141f35]" />
+            <div className="h-6 w-48 animate-pulse rounded bg-[#141f35]" />
           </div>
           <div className="flex flex-col gap-3">
             {[1, 2, 3, 4, 5].map((i) => (
               <div
                 key={i}
-                className="h-16 animate-pulse rounded-lg bg-[#0D1630]"
+                className="h-16 animate-pulse rounded-lg bg-[#141f35]"
               />
             ))}
           </div>
@@ -156,13 +156,13 @@ export function ReportsPage() {
       {/* Filters */}
       <div className="mb-6 flex items-center gap-3">
         <Select value={clientFilter} onValueChange={setClientFilter}>
-          <SelectTrigger className="w-48 border-[#1a2844] bg-[#0D1630] text-white">
+          <SelectTrigger className="w-48 border-[#283d58] bg-[#141f35] text-white">
             <SelectValue placeholder="Todos os clientes" />
           </SelectTrigger>
-          <SelectContent className="border-[#1a2844] bg-[#0D1630]">
+          <SelectContent className="border-[#283d58] bg-[#141f35]">
             <SelectItem
               value="all"
-              className="text-white focus:bg-[#1a2844] focus:text-white"
+              className="text-white focus:bg-[#283d58] focus:text-white"
             >
               Todos os clientes
             </SelectItem>
@@ -170,7 +170,7 @@ export function ReportsPage() {
               <SelectItem
                 key={client.id}
                 value={String(client.id)}
-                className="text-white focus:bg-[#1a2844] focus:text-white"
+                className="text-white focus:bg-[#283d58] focus:text-white"
               >
                 {client.name}
               </SelectItem>
@@ -179,25 +179,25 @@ export function ReportsPage() {
         </Select>
 
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-40 border-[#1a2844] bg-[#0D1630] text-white">
+          <SelectTrigger className="w-40 border-[#283d58] bg-[#141f35] text-white">
             <SelectValue placeholder="Todos os status" />
           </SelectTrigger>
-          <SelectContent className="border-[#1a2844] bg-[#0D1630]">
+          <SelectContent className="border-[#283d58] bg-[#141f35]">
             <SelectItem
               value="all"
-              className="text-white focus:bg-[#1a2844] focus:text-white"
+              className="text-white focus:bg-[#283d58] focus:text-white"
             >
               Todos
             </SelectItem>
             <SelectItem
               value="draft"
-              className="text-white focus:bg-[#1a2844] focus:text-white"
+              className="text-white focus:bg-[#283d58] focus:text-white"
             >
               Rascunho
             </SelectItem>
             <SelectItem
               value="published"
-              className="text-white focus:bg-[#1a2844] focus:text-white"
+              className="text-white focus:bg-[#283d58] focus:text-white"
             >
               Publicado
             </SelectItem>
@@ -208,13 +208,13 @@ export function ReportsPage() {
       {/* Empty state */}
       {!isLoadingReports && (!reports || reports.length === 0) ? (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-[#0D1630]">
-            <FileText className="size-8 text-[#4a5a6d]" />
+          <div className="mb-4 flex size-16 items-center justify-center rounded-full bg-[#141f35]">
+            <FileText className="size-8 text-[#6a8099]" />
           </div>
           <h2 className="mb-2 text-xl font-semibold text-white">
             Nenhum relatorio encontrado
           </h2>
-          <p className="mb-6 max-w-sm text-sm text-[#6b7a8d]">
+          <p className="mb-6 max-w-sm text-sm text-[#8fa3b8]">
             Crie seu primeiro relatorio para gerar um resumo completo dos
             ultimos 30 dias de monitoramento.
           </p>

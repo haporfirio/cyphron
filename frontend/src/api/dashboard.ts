@@ -13,6 +13,14 @@ export function triggerCveScan(clientId: number): Promise<void> {
   });
 }
 
+export function getCveScanStatus(
+  clientId: number,
+): Promise<{ scanning: boolean }> {
+  return apiClient<{ scanning: boolean }>(
+    `/api/monitors/cve/scan/${clientId}/status`,
+  );
+}
+
 export function triggerAiSummary(clientId: number): Promise<void> {
   return apiClient<void>(`/api/monitors/ai/summary/${clientId}`, {
     method: "POST",

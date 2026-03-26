@@ -14,7 +14,7 @@ interface StatusIndicatorProps {
 }
 
 const valueColorMap: Record<IndicatorStatus, string> = {
-  pending: "text-[#4a5a6d]",
+  pending: "text-[#6a8099]",
   ok: "text-[#5DCAA5]",
   warn: "text-[#EF9F27]",
   crit: "text-[#E24B4A]",
@@ -30,7 +30,7 @@ const tooltipMap: Record<IndicatorStatus, string> = {
 /** Resolve semantic color for specific label text, overriding status-based default */
 function getValueColor(status: IndicatorStatus, label: string): string {
   const upper = label.toUpperCase();
-  if (upper === "AGUARDANDO") return "text-[#4a5a6d]";
+  if (upper === "AGUARDANDO") return "text-[#6a8099]";
   if (upper === "FORA DO AR") return "text-[#E24B4A]";
   if (upper === "NORMAL" || upper === "LIMPO") return "text-[#5DCAA5]";
   if (upper === "CRITICO" || upper === "CRÍTICO") return "text-[#E24B4A]";
@@ -55,7 +55,7 @@ export function StatusIndicator({ status, label, monitorKey }: StatusIndicatorPr
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="flex flex-col items-center gap-0.5 min-w-[56px]">
-            <span className="text-[11px] uppercase tracking-[1px] text-[#4a5a6d] leading-none">
+            <span className="text-[11px] uppercase tracking-[1px] text-[#6a8099] leading-none">
               {monitorKey}
             </span>
             <span

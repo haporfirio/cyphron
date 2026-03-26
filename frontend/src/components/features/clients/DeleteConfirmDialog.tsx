@@ -52,7 +52,7 @@ export function DeleteConfirmDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-[#6b7a8d]">
+          <p className="text-sm text-[#8fa3b8]">
             Digite &quot;{client?.name}&quot; para confirmar:
           </p>
           <Input

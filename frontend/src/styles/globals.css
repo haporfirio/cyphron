@@ -50,23 +50,23 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 
-    /* Cyphron dark palette */
-    --color-bg-primary: #0A1024;
-    --color-bg-card: #0D1630;
-    --color-bg-surface: #111E3A;
-    --color-bg-hover: #111E3A;
-    --color-border: #1a2844;
-    --color-border-hover: #2a3a5a;
+    /* Cyphron Slate Navy palette */
+    --color-bg-primary: #0c1525;
+    --color-bg-card: #141f35;
+    --color-bg-surface: #1b2b42;
+    --color-bg-hover: #213552;
+    --color-border: #283d58;
+    --color-border-hover: #3a5472;
     --color-border-focus: #0066FF;
-    --color-text-primary: #FFFFFF;
-    --color-text-secondary: #6b7a8d;
-    --color-text-muted: #6b7a8d;
-    --color-text-dim: #4a5a6d;
-    --color-text-inverse: #0A1024;
+    --color-text-primary: #eaf0f7;
+    --color-text-secondary: #8fa3b8;
+    --color-text-muted: #8fa3b8;
+    --color-text-dim: #6a8099;
+    --color-text-inverse: #0c1525;
     --color-status-ok: #5DCAA5;
     --color-status-warn: #EF9F27;
     --color-status-crit: #E24B4A;
-    --color-status-pending: #4a5a6d;
+    --color-status-pending: #6a8099;
     --color-accent: #0066FF;
     --color-unread-dot: #0066FF;
     --color-destructive: #E24B4A;
@@ -108,37 +108,37 @@
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
+    --background: oklch(0.16 0.02 250);
+    --foreground: oklch(0.93 0.01 240);
+    --card: oklch(0.20 0.025 250);
+    --card-foreground: oklch(0.93 0.01 240);
+    --popover: oklch(0.20 0.025 250);
+    --popover-foreground: oklch(0.93 0.01 240);
+    --primary: oklch(0.93 0.01 240);
+    --primary-foreground: oklch(0.16 0.02 250);
+    --secondary: oklch(0.25 0.025 250);
+    --secondary-foreground: oklch(0.93 0.01 240);
+    --muted: oklch(0.25 0.025 250);
+    --muted-foreground: oklch(0.65 0.03 240);
+    --accent: oklch(0.25 0.025 250);
+    --accent-foreground: oklch(0.93 0.01 240);
     --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --border: oklch(0.30 0.03 240);
+    --input: oklch(0.30 0.03 240);
+    --ring: oklch(0.55 0.15 260);
+    --chart-1: oklch(0.55 0.15 260);
+    --chart-2: oklch(0.65 0.12 170);
+    --chart-3: oklch(0.60 0.16 30);
+    --chart-4: oklch(0.70 0.10 80);
+    --chart-5: oklch(0.55 0.14 320);
+    --sidebar: oklch(0.18 0.025 250);
+    --sidebar-foreground: oklch(0.93 0.01 240);
+    --sidebar-primary: oklch(0.55 0.20 264);
+    --sidebar-primary-foreground: oklch(0.93 0.01 240);
+    --sidebar-accent: oklch(0.25 0.025 250);
+    --sidebar-accent-foreground: oklch(0.93 0.01 240);
+    --sidebar-border: oklch(0.30 0.03 240);
+    --sidebar-ring: oklch(0.55 0.15 260);
 }
 
 @layer base {
@@ -192,16 +192,16 @@
 
 /* ─── Client cards ─── */
 .client-card {
-    background: #0D1630;
-    border: 1px solid #1a2844;
+    background: #141f35;
+    border: 1px solid #283d58;
     border-radius: 10px;
     padding: 20px;
     transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .client-card:hover {
-    border-color: #2a3a5a;
-    background: #101d35;
+    border-color: #3a5472;
+    background: #1a2a40;
 }
 
 /* ─── Client action icons ─── */
@@ -211,7 +211,7 @@
     justify-content: center;
     padding: 8px;
     border-radius: 6px;
-    color: #4a5a6d;
+    color: #6a8099;
     transition: color 0.2s ease, background 0.2s ease;
     cursor: pointer;
     background: transparent;
@@ -220,7 +220,7 @@
 }
 
 .action-icon:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .edit-icon:hover {

@@ -47,7 +47,7 @@ export function AlertTypeFilter({ value, onChange }: AlertTypeFilterProps) {
 
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
+      <span className="text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
         Tipo
       </span>
       <DropdownMenu>

@@ -16,7 +16,7 @@ const items: {
   {
     key: "total_30d",
     label: "Ultimos 30 dias",
-    colorClass: "text-[#6b7a8d]",
+    colorClass: "text-[#8fa3b8]",
   },
 ];
 
@@ -26,12 +26,12 @@ export function AlertSummaryBlock({ summary }: AlertSummaryBlockProps) {
       {items.map((item) => (
         <div
           key={item.key}
-          className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4"
+          className="rounded-lg border border-[#283d58] bg-[#141f35] p-4"
         >
           <p className={`text-[28px] font-semibold leading-tight ${item.colorClass}`}>
             {summary[item.key]}
           </p>
-          <p className="mt-1 text-xs uppercase tracking-[0.05em] text-[#6b7a8d]">
+          <p className="mt-1 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
             {item.label}
           </p>
         </div>

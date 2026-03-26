@@ -86,7 +86,7 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
         <div>
           <button
             onClick={onBack}
-            className="mb-3 flex items-center gap-1 text-sm text-[#6b7a8d] transition-colors hover:text-white"
+            className="mb-3 flex items-center gap-1 text-sm text-[#8fa3b8] transition-colors hover:text-white"
           >
             <ArrowLeft className="size-4" />
             Voltar para relatorios
@@ -94,7 +94,7 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
           <h1 className="text-xl font-semibold text-white">
             {report.client_name}
           </h1>
-          <div className="mt-1 flex items-center gap-3 text-sm text-[#6b7a8d]">
+          <div className="mt-1 flex items-center gap-3 text-sm text-[#8fa3b8]">
             <span>
               {new Date(report.period_end).toLocaleDateString("pt-BR", {
                 month: "long",
@@ -125,7 +125,7 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
             variant="ghost"
             size="sm"
             onClick={() => setShowPreview(true)}
-            className="text-[#6b7a8d] hover:text-white"
+            className="text-[#8fa3b8] hover:text-white"
           >
             <Eye className="mr-1 size-4" />
             Preview
@@ -134,7 +134,7 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
             variant="ghost"
             size="sm"
             onClick={handleDownloadPdf}
-            className="text-[#6b7a8d] hover:text-white"
+            className="text-[#8fa3b8] hover:text-white"
           >
             <Download className="mr-1 size-4" />
             PDF
@@ -144,7 +144,7 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
             size="sm"
             onClick={handleSave}
             disabled={!hasChanges || saveMutation.isPending}
-            className="border-[#1a2844] text-white"
+            className="border-[#283d58] text-white"
           >
             <Save className="mr-1 size-4" />
             {saveMutation.isPending ? "Salvando..." : "Salvar"}

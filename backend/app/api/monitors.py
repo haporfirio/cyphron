@@ -73,6 +73,32 @@ async def get_sparkline(
     return [SparklinePoint(**point) for point in data]
 
 
+# --- Trigger all monitors for a client ---
+
+
+@router.post("/scan-all/{client_id}")
+async def trigger_all_scans(
+    client_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Trigger all monitor scans for a client. Useful for first-time setup."""
+    from app.monitors.uptime import check_all_endpoints
+    from app.monitors.ssl_monitor import check_all_certificates
+    from app.monitors.domain_monitor import check_all_domains
+    from app.monitors.blacklist import check_all_ips
+    from app.monitors.cve_scanner import scan_single_client
+    from app.monitors.score_calculator import calculate_all_scores
+
+    check_all_endpoints.delay()
+    check_all_certificates.delay()
+    check_all_domains.delay()
+    check_all_ips.delay()
+    scan_single_client.delay(client_id)
+    calculate_all_scores.apply_async(countdown=30)
+
+    return {"message": "All scans queued", "client_id": client_id}
+
+
 # --- Phase 3: CVE endpoints ---
 
 
@@ -83,10 +109,26 @@ async def trigger_cve_scan(
     client_id: int,
     current_user: User = Depends(get_current_user),
 ):
-    """Trigger a manual CVE scan for a client. Dispatches Celery task."""
-    from app.monitors.cve_scanner import scan_single_client
+    """Trigger a manual CVE scan for a client. Rejects if scan already running."""
+    from app.monitors.cve_scanner import scan_single_client, is_cve_scan_running
+
+    if is_cve_scan_running(client_id):
+        raise HTTPException(status_code=409, detail="Scan already running for this client")
+
     scan_single_client.delay(client_id)
     return {"message": "CVE scan queued", "client_id": client_id}
+
+
+@router.get("/cve/scan/{client_id}/status")
+async def get_cve_scan_status(
+    client_id: int,
+    current_user: User = Depends(get_current_user),
+):
+    """Check if a CVE scan is currently running for a client."""
+    from app.monitors.cve_scanner import is_cve_scan_running
+
+    running = is_cve_scan_running(client_id)
+    return {"client_id": client_id, "scanning": running}
 
 
 @router.get("/cve/{client_id}")

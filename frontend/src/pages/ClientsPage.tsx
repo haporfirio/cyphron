@@ -131,9 +131,9 @@ export function ClientsPage() {
         <div className="mx-auto max-w-lg">
           {isLoadingClient || !editingClient ? (
             <div className="flex flex-col gap-4">
-              <div className="h-10 animate-pulse rounded bg-[#0D1630]" />
-              <div className="h-10 animate-pulse rounded bg-[#0D1630]" />
-              <div className="h-10 animate-pulse rounded bg-[#0D1630]" />
+              <div className="h-10 animate-pulse rounded bg-[#141f35]" />
+              <div className="h-10 animate-pulse rounded bg-[#141f35]" />
+              <div className="h-10 animate-pulse rounded bg-[#141f35]" />
             </div>
           ) : (
             <ClientForm
@@ -166,7 +166,7 @@ export function ClientsPage() {
           <h2 className="mb-2 text-xl font-semibold text-white">
             Nenhum cliente cadastrado
           </h2>
-          <p className="mb-6 text-sm text-[#6b7a8d]">
+          <p className="mb-6 text-sm text-[#8fa3b8]">
             Cadastre seu primeiro cliente para iniciar o monitoramento.
           </p>
           <Button

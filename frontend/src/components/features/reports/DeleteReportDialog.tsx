@@ -26,12 +26,12 @@ export function DeleteReportDialog({
 }: DeleteReportDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-[#1a2844] bg-[#0D1630] sm:max-w-md">
+      <DialogContent className="border-[#283d58] bg-[#141f35] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">
             Excluir Relatorio
           </DialogTitle>
-          <DialogDescription className="text-[#6b7a8d]">
+          <DialogDescription className="text-[#8fa3b8]">
             Tem certeza que deseja excluir o relatorio de{" "}
             <span className="font-medium text-white">
               {report?.client_name}
@@ -44,7 +44,7 @@ export function DeleteReportDialog({
             variant="ghost"
             onClick={onClose}
             disabled={isDeleting}
-            className="text-[#6b7a8d]"
+            className="text-[#8fa3b8]"
           >
             Cancelar
           </Button>

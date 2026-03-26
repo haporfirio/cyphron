@@ -19,15 +19,15 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
   // No log data at all (client has no api_key — log_data will be null)
   if (!logData) {
     return (
-      <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
+      <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
         <div className="mb-2 flex items-center gap-2">
-          <FileText className="size-4 text-[#4a5a6d]" />
-          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+          <FileText className="size-4 text-[#6a8099]" />
+          <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
             Analise de Logs
           </span>
         </div>
-        <p className="text-sm text-[#6b7a8d]">Nenhum log recebido</p>
-        <p className="mt-1 text-xs text-[#4a5a6d]">
+        <p className="text-sm text-[#8fa3b8]">Nenhum log recebido</p>
+        <p className="mt-1 text-xs text-[#6a8099]">
           Configure o envio de logs para ativar a analise. Ver instrucoes abaixo.
         </p>
       </div>
@@ -40,11 +40,11 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
   const recentDetections = recent_detections.slice(0, 5);
 
   return (
-    <div className="rounded-lg border border-[#1a2844] bg-[#0D1630] p-4">
+    <div className="rounded-lg border border-[#283d58] bg-[#141f35] p-4">
       {/* Top row: icon + label + detection count */}
       <div className="mb-3 flex items-center gap-2">
         <FileText className={`size-4 ${iconColor}`} />
-        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+        <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Analise de Logs
         </span>
         {detection_count > 0 && (
@@ -58,11 +58,11 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
       <div className="mb-3">
         <LogVolumeSparkline data={volume_sparkline} />
         <div className="mt-1 flex items-center justify-between">
-          <span className="text-xs text-[#6b7a8d]">
+          <span className="text-xs text-[#8fa3b8]">
             Volume de Requisicoes (24h)
           </span>
           {baseline.avg > 0 && (
-            <span className="text-xs text-[#4a5a6d]">
+            <span className="text-xs text-[#6a8099]">
               Baseline: {baseline.avg.toFixed(0)} req/5min
             </span>
           )}
@@ -71,9 +71,9 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
 
       {/* Baseline learning notice */}
       {baseline.learning_days < 7 && (
-        <Alert className="mb-3 border-[#1a2844] bg-[#0f172a]">
+        <Alert className="mb-3 border-[#283d58] bg-[#0f172a]">
           <Info className="size-4 text-[#0066FF]" />
-          <AlertDescription className="text-xs text-[#6b7a8d]">
+          <AlertDescription className="text-xs text-[#8fa3b8]">
             Aprendendo baseline -- {baseline.learning_days}/7 dias de dados coletados
           </AlertDescription>
         </Alert>
@@ -83,7 +83,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
       {detection_count === 0 ? (
         <div>
           <p className="text-sm text-[#5DCAA5]">Nenhuma anomalia detectada</p>
-          <p className="mt-1 text-xs text-[#4a5a6d]">
+          <p className="mt-1 text-xs text-[#6a8099]">
             Trafego dentro dos padroes normais nas ultimas 24h.
           </p>
         </div>

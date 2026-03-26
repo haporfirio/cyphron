@@ -23,8 +23,8 @@ export function PreviewDialog({
 }: PreviewDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="h-[85vh] max-w-4xl border-[#1a2844] bg-[#0D1630] p-0">
-        <DialogHeader className="border-b border-[#1a2844] px-6 py-4">
+      <DialogContent className="h-[85vh] max-w-4xl border-[#283d58] bg-[#141f35] p-0">
+        <DialogHeader className="border-b border-[#283d58] px-6 py-4">
           <DialogTitle className="text-white">
             Preview do Relatorio
           </DialogTitle>
@@ -33,17 +33,17 @@ export function PreviewDialog({
         <div className="flex-1 overflow-hidden px-6">
           <iframe
             src={previewUrl}
-            className="h-full w-full rounded-lg border border-[#1a2844] bg-white"
+            className="h-full w-full rounded-lg border border-[#283d58] bg-white"
             title="Preview do Relatorio"
             style={{ minHeight: "calc(85vh - 140px)" }}
           />
         </div>
 
-        <DialogFooter className="border-t border-[#1a2844] px-6 py-4">
+        <DialogFooter className="border-t border-[#283d58] px-6 py-4">
           <Button
             variant="ghost"
             onClick={onClose}
-            className="text-[#6b7a8d]"
+            className="text-[#8fa3b8]"
           >
             Fechar
           </Button>

@@ -74,4 +74,18 @@ celery_app.conf.beat_schedule = {
     },
 }
 
-celery_app.autodiscover_tasks(["app.monitors"])
+celery_app.autodiscover_tasks(
+    [
+        "app.monitors.uptime",
+        "app.monitors.blacklist",
+        "app.monitors.ssl_monitor",
+        "app.monitors.domain_monitor",
+        "app.monitors.cve_scanner",
+        "app.monitors.log_analyzer",
+        "app.monitors.cloudflare_monitor",
+        "app.monitors.ai_summary",
+        "app.monitors.score_calculator",
+        "app.monitors.maintenance",
+    ],
+    related_name="",
+)

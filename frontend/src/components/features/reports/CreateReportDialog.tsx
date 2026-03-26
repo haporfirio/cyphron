@@ -50,10 +50,10 @@ export function CreateReportDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="border-[#1a2844] bg-[#0D1630] sm:max-w-md">
+      <DialogContent className="border-[#283d58] bg-[#141f35] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="text-white">Novo Relatorio</DialogTitle>
-          <DialogDescription className="text-[#6b7a8d]">
+          <DialogDescription className="text-[#8fa3b8]">
             Selecione o cliente e configure as opcoes do relatorio.
           </DialogDescription>
         </DialogHeader>
@@ -65,15 +65,15 @@ export function CreateReportDialog({
               value={selectedClientId}
               onValueChange={setSelectedClientId}
             >
-              <SelectTrigger className="border-[#1a2844] bg-[#0A1024] text-white">
+              <SelectTrigger className="border-[#283d58] bg-[#0c1525] text-white">
                 <SelectValue placeholder="Selecione um cliente" />
               </SelectTrigger>
-              <SelectContent className="border-[#1a2844] bg-[#0D1630]">
+              <SelectContent className="border-[#283d58] bg-[#141f35]">
                 {clients?.map((client) => (
                   <SelectItem
                     key={client.id}
                     value={String(client.id)}
-                    className="text-white focus:bg-[#1a2844] focus:text-white"
+                    className="text-white focus:bg-[#283d58] focus:text-white"
                   >
                     {client.name}
                   </SelectItem>
@@ -82,14 +82,14 @@ export function CreateReportDialog({
             </Select>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-[#1a2844] bg-[#0A1024] p-3">
+          <div className="flex items-center justify-between rounded-lg border border-[#283d58] bg-[#0c1525] p-3">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-[#0066FF]" />
               <div>
                 <Label className="text-sm text-white">
                   Prefill com IA
                 </Label>
-                <p className="text-xs text-[#6b7a8d]">
+                <p className="text-xs text-[#8fa3b8]">
                   Gera textos automaticos para resumo e recomendacoes
                 </p>
               </div>
@@ -106,7 +106,7 @@ export function CreateReportDialog({
             variant="ghost"
             onClick={onClose}
             disabled={isCreating}
-            className="text-[#6b7a8d]"
+            className="text-[#8fa3b8]"
           >
             Cancelar
           </Button>

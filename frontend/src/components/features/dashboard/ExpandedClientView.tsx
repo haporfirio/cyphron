@@ -15,7 +15,7 @@ interface ExpandedClientViewProps {
 
 export function ExpandedClientView({ client }: ExpandedClientViewProps) {
   return (
-    <div className="border-t border-[#1a2844] p-6">
+    <div className="border-t border-[#283d58] p-6">
       {/* Security Score — most prominent metric */}
       {client.security_score && (
         <div className="mb-6">
@@ -56,11 +56,11 @@ export function ExpandedClientView({ client }: ExpandedClientViewProps) {
 
       {/* Alertas Recentes section */}
       <div>
-        <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#6b7a8d]">
+        <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Alertas Recentes
         </h4>
         {!client.recent_alerts?.length ? (
-          <p className="text-sm text-[#6b7a8d]">
+          <p className="text-sm text-[#8fa3b8]">
             Nenhum alerta registrado
           </p>
         ) : (
@@ -74,7 +74,7 @@ export function ExpandedClientView({ client }: ExpandedClientViewProps) {
                 <span className="flex-1 truncate text-white">
                   {alert.title}
                 </span>
-                <span className="shrink-0 text-xs text-[#6b7a8d]">
+                <span className="shrink-0 text-xs text-[#8fa3b8]">
                   {formatDistanceToNow(new Date(alert.created_at), {
                     addSuffix: true,
                     locale: ptBR,

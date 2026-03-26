@@ -223,7 +223,7 @@ export interface DashboardClient {
     total: number;
     level: "critical" | "low" | "medium" | "high" | "excellent";
     categories: Record<string, { name: string; score: number; weight: number }>;
-    penalties: string[];
+    penalties: Array<string | { reason: string; points: number }>;
     calculated_at: string;
   } | null;
 }

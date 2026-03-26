@@ -52,7 +52,7 @@ export function ReportList({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="h-20 animate-pulse rounded-lg bg-[#0D1630]"
+            className="h-20 animate-pulse rounded-lg bg-[#141f35]"
           />
         ))}
       </div>
@@ -64,7 +64,7 @@ export function ReportList({
       {reports.map((report) => (
         <div
           key={report.id}
-          className="flex items-center justify-between rounded-lg border border-[#1a2844] bg-[#0D1630] p-4 transition-colors hover:bg-[#111E3A]/50"
+          className="flex items-center justify-between rounded-lg border border-[#283d58] bg-[#141f35] p-4 transition-colors hover:bg-[#1b2b42]/50"
         >
           <div className="flex items-center gap-4">
             <div className="flex size-10 items-center justify-center rounded-lg bg-[#0066FF]/10">
@@ -87,7 +87,7 @@ export function ReportList({
                 </Badge>
                 <ScorePill score={report.security_score} />
               </div>
-              <div className="mt-0.5 flex items-center gap-3 text-xs text-[#6b7a8d]">
+              <div className="mt-0.5 flex items-center gap-3 text-xs text-[#8fa3b8]">
                 <span>
                   Periodo: {formatPeriod(report.period_start, report.period_end)}
                 </span>
@@ -107,7 +107,7 @@ export function ReportList({
               variant="ghost"
               size="sm"
               onClick={() => onPreview(report.id)}
-              className="text-[#6b7a8d] hover:text-white"
+              className="text-[#8fa3b8] hover:text-white"
               title="Preview"
             >
               <Eye className="size-4" />
@@ -116,7 +116,7 @@ export function ReportList({
               variant="ghost"
               size="sm"
               onClick={() => onDownloadPdf(report.id)}
-              className="text-[#6b7a8d] hover:text-white"
+              className="text-[#8fa3b8] hover:text-white"
               title="Exportar PDF"
             >
               <Download className="size-4" />
@@ -125,7 +125,7 @@ export function ReportList({
               variant="ghost"
               size="sm"
               onClick={() => onEdit(report.id)}
-              className="text-[#6b7a8d] hover:text-white"
+              className="text-[#8fa3b8] hover:text-white"
               title="Editar"
             >
               <Pencil className="size-4" />
@@ -134,7 +134,7 @@ export function ReportList({
               variant="ghost"
               size="sm"
               onClick={() => onDelete(report)}
-              className="text-[#6b7a8d] hover:text-[#E24B4A]"
+              className="text-[#8fa3b8] hover:text-[#E24B4A]"
               title="Excluir"
             >
               <Trash2 className="size-4" />
