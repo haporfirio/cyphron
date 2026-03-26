@@ -13,7 +13,7 @@ class ClientRepository:
     async def create(self, data: ClientCreate) -> Client:
         client = Client(
             name=data.name,
-            contact_email=data.contact_email,
+            email=data.email,
         )
         self.session.add(client)
         await self.session.flush()
@@ -72,8 +72,8 @@ class ClientRepository:
 
         if data.name is not None:
             client.name = data.name
-        if data.contact_email is not None:
-            client.contact_email = data.contact_email
+        if data.email is not None:
+            client.email = data.email
 
         # Replace domains if provided
         if data.domains is not None:

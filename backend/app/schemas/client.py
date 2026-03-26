@@ -29,14 +29,14 @@ class EndpointResponse(BaseModel):
 
 class ClientCreate(BaseModel):
     name: str
-    contact_email: EmailStr
+    email: EmailStr
     domains: list[DomainCreate] = []
     endpoints: list[EndpointCreate] = []
 
 
 class ClientUpdate(BaseModel):
     name: str | None = None
-    contact_email: EmailStr | None = None
+    email: EmailStr | None = None
     domains: list[DomainCreate] | None = None
     endpoints: list[EndpointCreate] | None = None
 
@@ -44,7 +44,10 @@ class ClientUpdate(BaseModel):
 class ClientResponse(BaseModel):
     id: int
     name: str
-    contact_email: str
+    email: str
+    email_alerts_enabled: bool = False
+    email_report_enabled: bool = False
+    setup_status: str = "pending"
     api_key: str | None = None
     expected_countries: list[str] | None = None
     domains: list[DomainResponse]
@@ -58,7 +61,10 @@ class ClientResponse(BaseModel):
 class ClientListResponse(BaseModel):
     id: int
     name: str
-    contact_email: str
+    email: str
+    email_alerts_enabled: bool = False
+    email_report_enabled: bool = False
+    setup_status: str = "pending"
     domain_count: int
     endpoint_count: int
     created_at: datetime.datetime
