@@ -1,11 +1,32 @@
+import logging
+import traceback
+
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
+from starlette.responses import JSONResponse
 from app.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            # Catch unhandled exceptions that propagate through call_next
+            # so the generic error handler works even with BaseHTTPMiddleware (HARD-10)
+            logger.error(
+                "Unhandled exception on %s %s: %s\n%s",
+                request.method,
+                request.url.path,
+                str(exc),
+                traceback.format_exc(),
+            )
+            response = JSONResponse(
+                status_code=500,
+                content={"detail": "Internal server error"},
+            )
 
         # Always set these headers (D-12)
         response.headers["X-Frame-Options"] = "DENY"
