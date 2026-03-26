@@ -32,7 +32,7 @@ def _utcnow() -> datetime:
 CLIENTS_DATA = [
     {
         "name": "TechSolutions Ltda",
-        "contact_email": "contato@techsolutions.com.br",
+        "email": "contato@techsolutions.com.br",
         "domains": ["techsolutions.com.br", "app.techsolutions.com.br"],
         "endpoints": [
             "https://techsolutions.com.br",
@@ -41,13 +41,13 @@ CLIENTS_DATA = [
     },
     {
         "name": "Loja Digital",
-        "contact_email": "ti@lojadigital.com.br",
+        "email": "ti@lojadigital.com.br",
         "domains": ["lojadigital.com.br"],
         "endpoints": ["https://lojadigital.com.br"],
     },
     {
         "name": "Advocacia Silva e Associados",
-        "contact_email": "silva@advocaciasilva.com.br",
+        "email": "silva@advocaciasilva.com.br",
         "domains": ["advocaciasilva.com.br"],
         "endpoints": ["https://advocaciasilva.com.br"],
     },
@@ -176,7 +176,7 @@ async def seed_sample_data(session: AsyncSession | None = None) -> None:
 
             client = Client(
                 name=client_data["name"],
-                contact_email=client_data["contact_email"],
+                email=client_data["email"],
             )
             session.add(client)
             await session.flush()  # Get the auto-generated ID

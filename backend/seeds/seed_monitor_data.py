@@ -31,7 +31,7 @@ def _utcnow() -> datetime.datetime:
 
 DEMO_CLIENT = {
     "name": "Demo Corp",
-    "contact_email": "admin@demo.com.br",
+    "email": "admin@demo.com.br",
     "domains": ["demo.com.br", "app.demo.com.br"],
     "endpoints": ["https://demo.com.br/api/health"],
 }
@@ -49,7 +49,7 @@ def _ensure_demo_client(session) -> int:
 
     client = Client(
         name=DEMO_CLIENT["name"],
-        contact_email=DEMO_CLIENT["contact_email"],
+        email=DEMO_CLIENT["email"],
     )
     session.add(client)
     session.flush()

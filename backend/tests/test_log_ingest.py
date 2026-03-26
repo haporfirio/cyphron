@@ -37,7 +37,7 @@ async def log_client():
     async with session_factory() as session:
         client = Client(
             name="Test Client",
-            contact_email="test@example.com",
+            email="test@example.com",
             api_key=API_KEY,
             expected_countries=["BR", "US"],
         )

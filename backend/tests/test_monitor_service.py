@@ -60,7 +60,7 @@ def db(sync_engine):
 @pytest.fixture
 def test_client(db):
     """Create a test client."""
-    client = Client(name="Test Client", contact_email="test@test.com")
+    client = Client(name="Test Client", email="test@test.com")
     db.add(client)
     db.commit()
     db.refresh(client)
