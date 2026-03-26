@@ -1,188 +1,328 @@
-# Technology Stack
+# Stack Research: v2.0 Cyphron Client-Ready
 
-**Project:** Cyphron -- Internal Security Monitoring / AIOps Platform
-**Researched:** 2026-03-19
-**Overall Confidence:** MEDIUM (versions based on training data up to May 2025; verify latest before installing)
+**Domain:** Security monitoring platform -- stack additions for client-ready hardening, Supabase migration, Cloudflare Tunnel/Access, professional PDF reports, and email notifications
+**Researched:** 2026-03-25
+**Confidence:** HIGH (verified against official docs, PyPI, and Supabase documentation)
+
+**Scope:** This document covers ONLY new libraries/changes needed for v2.0. The existing stack (FastAPI, SQLAlchemy, Celery, React 19, Vite 8, shadcn/ui, WeasyPrint, OpenRouter) is validated and unchanged.
 
 ---
 
-## Recommended Stack
+## Already In Place (DO NOT ADD)
 
-### Core Backend Framework
+These libraries are already in `requirements.txt` and actively used -- no changes needed:
 
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| FastAPI | ~0.115+ | REST API framework | Async-native, auto-generates OpenAPI docs, Pydantic validation built-in, best Python framework for APIs in 2025. Outperforms Flask/Django REST for API-only backends. | HIGH |
-| Pydantic | v2.x | Data validation & serialization | FastAPI's native validation layer. v2 is 5-17x faster than v1. Used for all request/response models and config. | HIGH |
-| Uvicorn | ~0.32+ | ASGI server | Standard production server for FastAPI. Use with `--workers` for multi-process or behind Gunicorn. | HIGH |
-| Python | 3.12+ | Runtime | Latest stable Python. 3.12 has significant performance improvements (10-15% faster). Use 3.12, not 3.13 (too new, ecosystem catching up). | HIGH |
+| Library | Current Version | Used For | Status |
+|---------|----------------|----------|--------|
+| `slowapi` | >=0.1.9 | Rate limiting (limiter.py) | Working, applied to app.state |
+| `fastapi-mail` | >=1.4.2 | Email sending (utils/email.py) | Working, sends password reset |
+| `python-jose[cryptography]` | >=3.4.0 | JWT for password reset | Working, but REPLACE (see below) |
+| `weasyprint` | >=68.0 | PDF generation | Working |
+| `matplotlib` | >=3.10.0 | Chart SVGs | Working |
+| `jinja2` | (transitive) | HTML templates for PDF | Working via pdf_service.py |
+| `httpx` | >=0.28.1 | Async HTTP client | Working |
 
-**Why NOT Django:** Django is overkill here. You don't need its ORM, admin panel, template engine, or auth system for 2 operators. FastAPI is lighter, faster, and better suited for an API backend with a decoupled frontend.
+---
 
-**Why NOT Flask:** Flask lacks async support natively, has no built-in validation, and requires more boilerplate for the same result. FastAPI supersedes Flask for new projects.
+## New Dependencies to Add
 
-### Task Queue & Scheduling
+### 1. Supabase Migration (Database Layer Changes)
 
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| Celery | ~5.4+ | Async task queue | Already decided. Handles all monitoring tasks: CVE scans, SSL checks, log analysis, IP blacklist checks. Mature, battle-tested. | HIGH |
-| Celery Beat | (bundled) | Periodic task scheduler | Built into Celery. Schedules recurring monitoring tasks (every 5min, hourly, daily). No extra dependency needed. | HIGH |
-| Redis | ~7.x | Message broker + cache | Use as both Celery broker AND result backend. Also serves as cache for dashboard data and distributed locks. Simpler than running RabbitMQ separately. | HIGH |
-| Flower | ~2.0+ | Celery monitoring dashboard | Web UI for monitoring Celery workers, task status, success/failure rates. Essential for debugging task failures. Run on internal port only. | HIGH |
+No new library installs needed. The existing `asyncpg` + `psycopg` + `SQLAlchemy` stack works with Supabase. The change is **configuration-only**.
 
-**Why NOT RabbitMQ:** RabbitMQ is more robust for high-throughput message queuing, but for 1-5 clients with relatively infrequent tasks, Redis is simpler to deploy, cheaper to run, and serves double duty as cache. Switch to RabbitMQ only if you hit 50+ clients.
+| Change | What | Why |
+|--------|------|-----|
+| `database.py` engine config | Add `NullPool` + disable statement cache | Supavisor transaction mode (port 6543) breaks asyncpg prepared statements |
+| `database_sync.py` engine config | Add `NullPool` + disable statement cache | Same issue for Celery sync connections via psycopg |
+| `config.py` env vars | Add `SUPABASE_DB_URL` / separate transaction vs session URLs | Different ports for API (6543) vs migrations (5432) |
+| `alembic/env.py` | Use session-mode URL (port 5432) | Alembic needs stateful connection; transaction mode breaks DDL |
 
-**Why NOT Dramatiq/Huey:** Celery is already decided and is the right call. Dramatiq is lighter but has a smaller ecosystem. Huey is too simple for scheduled monitoring tasks.
+**Critical Configuration Pattern for Supabase + asyncpg:**
 
-### Database
+```python
+# database.py -- API connections via Transaction Mode (port 6543)
+from sqlalchemy.pool import NullPool
 
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| PostgreSQL | ~16+ | Primary database | Best relational DB for structured monitoring data. JSONB columns for flexible log/scan results. Excellent with SQLAlchemy. Free. | HIGH |
-| SQLAlchemy | ~2.0+ | ORM | Industry standard Python ORM. v2.0 has modern async support via `asyncpg`. Type-safe query building. | HIGH |
-| Alembic | ~1.14+ | Database migrations | SQLAlchemy's official migration tool. Handles schema evolution as you iterate. | HIGH |
-| asyncpg | ~0.29+ | Async PostgreSQL driver | Required for SQLAlchemy async mode. Fastest Python PostgreSQL driver. | HIGH |
-
-**Why NOT SQLite:** SQLite cannot handle concurrent writes from multiple Celery workers. PostgreSQL is essential for a task-queue-heavy application.
-
-**Why NOT MongoDB:** Your data is inherently relational (clients -> monitors -> alerts -> reports). MongoDB would force you to denormalize unnecessarily. Use PostgreSQL JSONB columns for semi-structured data (log entries, scan results).
-
-### Frontend
-
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| Next.js | ~14+ (App Router) | Frontend framework | Server-side rendering for fast dashboard loads, API routes for BFF pattern, built-in auth helpers, excellent DX. Best React meta-framework for dashboards. | HIGH |
-| React | ~18+ | UI library | Bundled with Next.js. Component-based architecture perfect for dashboard widgets. | HIGH |
-| TypeScript | ~5.x | Type safety | Catch bugs at compile time. Essential for a monitoring tool where UI bugs = missed alerts. Non-negotiable for new projects. | HIGH |
-| Tailwind CSS | ~3.x | Styling | Utility-first CSS. Fastest way to build dashboard UIs without writing custom CSS. | HIGH |
-| shadcn/ui | latest | UI component library | NOT a dependency -- it copies components into your project. High-quality, accessible components built on Radix UI + Tailwind. Perfect for dashboards (tables, charts, cards, alerts). | HIGH |
-| Recharts | ~2.x | Charts & data visualization | Simple React charting library. Covers all dashboard needs: line charts for traffic, bar charts for alerts, pie charts for threat categories. | MEDIUM |
-| TanStack Query | ~5.x | Server state management | Handles API data fetching, caching, background refetching. Essential for real-time dashboard feel without WebSockets complexity. | HIGH |
-
-**Why NOT plain React (Vite + React):** For an internal tool with 2 users, you could use Vite + React SPA. But Next.js gives you file-based routing, SSR for heavy dashboard pages, and API routes for proxying to FastAPI -- all for minimal extra complexity.
-
-**Why NOT Vue/Svelte:** React ecosystem is larger, more component libraries, easier to hire for if you scale. The operator (Igor) likely has React experience from web dev background.
-
-**Why NOT Angular:** Massive overkill for an internal dashboard. Heavy framework overhead for 2 users.
-
-**Why NOT Streamlit/Dash:** Tempting for Python devs, but you'll hit walls fast on custom UI, real-time updates, and PDF generation integration. Invest in a proper frontend from the start.
-
-### Authentication
-
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| NextAuth.js (Auth.js) | ~5.x | Frontend auth | Handles session management, JWT, and login flow in Next.js. Supports credentials provider for simple email/password. | MEDIUM |
-| python-jose | ~3.3+ | JWT handling (backend) | Lightweight JWT library for FastAPI. Validates tokens from NextAuth. | HIGH |
-| passlib[bcrypt] | ~1.7+ | Password hashing | Industry standard bcrypt hashing for operator passwords. | HIGH |
-
-**Why NOT Clerk/Auth0:** Paid services for 2 users is wasteful. Simple email/password with JWT is sufficient. Add OAuth later if you go SaaS.
-
-### Security Monitoring Libraries
-
-| Library | Version | Purpose | Why | Confidence |
-|---------|---------|---------|-----|------------|
-| `ssl` (stdlib) | built-in | SSL certificate checking | Python stdlib. Check cert expiry, chain validity, cipher suites. No dependency needed. | HIGH |
-| `cryptography` | ~42+ | X.509 certificate parsing | Richer cert analysis than stdlib ssl. Parse SANs, issuers, algorithms. Also used for encrypting stored client credentials. | HIGH |
-| `python-whois` | ~0.9+ | Domain expiration checking | Query WHOIS for domain registration/expiry dates. Simple and effective. | MEDIUM |
-| `dnspython` | ~2.6+ | DNS queries + DNSBL lookups | Standard Python DNS library. Used for blacklist checking via DNS queries against Spamhaus, Barracuda, etc. Also useful for DNS record monitoring. | HIGH |
-| `httpx` | ~0.27+ | Async HTTP client | Async HTTP client for uptime monitoring, response time measurement, and calling external APIs (NVD, AbuseIPDB). Replaces requests for async contexts. | HIGH |
-| `python-nmap` | ~0.7+ | Network scanning | Python wrapper for Nmap. Port scanning and service detection for client assets. Optional for MVP -- only needed if scanning origin servers directly. | MEDIUM |
-
-**IP Blacklist / Reputation Strategy:**
-
-| Service | Type | Free Tier | Purpose | Confidence |
-|---------|------|-----------|---------|------------|
-| DNSBL (Spamhaus, Barracuda) | DNS query | Unlimited (non-commercial) | Check if IP is on known spam/abuse blacklists. Use `dnspython` to query. | HIGH |
-| AbuseIPDB API | REST API | 1,000 checks/day | Check if IP has been reported for abuse. Community-driven. | MEDIUM |
-| Shodan API | REST API | 100 queries/month | IP exposure analysis, open ports, services. Enrichment data. | MEDIUM |
-
-**CVE Scanning Strategy:** Do NOT build your own CVE scanner from scratch. Instead:
-
-1. **NVD API (NIST)** -- Free, official CVE database. Query by CPE (software identifier) to find known vulnerabilities. Rate-limited but sufficient for MVP.
-2. **OSV.dev API** -- Google's open-source vulnerability database. Better for software dependency scanning. No API key needed.
-3. **OWASP ZAP** (already in pentest toolkit) -- Can be automated via its REST API (`python-owasp-zap-v2.4`) for web application vulnerability scanning.
-
-| Library | Version | Purpose | Why | Confidence |
-|---------|---------|---------|-----|------------|
-| `python-owasp-zap-v2.4` | ~0.4+ | OWASP ZAP automation | Automate ZAP scans from Celery tasks. ZAP already in their toolkit. | MEDIUM |
-| NVD REST API | v2.0 | CVE database queries | Official NIST CVE database. Free API key gives 50 requests/30s. | HIGH |
-| OSV.dev API | v1 | Dependency vulnerability scan | Google-backed. No API key needed. Good for detecting vulnerable packages. | MEDIUM |
-
-### Email & Notifications
-
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| `fastapi-mail` | ~1.4+ | Email sending from FastAPI | Async email sending with Jinja2 templates. Wraps aiosmtplib. | MEDIUM |
-| Resend | N/A | Email delivery service (primary) | Modern API, generous free tier (100 emails/day -- plenty for 1-5 clients). Better DX than SES. | MEDIUM |
-| Amazon SES | N/A | Email delivery service (alternative) | Cheapest at scale ($0.10/1000 emails). Use if already on AWS infrastructure. | MEDIUM |
-
-**Why NOT SendGrid/Mailgun:** Resend is simpler, cheaper for low volume, and has a modern Python SDK. SES is the cheapest if already on AWS.
-
-### PDF Report Generation
-
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| WeasyPrint | ~62+ | HTML-to-PDF conversion | Render HTML/CSS templates to professional PDFs. Supports modern CSS (flexbox, grid). Best Python PDF library for styled reports. | MEDIUM |
-| Jinja2 | ~3.1+ | PDF template engine | Render HTML templates with monitoring data before passing to WeasyPrint. Already a FastAPI/Python ecosystem standard. | HIGH |
-
-**Why NOT ReportLab:** ReportLab requires programmatic layout (coordinates, frames). WeasyPrint lets you design reports in HTML/CSS -- much faster to iterate and maintain.
-
-**Why NOT Puppeteer/Playwright:** Headless browser PDF generation is heavier, slower, and requires Node.js. WeasyPrint is pure Python and lighter.
-
-**CRITICAL:** WeasyPrint has C library dependencies (cairo, pango, gdk-pixbuf). See PITFALLS.md for Docker setup requirements.
-
-### Infrastructure & Hosting
-
-| Technology | Purpose | Why | Confidence |
-|------------|---------|-----|------------|
-| Railway | Backend + DB hosting | Simplest deployment for Python + PostgreSQL + Redis. ~$5-20/month covers all services. Supports long-running processes (Celery workers). | MEDIUM |
-| Vercel | Frontend hosting | Next.js on Vercel is zero-config, free tier handles internal tool traffic easily. Generous free tier for 2 users. | HIGH |
-| Docker + docker-compose | Local dev & deployment | Containerize FastAPI + Celery + Redis + PostgreSQL. Consistent dev/prod environments. Required for Railway deployment. | HIGH |
-
-**Why NOT Render:** Similar to Railway but free tier sleeps after inactivity -- unacceptable for a monitoring platform that must run 24/7. Railway is always-on.
-
-**Why NOT AWS (EC2/ECS):** AWS is powerful but operationally complex for 2 devs. EC2 requires server management. ECS requires container orchestration knowledge. For 1-5 clients, Railway is 10x simpler.
-
-**Why NOT Vercel for backend:** Vercel is serverless -- it cannot run Celery workers, long-running tasks, or maintain persistent connections. Backend MUST be on a service that supports long-running processes.
-
-**Hosting Architecture:**
-```
-Vercel (free) --> Next.js frontend
-     |
-     v (API calls via HTTPS)
-Railway (~$5-20/mo) --> FastAPI + Celery Workers + Celery Beat + Redis + PostgreSQL
+engine = create_async_engine(
+    settings.DATABASE_URL,  # postgresql+asyncpg://...supabase.co:6543/postgres
+    poolclass=NullPool,  # Let Supavisor manage pooling
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+        "ssl": "require",  # Supabase requires SSL
+    },
+)
 ```
 
-**Estimated Monthly Cost (MVP):**
-| Service | Cost |
-|---------|------|
-| Railway (backend + DB + Redis) | $5-20 |
-| Vercel (frontend) | $0 (free tier) |
-| Resend (email) | $0 (free tier) |
-| Sentry (error tracking) | $0 (free tier) |
-| NVD API | $0 (free) |
-| AbuseIPDB | $0 (free tier) |
-| Domain + DNS | ~$15/year |
-| **Total** | **$5-20/month** |
+```python
+# alembic/env.py -- Migrations via Session Mode (port 5432)
+# Use MIGRATION_DATABASE_URL env var pointing to port 5432
+connectable = create_async_engine(
+    settings.MIGRATION_DATABASE_URL,  # postgresql+asyncpg://...supabase.co:5432/postgres
+    poolclass=NullPool,
+    connect_args={
+        "ssl": "require",
+    },
+)
+```
 
-### Dev Tools & Quality
+**Supabase Connection Ports:**
 
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| Ruff | ~0.8+ | Python linter + formatter | Replaces flake8, black, isort in one tool. 10-100x faster. The standard in 2025. | HIGH |
-| Mypy | ~1.13+ | Type checking | Catch type errors before runtime. Essential for a monitoring platform where bugs = missed alerts. | HIGH |
-| Pytest | ~8.x | Testing | Standard Python testing. Use `pytest-asyncio` for async tests, `pytest-celery` for task tests. | HIGH |
-| ESLint + Prettier | latest | Frontend linting/formatting | Standard JS/TS tooling. Next.js includes ESLint config out of the box. | HIGH |
-| Docker Compose | ~2.x | Local development | Run full stack locally: FastAPI + Celery + Redis + PostgreSQL + Celery Beat in one command. | HIGH |
-| pre-commit | ~3.x | Git hooks | Run Ruff, Mypy, ESLint before each commit. Prevents broken code from entering the repo. | HIGH |
+| Port | Mode | Use Case | Prepared Statements |
+|------|------|----------|-------------------|
+| 5432 | Session (Supavisor) | Alembic migrations, admin scripts | Supported |
+| 6543 | Transaction (Supavisor) | API traffic, Celery workers | NOT supported -- must disable cache |
 
-### Logging & Observability
+**IPv4 Consideration:** Supabase direct connections default to IPv6. If Hetzner VPS doesn't have IPv6, use Supavisor ports (5432/6543) which support both IPv4 and IPv6. Hetzner VPS does support IPv6 by default, so this should not be an issue.
 
-| Technology | Version | Purpose | Why | Confidence |
-|------------|---------|---------|-----|------------|
-| `structlog` | ~24.x+ | Structured logging | JSON-formatted logs. Essential for a monitoring platform to eat its own dog food. Integrates with stdlib logging. | MEDIUM |
-| Sentry | free tier | Error tracking | Catch unhandled exceptions in both FastAPI and Celery workers. Free tier: 5K events/month, plenty for MVP. | HIGH |
-| Flower | ~2.0+ | Celery task monitoring | Web dashboard showing worker status, task success/failure rates, task history. Essential for debugging. | HIGH |
+**Confidence:** HIGH -- verified via Supabase official docs, multiple GitHub issues (#39227, #35684, #36618), and SQLAlchemy issue #6467.
+
+---
+
+### 2. Security Hardening
+
+#### 2a. Replace python-jose with PyJWT
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `PyJWT[crypto]` | >=2.12.1 | JWT encoding/decoding | python-jose is abandoned (last release 2021, last commit ~2023). PyJWT is actively maintained (latest 2.12.1, March 2026). Drop-in replacement for HS256 usage in auth_service.py. Also required for Cloudflare Access JWT validation (RS256). |
+
+**Migration:** `from jose import jwt` becomes `import jwt` (PyJWT). The `jwt.encode()` and `jwt.decode()` APIs are nearly identical for HS256. For Cloudflare Access RS256 validation, PyJWT's `jwt.decode(token, key, algorithms=["RS256"], audience=...)` works directly.
+
+**Remove:** `python-jose[cryptography]` from requirements.txt after migration.
+
+**Confidence:** HIGH -- PyJWT 2.12.1 verified on PyPI, Cloudflare's official FastAPI tutorial uses PyJWT.
+
+#### 2b. Security Headers Middleware
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `Secweb` | >=1.30.10 | Security headers (CSP, HSTS, X-Frame, etc.) | 16 security headers in one call. Zero external dependencies. ASGI middleware (no ContextVar issues). Works with FastAPI out of the box. One line: `SecWeb(app=app)`. |
+
+**Integration:**
+
+```python
+# main.py
+from Secweb import SecWeb
+
+app = FastAPI(title="Cyphron API")
+SecWeb(app=app, Option={
+    "hsts": {"max-age": 31536000, "includeSubDomains": True},
+    "csp": {
+        "default-src": ["'self'"],
+        "script-src": ["'self'"],
+        "style-src": ["'self'", "'unsafe-inline'"],  # WeasyPrint needs this
+        "img-src": ["'self'", "data:"],
+    },
+    "referrer": ["strict-origin-when-cross-origin"],
+})
+```
+
+**Headers covered:** CSP, HSTS, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Cross-Origin-Embedder-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, X-DNS-Prefetch-Control, X-Download-Options, X-Permitted-Cross-Domain-Policies, Origin-Agent-Cluster, Clear-Site-Data, Cache-Control.
+
+**Alternative considered:** `secure.py` -- simpler API but less middleware, fewer headers. Secweb is more comprehensive and purpose-built for FastAPI/Starlette.
+
+**Confidence:** HIGH -- Secweb 1.30.10 verified on PyPI (Jan 2026), follows MDN/OWASP recommendations.
+
+#### 2c. Structured Audit Logging
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `structlog` | >=25.5.0 | Structured JSON logging | Bound loggers carry context (user_id, client_id, action) across calls. Processor pipeline transforms log entries. JSON output for machine parsing. Console renderer for dev. Production-standard in Python ecosystem. |
+
+**Integration approach:** Replace `logging.getLogger(__name__)` calls with structlog bound loggers. Use a middleware to bind request context (user_id, IP, request_id) automatically.
+
+```python
+# Audit logging pattern
+import structlog
+logger = structlog.get_logger()
+
+# In endpoint or service
+logger.info("client.created", client_id=client.id, user_id=user.id, action="create")
+logger.warning("auth.failed_login", email=email, ip=request.client.host)
+logger.info("report.exported", report_id=report.id, format="pdf", client_id=client.id)
+```
+
+**Why NOT just stdlib logging:** stdlib `logging` outputs unstructured text. For audit trails you need queryable fields (who, what, when, from where). structlog's JSON output integrates with any log aggregator (Loki, Elasticsearch, Datadog).
+
+**Why NOT `fastapi-structlog` or `structlog-config`:** These are convenience wrappers. Use structlog directly -- it's simpler, more flexible, and you avoid wrapper-specific bugs. Configure once in `main.py`.
+
+**Confidence:** HIGH -- structlog 25.5.0 verified via docs site, widely adopted, maintained by Hynek Schlawack.
+
+#### 2d. Rate Limiting (Already Present -- Enhance)
+
+`slowapi` is already installed and configured. For v2.0, the work is applying `@limiter.limit()` decorators to all sensitive endpoints (auth, log_ingest, report export). No new library needed.
+
+---
+
+### 3. Cloudflare Tunnel + Access
+
+#### 3a. Cloudflare Tunnel (Docker Compose)
+
+No Python library needed. Add a `cloudflared` service to `docker-compose.yml`:
+
+```yaml
+cloudflared:
+  image: cloudflare/cloudflared:latest
+  command: tunnel run
+  environment:
+    TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+  depends_on:
+    - backend
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "cloudflared", "tunnel", "ready"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+```
+
+**How it works:** cloudflared makes an outbound connection to Cloudflare's edge. Cloudflare routes `cyphron.yourdomain.com` traffic through the tunnel to the backend container. No ports exposed, no SSL to manage, no reverse proxy needed.
+
+**Tunnel configuration:** Done via Cloudflare Zero Trust dashboard (not config files). The `TUNNEL_TOKEN` is generated when creating the tunnel in the dashboard.
+
+**Confidence:** HIGH -- cloudflared Docker image is official from Cloudflare, well-documented.
+
+#### 3b. Cloudflare Access JWT Validation
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `PyJWT[crypto]` | >=2.12.1 | Validate CF Access JWT (RS256) | Same library as 2a above. Cloudflare's official FastAPI tutorial uses PyJWT for Access token validation. Fetches JWKS from `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`. |
+
+**No additional library needed** -- PyJWT (already added in 2a) handles RS256 validation with JWKS. The `httpx` client (already installed) fetches the public keys.
+
+**Implementation pattern (from Cloudflare official docs):**
+
+```python
+import jwt
+import httpx
+
+CF_TEAM_DOMAIN = "https://cyphron.cloudflareaccess.com"
+CF_CERTS_URL = f"{CF_TEAM_DOMAIN}/cdn-cgi/access/certs"
+CF_POLICY_AUD = "your-application-audience-tag"
+
+async def get_cf_public_keys():
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(CF_CERTS_URL)
+        jwks = resp.json()
+    return {
+        key["kid"]: jwt.algorithms.RSAAlgorithm.from_jwk(key)
+        for key in jwks["keys"]
+    }
+
+async def verify_cf_token(token: str):
+    keys = await get_cf_public_keys()  # Cache this!
+    header = jwt.get_unverified_header(token)
+    key = keys[header["kid"]]
+    return jwt.decode(token, key, algorithms=["RS256"], audience=CF_POLICY_AUD)
+```
+
+**Alternative considered:** `fastapi-cloudflare-access-jwt` (v0.1.1) -- tiny package that wraps exactly this pattern. Requires Python >=3.12. However, it's a micro-package (0.1.1, single maintainer, Dec 2024 release). Better to implement the ~20 lines yourself using PyJWT + httpx, both of which are already dependencies.
+
+**Important:** Cache the JWKS keys with a TTL (e.g., 1 hour). Cloudflare rotates signing keys every 6 weeks. Match `kid` from JWT header to the correct key -- never fetch a single "current" key.
+
+**Confidence:** HIGH -- Cloudflare official tutorial at `developers.cloudflare.com/cloudflare-one/tutorials/fastapi/`.
+
+---
+
+### 4. Email Notifications (Transactional Emails)
+
+`fastapi-mail` is already installed and working for password reset emails. For v2.0, extend its usage to:
+
+1. **Alert notifications to clients** -- New email templates with alert details and recommendations
+2. **Report delivery** -- Attach PDF to email, send to client
+3. **Onboarding welcome email** -- Initial client setup confirmation
+
+**No new library needed.** `fastapi-mail` supports:
+- HTML templates via Jinja2 (already using inline HTML)
+- File attachments (for PDF reports)
+- Multiple recipients
+- Async sending
+
+**Enhancement:** Move from inline HTML strings to Jinja2 template files for email bodies. Create `backend/app/templates/email/` directory with reusable email templates (base layout, alert notification, report delivery, welcome).
+
+**SMTP Provider recommendation for production:**
+
+| Provider | Free Tier | Why |
+|----------|-----------|-----|
+| **Resend** | 100 emails/day (3,000/month) | Modern API, great deliverability, simple SMTP relay. Best for 1-5 clients generating ~50-100 emails/month. |
+| Amazon SES | 62,000/month (if from EC2) | Cheapest at scale, but complex setup (domain verification, DKIM, bounce handling). Overkill for 1-5 clients. |
+| Brevo (ex-Sendinblue) | 300 emails/day | Good free tier, includes SMTP relay. Backup option. |
+
+**Recommendation:** Use Resend. Set `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465` (SSL), `SMTP_USER=resend`, `SMTP_PASSWORD=re_xxxx` in env vars. Already compatible with `fastapi-mail` SMTP config.
+
+**Confidence:** HIGH -- fastapi-mail already proven in codebase, Resend SMTP docs verified.
+
+---
+
+### 5. PDF Report Improvements
+
+**No new libraries needed.** The existing WeasyPrint + Jinja2 + Matplotlib stack is sufficient for professional PDF reports.
+
+**What changes:**
+- **New Jinja2 templates** -- Redesign `backend/app/templates/report/base.html` and `styles.css` with Cyphron branding (Orbit Navy #0A1024 + Electric Blue #0066FF)
+- **CSS print optimization** -- Use `@page` rules, `break-after: page`, explicit page breaks for predictable layout
+- **LGPD compliance section** -- New template section mapping monitored items to LGPD articles (Art. 46, 50)
+- **Cover page** -- Professional cover with client logo, period, Cyphron branding
+- **Table of contents** -- CSS `target-counter()` for automatic page numbers
+
+**Performance tip:** WeasyPrint is CPU-bound. The codebase already calls it via `asyncio.to_thread()` (noted in pdf_service.py comments). For professional PDFs with charts, ensure Matplotlib SVGs are inlined (already done via chart_service.py).
+
+**Optional enhancement (LOW priority):**
+
+| Library | Version | Purpose | When |
+|---------|---------|---------|------|
+| `cairosvg` | >=2.7.0 | SVG to PNG conversion | Only if WeasyPrint has issues rendering complex SVGs. Unlikely needed since current SVG approach works. |
+
+**Confidence:** HIGH -- WeasyPrint CSS capabilities verified, current implementation is solid foundation.
+
+---
+
+## Complete New Dependencies Summary
+
+### requirements.txt additions
+
+```
+# v2.0 additions
+PyJWT[crypto]>=2.12.1
+Secweb>=1.30.10
+structlog>=25.5.0
+```
+
+### requirements.txt removals
+
+```
+# Remove (replaced by PyJWT)
+python-jose[cryptography]>=3.4.0
+```
+
+### docker-compose.yml additions
+
+```yaml
+# Add cloudflared service
+cloudflared:
+  image: cloudflare/cloudflared:latest
+  command: tunnel run
+  environment:
+    TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+  depends_on:
+    - backend
+  restart: unless-stopped
+```
+
+### config.py new env vars
+
+```python
+# Supabase
+MIGRATION_DATABASE_URL: str = ""  # Session mode (port 5432) for Alembic
+
+# Cloudflare Access
+CF_TEAM_DOMAIN: str = ""  # e.g., https://cyphron.cloudflareaccess.com
+CF_POLICY_AUD: str = ""   # Application audience tag
+
+# Email (already exist, just document for production)
+# SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM
+```
 
 ---
 
@@ -190,74 +330,82 @@ Railway (~$5-20/mo) --> FastAPI + Celery Workers + Celery Beat + Redis + Postgre
 
 | Category | Recommended | Alternative | Why Not |
 |----------|-------------|-------------|---------|
-| Backend Framework | FastAPI | Django REST Framework | Too heavy; ORM/admin not needed with decoupled frontend |
-| Backend Framework | FastAPI | Flask | No native async, no auto-docs, more boilerplate |
-| Database | PostgreSQL | MongoDB | Data is relational; Mongo forces denormalization |
-| Database | PostgreSQL | SQLite | Cannot handle concurrent Celery worker writes |
-| Frontend | Next.js + shadcn/ui | Streamlit/Dash | Hits walls on custom UI, PDF integration, real-time |
-| Frontend | Next.js + shadcn/ui | Vue + Nuxt | Smaller ecosystem, fewer dashboard component libraries |
-| Frontend | Next.js + shadcn/ui | Vite + React SPA | Loses SSR, file routing, API routes BFF pattern |
-| Task Queue | Celery + Redis | Dramatiq | Smaller ecosystem, less scheduling support |
-| Broker | Redis | RabbitMQ | Overkill for 1-5 clients; Redis serves double duty as cache |
-| PDF | WeasyPrint | ReportLab | Programmatic layout is slow to iterate vs HTML/CSS |
-| PDF | WeasyPrint | Puppeteer | Requires Node.js runtime, heavier |
-| Hosting | Railway + Vercel | AWS (EC2) | Operational complexity too high for 2-person team |
-| Hosting | Railway + Vercel | Render | Free tier sleeps; monitoring must be 24/7 |
-| Hosting | Railway + Vercel | DigitalOcean | More manual setup than Railway; similar cost |
-| Auth | NextAuth + JWT | Clerk/Auth0 | Paid services for 2 users is wasteful |
-| Email | Resend | SendGrid | Resend has simpler API, better free tier for low volume |
-| IP Blacklist | DNSBL + AbuseIPDB | VirusTotal API | VirusTotal free tier is only 4 lookups/min; too restrictive |
+| JWT library | PyJWT | python-jose | python-jose abandoned since 2021; PyJWT actively maintained |
+| JWT library | PyJWT | Authlib | Heavier, JOSE/OAuth2 features we don't need |
+| Security headers | Secweb | secure.py | Fewer headers, less FastAPI-specific |
+| Security headers | Secweb | Custom middleware | Reinventing the wheel; Secweb covers 16 headers |
+| Structured logging | structlog | loguru | loguru is simpler but lacks processor pipeline for audit context |
+| Structured logging | structlog | python-json-logger | Less flexible, no bound loggers |
+| CF Access validation | PyJWT (DIY) | fastapi-cloudflare-access-jwt | Micro-package (v0.1.1), single maintainer; 20 lines of code not worth a dependency |
+| Email provider | Resend SMTP | Amazon SES | Complex setup for 1-5 clients |
+| Email library | fastapi-mail (existing) | aiosmtplib direct | fastapi-mail wraps aiosmtplib with Jinja2 integration |
+| PDF | WeasyPrint (existing) | Puppeteer/Playwright | Requires Node.js; heavier runtime |
+| Connection pooler | Supavisor (managed) | PgBouncer self-hosted | Supabase includes Supavisor; no need to manage PgBouncer |
 
 ---
 
-## Installation
+## What NOT to Add
 
-```bash
-# Backend - Core
-pip install fastapi uvicorn[standard] pydantic[email] sqlalchemy[asyncio] asyncpg alembic
-
-# Backend - Task Queue
-pip install celery[redis] redis flower
-
-# Backend - Security Monitoring
-pip install httpx cryptography python-whois dnspython python-nmap python-owasp-zap-v2.4
-
-# Backend - Email & PDF
-pip install fastapi-mail weasyprint jinja2
-
-# Backend - Auth
-pip install python-jose[cryptography] passlib[bcrypt]
-
-# Backend - Observability
-pip install sentry-sdk[fastapi] structlog
-
-# Backend - Dev Tools
-pip install ruff mypy pytest pytest-asyncio pytest-cov pre-commit
-
-# Frontend
-npx create-next-app@latest frontend --typescript --tailwind --eslint --app --src-dir
-cd frontend
-npx shadcn@latest init
-npm install @tanstack/react-query recharts next-auth
-```
+| Avoid | Why | Already Covered By |
+|-------|-----|-------------------|
+| `supabase-py` (Supabase Python SDK) | We use SQLAlchemy, not Supabase client. The SDK is for Supabase's REST API (PostgREST), which we don't need. | SQLAlchemy + asyncpg |
+| `pgbouncer` container | Supabase already provides Supavisor as managed connection pooler | Supavisor (ports 5432/6543) |
+| `python-jose` | Abandoned, security risk | PyJWT |
+| `starlette-csrf` | Cyphron uses cookie-based sessions with SameSite; CSRF protection is via SameSite + CORS | CORS middleware + SameSite cookies |
+| `celery-redbeat` | Alternative Redis-backed scheduler | Celery Beat (already works) |
+| `flower` | Nice-to-have but not in v2.0 scope | Manual Celery log inspection |
+| `sentry-sdk` | Good for production but not v2.0 scope | structlog for now; add Sentry in v2.1 |
+| `nginx` / reverse proxy | Cloudflare Tunnel eliminates the need | cloudflared container |
+| Additional charting libraries | Matplotlib SVGs already work for PDF charts | matplotlib + chart_service.py |
 
 ---
 
-## Version Confidence Note
+## Version Compatibility Matrix
 
-All version numbers are based on training data through May 2025. Before installing, verify latest versions:
-- Run `pip index versions <package>` for Python packages
-- Check npmjs.com for JavaScript packages
-- Versions marked with `~` indicate approximate; install latest stable in that major version
+| Package A | Compatible With | Notes |
+|-----------|-----------------|-------|
+| PyJWT[crypto]>=2.12.1 | Python >=3.9 | Uses `cryptography` backend for RS256 |
+| Secweb>=1.30.10 | FastAPI (any), Starlette (any) | ASGI middleware, no version lock |
+| structlog>=25.5.0 | Python >=3.8, stdlib logging | Wraps stdlib; no conflicts |
+| asyncpg>=0.30.0 | Supavisor transaction mode | Requires `statement_cache_size=0` |
+| psycopg>=3.3.3 | Supavisor session/transaction mode | Sync driver for Celery; works with both |
+| cloudflared (Docker) | Docker Compose v2+ | Standalone container, no Python dep |
+| Alembic>=1.15.2 | Supabase session mode (port 5432) | Must use session-mode URL for DDL |
+
+---
+
+## Migration Checklist (Supabase)
+
+1. Create Supabase project (free tier: 500MB, 2 projects)
+2. Note connection strings: Transaction (6543) and Session (5432)
+3. Update `DATABASE_URL` to Supabase transaction-mode string
+4. Add `MIGRATION_DATABASE_URL` with session-mode string
+5. Update `database.py`: add `NullPool`, disable statement cache, add SSL
+6. Update `database_sync.py`: same changes for psycopg sync engine
+7. Update `alembic/env.py`: use `MIGRATION_DATABASE_URL`
+8. Run `alembic upgrade head` against Supabase (session mode)
+9. Verify Celery workers connect successfully (transaction mode)
+10. Remove `postgres` service from docker-compose.yml
 
 ---
 
 ## Sources
 
-- Training data (knowledge cutoff May 2025) -- MEDIUM confidence on exact versions
-- FastAPI, Celery, SQLAlchemy, Next.js are all well-established choices with HIGH confidence on suitability
-- NVD API v2.0: https://nvd.nist.gov/developers/vulnerabilities
-- OSV.dev: https://osv.dev/
-- AbuseIPDB: https://www.abuseipdb.com/api
-- Shodan API: https://developer.shodan.io/api
-- Spamhaus DNSBL: https://www.spamhaus.org/dnsbl/
+- [Supabase Connection Docs](https://supabase.com/docs/guides/database/connecting-to-postgres) -- Connection modes, ports, SSL requirements (HIGH confidence)
+- [Supabase Connection Management](https://supabase.com/docs/guides/database/connection-management) -- Supavisor transaction vs session mode (HIGH confidence)
+- [Supavisor + asyncpg Issue #287](https://github.com/supabase/supavisor/issues/287) -- Prepared statement incompatibility (HIGH confidence)
+- [Supabase Issue #39227](https://github.com/supabase/supabase/issues/39227) -- asyncpg burst request failures with poolers (HIGH confidence)
+- [SQLAlchemy Issue #6467](https://github.com/sqlalchemy/sqlalchemy/issues/6467) -- statement_cache_size configuration for pgbouncer (HIGH confidence)
+- [Supabase Session Mode Deprecation](https://github.com/orgs/supabase/discussions/32755) -- Port 6543 is transaction-only since Feb 2025 (HIGH confidence)
+- [Cloudflare Tunnel Docker](https://hub.docker.com/r/cloudflare/cloudflared) -- Official Docker image (HIGH confidence)
+- [Cloudflare Access + FastAPI Tutorial](https://developers.cloudflare.com/cloudflare-one/tutorials/fastapi/) -- Official JWT validation guide (HIGH confidence)
+- [Cloudflare JWT Validation Docs](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) -- JWKS endpoint, key rotation (HIGH confidence)
+- [PyJWT 2.12.1 on PyPI](https://pypi.org/project/PyJWT/) -- Latest version, Python >=3.9 (HIGH confidence)
+- [Secweb 1.30.10 on PyPI](https://pypi.org/project/Secweb/) -- Latest version, 16 security headers (HIGH confidence)
+- [structlog 25.5.0 Docs](https://www.structlog.org/en/stable/getting-started.html) -- Latest version (HIGH confidence)
+- [FastAPI Discussion #11345](https://github.com/fastapi/fastapi/discussions/11345) -- python-jose abandonment discussion (HIGH confidence)
+- [Supabase FastAPI Connection Guide](https://medium.com/@papansarkar101/supabase-connection-scaling-the-essential-guide-for-fastapi-developers-2dc5c428b638) -- NullPool pattern (MEDIUM confidence)
+
+---
+*Stack research for: Cyphron v2.0 Client-Ready*
+*Researched: 2026-03-25*

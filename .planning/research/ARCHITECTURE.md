@@ -1,408 +1,992 @@
-# Architecture Patterns
+# Architecture Research: v2.0 Integration Points
 
-**Domain:** Internal Security Monitoring / AIOps Platform
-**Researched:** 2026-03-19
-**Confidence:** MEDIUM (based on established patterns for security monitoring systems; web search unavailable for verification of latest trends)
+**Domain:** Security Monitoring Platform -- v2.0 Feature Integration
+**Researched:** 2026-03-25
+**Confidence:** HIGH (existing codebase analyzed, Supabase/Cloudflare docs verified via web search)
 
-## Recommended Architecture
-
-### High-Level Overview
+## System Overview: v2.0 Target Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    OPERATOR BROWSER                      │
-│              (Dashboard + Report Builder)                │
-└───────────────────────┬─────────────────────────────────┘
-                        │ HTTPS (REST API)
-┌───────────────────────▼─────────────────────────────────┐
-│                   API LAYER (FastAPI)                     │
-│  ┌──────────┐ ┌──────────┐ ┌───────────┐ ┌───────────┐ │
-│  │  Auth     │ │ Clients  │ │ Alerts    │ │ Reports   │ │
-│  │  Router   │ │ Router   │ │ Router    │ │ Router    │ │
-│  └──────────┘ └──────────┘ └───────────┘ └───────────┘ │
-│  ┌──────────┐ ┌──────────┐ ┌───────────┐               │
-│  │ Dashboard │ │ Monitors │ │ Findings  │               │
-│  │ Router   │ │ Router   │ │ Router    │               │
-│  └──────────┘ └──────────┘ └───────────┘               │
-└───────────────────────┬─────────────────────────────────┘
-                        │
-          ┌─────────────┼─────────────┐
-          ▼             ▼             ▼
-┌──────────────┐ ┌────────────┐ ┌──────────────┐
-│  PostgreSQL  │ │   Redis    │ │    Celery     │
-│  (data store)│ │  (broker + │ │  (workers)    │
-│              │ │   cache)   │ │               │
-└──────────────┘ └────────────┘ └──────┬───────┘
-                                       │
-                        ┌──────────────┼──────────────┐
-                        ▼              ▼              ▼
-                 ┌────────────┐ ┌───────────┐ ┌────────────┐
-                 │ Log Ingest │ │ CVE Scan  │ │ SSL/Domain │
-                 │ + Anomaly  │ │ Worker    │ │ + Blacklist│
-                 │ Detection  │ │           │ │ Worker     │
-                 └────────────┘ └───────────┘ └────────────┘
-                        │              │              │
-                        ▼              ▼              ▼
-                 ┌─────────────────────────────────────────┐
-                 │           ALERT DISPATCHER              │
-                 │   (email via SMTP + dashboard push)     │
-                 └─────────────────────────────────────────┘
+                              INTERNET
+                                 |
+                    ┌────────────▼────────────┐
+                    │   CLOUDFLARE NETWORK     │
+                    │  ┌───────────────────┐   │
+                    │  │ Cloudflare Access  │   │  <-- Zero-trust gate
+                    │  │ (JWT validation)   │   │      (operator email allow-list)
+                    │  └────────┬──────────┘   │
+                    │  ┌────────▼──────────┐   │
+                    │  │ Cloudflare Tunnel  │   │  <-- Encrypted QUIC tunnel
+                    │  │ (edge → origin)    │   │      (no inbound ports open)
+                    │  └────────┬──────────┘   │
+                    └───────────┼──────────────┘
+                                │ encrypted
+┌───────────────────────────────▼─────────────────────────────────┐
+│                     HETZNER VPS (Docker Compose)                 │
+│                                                                  │
+│  ┌──────────────┐     ┌──────────────────────────────────────┐  │
+│  │ cloudflared  │────▶│          FastAPI (Uvicorn)            │  │
+│  │ (container)  │     │  ┌────────────────────────────────┐  │  │
+│  └──────────────┘     │  │     Middleware Stack            │  │  │
+│                       │  │  1. SecurityHeadersMiddleware   │  │  │
+│                       │  │  2. CORSMiddleware              │  │  │
+│                       │  │  3. AuditLogMiddleware          │  │  │
+│                       │  │  4. CloudflareAccessMiddleware  │  │  │
+│                       │  │  5. RateLimiter (slowapi)       │  │  │
+│                       │  └────────────────────────────────┘  │  │
+│                       │  ┌───────┐ ┌───────┐ ┌───────────┐  │  │
+│                       │  │ Auth  │ │Clients│ │ Alerts    │  │  │
+│                       │  │Router │ │Router │ │ Router    │  │  │
+│                       │  └───────┘ └───────┘ └───────────┘  │  │
+│                       │  ┌───────┐ ┌───────┐ ┌───────────┐  │  │
+│                       │  │Dashb. │ │Reports│ │ Settings  │  │  │
+│                       │  │Router │ │Router │ │ Router    │  │  │
+│                       │  └───────┘ └───────┘ └───────────┘  │  │
+│                       │  ┌───────┐ ┌───────┐ ┌───────────┐  │  │
+│                       │  │Scores │ │LogIng.│ │ Monitors  │  │  │
+│                       │  │Router │ │Router │ │ Router    │  │  │
+│                       │  └───────┘ └───────┘ └───────────┘  │  │
+│                       └──────────────┬───────────────────────┘  │
+│                                      │                          │
+│              ┌───────────────────────┼───────────────────┐      │
+│              ▼                       ▼                   ▼      │
+│  ┌───────────────┐    ┌──────────────────┐  ┌────────────────┐ │
+│  │     Redis     │    │ Celery Worker    │  │  Celery Beat   │ │
+│  │  (broker +    │    │ (monitors +      │  │  (scheduler)   │ │
+│  │   cache +     │    │  email tasks)    │  │                │ │
+│  │  rate limits) │    │                  │  │                │ │
+│  └───────────────┘    └──────────────────┘  └────────────────┘ │
+│                                                                  │
+└────────────────────────────┬─────────────────────────────────────┘
+                             │ outbound only (port 5432 direct)
+                             ▼
+                 ┌───────────────────────┐
+                 │    SUPABASE CLOUD     │
+                 │  ┌─────────────────┐  │
+                 │  │  PostgreSQL 15  │  │  <-- Managed DB
+                 │  │  (direct conn)  │  │      (backups, monitoring)
+                 │  └─────────────────┘  │
+                 └───────────────────────┘
 ```
 
-### Why This Shape
+### Component Responsibilities
 
-This is a **monolith with async workers** pattern -- the right fit for a 2-operator, 1-5 client internal tool. No microservices, no event bus, no Kubernetes. A single deployable API server plus Celery workers connected via Redis. This is the dominant pattern for Python-based monitoring tools at this scale (think: Sentry's early architecture, NetBox, Healthchecks.io).
+| Component | Responsibility | New in v2.0? |
+|-----------|----------------|--------------|
+| **cloudflared** | Establishes encrypted tunnel from Cloudflare edge to local Uvicorn | NEW container |
+| **Cloudflare Access** | Zero-trust auth gate, issues JWT for verified operators | NEW (Cloudflare dashboard config) |
+| **SecurityHeadersMiddleware** | CSP, HSTS, X-Frame-Options, X-Content-Type-Options | NEW middleware |
+| **AuditLogMiddleware** | Logs all mutating requests (POST/PUT/DELETE) with user, IP, action | NEW middleware |
+| **CloudflareAccessMiddleware** | Validates CF-Access-JWT-Assertion header on all requests | NEW middleware |
+| **FastAPI + Uvicorn** | API server, same as v1.0 but with hardened middleware stack | MODIFIED |
+| **Redis** | Celery broker + dedup cache + rate limit storage (slowapi) | MODIFIED (adds rate limit backend) |
+| **Celery Worker** | Monitor tasks + NEW email sending tasks | MODIFIED (adds email tasks) |
+| **Celery Beat** | Scheduler, adds scheduled report email delivery | MODIFIED (adds email schedule) |
+| **Supabase PostgreSQL** | Replaces local Docker Postgres with managed cloud DB | REPLACES local Postgres |
+| **Email Service** | New service layer for client notifications and report delivery | NEW service |
 
-Key architectural decision: **one API process, multiple specialized Celery workers, one database**. The workers are the heart of the system -- they do the actual monitoring. The API is mostly a thin layer for the dashboard and report generation.
+---
 
-## Component Boundaries
+## 1. Supabase Migration
 
-| Component | Responsibility | Communicates With | Build Phase |
-|-----------|---------------|-------------------|-------------|
-| **API Layer (FastAPI)** | HTTP endpoints, auth, request validation, serves dashboard data | PostgreSQL (read/write), Redis (cache), Celery (dispatch tasks) | Phase 1 |
-| **Auth Module** | Operator login, session/token management | PostgreSQL (user table), API Layer | Phase 1 |
-| **Client Manager** | CRUD for monitored clients/sites, configuration | PostgreSQL, triggers monitor reconfiguration | Phase 1 |
-| **Celery Beat (Scheduler)** | Periodic task scheduling -- when each monitor runs | Redis (broker), Celery Workers | Phase 2 |
-| **Log Ingestion Worker** | Pulls/receives access logs, parses, stores, runs anomaly detection | External log sources (client servers), PostgreSQL, Alert Dispatcher | Phase 2 |
-| **CVE Scanner Worker** | Runs vulnerability scans against client sites, stores findings | External CVE databases (NVD API), client URLs, PostgreSQL, Alert Dispatcher | Phase 3 |
-| **SSL/Domain Monitor Worker** | Checks certificate expiry, domain expiry, WHOIS data | External SSL endpoints, WHOIS APIs, PostgreSQL, Alert Dispatcher | Phase 2 |
-| **Blacklist Checker Worker** | Queries DNS blacklists (DNSBLs) and IP reputation services | External DNSBL servers, PostgreSQL, Alert Dispatcher | Phase 2 |
-| **Alert Dispatcher** | Evaluates findings against thresholds, sends email, creates dashboard notifications | SMTP server, PostgreSQL (alert log), Redis (deduplication) | Phase 2 |
-| **Dashboard API** | Aggregates data for operator dashboard -- status overview, recent alerts, trends | PostgreSQL (reads), Redis (cached aggregations) | Phase 2 |
-| **Report Generator** | Produces PDF reports from findings data, operator can customize before export | PostgreSQL (reads findings), template engine, PDF library | Phase 3 |
-| **Frontend (SPA)** | Operator dashboard, client management UI, report builder UI | API Layer only (no direct DB access) | Phase 2 |
+### Connection Architecture
 
-## Data Flow
+**Recommendation: Use direct connection (port 5432), not Supavisor pooler.**
 
-### 1. Monitoring Data Flow (continuous, automated)
+Rationale: The VPS is a long-lived server with persistent connections. Direct connections have lower latency (no pooler hop) and full asyncpg compatibility (prepared statements work). With 1-5 clients and a single operator, connection count will never exceed Supabase's direct connection limit (60 on Free, 200 on Pro).
 
+### Connection String Changes
+
+**Current** (local Docker Postgres):
 ```
-Celery Beat (cron schedule)
-    │
-    ├──► Log Ingestion Worker
-    │       │── Fetch logs from client server (rsync/API/agent)
-    │       │── Parse and normalize log entries
-    │       │── Run anomaly detection (request spikes, geo anomalies, bad UAs)
-    │       │── Store findings ──► PostgreSQL (findings table)
-    │       └── If anomaly detected ──► Alert Dispatcher
-    │
-    ├──► SSL/Domain Monitor Worker
-    │       │── TLS handshake to check cert expiry
-    │       │── WHOIS lookup for domain expiry
-    │       │── Store status ──► PostgreSQL
-    │       └── If expiring soon ──► Alert Dispatcher
-    │
-    ├──► Blacklist Checker Worker
-    │       │── Query DNSBLs (Spamhaus, Barracuda, etc.)
-    │       │── Query IP reputation APIs
-    │       │── Store results ──► PostgreSQL
-    │       └── If blacklisted ──► Alert Dispatcher
-    │
-    └──► CVE Scanner Worker (less frequent -- daily/weekly)
-            │── Run scan against client URLs (headers, known vuln signatures)
-            │── Cross-reference with NVD/CVE database
-            │── Store findings ──► PostgreSQL
-            └── If critical CVE found ──► Alert Dispatcher
+DATABASE_URL=postgresql+asyncpg://cyphron:cyphron_dev@postgres:5432/cyphron
 ```
 
-### 2. Alert Flow
-
+**v2.0** (Supabase direct):
 ```
-Any Worker detects issue
-    │
-    ▼
-Alert Dispatcher
-    │── Check deduplication (Redis) -- don't spam same alert
-    │── Evaluate severity threshold
-    │── Store alert record ──► PostgreSQL (alerts table)
-    │── Send email notification ──► SMTP (operator email)
-    └── Push dashboard notification ──► Redis pub/sub or polling
+DATABASE_URL=postgresql+asyncpg://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres
 ```
 
-### 3. Operator Interaction Flow
-
+Note: Even though the hostname says "pooler", port 5432 routes to Session Mode which behaves as a direct connection. For true direct connection (bypassing Supavisor entirely), use:
 ```
-Operator opens dashboard
-    │
-    ▼
-Frontend (SPA) ──► GET /api/dashboard/overview
-    │                   └── Returns: client statuses, recent alerts, health scores
-    │
-    ├── View client detail ──► GET /api/clients/{id}/findings
-    │                              └── Returns: all findings, filtered by type/date/severity
-    │
-    ├── Manage clients ──► POST/PUT/DELETE /api/clients/
-    │                          └── CRUD operations, triggers monitor reconfiguration
-    │
-    └── Generate report ──► POST /api/reports/generate
-                               │── Selects client + date range + finding types
-                               │── Server compiles findings into report draft
-                               │── Operator reviews/edits in UI
-                               └── POST /api/reports/{id}/export-pdf
-                                       └── Returns PDF file
+DATABASE_URL=postgresql+asyncpg://postgres:[password]@db.[project-ref].supabase.co:5432/postgres
 ```
 
-### 4. Data Storage Model (simplified)
+**IPv4 requirement:** Hetzner VPS likely needs IPv4. Supabase charges ~$4/month for dedicated IPv4 add-on. The session pooler endpoint resolves to IPv4 by default, so using the pooler endpoint on port 5432 (session mode) avoids needing the add-on.
 
-```
-clients
-  ├── id, name, domain, ip, config (JSON), created_at
-  └── One client has many: findings, alerts, reports
-
-findings
-  ├── id, client_id, type (log_anomaly|cve|ssl|blacklist), severity
-  ├── title, description, raw_data (JSON), detected_at
-  └── Indexed by: client_id + type + detected_at
-
-alerts
-  ├── id, client_id, finding_id, severity, status (new|ack|resolved)
-  ├── message, sent_email (bool), created_at, acknowledged_at
-  └── Indexed by: client_id + status + created_at
-
-reports
-  ├── id, client_id, period_start, period_end, status (draft|final)
-  ├── content (JSON -- structured report data), pdf_path
-  └── created_at, finalized_at
-
-monitor_runs
-  ├── id, client_id, monitor_type, status (success|error), started_at, finished_at
-  ├── error_message (nullable)
-  └── Used for: operator visibility into monitor health ("is the system working?")
-
-users (operators only)
-  ├── id, email, password_hash, name, is_active
-  └── 2 rows total in MVP
-```
-
-## Patterns to Follow
-
-### Pattern 1: Task-Per-Monitor with Shared Alert Pipeline
-
-**What:** Each monitoring type (logs, CVE, SSL, blacklist) is an independent Celery task. All share a common alert dispatcher.
-
-**When:** Always -- this is the core pattern.
-
-**Why:** Monitors fail independently. If the CVE scan API is down, SSL monitoring continues. The alert dispatcher handles deduplication and routing regardless of source.
+### database.py Changes
 
 ```python
-# Each monitor is a standalone Celery task
-@celery_app.task(bind=True, max_retries=3)
-def check_ssl_expiry(self, client_id: int):
-    client = get_client(client_id)
-    cert_info = fetch_ssl_cert(client.domain)
+# CURRENT - works as-is with Supabase direct connection
+engine = create_async_engine(
+    settings.DATABASE_URL,
+    pool_size=5,        # Application-side pool (keep for direct conn)
+    max_overflow=10,
+    pool_pre_ping=True, # Important: detects stale connections over WAN
+)
+```
 
-    finding = store_finding(
-        client_id=client_id,
-        type="ssl",
-        severity=calculate_ssl_severity(cert_info),
-        data=cert_info,
+No code changes needed for `database.py` when using direct connection. The existing `pool_pre_ping=True` is actually more important with Supabase (WAN connections can drop). Consider adding `pool_recycle=300` (5 min) to prevent stale connections over the internet.
+
+If using Supavisor transaction mode (port 6543) instead -- NOT recommended but documented:
+```python
+from sqlalchemy.pool import NullPool
+
+engine = create_async_engine(
+    settings.DATABASE_URL,  # port 6543 URL
+    poolclass=NullPool,     # Let Supavisor handle pooling
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+    },
+)
+```
+
+### database_sync.py Changes (Celery)
+
+The sync engine for Celery tasks needs the same URL transformation. Current code:
+```python
+SYNC_DATABASE_URL = settings.DATABASE_URL.replace("+asyncpg", "+psycopg")
+```
+
+This works with Supabase -- the `+psycopg` driver (psycopg3) supports direct connections without issues. No code change needed beyond updating the `DATABASE_URL` env var.
+
+**Add `pool_recycle` for WAN stability:**
+```python
+sync_engine = create_engine(
+    SYNC_DATABASE_URL,
+    pool_size=5,
+    max_overflow=10,
+    pool_pre_ping=True,
+    pool_recycle=300,  # NEW: recycle connections every 5 min
+)
+```
+
+### Alembic Migrations
+
+The existing `alembic/env.py` already uses `NullPool` for migrations (good). Migrations will work against Supabase by simply changing the `DATABASE_URL` env var.
+
+**Migration workflow:**
+1. Develop locally with Docker Postgres (keep `docker-compose.yml` Postgres for dev)
+2. Run `alembic upgrade head` against Supabase URL for deployment
+3. Alembic tracks migration state in `alembic_version` table in Supabase
+
+**Important:** Do NOT use Supabase's built-in migration system (SQL files via CLI). Alembic already owns the schema. Mixing two migration systems creates conflicts. Stick with Alembic only.
+
+### What Changes in docker-compose.yml
+
+```yaml
+# REMOVE for production (keep for local dev):
+# postgres:
+#   image: postgres:16
+#   ...
+
+# KEEP:
+redis:
+  image: redis:7-alpine
+  # No longer needs external port mapping in production
+  expose:
+    - "6379"
+  restart: unless-stopped
+```
+
+### Data Migration Strategy
+
+1. Create Supabase project (same region as Hetzner -- eu-central-1 Frankfurt)
+2. Run `alembic upgrade head` against Supabase to create schema
+3. Use `pg_dump` from local Postgres + `psql` to Supabase for data (if any test data worth keeping)
+4. Update `.env` with new `DATABASE_URL`
+5. Verify all 12 Celery tasks connect and execute
+
+---
+
+## 2. Cloudflare Tunnel Integration
+
+### Docker Compose Addition
+
+```yaml
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      # ... other env vars
+    expose:
+      - "8000"  # Internal only, no ports: mapping
+    depends_on:
+      - redis
+    restart: unless-stopped
+```
+
+### Traffic Flow
+
+```
+Internet → Cloudflare Edge → Access JWT check → Tunnel (QUIC) →
+  cloudflared container → http://backend:8000 → Uvicorn/FastAPI
+```
+
+**Key points:**
+- `cloudflared` routes to `http://backend:8000` via Docker internal network
+- No `ports:` mapping needed on any service -- nothing is exposed to the internet
+- The tunnel config (created in Cloudflare Dashboard) maps `cyphron.yourdomain.com` to `http://backend:8000`
+- SSL termination happens at Cloudflare edge, traffic inside Docker is plain HTTP (acceptable since it never leaves the host)
+
+### Tunnel Configuration (Cloudflare Dashboard)
+
+Two ingress rules needed:
+1. `cyphron.yourdomain.com` → `http://backend:8000` (API + frontend)
+2. `cyphron.yourdomain.com/api/logs/*` → `http://backend:8000` (log ingest, may have separate Access policy)
+
+### Frontend Serving
+
+For production, build the React app and serve it from FastAPI (or add an nginx container). Simplest approach:
+
+```yaml
+  frontend:
+    build: ./frontend
+    # nginx serving built React SPA
+    expose:
+      - "80"
+```
+
+Then cloudflared routes `cyphron.yourdomain.com` to `http://frontend:80` and `cyphron.yourdomain.com/api/*` to `http://backend:8000`. Alternatively, serve the static build from FastAPI using `StaticFiles` mount.
+
+---
+
+## 3. Cloudflare Access JWT Validation
+
+### How It Layers with Existing Auth
+
+The system has TWO authentication layers:
+
+```
+Layer 1: Cloudflare Access (network level)
+  - Validates operator email via identity provider (e.g., email OTP, Google)
+  - Injects CF-Access-JWT-Assertion header
+  - Blocks ALL unauthenticated requests before they reach the server
+  - Exception: /api/logs/ingest (API key auth, may bypass Access or use Service Token)
+
+Layer 2: Existing Cookie Auth (application level)
+  - session_token cookie, validated against Session table
+  - Stays as-is -- provides application-level identity
+  - Double-layer is intentional: Access = who can reach the server, Cookie = who is logged in
+```
+
+### Middleware Implementation
+
+```python
+# backend/app/middleware/cloudflare_access.py
+
+import httpx
+import jwt
+from fastapi import Request
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
+from app.config import settings
+
+class CloudflareAccessMiddleware(BaseHTTPMiddleware):
+    """Validates Cloudflare Access JWT on every request.
+
+    Skips validation for:
+    - /api/logs/ingest (uses API key auth + CF Service Token)
+    - Health check endpoint (/)
+    """
+
+    SKIP_PATHS = {"/", "/api/logs/ingest"}
+
+    def __init__(self, app):
+        super().__init__(app)
+        self._keys = None
+
+    async def dispatch(self, request: Request, call_next):
+        if request.url.path in self.SKIP_PATHS:
+            return await call_next(request)
+
+        if not settings.CF_ACCESS_TEAM_DOMAIN:
+            # Access not configured (dev mode)
+            return await call_next(request)
+
+        token = request.headers.get("CF-Access-JWT-Assertion")
+        if not token:
+            return JSONResponse(status_code=403, content={"detail": "Access denied"})
+
+        if not await self._validate_token(token):
+            return JSONResponse(status_code=403, content={"detail": "Invalid access token"})
+
+        return await call_next(request)
+
+    async def _validate_token(self, token: str) -> bool:
+        keys = await self._get_public_keys()
+        for key in keys:
+            try:
+                jwt.decode(
+                    token,
+                    key=key,
+                    audience=settings.CF_ACCESS_AUD,
+                    algorithms=["RS256"],
+                )
+                return True
+            except jwt.InvalidTokenError:
+                continue
+        return False
+
+    async def _get_public_keys(self):
+        if self._keys is None:
+            certs_url = f"https://{settings.CF_ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs"
+            async with httpx.AsyncClient() as client:
+                resp = await client.get(certs_url)
+                self._keys = resp.json().get("public_certs", [])
+                # Convert to RSA keys for PyJWT...
+        return self._keys
+```
+
+### Config Additions
+
+```python
+# config.py - new settings
+CF_ACCESS_TEAM_DOMAIN: str = ""   # e.g., "myteam.cloudflareaccess.com"
+CF_ACCESS_AUD: str = ""           # Application Audience (AUD) Tag
+```
+
+### Log Ingest Special Case
+
+The `/api/logs/ingest` endpoint uses API key auth (X-Api-Key header), not cookie auth. Client servers send logs here programmatically. Two options:
+
+1. **Cloudflare Service Token:** Create a Service Token in Access, client uses CF-Access-Client-Id + CF-Access-Client-Secret headers. Access validates at the edge.
+2. **Bypass Access for this path:** Create a separate Access policy that allows the log ingest path without user auth, relying solely on the existing API key validation.
+
+**Recommendation:** Use Service Token approach. It adds an Access-level gate while keeping the existing API key validation as a second factor.
+
+---
+
+## 4. Hardening Middleware Stack
+
+### Middleware Ordering (Critical)
+
+FastAPI middleware executes in LIFO order (last added = first to execute on request). The correct order in `main.py`:
+
+```python
+# main.py - middleware registration order
+# (Listed top-to-bottom = execution order on REQUEST)
+
+# 5. Rate limiter (innermost - applied per-route via decorator)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# 4. CORS (needs to run before auth for preflight)
+app.add_middleware(CORSMiddleware, ...)
+
+# 3. Cloudflare Access validation (rejects unauthorized)
+app.add_middleware(CloudflareAccessMiddleware)
+
+# 2. Audit logging (logs all requests with auth context)
+app.add_middleware(AuditLogMiddleware)
+
+# 1. Security headers (outermost - applied to ALL responses)
+app.add_middleware(SecurityHeadersMiddleware)
+```
+
+**Execution on request:** SecurityHeaders -> AuditLog -> CF Access -> CORS -> Route Handler
+**Execution on response:** Route Handler -> CORS -> CF Access -> AuditLog -> SecurityHeaders
+
+### Security Headers Middleware
+
+```python
+# backend/app/middleware/security_headers.py
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    # Pre-computed constant headers (zero per-request overhead)
+    HEADERS = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-XSS-Protection": "0",  # Disabled per modern best practice
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+        "Content-Security-Policy": (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "  # shadcn needs inline styles
+            "img-src 'self' data:; "
+            "font-src 'self'; "
+            "connect-src 'self'; "
+            "frame-ancestors 'none'"
+        ),
+    }
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        for key, value in self.HEADERS.items():
+            response.headers[key] = value
+        return response
+```
+
+### Audit Log Middleware
+
+```python
+# backend/app/middleware/audit_log.py
+
+class AuditLogMiddleware(BaseHTTPMiddleware):
+    """Logs all mutating requests for security audit trail.
+
+    Stored in a new audit_log table, NOT in application logs.
+    """
+    MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+
+        if request.method in self.MUTATING_METHODS:
+            await self._log_action(request, response)
+
+        return response
+
+    async def _log_action(self, request, response):
+        # Extract user from cookie (if authenticated)
+        # Store: timestamp, user_id, method, path, status_code, ip_address
+        ...
+```
+
+**New model required:** `AuditLog` table with columns: id, timestamp, user_id (nullable), method, path, status_code, ip_address, user_agent, request_body_hash (for non-GET).
+
+### Rate Limiting Enhancement
+
+Current: `limiter = Limiter(key_func=get_remote_address)` -- in-memory storage.
+
+**v2.0:** Use Redis backend for persistence across restarts and distributed safety:
+
+```python
+# backend/app/limiter.py
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from app.config import settings
+
+limiter = Limiter(
+    key_func=get_remote_address,
+    storage_uri=settings.REDIS_URL,  # NEW: Redis-backed
+    default_limits=["200/minute"],    # NEW: global default
+)
+```
+
+**Per-endpoint limits to add:**
+| Endpoint | Limit | Rationale |
+|----------|-------|-----------|
+| POST /api/auth/login | 5/minute | Brute force prevention |
+| POST /api/auth/forgot-password | 3/minute | Abuse prevention |
+| POST /api/logs/ingest | 100/minute | Already exists, keep |
+| GET /api/dashboard/* | 60/minute | Prevent scraping |
+| POST /api/reports/*/pdf | 10/minute | CPU-intensive |
+
+### IP Address Behind Cloudflare Tunnel
+
+**Critical:** When behind Cloudflare Tunnel, `request.client.host` will be the cloudflared container IP, NOT the real client IP. The real IP is in the `CF-Connecting-IP` header.
+
+```python
+# Updated key function for slowapi
+def get_real_ip(request: Request) -> str:
+    """Extract real client IP from Cloudflare headers, fall back to remote address."""
+    return (
+        request.headers.get("CF-Connecting-IP")
+        or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        or request.client.host
     )
 
-    if finding.severity >= Severity.WARNING:
-        dispatch_alert(finding)
-
-# Celery Beat schedule -- each monitor on its own cadence
-beat_schedule = {
-    "ssl-check-all-clients": {
-        "task": "monitors.check_ssl_expiry_all",
-        "schedule": crontab(hour=6, minute=0),  # Daily at 6am
-    },
-    "blacklist-check-all-clients": {
-        "task": "monitors.check_blacklist_all",
-        "schedule": crontab(hour="*/4"),  # Every 4 hours
-    },
-    "log-analysis-all-clients": {
-        "task": "monitors.analyze_logs_all",
-        "schedule": crontab(minute="*/15"),  # Every 15 minutes
-    },
-    "cve-scan-all-clients": {
-        "task": "monitors.scan_cves_all",
-        "schedule": crontab(hour=2, day_of_week=1),  # Weekly Monday 2am
-    },
-}
+limiter = Limiter(key_func=get_real_ip, storage_uri=settings.REDIS_URL)
 ```
 
-### Pattern 2: Finding-Centric Data Model
+---
 
-**What:** All monitors produce "findings" -- a unified data type with a common schema. The dashboard, alerts, and reports all consume findings.
+## 5. Email Service Architecture
 
-**When:** Always. This is what makes the system coherent.
+### New Components
 
-**Why:** Without a unified finding model, you end up with 4 separate data silos (one per monitor type) and 4 separate UI views. A finding-centric model means one dashboard query, one alert pipeline, one report generator.
+```
+backend/app/
+├── services/
+│   └── email_service.py      # NEW - email composition + sending
+├── templates/
+│   ├── report/                # EXISTING - PDF templates
+│   └── email/                 # NEW - email HTML templates
+│       ├── base.html          # Base email layout (Cyphron branding)
+│       ├── alert_notification.html
+│       ├── report_delivery.html
+│       └── welcome.html       # Onboarding welcome
+├── monitors/
+│   └── email_tasks.py         # NEW - Celery tasks for email
+└── config.py                  # MODIFIED - add SMTP settings (already has stubs)
+```
+
+### Email Service Layer
 
 ```python
-class Finding(Base):
-    __tablename__ = "findings"
+# backend/app/services/email_service.py
 
-    id = Column(Integer, primary_key=True)
-    client_id = Column(Integer, ForeignKey("clients.id"), nullable=False)
-    monitor_type = Column(Enum("log_anomaly", "cve", "ssl_cert", "blacklist"), nullable=False)
-    severity = Column(Enum("info", "low", "medium", "high", "critical"), nullable=False)
-    title = Column(String, nullable=False)
-    description = Column(Text)
-    raw_data = Column(JSON)  # Monitor-specific data
-    detected_at = Column(DateTime, default=utcnow)
-    resolved_at = Column(DateTime, nullable=True)
+class EmailService:
+    """Composes and sends emails using Jinja2 templates.
 
-    client = relationship("Client", back_populates="findings")
-    alerts = relationship("Alert", back_populates="finding")
+    NOT called directly from API routes. Instead:
+    - Celery tasks call this for async sending
+    - API routes dispatch Celery tasks
+    """
+
+    def __init__(self):
+        self.env = Environment(loader=FileSystemLoader(_EMAIL_TEMPLATE_DIR))
+        self.mail_config = _get_mail_config()
+
+    async def send_alert_notification(
+        self, client_email: str, alert: Alert, client_name: str
+    ) -> bool:
+        """Send alert notification to client with clear, non-technical language."""
+        ...
+
+    async def send_report(
+        self, client_email: str, report: Report, pdf_bytes: bytes
+    ) -> bool:
+        """Send monthly report PDF as attachment."""
+        ...
+
+    async def send_welcome(
+        self, client_email: str, client_name: str, setup_info: dict
+    ) -> bool:
+        """Send onboarding welcome with setup instructions."""
+        ...
 ```
 
-### Pattern 3: Configuration-Driven Monitors
-
-**What:** Client monitoring config lives in the database, not in code. Each client has a JSON config blob specifying what to monitor and thresholds.
-
-**When:** Always -- even with 1-5 clients.
-
-**Why:** Operators need to add/remove clients and tweak thresholds without code changes. This is the difference between a tool and a script.
+### Celery Integration
 
 ```python
-# Client config example (stored as JSON in clients.config)
-{
-    "monitors": {
-        "ssl": {"enabled": true, "warn_days_before_expiry": 30},
-        "blacklist": {"enabled": true, "dnsbl_servers": ["zen.spamhaus.org", "b.barracudacentral.org"]},
-        "log_analysis": {
-            "enabled": true,
-            "log_source": {"type": "url", "url": "https://client.com/access.log"},
-            "anomaly_thresholds": {
-                "request_spike_multiplier": 3.0,
-                "suspicious_geo_countries": ["CN", "RU", "KP"]
-            }
-        },
-        "cve_scan": {"enabled": true, "scan_depth": "headers_only"}
-    },
-    "alerting": {
-        "email_recipients": ["henrique@example.com"],
-        "min_severity": "medium"
-    }
-}
+# backend/app/monitors/email_tasks.py
+
+@celery_app.task(name="app.monitors.email_tasks.send_alert_email")
+def send_alert_email(alert_id: int, client_id: int):
+    """Send alert notification email. Called by alert_service after alert creation."""
+    with get_sync_db() as db:
+        # Fetch alert + client
+        # Use EmailService to compose and send
+        ...
+
+@celery_app.task(name="app.monitors.email_tasks.send_report_email")
+def send_report_email(report_id: int, client_id: int):
+    """Send report PDF via email. Can be triggered manually or by schedule."""
+    ...
 ```
 
-### Pattern 4: Idempotent Monitor Runs with Audit Trail
-
-**What:** Every monitor execution is logged in a `monitor_runs` table. Monitors are idempotent -- running twice produces no duplicate findings.
-
-**When:** Always.
-
-**Why:** Operators need to see "is the system working?" at a glance. If a monitor fails silently, you lose trust. The audit trail also helps debug false positives/negatives.
-
-## Anti-Patterns to Avoid
-
-### Anti-Pattern 1: Microservices at This Scale
-
-**What:** Splitting monitors, API, alerts into separate deployable services with message queues between them.
-
-**Why bad:** For 2 operators and 1-5 clients, microservices add deployment complexity, network failure modes, and debugging difficulty for zero benefit. You don't need independent scaling of components. A single-process API + Celery workers gives you all the async processing benefits without the operational overhead.
-
-**Instead:** Monolith with async workers. One codebase, one database, Celery for background processing. If you ever need to scale a specific monitor, Celery already supports dedicated worker queues per task type.
-
-### Anti-Pattern 2: Real-Time Streaming Pipeline
-
-**What:** Using Kafka, Apache Flink, or similar stream processing for log ingestion.
-
-**Why bad:** Streaming infrastructure is designed for millions of events/second. With 1-5 clients, you're processing maybe 10,000 log lines per batch. Celery tasks polling/pulling logs on a schedule is perfectly adequate and 100x simpler to operate.
-
-**Instead:** Periodic batch processing via Celery Beat. Pull logs every 15 minutes, process the batch, store findings.
-
-### Anti-Pattern 3: Separate Database Per Monitor Type
-
-**What:** Using different databases or schemas for different monitor types (e.g., Elasticsearch for logs, Postgres for CVEs, Redis for blacklist results).
-
-**Why bad:** At this scale, PostgreSQL handles all data types fine. Multiple databases means multiple connection configs, multiple backup strategies, multiple failure modes, and complex joins for the dashboard.
-
-**Instead:** Single PostgreSQL database. Use the JSON column type for monitor-specific data that varies by type. If log volume grows beyond PostgreSQL's comfort zone (unlikely at 1-5 clients), revisit then.
-
-### Anti-Pattern 4: Building Your Own CVE Scanner From Scratch
-
-**What:** Writing custom vulnerability scanning logic instead of wrapping existing tools.
-
-**Why bad:** Vulnerability scanning is a deep, complex domain. Existing tools (OWASP ZAP API, Nuclei, or even just NVD API lookups against detected software versions) are maintained by security communities.
-
-**Instead:** Wrap existing tools. The Celery worker should orchestrate existing scanners and normalize their output into findings. The team already uses OWASP ZAP -- expose its API and automate it.
-
-### Anti-Pattern 5: Complex Role-Based Access Control
-
-**What:** Building a full RBAC system with roles, permissions, resource-level access.
-
-**Why bad:** There are 2 operators. Both need full access to everything. RBAC adds tables, middleware, UI complexity, and testing burden for zero value.
-
-**Instead:** Simple auth -- login with email/password, JWT or session token. Both operators are admins. If you go multi-tenant later (v2), add RBAC then.
-
-## Scalability Considerations
-
-| Concern | At 1-5 clients (MVP) | At 20-50 clients (v2) | At 100+ clients (v3) |
-|---------|----------------------|------------------------|----------------------|
-| **Worker load** | Single Celery worker process handles all | Dedicated worker queues per monitor type | Horizontal worker scaling, priority queues |
-| **Database** | Single PostgreSQL, no partitioning | Add indexes on findings by date, consider partitioning findings table | TimescaleDB or findings archival strategy |
-| **Log storage** | Store raw logs in PostgreSQL JSON | Move raw logs to object storage (S3), keep only parsed findings in DB | Dedicated log storage (maybe Elasticsearch at this point) |
-| **Alert volume** | Email per alert is fine | Digest emails (hourly summary), alert batching | Alert correlation, noise reduction ML |
-| **Dashboard** | Direct DB queries, no caching | Redis-cached aggregations, materialized views | Pre-computed dashboards, WebSocket for real-time |
-| **Reports** | Synchronous PDF generation | Async PDF generation (Celery task) | Templated bulk report generation |
-
-**Critical note for MVP:** Do not pre-optimize for v2/v3 scale. Design clean interfaces between components (so you CAN refactor later), but implement the simplest thing that works for 1-5 clients.
-
-## Suggested Build Order
-
-The build order is driven by dependencies -- what must exist before other things can work.
-
-```
-Phase 1: Foundation (must exist for anything else to work)
-├── Database schema + migrations (Alembic)
-├── FastAPI project structure
-├── Auth module (operator login)
-├── Client CRUD (add/manage monitored sites)
-└── Basic API tests
-
-Phase 2: Core Monitoring Loop (the actual value)
-├── Celery + Redis setup
-├── Celery Beat scheduler
-├── SSL/Domain monitor (simplest monitor -- good first target)
-├── Blacklist checker (second simplest)
-├── Log ingestion + anomaly detection (most complex monitor)
-├── Alert dispatcher (email + dashboard notifications)
-├── Dashboard API endpoints (overview, client detail, alerts)
-└── Frontend MVP (dashboard views, client management)
-
-Phase 3: Value Delivery (what makes clients pay)
-├── CVE scanner integration (wrapping OWASP ZAP or Nuclei)
-├── Report generator (findings → structured data → PDF)
-├── Report builder UI (operator selects data, customizes, exports)
-└── Monitor health visibility (operator sees "are monitors running?")
-
-Phase 4: Polish (operational confidence)
-├── Error handling + retry logic for all monitors
-├── Alert deduplication refinement
-├── Dashboard UX improvements
-├── Deployment automation
-└── Backup strategy
+**Integration point with existing alert flow:**
+In `services/monitor_service.py`, after `create_or_escalate_alert()`, dispatch email task:
+```python
+# In create_or_escalate_alert, after Telegram notification:
+if client.email and client.email_notifications_enabled:
+    from app.monitors.email_tasks import send_alert_email
+    send_alert_email.delay(alert.id, client.id)
 ```
 
-**Phase ordering rationale:**
-- Phase 1 before 2: You cannot store findings without a database or clients to associate them with.
-- SSL/Blacklist before Logs: SSL and blacklist monitors are stateless checks (hit an endpoint, get a result). Log analysis requires log ingestion infrastructure -- more moving parts. Ship value faster with simpler monitors first.
-- Monitors before Reports: Reports consume findings. No findings = empty reports.
-- CVE scanner in Phase 3: It requires wrapping external tools (ZAP/Nuclei) which adds complexity. The simpler monitors deliver value while CVE integration is built.
+### Client Model Addition
 
-## Technology Fit Notes
+The `Client` model needs new fields for email notifications:
+```python
+# New fields on Client model
+client_email: str | None       # Contact email for notifications
+email_alerts_enabled: bool     # Toggle for alert emails
+email_report_enabled: bool     # Toggle for report delivery
+```
 
-| Component | Recommended | Why |
-|-----------|-------------|-----|
-| API Framework | FastAPI | Async support, auto-generated OpenAPI docs, Pydantic validation, Python ecosystem. Django is overkill ORM-wise; Flask lacks async and validation. |
-| Task Queue | Celery + Redis | Already decided. Redis as broker is simpler than RabbitMQ for this scale. |
-| Database | PostgreSQL | Relational data (clients, findings, alerts) with JSON support for flexible monitor-specific data. |
-| Migrations | Alembic | Standard for SQLAlchemy. Auto-generates migration scripts. |
-| ORM | SQLAlchemy 2.0 | Mature, well-documented, async support via asyncpg. |
-| PDF Generation | WeasyPrint or ReportLab | WeasyPrint: HTML/CSS to PDF (easier to design). ReportLab: programmatic (more control). Recommend WeasyPrint for faster development. |
-| Email | Python `smtplib` + `email` stdlib | No need for a library. Use a transactional email service (SendGrid free tier / AWS SES) in production. |
-| SSL Checking | `ssl` + `cryptography` stdlib | Built into Python. No external dependency needed. |
-| DNSBL Checking | `dnspython` | Standard Python DNS library. Query blacklists via DNS lookups. |
-| Log Parsing | Custom + `re` or `apache-log-parser` | Access logs follow standard formats (Apache/Nginx combined log). Simple regex or lightweight parser. |
-| Anomaly Detection | Statistical (z-score, IQR) initially | Do NOT start with ML. Simple statistical anomaly detection on request counts, geo distribution, UA distribution. ML is a v2 concern. |
+### SMTP Configuration
+
+The config.py already has SMTP stubs (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`). The `utils/email.py` already has `_get_mail_config()` using `fastapi-mail`. Reuse this foundation.
+
+---
+
+## 6. Deploy Architecture
+
+### Production docker-compose.yml
+
+```yaml
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+    environment:
+      DATABASE_URL: ${DATABASE_URL}          # Supabase direct conn
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY}
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      NVD_API_KEY: ${NVD_API_KEY}
+      GEOIP_DB_PATH: ${GEOIP_DB_PATH}
+      FRONTEND_URL: https://cyphron.yourdomain.com
+    expose:
+      - "8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes  # Persistence for rate limits
+
+  celery-worker:
+    build: ./backend
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      # ... same env vars as backend
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  celery-beat:
+    build: ./backend
+    command: celery -A app.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+```
+
+**Key differences from v1.0:**
+- No `postgres` service (replaced by Supabase)
+- Added `cloudflared` service
+- No `ports:` on any service (nothing exposed)
+- Redis has persistence (`appendonly yes`) for rate limit state
+- Backend has healthcheck for cloudflared dependency
+- 2 Uvicorn workers (Hetzner VPS has at least 2 cores)
+
+### Network Topology
+
+```
+┌──────────────────────────────────────────────────────┐
+│  Hetzner VPS (2 vCPU, 4GB RAM, Helsinki/Falkenstein) │
+│  Firewall: ALL inbound BLOCKED                        │
+│  Only outbound allowed (for tunnel + Supabase)        │
+│                                                        │
+│  Docker internal network (bridge):                     │
+│    cloudflared ──→ backend:8000                        │
+│    backend     ──→ redis:6379                          │
+│    celery-*    ──→ redis:6379                          │
+│                                                        │
+│  Outbound connections:                                 │
+│    cloudflared ──→ Cloudflare Edge (QUIC)              │
+│    backend     ──→ Supabase (port 5432, TLS)           │
+│    celery-*    ──→ Supabase (port 5432, TLS)           │
+│    celery-*    ──→ External APIs (NVD, Cloudflare, etc)│
+│    backend     ──→ SMTP server (port 587, TLS)         │
+└──────────────────────────────────────────────────────┘
+```
+
+---
+
+## 7. New Project Structure (Changes Only)
+
+```
+backend/app/
+├── middleware/              # NEW directory
+│   ├── __init__.py
+│   ├── security_headers.py # CSP, HSTS, X-Frame-Options
+│   ├── audit_log.py        # Audit trail for mutating requests
+│   └── cloudflare_access.py# CF Access JWT validation
+├── services/
+│   ├── email_service.py    # NEW - email composition
+│   └── ...                 # existing services unchanged
+├── monitors/
+│   ├── email_tasks.py      # NEW - Celery email tasks
+│   └── ...                 # existing monitors unchanged
+├── templates/
+│   ├── report/             # EXISTING - PDF templates
+│   └── email/              # NEW - email HTML templates
+├── models/
+│   ├── audit_log.py        # NEW - audit trail model
+│   └── ...                 # Client model modified (email fields)
+├── config.py               # MODIFIED - CF Access settings, pool_recycle
+├── database.py             # MODIFIED - pool_recycle for WAN
+├── database_sync.py        # MODIFIED - pool_recycle for WAN
+├── limiter.py              # MODIFIED - Redis backend, real IP function
+└── main.py                 # MODIFIED - middleware stack ordering
+```
+
+---
+
+## Architectural Patterns
+
+### Pattern 1: Defense in Depth (Layered Auth)
+
+**What:** Multiple independent authentication layers, each sufficient to block unauthorized access.
+**When to use:** When protecting sensitive data (client security information).
+**Trade-offs:** Slightly more complex setup, but any single layer failure still leaves protection.
+
+```
+Cloudflare Access (Layer 1) → blocks at the edge
+  ↓ only verified operators pass
+CF Access JWT Middleware (Layer 2) → validates JWT server-side
+  ↓ prevents tunnel bypass
+Cookie Session Auth (Layer 3) → application identity
+  ↓ provides user context for audit logging
+```
+
+### Pattern 2: Async Email via Task Queue
+
+**What:** Never send emails in the request/response cycle. Always dispatch to Celery.
+**When to use:** All email sending.
+**Trade-offs:** Slight delay (seconds) but API responses stay fast and email failures do not break the main flow.
+
+```
+API Route → create alert → dispatch send_alert_email.delay(alert_id)
+                              ↓ (Celery picks up)
+                        EmailService.send_alert_notification()
+                              ↓ (SMTP)
+                        Client receives email
+```
+
+### Pattern 3: Environment-Driven Architecture Switching
+
+**What:** Same codebase, different infrastructure behavior based on env vars.
+**When to use:** Supporting both local dev (Docker Postgres, no Cloudflare) and production (Supabase, Cloudflare Tunnel).
+
+```python
+# CloudflareAccessMiddleware skips validation when CF_ACCESS_TEAM_DOMAIN is empty
+# database.py uses whatever DATABASE_URL is set (local or Supabase)
+# email_service skips sending when SMTP_HOST is empty (existing pattern)
+```
+
+---
+
+## Data Flow Changes
+
+### Alert Notification Flow (v2.0)
+
+```
+Celery Monitor Task
+    ↓ detects anomaly
+MonitorService.create_or_escalate_alert()
+    ↓ creates/updates Alert record
+    ├──→ TelegramService.send_alert_to_operators()  [existing]
+    └──→ send_alert_email.delay(alert_id)            [NEW]
+              ↓ (Celery worker picks up)
+         EmailService.send_alert_notification()
+              ↓
+         Client receives email with:
+         - Clear non-technical description
+         - Recommended action
+         - Link to dashboard (if client portal exists, future)
+```
+
+### Report Delivery Flow (v2.0)
+
+```
+Operator creates report (existing flow)
+    ↓ clicks "Send to Client"
+API: POST /api/reports/{id}/send
+    ↓ dispatches Celery task
+send_report_email.delay(report_id)
+    ↓ (Celery worker)
+    ├──→ PdfService.generate_pdf()   [existing]
+    └──→ EmailService.send_report()   [NEW, attaches PDF]
+              ↓
+         Client receives PDF report via email
+```
+
+### Request Flow (v2.0 hardened)
+
+```
+Client Browser
+    ↓ HTTPS
+Cloudflare Edge (DDoS, WAF, caching)
+    ↓ Access JWT check
+Cloudflare Tunnel (QUIC encrypted)
+    ↓
+cloudflared container
+    ↓ HTTP (internal Docker network)
+FastAPI Middleware Stack:
+    1. SecurityHeadersMiddleware → adds security headers to response
+    2. AuditLogMiddleware → logs mutating requests
+    3. CloudflareAccessMiddleware → validates CF-Access-JWT-Assertion
+    4. CORSMiddleware → handles preflight
+    5. Route handler → cookie auth via get_current_user dependency
+    ↓
+Response with security headers
+```
+
+---
+
+## Anti-Patterns
+
+### Anti-Pattern 1: Mixing Migration Systems
+
+**What people do:** Use Supabase CLI migrations alongside Alembic.
+**Why it is wrong:** Two systems tracking schema state independently. They will conflict, leading to failed migrations or missing changes.
+**Do this instead:** Use Alembic exclusively. Supabase is just a PostgreSQL host. Ignore Supabase's migration features.
+
+### Anti-Pattern 2: Sending Emails Synchronously in API Handlers
+
+**What people do:** Call SMTP directly in the request handler and wait for delivery.
+**Why it is wrong:** SMTP connections can take 2-10 seconds. API response blocks. If SMTP server is down, the request fails even though the business action (creating an alert) succeeded.
+**Do this instead:** Always use `task.delay()` to dispatch email to Celery. The API route returns immediately.
+
+### Anti-Pattern 3: Trusting request.client.host Behind Proxy
+
+**What people do:** Use `get_remote_address` for rate limiting behind Cloudflare Tunnel.
+**Why it is wrong:** The IP will always be the cloudflared container's Docker IP (e.g., 172.18.0.x). Rate limiting becomes per-container, not per-client. One abusive user is indistinguishable from legitimate traffic.
+**Do this instead:** Read `CF-Connecting-IP` header. Cloudflare guarantees this is the real client IP.
+
+### Anti-Pattern 4: Using Supavisor Transaction Mode with asyncpg
+
+**What people do:** Connect asyncpg to Supabase port 6543 (transaction pooler) without disabling prepared statement cache.
+**Why it is wrong:** asyncpg uses prepared statements by default. Transaction mode shares connections between requests, so prepared statements created by one request may not exist when another request tries to use them. Results in "prepared statement does not exist" errors under load.
+**Do this instead:** Use direct connection (port 5432) for long-lived VPS servers. If pooler is needed, use session mode.
+
+---
+
+## Scaling Considerations
+
+| Scale | Architecture Adjustments |
+|-------|--------------------------|
+| 1-5 clients (current) | Single VPS, direct Supabase connection, 1 Celery worker with 4 concurrency |
+| 5-15 clients | Same architecture, increase Celery concurrency to 8, add `pool_recycle` monitoring, consider Supabase Pro plan |
+| 15-50 clients | Add second Celery worker container, consider switching to Supavisor session mode for connection management, add Redis Sentinel or use managed Redis |
+| 50+ clients | SaaS pivot (v3.0). Multi-tenant with RLS. Multiple VPS or Kubernetes. This is out of scope for current milestone. |
+
+### First Bottleneck: Celery Worker Throughput
+
+With 12 scheduled tasks and 1-5 clients, the single worker with 4 concurrency is sufficient. At ~10 clients, uptime checks (every 3 min x 10 clients x N endpoints) may queue up. Solution: increase concurrency or add a second worker container.
+
+### Second Bottleneck: Database Connections
+
+At ~15 clients, connection count grows: 2 Uvicorn workers (5 pool each = 10) + Celery (5 pool = 5) + Beat (1) = ~16 connections. Supabase Free allows 60, Pro allows 200. Not a concern until much later.
+
+---
+
+## Integration Points
+
+### External Services
+
+| Service | Integration Pattern | v2.0 Changes |
+|---------|---------------------|--------------|
+| Supabase | SQLAlchemy async engine, direct conn port 5432 | NEW: replaces local Postgres |
+| Cloudflare Tunnel | Docker container, routes to backend:8000 | NEW: replaces direct port exposure |
+| Cloudflare Access | JWT validation middleware | NEW: network-level auth |
+| SMTP Provider | fastapi-mail via Celery tasks | NEW: client notifications |
+| Cloudflare API | Existing httpx calls from monitors | No change |
+| NVD API | Existing httpx calls from CVE scanner | No change |
+| OpenRouter | Existing OpenAI SDK calls from AI summary | No change |
+| Telegram | Existing httpx calls from telegram_service | No change |
+
+### Internal Boundaries (New)
+
+| Boundary | Communication | Notes |
+|----------|---------------|-------|
+| cloudflared to backend | HTTP via Docker network | cloudflared proxies all traffic |
+| AuditLogMiddleware to DB | Async write via repository | New AuditLog model |
+| AlertService to EmailTasks | Celery task dispatch (.delay) | Loose coupling, fire-and-forget |
+| ReportRouter to EmailTasks | Celery task dispatch (.delay) | Triggered by operator action |
+
+---
+
+## Build Order (Dependency-Driven)
+
+Based on component dependencies, the recommended implementation order:
+
+```
+Phase 1: Hardening (no external dependencies, hardens existing code)
+  ├── SecurityHeadersMiddleware
+  ├── AuditLogMiddleware + AuditLog model + migration
+  ├── Rate limiter Redis backend + real IP extraction
+  ├── JWT/session review (expiration, revocation)
+  ├── Input validation audit across all endpoints
+  └── Secret management (.env audit)
+
+Phase 2: Infrastructure (Supabase + Cloudflare)
+  ├── Supabase project creation + migration
+  ├── database.py + database_sync.py WAN adjustments
+  ├── Test all 12 Celery tasks against Supabase
+  ├── Cloudflare Tunnel setup + cloudflared container
+  ├── CloudflareAccessMiddleware
+  ├── Production docker-compose.yml
+  └── Deploy to Hetzner VPS
+
+Phase 3: Professional Reports (builds on deployed infra)
+  ├── PDF template redesign
+  ├── LGPD compliance section
+  ├── Email service + templates
+  └── Report email delivery (Celery task)
+
+Phase 4: Client Operations (builds on email service)
+  ├── Client model email fields + migration
+  ├── Alert email notifications (Celery task)
+  ├── Onboarding flow (checklist + welcome email)
+  └── E2E test with real client data
+```
+
+**Rationale:** Hardening must come first because deploying insecure code to production is worse than not deploying. Supabase + Cloudflare come second because they establish the production platform. Reports and email build on the deployed infrastructure. Client operations come last because they integrate all previous phases.
+
+---
 
 ## Sources
 
-- Architecture patterns based on established patterns from Sentry (open-source error monitoring), Healthchecks.io (open-source cron monitoring), NetBox (open-source infrastructure management) -- all Python monoliths with async workers
-- Celery + FastAPI integration is a well-documented pattern in the Python ecosystem
-- Finding-centric data models are standard in security tools (similar to how Nuclei, OWASP ZAP, and commercial SIEMs structure their output)
-- Note: Web search was unavailable during research; recommendations are based on training data for established architectural patterns. Confidence is MEDIUM -- these are well-known patterns but specific library versions should be verified during implementation.
+- [Supabase: Connect to your database](https://supabase.com/docs/guides/database/connecting-to-postgres) -- connection modes, ports, pooler config
+- [Supabase: Using SQLAlchemy with Supabase](https://supabase.com/docs/guides/troubleshooting/using-sqlalchemy-with-supabase-FUqebT) -- NullPool, prepared statement cache
+- [Supabase: Supavisor FAQ](https://supabase.com/docs/guides/troubleshooting/supavisor-faq-YyP5tI) -- when to use pooler vs direct
+- [Supabase: IPv4 Address](https://supabase.com/docs/guides/platform/ipv4-address) -- IPv4 add-on for VPS
+- [Cloudflare: Validate Access token with FastAPI](https://developers.cloudflare.com/cloudflare-one/tutorials/fastapi/) -- official JWT validation tutorial
+- [Cloudflare Tunnel Docker Compose](https://docker.recipes/devops/cloudflared-tunnel) -- container config patterns
+- [Cloudflare Tunnel Health Checks](https://jacobhands.com/blog/cloudflare-tunnel-health-checks-using-docker-compose/) -- healthcheck config
+- [Secure Hetzner Docker via Cloudflare Zero Trust](https://www.stefanko.ch/posts/zero-entry-docker/) -- full Hetzner + Tunnel architecture
+- [Secweb: Security Middlewares for FastAPI](https://github.com/tmotagam/Secweb) -- CSP, HSTS middleware patterns
+- [SlowAPI: Rate Limiter for FastAPI](https://github.com/laurentS/slowapi) -- Redis backend, per-endpoint limits
+- [fastapi-mail](https://sabuhish.github.io/fastapi-mail/) -- Jinja2 templates, async sending
+- [fastapi-cloudflare-access-jwt](https://pypi.org/project/fastapi-cloudflare-access-jwt/) -- dedicated package for CF Access validation
+
+---
+*Architecture research for: Cyphron v2.0 Client-Ready*
+*Researched: 2026-03-25*
