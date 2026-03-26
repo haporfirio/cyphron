@@ -54,11 +54,12 @@ Plans:
   3. Celery workers (async e sync) executam tasks de monitoramento conectados ao Supabase sem erros de conexao WAN (pool_recycle + pool_pre_ping configurados)
   4. Backend valida JWT do Cloudflare Access server-side em todas as requests, e rate limiting usa CF-Connecting-IP como chave (nao IP interno do Docker)
   5. Modelo Client possui campos email, email_alerts_enabled, email_report_enabled e setup_status para suportar fases seguintes
-**Plans**: TBD
+**Plans:** 3 plans
 
 Plans:
-- [ ] 06-01: TBD
-- [ ] 06-02: TBD
+- [ ] 06-01-PLAN.md -- Database pool tuning, rate limiter CF-Connecting-IP, Alembic entrypoint
+- [ ] 06-02-PLAN.md -- Docker Compose prod rewrite, CF Tunnel/Access JWT middleware, nginx prod config
+- [ ] 06-03-PLAN.md -- Client model extension and contact_email->email rename across all layers
 
 ### Phase 7: Reports
 **Goal**: Relatorios PDF profissionais com marca Cyphron e secao LGPD sao gerados e enviados automaticamente por email com templates HTML polidos
@@ -103,6 +104,6 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 3. Deep Monitoring | v1.0 | 9/9 | Complete | 2026-03-22 |
 | 4. Reports and Score | v1.0 | 4/4 | Complete | 2026-03-24 |
 | 5. Security Hardening | v2.0 | 1/4 | In Progress | - |
-| 6. Infrastructure | v2.0 | 0/0 | Not started | - |
+| 6. Infrastructure | v2.0 | 0/3 | Not started | - |
 | 7. Reports | v2.0 | 0/0 | Not started | - |
 | 8. Client Operations | v2.0 | 0/0 | Not started | - |
