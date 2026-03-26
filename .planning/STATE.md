@@ -1,49 +1,60 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: Phase complete — ready for verification
-stopped_at: Session resumed — Milestone v1.0 completo (4 fases, 23 planos)
-last_updated: "2026-03-26T23:19:15.528Z"
+milestone: v2.0
+milestone_name: Client-Ready
+status: verifying
+stopped_at: Completed 06-02-PLAN.md
+last_updated: "2026-03-26T23:25:26.929Z"
+last_activity: 2026-03-26
 progress:
   total_phases: 4
-  completed_phases: 4
-  total_plans: 23
-  completed_plans: 23
+  completed_phases: 1
+  total_plans: 7
+  completed_plans: 5
+  percent: 75
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-19)
+See: .planning/PROJECT.md (updated 2026-03-25)
 
-**Core value:** Operadores (Henrique e Igor) conseguem monitorar multiplos clientes em um unico dashboard e gerar relatorios profissionais que justificam a cobranca mensal.
-**Current focus:** Phase 06 — infrastructure
+**Core value:** Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
+**Current focus:** Phase 5 - Security Hardening
 
 ## Current Position
 
-Phase: 06 (infrastructure) — IN PROGRESS
-Plan: 1 of 3 — Plan 01 complete (backend engine hardening).
+Phase: 5 of 8 (Security Hardening) -- first phase of v2.0
+Plan: 4 of 4 -- Complete (Wave 1 done)
+Status: Phase complete — ready for verification
+Last activity: 2026-03-26
+
+Progress: [######░░░░] 75% (v2.0)
 
 ## Performance Metrics
 
-**Velocity:**
+**v1.0 Summary:**
 
-- Total plans completed: 4
-- Average duration: 8.5min
-- Total execution time: 0.57 hours
+- Total phases: 4
+- Total plans: 23
+- Total tasks: 46
+- Timeline: 5 days (2026-03-19 -> 2026-03-24)
+- Commits: 133
+- LOC: ~24.9K (16.7K Python + 8.1K TypeScript)
 
-**By Phase:**
+**v2.0:**
+| Phase | Plan | Duration | Tasks | Files |
+|-------|------|----------|-------|-------|
+| Phase 05 P01 | 5min | 3 tasks | 10 files |
+| Phase 05 P02 | 7min | 3 tasks | 10 files |
+| Phase 05 P04 | 8min | 3 tasks | 14 files |
+
+**By Phase (v1.0):**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 4 | 34min | 8.5min |
-
-**Recent Trend:**
-
-- Last 5 plans: 01-01 (13min), 01-02 (10min), 01-03 (5min), 01-04 (6min)
-- Trend: improving
 
 *Updated after each plan completion*
 | Phase 02-01 P01 | 4min | 2 tasks | 13 files |
@@ -63,15 +74,23 @@ Plan: 1 of 3 — Plan 01 complete (backend engine hardening).
 | Phase 04 P02 | 6min | 2 tasks | 13 files |
 | Phase 04 P04 | 3min | 2 tasks | 5 files |
 | Phase 04 P03 | 5min | 2 tasks | 4 files |
-| Phase 06 P01 | 2min | 2 tasks | 5 files |
+| Phase 05 P03 | 14min | 3 tasks | 14 files |
+| Phase 06 P02 | 7min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
 ### Decisions
 
 Decisions are logged in PROJECT.md Key Decisions table.
-Recent decisions affecting current work:
 
+- Supabase direct connection (port 5432, session mode) -- avoids asyncpg prepared statement errors
+- Resend as SMTP provider -- avoids Hetzner VPS IP spam issues
+- PyJWT replaces abandoned python-jose -- also needed for CF Access RS256 validation
+- [Phase 05-01]: Exception catch in SecurityHeadersMiddleware.dispatch because BaseHTTPMiddleware propagates exceptions past exception handler layer
+- [Phase 05-01]: Separate CSP for prod (strict) and dev (Vite HMR ws://localhost:* compatible); HSTS excluded on localhost
+- [Phase 05]: Rate-limited all POST mutating endpoints including AI summary triggers beyond the 3 originally listed in monitors.py
+- [Phase 05]: Settings schemas hardened with max_length=255 for telegram fields (Rule 2 auto-fix)
+- [Phase 05]: record_audit commits immediately to ensure audit entries persist regardless of endpoint return patterns
 - [Roadmap]: 4 phases derived from 47 requirements (coarse granularity). Foundation -> Simple Monitors -> Deep Monitoring -> Reports.
 - [Research]: Start with deterministic checks (SSL, uptime, blacklist) before probabilistic detection (log anomaly analysis). Alert fatigue is the primary product risk.
 - [01-01]: Used >= version constraints for Python 3.14 compatibility (pinned versions lacked pre-built wheels)
@@ -91,7 +110,7 @@ Recent decisions affecting current work:
 - [Phase 02-01]: Beat fires at fastest interval, should_check_client() skips clients checked too recently (D-15)
 - [Phase 02-01]: Lazy import of telegram_service in _dispatch_telegram (Plan 03 dependency)
 - [Phase 02-01]: ESCALATION_MINUTES=10 for HIGH->CRITICAL, FLAPPING_THRESHOLD=3 in 10min window
-- [Phase 02-03]: HealthIndicator aliased to MonitorHealthIndicator for Phase 1 backward compat
+- [Phase 02-03]: HealthIndicator aliased to MonitorHealthIndicator for Phase 2 backward compat
 - [Phase 02-03]: CVE indicator hardcoded pending until Phase 3 vulnerability scanning
 - [Phase 02]: Test assertions use helper function _get_store_result_status() to handle mixed positional/keyword arg patterns across monitor modules
 - [Phase 02]: DNSBLIpChecker must be mocked in tests calling check_all_ips() directly due to asyncio.get_event_loop() in constructor
@@ -125,24 +144,26 @@ Recent decisions affecting current work:
 - [Phase 04-03]: Lazy _get_plt() helper returns (plt, patches, np) tuple for chart functions
 - [Phase 04-03]: pdf_service chart imports moved into render_html() method body (not module-level)
 - [Phase 04-03]: Sparkline strftime changed to '%Y-%m-%d %H:%M' with pre-filled 288 zero-count slots
-- [Phase 06-01]: pool_recycle=1800 on both async and sync engines for Supabase WAN stability
-- [Phase 06-01]: CF-Connecting-IP header preferred for rate limiting with get_remote_address fallback
-- [Phase 06-01]: CMD (not ENTRYPOINT) in Dockerfile for docker-compose command override compatibility
-- [Phase 06-01]: entrypoint.sh: set -e + alembic upgrade head + exec uvicorn
+- [Phase 05]: Property-based decrypt on Client model for backward-compatible reads across dashboard, monitors, and reports
+- [Phase 05]: Fernet lazy-init with dev fallback key; prod blocked by _validate_production_config
+- [Phase 05]: Alembic 006 migration slots between 005-007; updated 007 down_revision to chain from 006
+- [Phase 06]: CF Access middleware no-op when CF_AUD_TAG is empty (dev mode passthrough)
+- [Phase 06]: Middleware order: SecurityHeaders -> CF Access -> CORS -> route handler
+- [Phase 06]: Key rotation retry on CF Access JWT: cached keys first, refresh once on failure
+- [Phase 06]: Backend healthcheck uses python urllib (no curl in slim Docker image)
 
 ### Pending Todos
 
-None yet.
+None.
 
 ### Blockers/Concerns
 
-- Brazilian domain WHOIS (.com.br via Registro.br) has different format -- needs testing in Phase 2
-- OWASP ZAP automation specifics need deeper research before Phase 3
-- WeasyPrint system dependencies need Docker validation before Phase 4
-- LGPD compliance for access log IP addresses needs legal basis and retention policy
+- Brazilian domain WHOIS (.com.br via Registro.br) has different format -- needs real-world testing
+- Supabase session pooler IPv4 confirmation needed for Hetzner VPS
+- CF Access log ingest exception: Service Token vs path bypass decision pending
 
 ## Session Continuity
 
-Last session: 2026-03-26T23:17:17Z
-Stopped at: Completed 06-01-PLAN.md (backend engine hardening)
+Last session: 2026-03-26T23:24:46.048Z
+Stopped at: Completed 06-02-PLAN.md
 Resume file: None
