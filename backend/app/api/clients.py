@@ -23,6 +23,7 @@ from app.schemas.client import (
     ClientListResponse,
 )
 from app.schemas.auth import MessageResponse
+from app.utils.audit import record_audit
 
 router = APIRouter(prefix="/api/clients", tags=["clients"])
 
@@ -50,12 +51,15 @@ class ExpectedCountriesRequest(BaseModel):
 async def create_client(
     request: Request,
     data: ClientCreate,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Create a new client with domains and endpoints."""
     service = ClientService(ClientRepository(session))
-    return await service.create_client(data)
+    client = await service.create_client(data)
+    await record_audit(session=session, user_id=current_user.id, action="create", resource_type="client", resource_id=client.id, ip_address=request.client.host if request.client else "unknown", details={"name": data.name})
+    return client
 
 
 @router.get("/", response_model=list[ClientListResponse])
@@ -96,12 +100,15 @@ async def update_client(
     request: Request,
     client_id: int,
     data: ClientUpdate,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Update an existing client."""
     service = ClientService(ClientRepository(session))
-    return await service.update_client(client_id, data)
+    result = await service.update_client(client_id, data)
+    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
+    return result
 
 
 @router.delete("/{client_id}", response_model=MessageResponse)
@@ -109,12 +116,14 @@ async def update_client(
 async def delete_client(
     request: Request,
     client_id: int,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
     """Delete a client and all associated data."""
     service = ClientService(ClientRepository(session))
     await service.delete_client(client_id)
+    await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MessageResponse(message="Client deleted")
 
 
@@ -126,6 +135,7 @@ async def delete_client(
 async def generate_api_key(
     request: Request,
     client_id: int,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -140,6 +150,7 @@ async def generate_api_key(
     api_key = secrets.token_hex(32)
     client.api_key = api_key
     await session.commit()
+    await record_audit(session=session, user_id=current_user.id, action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return ApiKeyResponse(api_key=api_key)
 
 
@@ -148,6 +159,7 @@ async def generate_api_key(
 async def regenerate_api_key(
     request: Request,
     client_id: int,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -160,6 +172,7 @@ async def regenerate_api_key(
     api_key = secrets.token_hex(32)
     client.api_key = api_key
     await session.commit()
+    await record_audit(session=session, user_id=current_user.id, action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"regenerated": True})
     return ApiKeyResponse(api_key=api_key)
 
 
@@ -186,6 +199,7 @@ async def validate_cloudflare_token(
 async def remove_cloudflare_token(
     request: Request,
     client_id: int,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -198,6 +212,7 @@ async def remove_cloudflare_token(
     client.cloudflare_token = None
     client.cloudflare_zone_id = None
     await session.commit()
+    await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="cloudflare_token", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MessageResponse(message="Cloudflare token removed")
 
 
@@ -210,6 +225,7 @@ async def update_expected_countries(
     request: Request,
     client_id: int,
     data: ExpectedCountriesRequest,
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -221,4 +237,5 @@ async def update_expected_countries(
 
     client.expected_countries = data.countries
     await session.commit()
+    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="config", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"countries": data.countries})
     return MessageResponse(message="Expected countries updated")

@@ -14,6 +14,7 @@ from .cloudflare_snapshot import CloudflareSnapshot
 from .ai_summary import AiSummary
 from .report import Report
 from .security_score import SecurityScore
+from .audit_log import AuditLog
 
 __all__ = [
     "Base",
@@ -37,4 +38,5 @@ __all__ = [
     "AiSummary",
     "Report",
     "SecurityScore",
+    "AuditLog",
 ]

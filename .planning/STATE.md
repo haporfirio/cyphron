@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-03-26T13:23:40.066Z"
-last_activity: 2026-03-26 -- Plan 05-02 completed (rate limiting expansion, Pydantic input validation)
+stopped_at: Completed 05-04-PLAN.md (audit logging)
+last_updated: "2026-03-26T13:26:46.024Z"
+last_activity: 2026-03-26 -- Plan 05-04 completed (audit logging, AuditLog model, Celery cleanup)
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 4
-  completed_plans: 2
-  percent: 50
+  completed_plans: 3
+  percent: 75
 ---
 
 # Project State
@@ -26,11 +26,11 @@ See: .planning/PROJECT.md (updated 2026-03-25)
 ## Current Position
 
 Phase: 5 of 8 (Security Hardening) -- first phase of v2.0
-Plan: 2 of 4 -- Complete
+Plan: 3 of 4 -- Complete (Wave 1 done)
 Status: Executing
-Last activity: 2026-03-26 -- Plan 05-02 completed
+Last activity: 2026-03-26 -- Plan 05-04 completed
 
-Progress: [####░░░░░░] 50% (v2.0)
+Progress: [######░░░░] 75% (v2.0)
 
 ## Performance Metrics
 
@@ -48,6 +48,7 @@ Progress: [####░░░░░░] 50% (v2.0)
 |-------|------|----------|-------|-------|
 | Phase 05 P01 | 5min | 3 tasks | 10 files |
 | Phase 05 P02 | 7min | 3 tasks | 10 files |
+| Phase 05 P04 | 8min | 3 tasks | 14 files |
 
 **By Phase (v1.0):**
 
@@ -85,6 +86,9 @@ Decisions are logged in PROJECT.md Key Decisions table.
 - PyJWT replaces abandoned python-jose -- also needed for CF Access RS256 validation
 - [Phase 05-01]: Exception catch in SecurityHeadersMiddleware.dispatch because BaseHTTPMiddleware propagates exceptions past exception handler layer
 - [Phase 05-01]: Separate CSP for prod (strict) and dev (Vite HMR ws://localhost:* compatible); HSTS excluded on localhost
+- [Phase 05]: Rate-limited all POST mutating endpoints including AI summary triggers beyond the 3 originally listed in monitors.py
+- [Phase 05]: Settings schemas hardened with max_length=255 for telegram fields (Rule 2 auto-fix)
+- [Phase 05]: record_audit commits immediately to ensure audit entries persist regardless of endpoint return patterns
 - [Roadmap]: 4 phases derived from 47 requirements (coarse granularity). Foundation -> Simple Monitors -> Deep Monitoring -> Reports.
 - [Research]: Start with deterministic checks (SSL, uptime, blacklist) before probabilistic detection (log anomaly analysis). Alert fatigue is the primary product risk.
 - [01-01]: Used >= version constraints for Python 3.14 compatibility (pinned versions lacked pre-built wheels)
@@ -138,8 +142,6 @@ Decisions are logged in PROJECT.md Key Decisions table.
 - [Phase 04-03]: Lazy _get_plt() helper returns (plt, patches, np) tuple for chart functions
 - [Phase 04-03]: pdf_service chart imports moved into render_html() method body (not module-level)
 - [Phase 04-03]: Sparkline strftime changed to '%Y-%m-%d %H:%M' with pre-filled 288 zero-count slots
-- [Phase 05]: Rate-limited all POST mutating endpoints including AI summary triggers beyond the 3 originally listed in monitors.py
-- [Phase 05]: Settings schemas hardened with max_length=255 for telegram fields (Rule 2 auto-fix)
 
 ### Pending Todos
 
@@ -153,6 +155,6 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-26T13:23:40.059Z
-Stopped at: Completed 05-02-PLAN.md
-Resume file: .planning/phases/05-security-hardening/05-02-SUMMARY.md
+Last session: 2026-03-26T13:26:46.018Z
+Stopped at: Completed 05-04-PLAN.md (audit logging)
+Resume file: .planning/phases/05-security-hardening/05-04-SUMMARY.md

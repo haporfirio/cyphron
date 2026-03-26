@@ -8,6 +8,7 @@ from app.celery_app import celery_app
 from app.config import settings
 from app.database_sync import get_sync_db
 from app.models.monitor_result import MonitorResult
+from app.models.audit_log import AuditLog
 
 logger = logging.getLogger(__name__)
 
@@ -30,4 +31,25 @@ def purge_old_monitor_results():
 
         logger.info(
             f"Monitor results purge complete: {count} records deleted (cutoff: {cutoff})"
+        )
+
+
+@celery_app.task(name="app.monitors.maintenance.purge_old_audit_logs")
+def purge_old_audit_logs():
+    """Delete audit logs older than LOG_RETENTION_DAYS (default 90 days, per D-04).
+
+    Runs daily at 02:30 UTC. Ensures audit log table doesn't grow indefinitely.
+    """
+    with get_sync_db() as db:
+        cutoff = datetime.datetime.now(datetime.timezone.utc).replace(
+            tzinfo=None
+        ) - datetime.timedelta(days=settings.LOG_RETENTION_DAYS)
+
+        result = db.execute(
+            delete(AuditLog).where(AuditLog.created_at < cutoff)
+        )
+        count = result.rowcount
+
+        logger.info(
+            f"Audit logs purge complete: {count} records deleted (cutoff: {cutoff})"
         )
