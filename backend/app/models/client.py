@@ -1,6 +1,6 @@
 import datetime
 
-from sqlalchemy import String, ForeignKey, UniqueConstraint, JSON, func
+from sqlalchemy import String, Text, ForeignKey, UniqueConstraint, JSON, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base
@@ -17,14 +17,18 @@ class Client(Base):
         onupdate=func.now(),
         nullable=True,
     )
-    api_key: Mapped[str | None] = mapped_column(
+    # Encrypted credentials (HARD-07)
+    api_key_hash: Mapped[str | None] = mapped_column(
         String(64), nullable=True, unique=True, index=True
+    )
+    api_key_encrypted: Mapped[str | None] = mapped_column(
+        Text, nullable=True
     )
     expected_countries: Mapped[list | None] = mapped_column(
         type_=JSON, nullable=True
     )  # ["BR", "PT", "US"]
-    cloudflare_token: Mapped[str | None] = mapped_column(
-        String(255), nullable=True
+    cloudflare_token_encrypted: Mapped[str | None] = mapped_column(
+        Text, nullable=True
     )
     cloudflare_zone_id: Mapped[str | None] = mapped_column(
         String(64), nullable=True
@@ -42,6 +46,28 @@ class Client(Base):
     reports: Mapped[list["Report"]] = relationship(
         back_populates="client", cascade="all, delete-orphan", lazy="selectin"
     )
+
+    @property
+    def api_key(self) -> str | None:
+        """Decrypt api_key on access for API responses."""
+        if self.api_key_encrypted:
+            from app.services.encryption_service import decrypt_value
+            try:
+                return decrypt_value(self.api_key_encrypted)
+            except Exception:
+                return None
+        return None
+
+    @property
+    def cloudflare_token(self) -> str | None:
+        """Decrypt cloudflare_token on access."""
+        if self.cloudflare_token_encrypted:
+            from app.services.encryption_service import decrypt_value
+            try:
+                return decrypt_value(self.cloudflare_token_encrypted)
+            except Exception:
+                return None
+        return None
 
 
 class Domain(Base):
