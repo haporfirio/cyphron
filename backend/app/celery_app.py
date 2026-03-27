@@ -91,6 +91,7 @@ celery_app.autodiscover_tasks(
         "app.monitors.score_calculator",
         "app.monitors.maintenance",
         "app.monitors.report_generator",
+        "app.services.alert_email_service",
     ],
     related_name="",
 )

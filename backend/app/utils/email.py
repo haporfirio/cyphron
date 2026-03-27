@@ -131,3 +131,55 @@ async def send_report_email(
             client_name, recipients, exc_info=True,
         )
         return False
+
+
+async def send_alert_email(
+    recipients: list[str],
+    cc: list[str],
+    client_name: str,
+    alerts: list[dict],
+    recommendation: str,
+) -> bool:
+    """Send grouped alert email to client with operator CC.
+
+    Args:
+        recipients: Client email address(es).
+        cc: Operator email(s) for CC per D-09.
+        client_name: Client name for subject and body.
+        alerts: List of dicts with keys: type_label, severity, description.
+        recommendation: AI-reformulated recommendation paragraph.
+
+    Returns:
+        True if email sent successfully, False otherwise.
+    """
+    config = _get_mail_config()
+    if config is None:
+        logger.warning("SMTP not configured, skipping alert email for %s", client_name)
+        return False
+
+    config.TEMPLATE_FOLDER = _EMAIL_TEMPLATE_DIR
+
+    try:
+        message = MessageSchema(
+            subject=f"Relatorio de Seguranca - Alertas Detectados - {client_name}",
+            recipients=recipients,
+            cc=cc,
+            template_body={
+                "client_name": client_name,
+                "alerts": alerts,
+                "recommendation": recommendation,
+                "alert_count": len(alerts),
+            },
+            subtype=MessageType.html,
+        )
+
+        fm = FastMail(config)
+        await fm.send_message(message, template_name="alert.html")
+        logger.info("Alert email sent to %s (cc: %s) for client %s", recipients, cc, client_name)
+        return True
+    except Exception:
+        logger.error(
+            "Failed to send alert email for %s to %s",
+            client_name, recipients, exc_info=True,
+        )
+        return False
