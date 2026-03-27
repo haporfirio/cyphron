@@ -12,6 +12,13 @@
     — Nivel: <span class="score-label" style="color: {{ score_color }};">{{ score_level }}</span>
   </p>
 
+  {% if score_trend_svg %}
+    <h3>Tendencia do Score (30 dias)</h3>
+    <div class="score-trend-container">
+      {{ score_trend_svg | safe }}
+    </div>
+  {% endif %}
+
   {% if report_data and report_data.score_breakdown and report_data.score_breakdown.categories_svg %}
     <h3>Categorias</h3>
     <div class="chart-container">

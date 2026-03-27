@@ -1,5 +1,12 @@
 <div class="cover-page">
-  <div class="cover-logo">CYPHRON</div>
+  {% if logo_base64 %}
+    <div class="cover-logo-img">
+      <img src="data:image/png;base64,{{ logo_base64 }}" alt="Cyphron" style="width: 120px; height: auto;" />
+      <p class="cover-brand-name">CYPHRON</p>
+    </div>
+  {% else %}
+    <div class="cover-logo">CYPHRON</div>
+  {% endif %}
 
   <div class="cover-title">{{ client_name }}</div>
 
