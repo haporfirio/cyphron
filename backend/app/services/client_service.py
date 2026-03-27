@@ -25,6 +25,7 @@ class ClientService:
             client.cloudflare_token_encrypted = encrypt_value(data.cloudflare_token)
         if data.email_alerts_enabled or data.email_report_enabled or data.cloudflare_token:
             await self.repo.session.commit()
+            await self.repo.session.refresh(client)
         return client
 
     async def list_clients(self) -> list[Client]:
