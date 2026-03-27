@@ -88,3 +88,24 @@ export async function updateExpectedCountries(
     body: JSON.stringify({ countries }),
   });
 }
+
+// Phase 8: Onboarding wizard
+
+export interface EndpointValidation {
+  reachable: boolean;
+  status_code: number | null;
+  error: string | null;
+}
+
+export async function validateEndpoint(url: string): Promise<EndpointValidation> {
+  return apiClient<EndpointValidation>("/api/clients/validate-endpoint", {
+    method: "POST",
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function activateClient(clientId: number): Promise<{ setup_status: string }> {
+  return apiClient<{ setup_status: string }>(`/api/clients/${clientId}/activate`, {
+    method: "POST",
+  });
+}

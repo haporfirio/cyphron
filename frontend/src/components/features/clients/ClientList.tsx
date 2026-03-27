@@ -1,4 +1,5 @@
 import { Pencil, Trash2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ClientListItem } from "@/types";
 
@@ -18,6 +19,12 @@ function getAvatarGradient(name: string): string {
   const initial = name.charAt(0).toUpperCase();
   return AVATAR_GRADIENTS[initial] ?? "linear-gradient(135deg, #4d70ff, #2840cc)";
 }
+
+const STATUS_STYLES: Record<string, { label: string; className: string }> = {
+  active: { label: "Ativo", className: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30" },
+  pending: { label: "Pendente", className: "bg-amber-500/15 text-amber-400 border-amber-500/30" },
+  suspended: { label: "Suspenso", className: "bg-red-500/15 text-red-400 border-red-500/30" },
+};
 
 interface ClientListProps {
   clients: ClientListItem[];
@@ -78,9 +85,14 @@ export function ClientList({
               <h3 style={{ fontSize: '16px', fontWeight: 500, color: '#FFFFFF' }}>
                 {client.name}
               </h3>
-              <p style={{ fontSize: '13px', color: '#6a8099' }}>
-                {client.email}
-              </p>
+              <div className="flex items-center gap-2">
+                <p style={{ fontSize: '13px', color: '#6a8099' }}>
+                  {client.email}
+                </p>
+                <Badge variant="outline" className={`text-[11px] px-1.5 py-0 ${STATUS_STYLES[client.setup_status]?.className ?? STATUS_STYLES.pending.className}`}>
+                  {STATUS_STYLES[client.setup_status]?.label ?? "Pendente"}
+                </Badge>
+              </div>
               <p style={{ fontSize: '12px', color: '#6a8099' }}>
                 {client.domain_count} dominios, {client.endpoint_count} endpoints
               </p>
