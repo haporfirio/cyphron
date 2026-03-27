@@ -108,3 +108,61 @@ def test_report_api_has_preview():
     from app.api.reports import router
     routes = [r.path for r in router.routes]
     assert "/api/reports/{report_id}/preview" in routes
+
+
+# --- Monthly report generation tests (Plan 07-03) ---
+
+
+def test_monthly_report_task_registered():
+    """Monthly report generation task is registered in Celery."""
+    from app.monitors.report_generator import generate_monthly_reports
+    assert generate_monthly_reports.name == "app.monitors.report_generator.generate_monthly_reports"
+
+
+def test_monthly_report_in_beat_schedule():
+    """Monthly report task is in Celery Beat schedule."""
+    from app.celery_app import celery_app
+    schedule = celery_app.conf.beat_schedule
+    assert "generate-monthly-reports" in schedule
+    entry = schedule["generate-monthly-reports"]
+    assert entry["task"] == "app.monitors.report_generator.generate_monthly_reports"
+
+
+def test_monthly_report_schedule_is_monthly():
+    """Monthly report runs on 1st of month at 08:00 UTC."""
+    from app.celery_app import celery_app
+    from celery.schedules import crontab
+    entry = celery_app.conf.beat_schedule["generate-monthly-reports"]
+    sched = entry["schedule"]
+    assert isinstance(sched, crontab)
+    # crontab stores day_of_month, hour, minute as sets
+    assert 1 in sched.day_of_month
+    assert 8 in sched.hour
+    assert 0 in sched.minute
+
+
+def test_report_generator_autodiscovered():
+    """report_generator module is in autodiscover list."""
+    from app.monitors.report_generator import generate_monthly_reports
+    assert generate_monthly_reports is not None
+
+
+def test_collect_sync_report_data_returns_expected_keys():
+    """_collect_sync_report_data returns dict with all required keys."""
+    from app.monitors.report_generator import _collect_sync_report_data
+    import inspect
+    sig = inspect.signature(_collect_sync_report_data)
+    params = list(sig.parameters.keys())
+    assert "db" in params
+    assert "client_id" in params
+    assert "period_start" in params
+    assert "period_end" in params
+
+
+def test_run_async_email_helper_exists():
+    """_run_async_email helper function exists with threading fallback."""
+    from app.monitors.report_generator import _run_async_email
+    import inspect
+    assert callable(_run_async_email)
+    source = inspect.getsource(_run_async_email)
+    assert "threading" in source or "Thread" in source

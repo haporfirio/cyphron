@@ -68,6 +68,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.maintenance.purge_old_monitor_results",
         "schedule": crontab(hour=2, minute=0),
     },
+    "generate-monthly-reports": {
+        "task": "app.monitors.report_generator.generate_monthly_reports",
+        "schedule": crontab(day_of_month=1, hour=8, minute=0),
+    },
 }
 
 celery_app.autodiscover_tasks(["app.monitors"])
