@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     SMTP_USER: str = ""
     SMTP_PASSWORD: str = ""
     SMTP_FROM: str = ""
+    OPERATOR_EMAIL: str = ""  # Defaults to SMTP_FROM if empty
     FRONTEND_URL: str = "http://localhost:5173"
     BACKEND_URL: str = "http://localhost:8000"
     TELEGRAM_BOT_TOKEN: str = ""
