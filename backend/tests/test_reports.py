@@ -143,7 +143,6 @@ def test_report_api_has_preview():
     assert "/api/reports/{report_id}/preview" in routes
 
 
-<<<<<<< HEAD
 def test_report_create_request_has_send_email_field():
     """ReportCreateRequest includes send_email boolean field."""
     from app.api.reports import ReportCreateRequest
