@@ -4,7 +4,7 @@ milestone: v2.0
 milestone_name: Client-Ready
 status: Ready to execute
 stopped_at: Completed 08-04-PLAN.md
-last_updated: "2026-03-27T19:23:55.499Z"
+last_updated: "2026-03-27T19:24:14.349Z"
 progress:
   total_phases: 4
   completed_phases: 4
@@ -69,6 +69,7 @@ Plan: 4 of 4
 | Phase 08 P02 | 4min | 2 tasks | 6 files |
 | Phase 08 P03 | 3min | 2 tasks | 6 files |
 | Phase 08 P04 | 3min | 2 tasks | 5 files |
+| Phase 08 P04 | 10min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -144,6 +145,8 @@ Recent decisions affecting current work:
 - [Phase 08]: Both Adicionar Cliente buttons redirect to onboarding wizard; old create viewMode preserved as fallback
 - [Phase 08]: Mock _dispatch_initial_scans for both create and activate (production calls both)
 - [Phase 08]: AlertListResponse wraps alerts in .alerts field -- E2E tests access nested field
+- [Phase 08]: patch.object on httpx.AsyncClient.get for endpoint validation tests (local import prevents module-level patching)
+- [Phase 08]: _dispatch_initial_scans must be mocked for ALL POST /api/clients/ calls in tests (create and activate)
 
 ### Pending Todos
 
@@ -158,6 +161,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-27T19:23:34.036Z
+Last session: 2026-03-27T19:24:14.345Z
 Stopped at: Completed 08-04-PLAN.md
 Resume file: None
