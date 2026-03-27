@@ -9,6 +9,9 @@ import logging
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sqlalchemy import select
+
+from app.models.security_score import SecurityScore
 from app.repositories.monitor_repo import MonitorRepository
 from app.repositories.cve_repo import CveRepository
 from app.repositories.log_repo import LogRepository
@@ -26,6 +29,21 @@ class ReportDataService:
         self.log_repo = LogRepository(session)
         self.ai_summary_repo = AiSummaryRepository(session)
         self.cloudflare_repo = CloudflareRepository(session)
+
+    async def get_score_trend(self, client_id: int, since: datetime.datetime) -> list[dict]:
+        """Get daily security scores for trend chart (per D-08)."""
+        result = await self.session.execute(
+            select(SecurityScore.total, SecurityScore.calculated_at)
+            .where(
+                SecurityScore.client_id == client_id,
+                SecurityScore.calculated_at >= since,
+            )
+            .order_by(SecurityScore.calculated_at.asc())
+        )
+        return [
+            {"date": row.calculated_at.strftime("%d/%m"), "score": row.total}
+            for row in result.all()
+        ]
 
     async def collect_report_data(
         self,
@@ -106,6 +124,9 @@ class ReportDataService:
             client_id
         )
 
+        # Score trend data for 30-day chart (D-08)
+        score_trend = await self.get_score_trend(client_id, period_start)
+
         return {
             "uptime": {
                 "percentage": uptime_pct,
@@ -171,4 +192,5 @@ class ReportDataService:
                     else None
                 ),
             },
+            "score_trend": score_trend,
         }

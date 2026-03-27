@@ -20,9 +20,10 @@ from app.services.ai_summary_service import _get_client as get_ai_client
 
 logger = logging.getLogger(__name__)
 
-# 11 report sections with Portuguese headings per D-01
+# 12 report sections with Portuguese headings per D-01, D-06
 REPORT_SECTIONS = [
     ("executive_summary", "Resumo Executivo"),
+    ("lgpd", "Conformidade LGPD"),
     ("security_score", "Security Score"),
     ("uptime", "Uptime e Performance"),
     ("ssl", "Certificados SSL"),
@@ -94,7 +95,7 @@ class ReportService:
         )
         score_result = score_service.calculate_score(category_scores, penalties)
 
-        # Build 11 sections
+        # Build 12 sections
         sections = []
         for key, heading in REPORT_SECTIONS:
             enabled = True
@@ -217,6 +218,9 @@ def _prefill_section_content(key: str, report_data: dict, score: dict) -> str:
         d = report_data.get("ai_summaries", {})
         latest = d.get("latest")
         return latest if latest else "Resumo AI nao disponivel."
+
+    if key == "lgpd":
+        return ""  # Static content in template (D-03)
 
     if key == "recommendations":
         return "Recomendacoes serao adicionadas pelo operador."

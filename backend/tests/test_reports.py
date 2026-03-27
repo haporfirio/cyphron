@@ -23,18 +23,18 @@ def test_pdf_service_importable():
 
 
 def test_report_sections_count():
-    """Verify 11 section definitions exist."""
+    """Verify 12 section definitions exist (11 original + lgpd)."""
     from app.services.report_service import REPORT_SECTIONS
-    assert len(REPORT_SECTIONS) == 11
+    assert len(REPORT_SECTIONS) == 12
 
 
 def test_report_section_keys():
-    """Verify section keys match expected set."""
+    """Verify section keys match expected set with lgpd at index 1."""
     from app.services.report_service import REPORT_SECTIONS
 
     keys = [k for k, _ in REPORT_SECTIONS]
     expected = [
-        "executive_summary", "security_score", "uptime", "ssl", "domain",
+        "executive_summary", "lgpd", "security_score", "uptime", "ssl", "domain",
         "blacklist", "logs", "cves", "cloudflare", "ai_summary", "recommendations",
     ]
     assert keys == expected
@@ -46,8 +46,41 @@ def test_report_section_headings_portuguese():
 
     headings = [h for _, h in REPORT_SECTIONS]
     assert "Resumo Executivo" in headings
+    assert "Conformidade LGPD" in headings
     assert "Recomendacoes" in headings
     assert "Analise de Logs e Ataques" in headings
+
+
+def test_lgpd_section_position():
+    """LGPD section is the second section per D-06."""
+    from app.services.report_service import REPORT_SECTIONS
+    keys = [k for k, _ in REPORT_SECTIONS]
+    assert keys[0] == "executive_summary"
+    assert keys[1] == "lgpd"
+
+
+def test_lgpd_template_exists():
+    """LGPD section template file exists with required LGPD articles."""
+    import os
+    template_path = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)),
+        "app", "templates", "report", "sections", "lgpd.html"
+    )
+    assert os.path.exists(template_path)
+    with open(template_path) as f:
+        content = f.read()
+    assert "Art. 46" in content
+    assert "Art. 48" in content
+    assert "Art. 37" in content
+    assert "Art. 50" in content
+    assert "Conformidade LGPD" in content
+
+
+def test_lgpd_prefill_returns_empty():
+    """LGPD section prefill returns empty string (static content in template)."""
+    from app.services.report_service import _prefill_section_content
+    result = _prefill_section_content("lgpd", {}, {})
+    assert result == ""
 
 
 def test_generate_report_accepts_ai_prefill():

@@ -5,6 +5,7 @@ from app.services.chart_service import (
     render_sparkline_svg,
     render_gauge_svg,
     render_severity_bars_svg,
+    render_score_trend_svg,
 )
 
 
@@ -89,4 +90,36 @@ class TestRenderSeverityBarsSvg:
             {"name": "Critical", "score": 30},
         ]
         result = render_severity_bars_svg(categories)
+        assert "<svg" in result
+
+
+class TestRenderScoreTrendSvg:
+    """Tests for score trend SVG generation (RPT-03)."""
+
+    def test_returns_svg_string(self):
+        data = [
+            {"date": "01/03", "score": 85},
+            {"date": "02/03", "score": 88},
+            {"date": "03/03", "score": 82},
+        ]
+        result = render_score_trend_svg(data)
+        assert "<svg" in result
+
+    def test_no_xml_declaration(self):
+        data = [{"date": "01/03", "score": 90}]
+        result = render_score_trend_svg(data)
+        assert "<?xml" not in result
+
+    def test_empty_data_returns_svg(self):
+        result = render_score_trend_svg([])
+        assert "<svg" in result
+
+    def test_single_data_point(self):
+        data = [{"date": "15/03", "score": 75}]
+        result = render_score_trend_svg(data)
+        assert "<svg" in result
+
+    def test_custom_colors(self):
+        data = [{"date": "01/03", "score": 50}, {"date": "02/03", "score": 60}]
+        result = render_score_trend_svg(data, line_color="#ff0000")
         assert "<svg" in result
