@@ -244,3 +244,71 @@ def render_severity_bars_svg(
     plt.close(fig)
 
     return _svg_to_inline(buf)
+
+
+def render_score_trend_svg(
+    scores: list[dict],
+    width: int = 400,
+    height: int = 150,
+    line_color: str = "#0066FF",
+    point_color: str = "#0A1024",
+) -> str:
+    """Generate a score trend line chart with data points.
+
+    Args:
+        scores: List of dicts with "date" (str like "01/03") and "score" (int 0-100) keys.
+        width: Chart width in pixels.
+        height: Chart height in pixels.
+        line_color: Line color.
+        point_color: Data point marker color.
+
+    Returns:
+        Inline SVG string (no XML declaration).
+    """
+    plt, patches, np = _get_plt()
+
+    fig, ax = plt.subplots(figsize=(width / 72, height / 72), dpi=72)
+
+    if scores:
+        x = list(range(len(scores)))
+        y = [s["score"] for s in scores]
+        ax.plot(
+            x, y, color=line_color, linewidth=2,
+            marker="o", markersize=4, markerfacecolor=point_color,
+        )
+        ax.fill_between(x, y, alpha=0.05, color=line_color)
+        ax.set_ylim(0, 105)
+
+        # Horizontal reference lines
+        ax.axhline(y=90, color="#22c55e", linestyle="--", alpha=0.3, linewidth=1)
+        ax.axhline(y=50, color="#f59e0b", linestyle="--", alpha=0.3, linewidth=1)
+
+        # Date labels on x-axis (sparse for readability)
+        labels = [s["date"] for s in scores]
+        if len(labels) > 10:
+            tick_positions = list(range(0, len(labels), 5))
+            ax.set_xticks(tick_positions)
+            ax.set_xticklabels(
+                [labels[i] for i in tick_positions],
+                fontsize=7, rotation=45, ha="right",
+            )
+        else:
+            ax.set_xticks(x)
+            ax.set_xticklabels(labels, fontsize=7, rotation=45, ha="right")
+
+        ax.tick_params(axis="y", labelsize=7)
+    else:
+        ax.set_axis_off()
+
+    # Clean up
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    fig.patch.set_alpha(0)
+    ax.patch.set_alpha(0)
+    fig.tight_layout()
+
+    buf = BytesIO()
+    fig.savefig(buf, format="svg", bbox_inches="tight", transparent=True)
+    plt.close(fig)
+
+    return _svg_to_inline(buf)

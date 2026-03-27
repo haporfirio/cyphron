@@ -170,3 +170,34 @@ tr:last-child td {
   font-style: italic;
   font-size: 10pt;
 }
+
+.cover-logo-img {
+  margin-bottom: 48px;
+  text-align: center;
+}
+
+.cover-logo-img img {
+  display: block;
+  margin: 0 auto 12px auto;
+  width: 120px;
+  height: auto;
+}
+
+.cover-brand-name {
+  font-size: 18pt;
+  font-weight: 700;
+  color: #0066FF;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.lgpd-intro {
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+.score-trend-container {
+  margin: 20px 0;
+  text-align: center;
+}

@@ -4,9 +4,11 @@ Renders report HTML via Jinja2 templates, then converts to PDF.
 Chart SVGs are generated inline via chart_service.
 """
 
+import base64
 import datetime
 import logging
 import os
+from io import BytesIO
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -19,6 +21,38 @@ logger = logging.getLogger(__name__)
 _TEMPLATE_DIR = os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "templates", "report"
 )
+
+# Cached base64-encoded resized logo (populated on first call)
+_logo_base64_cache: str | None = None
+
+
+def _get_logo_base64() -> str:
+    """Resize rhino logo and return base64 PNG string. Cached after first call."""
+    global _logo_base64_cache
+    if _logo_base64_cache is not None:
+        return _logo_base64_cache
+
+    logo_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+        "assets", "rhino_logo_transparent.png",
+    )
+    if not os.path.exists(logo_path):
+        _logo_base64_cache = ""
+        return _logo_base64_cache
+
+    from PIL import Image
+
+    img = Image.open(logo_path)
+    # Resize to 200px width, maintaining aspect ratio
+    target_width = 200
+    ratio = target_width / img.width
+    target_height = int(img.height * ratio)
+    img = img.resize((target_width, target_height), Image.LANCZOS)
+
+    buf = BytesIO()
+    img.save(buf, format="PNG", optimize=True)
+    _logo_base64_cache = base64.b64encode(buf.getvalue()).decode()
+    return _logo_base64_cache
 
 
 class PdfService:
@@ -42,6 +76,7 @@ class PdfService:
             render_sparkline_svg,
             render_gauge_svg,
             render_severity_bars_svg,
+            render_score_trend_svg,
         )
 
         template = self.env.get_template("base.html")
@@ -65,6 +100,10 @@ class PdfService:
         # Client name from relationship
         client_name = report.client.name if report.client else "Cliente"
 
+        # Score trend chart (30-day)
+        score_trend_data = report_data.get("score_trend", [])
+        score_trend_svg = render_score_trend_svg(score_trend_data)
+
         # Build template context
         context = {
             "client_name": client_name,
@@ -83,6 +122,8 @@ class PdfService:
             "gauge_svg": gauge_svg,
             "sparkline_svg": sparkline_svg,
             "severity_bars_svg": severity_bars_svg,
+            "score_trend_svg": score_trend_svg,
+            "logo_base64": _get_logo_base64(),
             "sections": report.sections if report.sections else [],
             "report_data": report_data,
         }
