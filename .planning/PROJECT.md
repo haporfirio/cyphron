@@ -35,6 +35,9 @@ Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e g
 - ✓ Resumos AI (OpenRouter) com analise de anomalias — v1.0
 - ✓ Relatorios PDF profissionais com 11 secoes e AI prefill — v1.0
 - ✓ Score de seguranca unificado 0-100 (uptime, SSL, CVEs, blacklist, anomalias) — v1.0
+- ✓ PDF com marca Cyphron (logo rhino), secao LGPD (Art. 46/48/37/50), grafico de tendencia do score — Phase 7
+- ✓ Envio de relatorio por email com template HTML profissional e PDF anexado — Phase 7
+- ✓ Geracao automatica mensal de relatorios via Celery Beat (1o dia do mes, 08:00 UTC) — Phase 7
 
 ### Active
 
@@ -89,7 +92,7 @@ See: .planning/REQUIREMENTS.md (v2.0 requirements with REQ-IDs)
 | Cloudflare Tunnel + Access | Zero-trust, painel invisivel na internet | — Pending |
 | VPS Hetzner para deploy | Custo-beneficio, Europa (GDPR-friendly) | — Pending |
 | Negocio independente | Cyphron nao depende de nenhum parceiro para operar | ✓ Good — decisao estrategica |
-| LGPD como diferencial | Relatorio mensal como evidencia de conformidade | — Pending (validar com primeiro cliente) |
+| LGPD como diferencial | Relatorio mensal como evidencia de conformidade | ✓ Good — secao LGPD com Art. 46/48/37/50 implementada |
 
 ## Evolution
 
