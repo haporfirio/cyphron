@@ -85,12 +85,13 @@ Plans:
   1. Operador adiciona novo cliente via wizard multi-step que valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueando IP do monitor em cada etapa
   2. Quando alerta critico e gerado, cliente recebe email automatico com explicacao em linguagem clara e recomendacao de acao gerada por IA
   3. Fluxo completo testado end-to-end com dados reais: onboarding de cliente -> monitoramento ativo -> alerta gerado -> email enviado -> relatorio mensal entregue
-**Plans**: TBD
-**UI hint**: yes
+**Plans:** 4 plans
 
 Plans:
-- [ ] 08-01: TBD
-- [ ] 08-02: TBD
+- [ ] 08-01-PLAN.md -- Wizard validation endpoints, ClientCreate extension, setup_status badge
+- [ ] 08-02-PLAN.md -- Alert email service with AI reformulation, Jinja2 template, dispatch hook
+- [ ] 08-03-PLAN.md -- Onboarding wizard UI (3-step with per-step validation)
+- [ ] 08-04-PLAN.md -- E2E pytest suite covering full client lifecycle
 
 ## Progress
 
@@ -106,4 +107,4 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 5. Security Hardening | v2.0 | 1/4 | In Progress | - |
 | 6. Infrastructure | v2.0 | 0/3 | Not started | - |
 | 7. Reports | v2.0 | 0/3 | Not started | - |
-| 8. Client Operations | v2.0 | 0/0 | Not started | - |
+| 8. Client Operations | v2.0 | 0/4 | Not started | - |
