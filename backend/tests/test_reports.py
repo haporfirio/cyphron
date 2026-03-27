@@ -108,3 +108,42 @@ def test_report_api_has_preview():
     from app.api.reports import router
     routes = [r.path for r in router.routes]
     assert "/api/reports/{report_id}/preview" in routes
+
+
+def test_report_create_request_has_send_email_field():
+    """ReportCreateRequest includes send_email boolean field."""
+    from app.api.reports import ReportCreateRequest
+    req = ReportCreateRequest(client_id=1)
+    assert req.send_email is False
+    req2 = ReportCreateRequest(client_id=1, send_email=True)
+    assert req2.send_email is True
+
+
+def test_send_report_email_importable():
+    """send_report_email function is importable from email utils."""
+    from app.utils.email import send_report_email
+    import inspect
+    assert inspect.iscoroutinefunction(send_report_email)
+
+
+def test_email_template_has_required_variables():
+    """Email template contains all required Jinja2 variables."""
+    import os
+    template_path = os.path.join(
+        os.path.dirname(os.path.dirname(__file__)),
+        "app", "templates", "email", "report.html"
+    )
+    assert os.path.exists(template_path), "Email template not found"
+    with open(template_path) as f:
+        content = f.read()
+    assert "{{ body.client_name }}" in content
+    assert "{{ body.period }}" in content
+    assert "{{ body.score }}" in content
+    assert "CYPHRON" in content
+
+
+def test_send_email_endpoint_exists():
+    """The send-email endpoint route is registered."""
+    from app.api.reports import router
+    paths = [r.path for r in router.routes]
+    assert "/api/reports/{report_id}/send-email" in paths
