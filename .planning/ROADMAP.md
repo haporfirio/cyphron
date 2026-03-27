@@ -88,8 +88,8 @@ Plans:
 **Plans:** 4 plans
 
 Plans:
-- [ ] 08-01-PLAN.md -- Wizard validation endpoints, ClientCreate extension, setup_status badge
-- [ ] 08-02-PLAN.md -- Alert email service with AI reformulation, Jinja2 template, dispatch hook
+- [x] 08-01-PLAN.md -- Wizard validation endpoints, ClientCreate extension, setup_status badge
+- [x] 08-02-PLAN.md -- Alert email service with AI reformulation, Jinja2 template, dispatch hook
 - [ ] 08-03-PLAN.md -- Onboarding wizard UI (3-step with per-step validation)
 - [ ] 08-04-PLAN.md -- E2E pytest suite covering full client lifecycle
 

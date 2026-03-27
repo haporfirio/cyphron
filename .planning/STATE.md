@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
-status: Ready to plan
-stopped_at: Completed 07-03-PLAN.md
-last_updated: "2026-03-27T05:36:41.408Z"
+status: Ready to execute
+stopped_at: Completed 08-01-PLAN.md
+last_updated: "2026-03-27T19:11:41.115Z"
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 10
-  completed_plans: 10
+  total_plans: 14
+  completed_plans: 12
 ---
 
 # Project State
@@ -19,12 +19,12 @@ progress:
 See: .planning/PROJECT.md (updated 2026-03-19)
 
 **Core value:** Operadores (Henrique e Igor) conseguem monitorar multiplos clientes em um unico dashboard e gerar relatorios profissionais que justificam a cobranca mensal.
-**Current focus:** Phase 04 — reports-and-score
+**Current focus:** Phase 08 — client-operations
 
 ## Current Position
 
-Phase: 8
-Plan: Not started
+Phase: 08 (client-operations) — EXECUTING
+Plan: 4 of 4
 
 ## Performance Metrics
 
@@ -64,6 +64,8 @@ Plan: Not started
 | Phase 04 P04 | 3min | 2 tasks | 5 files |
 | Phase 04 P03 | 5min | 2 tasks | 4 files |
 | Phase 07 P03 | 4min | 2 tasks | 3 files |
+| Phase 08 P01 | 3min | 2 tasks | 5 files |
+| Phase 08 P01 | 7min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -127,6 +129,9 @@ Recent decisions affecting current work:
 - [Phase 04-03]: Sparkline strftime changed to '%Y-%m-%d %H:%M' with pre-filled 288 zero-count slots
 - [Phase 07]: hasattr(Client, 'setup_status') runtime check for Phase 6 field absence in report_generator
 - [Phase 07]: _run_async_email pattern: asyncio.run() with threading.Thread fallback for Celery-to-async bridge
+- [Phase 08]: validate-endpoint placed before /{client_id} routes for correct FastAPI path matching order
+- [Phase 08]: STATUS_STYLES map pattern for centralized status->label/className badge lookup
+- [Phase 08]: validate-endpoint placed before /{client_id} routes for correct FastAPI path matching order
 
 ### Pending Todos
 
@@ -141,6 +146,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-27T04:57:32.425Z
-Stopped at: Completed 07-03-PLAN.md
+Last session: 2026-03-27T19:11:16.638Z
+Stopped at: Completed 08-01-PLAN.md
 Resume file: None
