@@ -12,10 +12,11 @@ import { ApiError } from "@/lib/api-client";
 import { ClientList } from "@/components/features/clients/ClientList";
 import { ClientForm } from "@/components/features/clients/ClientForm";
 import { DeleteConfirmDialog } from "@/components/features/clients/DeleteConfirmDialog";
+import { OnboardingWizard } from "@/components/features/clients/OnboardingWizard";
 import { Button } from "@/components/ui/button";
 import type { ClientListItem } from "@/types";
 
-type ViewMode = "list" | "create" | "edit";
+type ViewMode = "list" | "create" | "edit" | "onboarding";
 
 export function ClientsPage() {
   const queryClient = useQueryClient();
@@ -102,6 +103,25 @@ export function ClientsPage() {
     setEditingClientId(null);
   }
 
+  // Onboarding wizard view (per D-01: separate flow from create)
+  if (viewMode === "onboarding") {
+    return (
+      <div>
+        <h1 className="mb-5 text-[20px] font-medium text-white">
+          Onboarding de Cliente
+        </h1>
+        <OnboardingWizard
+          onComplete={() => {
+            queryClient.invalidateQueries({ queryKey: ["clients"] });
+            queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+            setViewMode("list");
+          }}
+          onCancel={handleCancelForm}
+        />
+      </div>
+    );
+  }
+
   // Create view
   if (viewMode === "create") {
     return (
@@ -155,7 +175,7 @@ export function ClientsPage() {
         <h1 className="text-[22px] font-medium text-white">Clientes</h1>
         <Button
           className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90 rounded-lg px-5 py-2"
-          onClick={() => setViewMode("create")}
+          onClick={() => setViewMode("onboarding")}
         >
           Adicionar Cliente
         </Button>
@@ -171,7 +191,7 @@ export function ClientsPage() {
           </p>
           <Button
             className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
-            onClick={() => setViewMode("create")}
+            onClick={() => setViewMode("onboarding")}
           >
             Adicionar Cliente
           </Button>

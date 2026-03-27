@@ -15,31 +15,31 @@ async def test_full_lifecycle(async_client, auth_cookies, alert_factory):
     Flow: onboard client -> verify active -> create CRITICAL alert ->
     verify alert exists -> verify email would dispatch -> verify report endpoint.
     """
-    # 1. Onboard: Create client
-    create_resp = await async_client.post(
-        "/api/clients/",
-        json={
-            "name": "Lifecycle Teste",
-            "email": "lifecycle@teste.com.br",
-            "domains": [{"domain": "lifecycle.com.br"}],
-            "endpoints": [{"url": "https://lifecycle.com.br"}],
-            "email_alerts_enabled": True,
-            "email_report_enabled": True,
-        },
-        cookies=auth_cookies,
-    )
-    assert create_resp.status_code == 201
-    client = create_resp.json()
-    assert client["setup_status"] == "pending"
-
-    # 2. Activate
     with patch("app.api.clients._dispatch_initial_scans"):
+        # 1. Onboard: Create client
+        create_resp = await async_client.post(
+            "/api/clients/",
+            json={
+                "name": "Lifecycle Teste",
+                "email": "lifecycle@teste.com.br",
+                "domains": [{"domain": "lifecycle.com.br"}],
+                "endpoints": [{"url": "https://lifecycle.com.br"}],
+                "email_alerts_enabled": True,
+                "email_report_enabled": True,
+            },
+            cookies=auth_cookies,
+        )
+        assert create_resp.status_code == 201
+        client = create_resp.json()
+        assert client["setup_status"] == "pending"
+
+        # 2. Activate
         activate_resp = await async_client.post(
             f"/api/clients/{client['id']}/activate",
             cookies=auth_cookies,
         )
-    assert activate_resp.status_code == 200
-    assert activate_resp.json()["setup_status"] == "active"
+        assert activate_resp.status_code == 200
+        assert activate_resp.json()["setup_status"] == "active"
 
     # 3. Simulate CRITICAL alert (monitoring cycle creates this)
     alert = await alert_factory(
@@ -58,7 +58,8 @@ async def test_full_lifecycle(async_client, auth_cookies, alert_factory):
         cookies=auth_cookies,
     )
     assert alerts_resp.status_code == 200
-    alerts = alerts_resp.json()
+    alerts_data = alerts_resp.json()
+    alerts = alerts_data["alerts"] if isinstance(alerts_data, dict) else alerts_data
     critical_alerts = [a for a in alerts if a["severity"] == "critical"]
     assert len(critical_alerts) >= 1
 
@@ -92,7 +93,6 @@ async def test_full_lifecycle(async_client, auth_cookies, alert_factory):
 @pytest.mark.asyncio
 async def test_report_generation_for_active_client(async_client, auth_cookies, active_client):
     """OPS-05: Report generation endpoint works for active client."""
-    # Try to generate a report (may fail gracefully if no monitoring data)
     with patch("app.services.pdf_service.PdfService") as mock_pdf:
         mock_pdf_instance = MagicMock()
         mock_pdf_instance.render_pdf.return_value = b"%PDF-1.4 fake content"
@@ -108,17 +108,18 @@ async def test_report_generation_for_active_client(async_client, auth_cookies, a
 @pytest.mark.asyncio
 async def test_inactive_client_not_in_monitoring(async_client, auth_cookies):
     """Pending clients should not be monitored (only active clients per D-04)."""
-    # Create but don't activate
-    create_resp = await async_client.post(
-        "/api/clients/",
-        json={
-            "name": "Pendente Teste",
-            "email": "pendente@teste.com.br",
-            "domains": [{"domain": "pendente.com.br"}],
-            "endpoints": [{"url": "https://pendente.com.br"}],
-        },
-        cookies=auth_cookies,
-    )
+    with patch("app.api.clients._dispatch_initial_scans"):
+        # Create but don't activate
+        create_resp = await async_client.post(
+            "/api/clients/",
+            json={
+                "name": "Pendente Teste",
+                "email": "pendente@teste.com.br",
+                "domains": [{"domain": "pendente.com.br"}],
+                "endpoints": [{"url": "https://pendente.com.br"}],
+            },
+            cookies=auth_cookies,
+        )
     assert create_resp.status_code == 201
     client = create_resp.json()
     assert client["setup_status"] == "pending"

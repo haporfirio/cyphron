@@ -31,29 +31,30 @@ async def active_client(test_engine, auth_cookies, async_client):
     1. POST /api/clients/ (create with pending status)
     2. POST /api/clients/{id}/activate (transition to active)
     """
-    # Create client via API
-    create_response = await async_client.post(
-        "/api/clients/",
-        json={
-            "name": "Cliente E2E Teste",
-            "email": "cliente@e2eteste.com.br",
-            "domains": [{"domain": "e2eteste.com.br"}],
-            "endpoints": [{"url": "https://e2eteste.com.br/health"}],
-            "email_alerts_enabled": True,
-            "email_report_enabled": True,
-        },
-        cookies=auth_cookies,
-    )
-    assert create_response.status_code == 201, f"Create failed: {create_response.text}"
-    client_data = create_response.json()
-
-    # Activate client (mock initial scans to avoid Celery dependency)
+    # Mock _dispatch_initial_scans for both create and activate to avoid Celery dependency
     with patch("app.api.clients._dispatch_initial_scans"):
+        # Create client via API
+        create_response = await async_client.post(
+            "/api/clients/",
+            json={
+                "name": "Cliente E2E Teste",
+                "email": "cliente@e2eteste.com.br",
+                "domains": [{"domain": "e2eteste.com.br"}],
+                "endpoints": [{"url": "https://e2eteste.com.br/health"}],
+                "email_alerts_enabled": True,
+                "email_report_enabled": True,
+            },
+            cookies=auth_cookies,
+        )
+        assert create_response.status_code == 201, f"Create failed: {create_response.text}"
+        client_data = create_response.json()
+
+        # Activate client
         activate_response = await async_client.post(
             f"/api/clients/{client_data['id']}/activate",
             cookies=auth_cookies,
         )
-    assert activate_response.status_code == 200
+        assert activate_response.status_code == 200
 
     return client_data
 
