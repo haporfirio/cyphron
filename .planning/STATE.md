@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
-status: Phase complete — ready for verification
-stopped_at: Completed 08-02-PLAN.md
-last_updated: "2026-03-27T19:12:45.400Z"
+status: Ready to execute
+stopped_at: Completed 08-03-PLAN.md
+last_updated: "2026-03-27T19:23:24.168Z"
 progress:
   total_phases: 4
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 14
-  completed_plans: 12
+  completed_plans: 14
 ---
 
 # Project State
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-19)
 ## Current Position
 
 Phase: 08 (client-operations) — EXECUTING
-Plan: 4 of 4
+Plan: 3 of 4
 
 ## Performance Metrics
 
@@ -67,6 +67,8 @@ Plan: 4 of 4
 | Phase 08 P01 | 3min | 2 tasks | 5 files |
 | Phase 08 P01 | 7min | 2 tasks | 5 files |
 | Phase 08 P02 | 4min | 2 tasks | 6 files |
+| Phase 08 P03 | 3min | 2 tasks | 6 files |
+| Phase 08 P04 | 3min | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -137,6 +139,10 @@ Recent decisions affecting current work:
 - [Phase 08]: AI fallback to raw recommended_action ensures email always sends even without OpenRouter
 - [Phase 08]: 30-minute cutoff for alert collection provides safety margin over 15-minute window
 - [Phase 08]: STATUS_STYLES map pattern for centralized status->label/className lookup reusable across components
+- [Phase 08]: Wizard sub-components use controlled props pattern (data + onChange) for consistent state management
+- [Phase 08]: CF token validated post-creation since validateCfToken API requires client ID
+- [Phase 08]: Both Adicionar Cliente buttons redirect to onboarding wizard; old create viewMode preserved as fallback
+- [Phase 08]: Mock _dispatch_initial_scans for both create and activate (production calls both)
 
 ### Pending Todos
 
@@ -151,6 +157,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-27T19:12:45.395Z
-Stopped at: Completed 08-02-PLAN.md
+Last session: 2026-03-27T19:23:05.219Z
+Stopped at: Completed 08-03-PLAN.md
 Resume file: None
