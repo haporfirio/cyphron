@@ -32,6 +32,10 @@ class ClientCreate(BaseModel):
     email: EmailStr
     domains: list[DomainCreate] = Field(default=[], max_length=50)
     endpoints: list[EndpointCreate] = Field(default=[], max_length=100)
+    # Phase 8: Wizard fields (optional, default False to preserve backward compat)
+    email_alerts_enabled: bool = False
+    email_report_enabled: bool = False
+    cloudflare_token: str | None = Field(default=None, max_length=1024)
 
 
 class ClientUpdate(BaseModel):
@@ -68,3 +72,20 @@ class ClientListResponse(BaseModel):
     domain_count: int
     endpoint_count: int
     created_at: datetime.datetime
+
+
+# --- Phase 8: Onboarding wizard models ---
+
+
+class EndpointValidateRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048, pattern=r'^https?://')
+
+
+class EndpointValidateResponse(BaseModel):
+    reachable: bool
+    status_code: int | None = None
+    error: str | None = None
+
+
+class ActivateResponse(BaseModel):
+    setup_status: str

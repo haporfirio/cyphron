@@ -22,6 +22,9 @@ from app.schemas.client import (
     ClientUpdate,
     ClientResponse,
     ClientListResponse,
+    EndpointValidateRequest,
+    EndpointValidateResponse,
+    ActivateResponse,
 )
 from app.schemas.auth import MessageResponse
 from app.utils.audit import record_audit
@@ -148,6 +151,60 @@ async def delete_client(
     await service.delete_client(client_id)
     await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MessageResponse(message="Client deleted")
+
+
+# --- Phase 8: Onboarding Wizard ---
+
+
+@router.post("/validate-endpoint", response_model=EndpointValidateResponse)
+@limiter.limit("30/minute")
+async def validate_endpoint(
+    request: Request,
+    data: EndpointValidateRequest,
+    current_user: User = Depends(get_current_user),
+):
+    """Validate that an endpoint URL is reachable. Used by onboarding wizard (D-03)."""
+    import httpx
+    try:
+        async with httpx.AsyncClient(
+            timeout=10.0,
+            follow_redirects=True,
+            headers={"User-Agent": "CyphronMonitor/1.0"},
+        ) as client:
+            resp = await client.get(data.url)
+            return EndpointValidateResponse(reachable=True, status_code=resp.status_code)
+    except httpx.TimeoutException:
+        return EndpointValidateResponse(reachable=False, error="Timeout: servidor nao respondeu em 10 segundos")
+    except httpx.ConnectError:
+        return EndpointValidateResponse(reachable=False, error="Conexao recusada ou DNS invalido")
+    except Exception as e:
+        return EndpointValidateResponse(reachable=False, error=str(e)[:200])
+
+
+@router.post("/{client_id}/activate", response_model=ActivateResponse)
+@limiter.limit("60/minute")
+async def activate_client(
+    request: Request,
+    client_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Activate a client after wizard completion (D-04). Changes setup_status pending -> active."""
+    repo = ClientRepository(session)
+    client = await repo.find_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Client not found")
+    if client.setup_status != "pending":
+        raise HTTPException(status_code=409, detail=f"Client is already {client.setup_status}")
+    client.setup_status = "active"
+    await session.commit()
+    await record_audit(
+        session=session, user_id=current_user.id, action="activate",
+        resource_type="client", resource_id=client_id,
+        ip_address=request.client.host if request.client else "unknown",
+    )
+    _dispatch_initial_scans(client_id)
+    return ActivateResponse(setup_status="active")
 
 
 # --- Phase 3: API Key Management ---
