@@ -2,9 +2,9 @@
 gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
-status: Ready to execute
+status: Phase complete — ready for verification
 stopped_at: Completed 08-01-PLAN.md
-last_updated: "2026-03-27T19:11:41.115Z"
+last_updated: "2026-03-27T19:12:04.639Z"
 progress:
   total_phases: 4
   completed_phases: 3
@@ -132,6 +132,10 @@ Recent decisions affecting current work:
 - [Phase 08]: validate-endpoint placed before /{client_id} routes for correct FastAPI path matching order
 - [Phase 08]: STATUS_STYLES map pattern for centralized status->label/className badge lookup
 - [Phase 08]: validate-endpoint placed before /{client_id} routes for correct FastAPI path matching order
+- [Phase 08]: Celery task_id dedup (alert-email-{client_id}) prevents duplicate email scheduling per incident window
+- [Phase 08]: AI fallback to raw recommended_action ensures email always sends even without OpenRouter
+- [Phase 08]: 30-minute cutoff for alert collection provides safety margin over 15-minute window
+- [Phase 08]: STATUS_STYLES map pattern for centralized status->label/className lookup reusable across components
 
 ### Pending Todos
 
@@ -146,6 +150,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-27T19:11:16.638Z
+Last session: 2026-03-27T19:11:59.028Z
 Stopped at: Completed 08-01-PLAN.md
 Resume file: None
