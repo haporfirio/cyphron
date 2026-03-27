@@ -1,6 +1,8 @@
 """Repository for monitor results and config queries (async for API routes)."""
 import datetime
 
+_BRT = datetime.timezone(datetime.timedelta(hours=-3))
+
 from sqlalchemy import select, func, and_, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -27,8 +29,8 @@ class MonitorRepository:
         )
         return result.scalar_one_or_none()
 
-    async def get_uptime_percentage(self, client_id: int, hours: int = 24) -> float:
-        """Calculate uptime percentage over the last N hours."""
+    async def get_uptime_percentage(self, client_id: int, hours: int = 24) -> float | None:
+        """Calculate uptime percentage over the last N hours. Returns None when no data."""
         since = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) - datetime.timedelta(hours=hours)
         total_q = await self.session.execute(
             select(func.count(MonitorResult.id)).where(and_(
@@ -39,7 +41,7 @@ class MonitorRepository:
         )
         total = total_q.scalar() or 0
         if total == 0:
-            return 0.0
+            return None
 
         up_q = await self.session.execute(
             select(func.count(MonitorResult.id)).where(and_(
@@ -74,7 +76,7 @@ class MonitorRepository:
 
         return [
             {
-                "time": r.checked_at.strftime("%d/%m %H:%M"),
+                "time": r.checked_at.replace(tzinfo=datetime.timezone.utc).astimezone(_BRT).strftime("%d/%m %H:%M"),
                 "ms": round(r.response_time_ms, 1) if r.response_time_ms else 0,
             }
             for r in rows

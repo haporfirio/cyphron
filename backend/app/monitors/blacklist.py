@@ -16,7 +16,7 @@ from pydnsbl import DNSBLIpChecker
 from pydnsbl.providers import Provider
 from app.celery_app import celery_app
 from app.database_sync import get_sync_db
-from app.monitors.base import store_result, get_all_clients_with_relations
+from app.monitors.base import store_result, get_all_clients_with_relations, get_client_with_relations
 from app.services.monitor_service import (
     create_or_escalate_alert, auto_resolve_alerts, should_check_client,
 )
@@ -92,6 +92,28 @@ def check_all_ips():
 
             for ip in client_ips:
                 _check_single_ip(db, checker, client, ip)
+
+
+@celery_app.task(name="app.monitors.blacklist.check_client_ips")
+def check_client_ips(client_id: int):
+    """Check DNSBL blacklists for a single client's domain IPs (used for initial scans)."""
+    import asyncio
+    try:
+        asyncio.get_event_loop()
+    except RuntimeError:
+        asyncio.set_event_loop(asyncio.new_event_loop())
+    checker = DNSBLIpChecker(providers=DNSBL_PROVIDERS)
+    with get_sync_db() as db:
+        client = get_client_with_relations(db, client_id)
+        if not client:
+            logger.warning(f"check_client_ips: client {client_id} not found")
+            return
+        client_ips = set()
+        for domain_obj in client.domains:
+            ips = resolve_domain_ips(domain_obj.domain)
+            client_ips.update(ips)
+        for ip in client_ips:
+            _check_single_ip(db, checker, client, ip)
 
 
 def _check_single_ip(db, checker, client, ip: str):

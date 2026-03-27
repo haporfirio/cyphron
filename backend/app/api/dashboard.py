@@ -35,9 +35,9 @@ from app.repositories.score_repo import ScoreRepository
 router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
 
-def _uptime_indicator(uptime_pct: float, avg_response_ms: float, has_data: bool) -> dict:
+def _uptime_indicator(uptime_pct: float | None, avg_response_ms: float, has_data: bool) -> dict:
     """Compute uptime health indicator from metrics."""
-    if not has_data:
+    if not has_data or uptime_pct is None:
         return {"status": "pending", "label": "Aguardando", "value": None, "details": None}
 
     if uptime_pct == 0:
@@ -299,7 +299,7 @@ async def dashboard(
         blacklist_result = await monitor_repo.get_latest_result(client.id, "blacklist")
 
         has_uptime_data = uptime_result is not None
-        uptime_pct = await monitor_repo.get_uptime_percentage(client.id) if has_uptime_data else 0.0
+        uptime_pct = await monitor_repo.get_uptime_percentage(client.id) if has_uptime_data else None
         avg_response = await monitor_repo.get_avg_response_time(client.id) if has_uptime_data else 0.0
 
         # Get sparkline data

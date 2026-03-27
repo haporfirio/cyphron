@@ -4,6 +4,7 @@ from app.database_sync import get_sync_db
 from app.models.monitor_result import MonitorResult
 from app.models.client import Client
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +36,22 @@ def store_result(
 def get_all_clients_with_relations(db):
     """Load all clients with their domains and endpoints."""
     result = db.execute(
-        select(Client)
+        select(Client).options(
+            selectinload(Client.domains),
+            selectinload(Client.endpoints),
+        )
     )
     return list(result.scalars().unique().all())
+
+
+def get_client_with_relations(db, client_id: int):
+    """Load a single client with their domains and endpoints."""
+    result = db.execute(
+        select(Client)
+        .where(Client.id == client_id)
+        .options(
+            selectinload(Client.domains),
+            selectinload(Client.endpoints),
+        )
+    )
+    return result.scalar_one_or_none()

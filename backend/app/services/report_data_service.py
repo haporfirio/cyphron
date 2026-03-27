@@ -129,7 +129,7 @@ class ReportDataService:
 
         return {
             "uptime": {
-                "percentage": uptime_pct,
+                "percentage": uptime_pct if uptime_pct is not None else 0.0,
                 "avg_response_ms": avg_response,
                 "sparkline": sparkline_data,
             },

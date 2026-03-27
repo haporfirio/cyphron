@@ -13,7 +13,7 @@ import re
 import whois
 from app.celery_app import celery_app
 from app.database_sync import get_sync_db
-from app.monitors.base import store_result, get_all_clients_with_relations
+from app.monitors.base import store_result, get_all_clients_with_relations, get_client_with_relations
 from app.services.monitor_service import create_or_escalate_alert, auto_resolve_alerts
 
 logger = logging.getLogger(__name__)
@@ -94,6 +94,18 @@ def check_all_domains():
         for client in clients:
             for domain_obj in client.domains:
                 _check_single_domain(db, client, domain_obj.domain)
+
+
+@celery_app.task(name="app.monitors.domain_monitor.check_client_domains")
+def check_client_domains(client_id: int):
+    """Check domain expiry for a single client's domains (used for initial scans)."""
+    with get_sync_db() as db:
+        client = get_client_with_relations(db, client_id)
+        if not client:
+            logger.warning(f"check_client_domains: client {client_id} not found")
+            return
+        for domain_obj in client.domains:
+            _check_single_domain(db, client, domain_obj.domain)
 
 
 def _check_single_domain(db, client, domain: str):

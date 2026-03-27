@@ -71,19 +71,19 @@ async def create_client(
 
 def _dispatch_initial_scans(client_id: int):
     """Fire-and-forget initial monitor scans for a newly created client."""
-    from app.monitors.uptime import check_all_endpoints
-    from app.monitors.ssl_monitor import check_all_certificates
-    from app.monitors.domain_monitor import check_all_domains
-    from app.monitors.blacklist import check_all_ips
+    from app.monitors.uptime import check_client_endpoints
+    from app.monitors.ssl_monitor import check_client_certificates
+    from app.monitors.domain_monitor import check_client_domains
+    from app.monitors.blacklist import check_client_ips
     from app.monitors.cve_scanner import scan_single_client
     from app.monitors.score_calculator import calculate_all_scores
 
-    check_all_endpoints.delay()
-    check_all_certificates.delay()
-    check_all_domains.delay()
-    check_all_ips.delay()
+    check_client_endpoints.delay(client_id)
+    check_client_certificates.delay(client_id)
+    check_client_domains.delay(client_id)
+    check_client_ips.delay(client_id)
     scan_single_client.delay(client_id)
-    # Score after other monitors (10s countdown to let checks finish first)
+    # Score after other monitors (30s countdown to let checks finish first)
     calculate_all_scores.apply_async(countdown=30)
 
 

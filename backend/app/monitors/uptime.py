@@ -13,7 +13,7 @@ import logging
 import httpx
 from app.celery_app import celery_app
 from app.database_sync import get_sync_db
-from app.monitors.base import store_result, get_all_clients_with_relations
+from app.monitors.base import store_result, get_all_clients_with_relations, get_client_with_relations
 from app.services.monitor_service import (
     create_or_escalate_alert, auto_resolve_alerts, should_check_client,
 )
@@ -34,6 +34,18 @@ def check_all_endpoints():
                 continue
             for endpoint in client.endpoints:
                 _check_single_endpoint(db, client, endpoint)
+
+
+@celery_app.task(name="app.monitors.uptime.check_client_endpoints")
+def check_client_endpoints(client_id: int):
+    """Check HTTP health of a single client's endpoints (used for initial scans)."""
+    with get_sync_db() as db:
+        client = get_client_with_relations(db, client_id)
+        if not client:
+            logger.warning(f"check_client_endpoints: client {client_id} not found")
+            return
+        for endpoint in client.endpoints:
+            _check_single_endpoint(db, client, endpoint)
 
 
 def _check_single_endpoint(db, client, endpoint):
