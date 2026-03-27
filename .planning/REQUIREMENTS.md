@@ -46,7 +46,7 @@ Requirements for client-ready release. Each maps to roadmap phases.
 - [x] **OPS-02**: Onboarding valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueia IP do monitor
 - [x] **OPS-03**: Alertas criticos geram email automatico ao cliente com explicacao em linguagem clara e recomendacao de acao
 - [x] **OPS-04**: Emails de alerta incluem recomendacao gerada por IA (reutilizando engine de AI summaries existente)
-- [ ] **OPS-05**: Fluxo completo testado end-to-end com dados reais do primeiro cliente (onboarding -> monitoramento -> alerta -> relatorio)
+- [x] **OPS-05**: Fluxo completo testado end-to-end com dados reais do primeiro cliente (onboarding -> monitoramento -> alerta -> relatorio)
 
 ## Future Requirements
 
@@ -113,7 +113,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | OPS-02 | Phase 8 | Complete |
 | OPS-03 | Phase 8 | Complete |
 | OPS-04 | Phase 8 | Complete |
-| OPS-05 | Phase 8 | Pending |
+| OPS-05 | Phase 8 | Complete |
 
 **Coverage:**
 - v2.0 requirements: 29 total

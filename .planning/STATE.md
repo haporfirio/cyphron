@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: Ready to execute
-stopped_at: Completed 08-03-PLAN.md
-last_updated: "2026-03-27T19:23:24.168Z"
+stopped_at: Completed 08-04-PLAN.md
+last_updated: "2026-03-27T19:23:55.499Z"
 progress:
   total_phases: 4
   completed_phases: 4
@@ -24,7 +24,7 @@ See: .planning/PROJECT.md (updated 2026-03-19)
 ## Current Position
 
 Phase: 08 (client-operations) — EXECUTING
-Plan: 3 of 4
+Plan: 4 of 4
 
 ## Performance Metrics
 
@@ -143,6 +143,7 @@ Recent decisions affecting current work:
 - [Phase 08]: CF token validated post-creation since validateCfToken API requires client ID
 - [Phase 08]: Both Adicionar Cliente buttons redirect to onboarding wizard; old create viewMode preserved as fallback
 - [Phase 08]: Mock _dispatch_initial_scans for both create and activate (production calls both)
+- [Phase 08]: AlertListResponse wraps alerts in .alerts field -- E2E tests access nested field
 
 ### Pending Todos
 
@@ -157,6 +158,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-03-27T19:23:05.219Z
-Stopped at: Completed 08-03-PLAN.md
+Last session: 2026-03-27T19:23:34.036Z
+Stopped at: Completed 08-04-PLAN.md
 Resume file: None
