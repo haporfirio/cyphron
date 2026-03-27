@@ -70,12 +70,12 @@ Plans:
   2. Relatorio PDF inclui grafico de tendencia do security score ao longo do tempo mostrando evolucao mensal
   3. Apos geracao do relatorio, operador e/ou cliente recebem email automatico com o PDF anexado, usando template HTML profissional com marca Cyphron
   4. Celery Beat gera relatorio mensal automaticamente na data configurada sem intervencao do operador
-**Plans**: TBD
-**UI hint**: yes
+**Plans:** 3 plans
 
 Plans:
-- [ ] 07-01: TBD
-- [ ] 07-02: TBD
+- [ ] 07-01-PLAN.md -- PDF branding (rhino logo cover), LGPD compliance section, score trend chart
+- [ ] 07-02-PLAN.md -- Email delivery with HTML template and API send_email option
+- [ ] 07-03-PLAN.md -- Celery Beat monthly report generation and email automation
 
 ### Phase 8: Client Operations
 **Goal**: Operador pode cadastrar um cliente real via wizard guiado, cliente recebe alertas por email com recomendacao AI, e o fluxo completo funciona end-to-end
@@ -105,5 +105,5 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 4. Reports and Score | v1.0 | 4/4 | Complete | 2026-03-24 |
 | 5. Security Hardening | v2.0 | 1/4 | In Progress | - |
 | 6. Infrastructure | v2.0 | 0/3 | Not started | - |
-| 7. Reports | v2.0 | 0/0 | Not started | - |
+| 7. Reports | v2.0 | 0/3 | Not started | - |
 | 8. Client Operations | v2.0 | 0/0 | Not started | - |
