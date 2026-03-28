@@ -37,7 +37,8 @@ function triggerAlertAiSummary(
 }
 
 function formatTimestamp(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("pt-BR", {
+  return new Date(dateStr + "Z").toLocaleDateString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

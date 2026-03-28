@@ -73,8 +73,21 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
     });
   }
 
-  function handleDownloadPdf() {
-    window.open(getPdfUrl(report.id), "_blank");
+  async function handleDownloadPdf() {
+    try {
+      const res = await fetch(getPdfUrl(report.id), { credentials: "include" });
+      if (!res.ok) throw new Error("Falha ao gerar PDF");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const disposition = res.headers.get("Content-Disposition");
+      a.download = disposition?.match(/filename="(.+)"/)?.[1] ?? "relatorio.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      console.error("Erro ao baixar PDF");
+    }
   }
 
   const enabledCount = sections.filter((s) => s.enabled).length;
@@ -96,7 +109,8 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
           </h1>
           <div className="mt-1 flex items-center gap-3 text-sm text-[#8fa3b8]">
             <span>
-              {new Date(report.period_end).toLocaleDateString("pt-BR", {
+              {new Date(report.period_end + "Z").toLocaleDateString("pt-BR", {
+                timeZone: "America/Sao_Paulo",
                 month: "long",
                 year: "numeric",
               })}

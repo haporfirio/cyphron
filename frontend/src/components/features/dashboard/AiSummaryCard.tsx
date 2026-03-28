@@ -37,7 +37,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
         </div>
         <p className="text-sm text-[#8fa3b8]">Nenhum resumo disponivel</p>
         <p className="mt-1 text-xs text-[#6a8099]">
-          O resumo diario sera gerado automaticamente as 06:00 UTC.
+          O resumo diario sera gerado automaticamente as 03:00 (Horario de Brasilia).
         </p>
         <div className="mt-3">
           <Button
@@ -60,7 +60,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
     );
   }
 
-  const generatedDate = new Date(summary.generated_at).toLocaleString("pt-BR");
+  const generatedDate = new Date(summary.generated_at + "Z").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   return (
     <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#4d70ff] bg-[#0c1228] p-4">

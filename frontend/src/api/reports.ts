@@ -6,7 +6,7 @@ import type {
   ReportUpdateRequest,
 } from "@/types";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 export function listReports(
   clientId?: number,
@@ -47,9 +47,9 @@ export function deleteReport(id: number): Promise<void> {
 }
 
 export function getPreviewUrl(id: number): string {
-  return `${API_BASE}/api/reports/${id}/preview`;
+  return `/api/reports/${id}/preview`;
 }
 
 export function getPdfUrl(id: number): string {
-  return `${API_BASE}/api/reports/${id}/pdf`;
+  return `/api/reports/${id}/pdf`;
 }

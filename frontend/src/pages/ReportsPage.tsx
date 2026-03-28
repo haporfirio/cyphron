@@ -111,8 +111,23 @@ export function ReportsPage() {
     setEditingReportId(null);
   }
 
-  function handleDownloadPdf(id: number) {
-    window.open(getPdfUrl(id), "_blank");
+  async function handleDownloadPdf(id: number) {
+    try {
+      const res = await fetch(getPdfUrl(id), { credentials: "include" });
+      if (!res.ok) throw new Error("Falha ao gerar PDF");
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      const disposition = res.headers.get("Content-Disposition");
+      a.download = disposition?.match(/filename="(.+)"/)?.[1] ?? "relatorio.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      console.error("Erro ao baixar PDF");
+    }
   }
 
   // Edit view

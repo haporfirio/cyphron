@@ -38,7 +38,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
   }
 
   const lastPullDate = cfData.last_pull
-    ? new Date(cfData.last_pull).toLocaleString("pt-BR")
+    ? new Date(cfData.last_pull + "Z").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })
     : null;
 
   const wafCount = cfData.waf?.events?.length ?? 0;

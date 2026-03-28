@@ -15,8 +15,8 @@ interface ReportListProps {
 }
 
 function formatPeriod(start: string, end: string): string {
-  const d = new Date(end);
-  return d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const d = new Date(end + "Z");
+  return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", month: "long", year: "numeric" });
 }
 
 function ScorePill({ score }: { score: number | null }) {

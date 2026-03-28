@@ -115,7 +115,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             <div className="flex flex-col gap-1.5">
               <Label>Verificacao de SSL e Dominio</Label>
               <div className="rounded-md border border-[rgba(140,160,220,0.07)] bg-[#0c1525] px-3 py-2 text-sm text-[#8fa3b8]">
-                Diaria as 03:00 UTC
+                Diaria as 00:00 (Horario de Brasilia)
               </div>
               <p className="text-xs text-[#8fa3b8]">
                 Verificacao automatica executada uma vez por dia.
