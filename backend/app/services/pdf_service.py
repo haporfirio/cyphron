@@ -1,4 +1,4 @@
-"""PDF generation service using WeasyPrint.
+"""PDF generation service using Playwright (Chromium).
 
 Renders report HTML via Jinja2 templates, then converts to PDF.
 Chart SVGs are generated inline via chart_service.
@@ -8,6 +8,9 @@ import base64
 import datetime
 import logging
 import os
+import subprocess
+import sys
+import tempfile
 from io import BytesIO
 
 from jinja2 import Environment, FileSystemLoader
@@ -53,6 +56,33 @@ def _get_logo_base64() -> str:
     img.save(buf, format="PNG", optimize=True)
     _logo_base64_cache = base64.b64encode(buf.getvalue()).decode()
     return _logo_base64_cache
+
+
+# Inline script executed in a subprocess for PDF conversion.
+# Avoids event-loop conflicts (Windows uvicorn uses SelectorEventLoop
+# which doesn't support subprocess_exec needed by Playwright).
+_PDF_WORKER_SCRIPT = r'''
+import sys
+from playwright.sync_api import sync_playwright
+
+html_path = sys.argv[1]
+pdf_path = sys.argv[2]
+
+with open(html_path, "r", encoding="utf-8") as f:
+    html = f.read()
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=True)
+    page = browser.new_page()
+    page.set_content(html, wait_until="networkidle")
+    page.pdf(
+        path=pdf_path,
+        format="A4",
+        print_background=True,
+        margin={"top": "10mm", "bottom": "10mm", "left": "10mm", "right": "10mm"},
+    )
+    browser.close()
+'''
 
 
 class PdfService:
@@ -113,9 +143,8 @@ class PdfService:
             "period_end": report.period_end.strftime("%d/%m/%Y")
             if report.period_end
             else "",
-            "generated_date": datetime.datetime.now(datetime.timezone.utc)
-            .replace(tzinfo=None)
-            .strftime("%d/%m/%Y %H:%M UTC"),
+            "generated_date": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
+            .strftime("%d/%m/%Y %H:%M (Horário de Brasília)"),
             "score": score,
             "score_level": level,
             "score_color": score_color,
@@ -131,30 +160,64 @@ class PdfService:
         return template.render(**context)
 
     def render_pdf(self, report: Report, report_data: dict) -> bytes:
-        """Render report as PDF bytes via WeasyPrint.
-
-        This is a CPU-bound operation -- call via asyncio.to_thread()
-        from async endpoints. Per RESEARCH Pattern 2 / Pitfall 6.
-
-        Args:
-            report: The Report model instance.
-            report_data: Aggregated data dict from ReportDataService.
-
-        Returns:
-            PDF file contents as bytes.
-        """
-        from weasyprint import HTML, CSS
-
+        """Render report as PDF bytes (convenience wrapper)."""
         html_string = self.render_html(report, report_data)
+        return self.html_to_pdf(html_string)
 
+    def _inline_css(self, html_string: str) -> str:
+        """Inline the external CSS since Chromium won't resolve relative links."""
         css_path = os.path.join(_TEMPLATE_DIR, "styles.css")
-        stylesheets = []
         if os.path.exists(css_path):
-            stylesheets.append(CSS(filename=css_path))
+            with open(css_path, encoding="utf-8") as f:
+                css_content = f.read()
+            html_string = html_string.replace(
+                '<link rel="stylesheet" href="styles.css">',
+                f"<style>{css_content}</style>",
+            )
+        return html_string
 
-        pdf_bytes = HTML(
-            string=html_string,
-            base_url=_TEMPLATE_DIR,
-        ).write_pdf(stylesheets=stylesheets)
+    def html_to_pdf(self, html_string: str) -> bytes:
+        """Convert HTML to PDF via Playwright in a subprocess.
 
-        return pdf_bytes
+        Uses subprocess.run to spawn a separate Python process with its own
+        event loop, avoiding conflicts with uvicorn's SelectorEventLoop on
+        Windows (which doesn't support subprocess_exec).
+        """
+        html_string = self._inline_css(html_string)
+
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".html", encoding="utf-8", delete=False
+        ) as html_f:
+            html_f.write(html_string)
+            html_path = html_f.name
+
+        pdf_path = html_path.replace(".html", ".pdf")
+
+        try:
+            result = subprocess.run(
+                [sys.executable, "-c", _PDF_WORKER_SCRIPT, html_path, pdf_path],
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+            if result.returncode != 0:
+                logger.error("PDF worker stderr: %s", result.stderr)
+                raise RuntimeError(f"PDF conversion failed: {result.stderr[-500:]}")
+
+            with open(pdf_path, "rb") as f:
+                return f.read()
+        finally:
+            for p in (html_path, pdf_path):
+                try:
+                    os.unlink(p)
+                except OSError:
+                    pass
+
+    async def html_to_pdf_async(self, html_string: str) -> bytes:
+        """Async wrapper around html_to_pdf using asyncio.to_thread.
+
+        Safe because html_to_pdf uses subprocess.run (no Playwright
+        event loop in the calling process).
+        """
+        import asyncio
+        return await asyncio.to_thread(self.html_to_pdf, html_string)

@@ -6,7 +6,6 @@ REPT-03: GET /pdf returns downloadable PDF
 REPT-04: POST /{report_id}/send-email sends report via email
 """
 
-import asyncio
 import io
 import logging
 
@@ -91,9 +90,8 @@ async def create_report(
                 report.client_id, report.period_start, report.period_end
             )
             pdf_service = PdfService()
-            pdf_bytes = await asyncio.to_thread(
-                pdf_service.render_pdf, report, report_data
-            )
+            html_string = pdf_service.render_html(report, report_data)
+            pdf_bytes = await pdf_service.html_to_pdf_async(html_string)
 
             # Build recipient list (per D-12: operator always + client if enabled)
             recipients = []
@@ -294,10 +292,7 @@ async def export_pdf(
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Export report as downloadable PDF via WeasyPrint.
-
-    Runs PDF generation in a thread pool (CPU-bound, per RESEARCH Pitfall 6).
-    """
+    """Export report as downloadable PDF via Playwright."""
     repo = ReportRepository(session)
     report = await repo.get_by_id(report_id)
     if report is None:
@@ -309,9 +304,8 @@ async def export_pdf(
     )
 
     pdf_service = PdfService()
-    pdf_bytes = await asyncio.to_thread(
-        pdf_service.render_pdf, report, report_data
-    )
+    html_string = pdf_service.render_html(report, report_data)
+    pdf_bytes = await pdf_service.html_to_pdf_async(html_string)
 
     client_name = (
         report.client.name.lower().replace(" ", "-") if report.client else "report"
@@ -351,9 +345,8 @@ async def send_report_email_endpoint(
         report.client_id, report.period_start, report.period_end
     )
     pdf_service = PdfService()
-    pdf_bytes = await asyncio.to_thread(
-        pdf_service.render_pdf, report, report_data
-    )
+    html_string = pdf_service.render_html(report, report_data)
+    pdf_bytes = await pdf_service.html_to_pdf_async(html_string)
 
     # Build recipients (per D-12)
     recipients = []
