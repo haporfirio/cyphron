@@ -32,7 +32,7 @@ function regenerateApiKey(clientId: number): Promise<{ api_key: string }> {
   });
 }
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8000";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectionProps) {
   const [showKey, setShowKey] = useState(false);

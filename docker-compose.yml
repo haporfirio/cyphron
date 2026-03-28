@@ -1,16 +1,4 @@
 services:
-  postgres:
-    image: postgres:16
-    ports:
-      - "5432:5432"
-    environment:
-      POSTGRES_DB: cyphron
-      POSTGRES_USER: cyphron
-      POSTGRES_PASSWORD: cyphron_dev
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    restart: unless-stopped
-
   redis:
     image: redis:7-alpine
     ports:
@@ -20,30 +8,19 @@ services:
   celery-worker:
     build: ./backend
     command: celery -A app.celery_app worker --loglevel=info
+    env_file: ./backend/.env
     environment:
-      DATABASE_URL: postgresql+asyncpg://cyphron:cyphron_dev@postgres:5432/cyphron
       REDIS_URL: redis://redis:6379/0
-      NVD_API_KEY: ${NVD_API_KEY:-}
-      GEOIP_DB_PATH: ${GEOIP_DB_PATH:-data/GeoLite2-Country.mmdb}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on:
-      - postgres
       - redis
     restart: unless-stopped
 
   celery-beat:
     build: ./backend
     command: celery -A app.celery_app beat --loglevel=info
+    env_file: ./backend/.env
     environment:
-      DATABASE_URL: postgresql+asyncpg://cyphron:cyphron_dev@postgres:5432/cyphron
       REDIS_URL: redis://redis:6379/0
-      NVD_API_KEY: ${NVD_API_KEY:-}
-      GEOIP_DB_PATH: ${GEOIP_DB_PATH:-data/GeoLite2-Country.mmdb}
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     depends_on:
-      - postgres
       - redis
     restart: unless-stopped
-
-volumes:
-  pgdata:
