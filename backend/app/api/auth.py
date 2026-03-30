@@ -16,6 +16,7 @@ from app.schemas.auth import (
     UserResponse,
     ForgotPasswordRequest,
     ResetPasswordRequest,
+    ChangePasswordRequest,
     MessageResponse,
 )
 from app.utils.audit import record_audit
@@ -136,3 +137,32 @@ async def reset_password(
         raise HTTPException(status_code=400, detail="Invalid or expired reset token")
 
     return MessageResponse(message="Password reset successfully")
+
+
+@router.put("/change-password", response_model=MessageResponse)
+@limiter.limit("5/15minutes")
+async def change_password(
+    request: Request,
+    data: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_db),
+):
+    """Change password for the currently authenticated user."""
+    user_repo = UserRepository(session)
+    session_repo = SessionRepo(session)
+    auth_service = AuthService(user_repo, session_repo)
+
+    try:
+        await auth_service.change_password(current_user.id, data.current_password, data.new_password)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    await record_audit(
+        session=session,
+        user_id=current_user.id,
+        action="change_password",
+        resource_type="user",
+        ip_address=request.client.host if request.client else "unknown",
+    )
+
+    return MessageResponse(message="Senha alterada com sucesso")

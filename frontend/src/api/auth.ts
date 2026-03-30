@@ -34,3 +34,16 @@ export function resetPassword(
     body: JSON.stringify({ token, new_password: newPassword }),
   });
 }
+
+export function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  return apiClient<void>("/api/auth/change-password", {
+    method: "PUT",
+    body: JSON.stringify({
+      current_password: currentPassword,
+      new_password: newPassword,
+    }),
+  });
+}

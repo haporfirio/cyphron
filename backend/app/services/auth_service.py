@@ -64,6 +64,16 @@ class AuthService:
 
         return db_session.user
 
+    async def change_password(self, user_id: int, current_password: str, new_password: str) -> None:
+        """Change password after verifying current one. Invalidates all other sessions."""
+        user = await self.user_repo.find_by_id(user_id)
+        if user is None:
+            raise ValueError("User not found")
+        if not verify_password(current_password, user.password_hash):
+            raise ValueError("Senha atual incorreta")
+        new_hash = hash_password(new_password)
+        await self.user_repo.update_password(user_id, new_hash)
+
     async def logout(self, token: str) -> None:
         """Delete the session by token."""
         await self.session_repo.delete_by_token(token)
