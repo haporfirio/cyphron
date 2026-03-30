@@ -110,4 +110,11 @@ def downgrade() -> None:
             nullable=False,
         ),
     )
+
+    # Restore old flags from consolidated value
+    op.execute(
+        "UPDATE clients SET email_alerts_enabled = email_notifications_enabled, "
+        "email_report_enabled = email_notifications_enabled"
+    )
+
     op.drop_column("clients", "email_notifications_enabled")

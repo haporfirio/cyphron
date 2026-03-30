@@ -27,11 +27,15 @@ class EmailLog(Base):
     alert_id: Mapped[int | None] = mapped_column(
         Integer, ForeignKey("alerts.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    type: Mapped[EmailType] = mapped_column(Enum(EmailType))
+    type: Mapped[EmailType] = mapped_column(
+        Enum(EmailType, values_callable=lambda x: [e.value for e in x])
+    )
     recipient_email: Mapped[str] = mapped_column(String(255))
     subject: Mapped[str] = mapped_column(String(500))
     body: Mapped[str] = mapped_column(Text)
-    status: Mapped[EmailStatus] = mapped_column(Enum(EmailStatus))
+    status: Mapped[EmailStatus] = mapped_column(
+        Enum(EmailStatus, values_callable=lambda x: [e.value for e in x])
+    )
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     sent_at: Mapped[datetime.datetime] = mapped_column(server_default=func.now())
     sent_by: Mapped[str] = mapped_column(String(20))  # "operator" or "system"
