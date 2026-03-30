@@ -1,19 +1,21 @@
-<h2 class="section-heading">Recomendacoes</h2>
-
+<h2 class="section-heading">Plano de Ação e Recomendações</h2>
 <div class="section-content">
+  <p class="summary-text" style="margin-bottom: 16px;">
+    Com base na auditoria contínua, nossa equipe técnica estruturou o seguinte plano de ação para mitigar os riscos identificados:
+  </p>
   {% if section.content %}
     {% for line in section.content.split('\n') %}
       {% if line.strip() %}
-        <div class="recommendation-item">{{ line.strip() }}</div>
+        <div class="recommendation-item">{{ line.strip() | safe }}</div>
       {% endif %}
     {% endfor %}
   {% elif report_data and report_data.recommendations %}
     {% for rec in report_data.recommendations %}
       <div class="recommendation-item">
-        <strong>{{ rec.priority }}.</strong> {{ rec.text }}
+        <strong>Prioridade {{ rec.priority }}:</strong> {{ rec.text }}
       </div>
     {% endfor %}
   {% else %}
-    <p class="no-data">Nenhuma recomendacao gerada.</p>
+    <p class="no-data">Nenhuma ação crítica pendente. Continue mantendo as boas práticas.</p>
   {% endif %}
 </div>

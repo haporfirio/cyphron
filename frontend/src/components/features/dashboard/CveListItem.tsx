@@ -49,7 +49,7 @@ export function CveListItem({ finding }: CveListItemProps) {
       />
 
       {/* CVE ID */}
-      <span className="shrink-0 text-sm text-white" style={{ fontFamily: "'Fira Code', monospace" }}>
+      <span className="shrink-0 text-sm text-white" style={{ fontFamily: "var(--font-mono)" }}>
         {finding.cve_id}
       </span>
 
@@ -64,7 +64,7 @@ export function CveListItem({ finding }: CveListItemProps) {
         <span
           className="shrink-0 rounded px-1.5 py-0.5 text-xs"
           style={{
-            fontFamily: "'Fira Code', monospace",
+            fontFamily: "var(--font-mono)",
             backgroundColor: badge.bg,
             color: badge.text,
             border: `1px solid ${badge.border}`,

@@ -82,6 +82,7 @@ export interface Alert {
   technical_data: Record<string, unknown> | null;
   recommended_action: string | null;
   operator_notes: string | null;
+  ai_summary: AiSummaryData | null;
   created_at: string;
   read_at: string | null;
   resolved_at: string | null;
@@ -227,7 +228,7 @@ export interface DashboardClient {
   ai_summary: AiSummaryData | null;
   security_score: {
     total: number;
-    level: "critical" | "low" | "medium" | "high" | "excellent";
+    level: "critical" | "attention" | "good" | "excellent";
     categories: Record<string, { name: string; score: number; weight: number }>;
     penalties: Array<string | { reason: string; points: number }>;
     calculated_at: string;

@@ -6,9 +6,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: 'Fira Sans', 'Inter', 'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
-    --font-mono: 'Fira Code', 'JetBrains Mono', ui-monospace, monospace;
+    /* Novas Fontes Tecnológicas */
+    --font-heading: 'Outfit', sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     /* shadcn theme tokens */
     --color-sidebar-ring: var(--sidebar-ring);
@@ -50,44 +51,54 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 
-    /* Cyphron Orbit Navy palette */
-    --color-bg-primary: #070b1a;
-    --color-bg-card: #0c1228;
-    --color-bg-surface: #090d1f;
-    --color-bg-hover: #111830;
-    --color-border: #1a2540;
-    --color-border-hover: #243560;
-    --color-border-focus: #4d70ff;
+    /* CYPHRON - NOVA PALETA DE CORES (Deep Dark & Neon) */
+    --color-bg-primary: #030712;
+    --color-bg-card: #0B1221;
+    --color-bg-surface: #0f172a;
+    --color-bg-hover: #111B2F;
+
+    --color-border: #1E293B;
+    --color-border-hover: #334155;
+    --color-border-focus: #3B82F6;
     --color-border-subtle: rgba(140, 160, 220, 0.07);
     --color-border-subtle-hover: rgba(140, 160, 220, 0.13);
-    --color-text-primary: #eaf0f7;
-    --color-text-secondary: #8fa3b8;
-    --color-text-muted: #8fa3b8;
-    --color-text-dim: #6a8099;
-    --color-text-inverse: #070b1a;
-    --color-status-ok: #1dc87a;
-    --color-status-warn: #f5a31a;
-    --color-status-crit: #f03c3c;
-    --color-status-pending: #6a8099;
-    --color-accent: #4d70ff;
-    --color-unread-dot: #4d70ff;
-    --color-destructive: #f03c3c;
-    /* Severity system */
-    --color-sev-crit-bg: rgba(220, 38, 38, 0.16);
-    --color-sev-crit-text: #fca5a5;
-    --color-sev-crit-border: rgba(220, 38, 38, 0.32);
-    --color-sev-high-bg: rgba(234, 88, 12, 0.14);
-    --color-sev-high-text: #fdba74;
-    --color-sev-high-border: rgba(234, 88, 12, 0.28);
-    --color-sev-medium-bg: rgba(202, 138, 4, 0.14);
-    --color-sev-medium-text: #fde047;
-    --color-sev-medium-border: rgba(202, 138, 4, 0.28);
+
+    --color-text-primary: #F8FAFC;
+    --color-text-secondary: #94A3B8;
+    --color-text-muted: #475569;
+    --color-text-dim: #334155;
+    --color-text-inverse: #030712;
+
+    /* Cores de Status Vibrantes */
+    --color-status-ok: #10B981;
+    --color-status-warn: #F59E0B;
+    --color-status-crit: #EF4444;
+    --color-status-pending: #475569;
+
+    --color-accent: #3B82F6;
+    --color-unread-dot: #3B82F6;
+    --color-destructive: #EF4444;
+
+    /* Severity System (Backgrounds com opacidade) */
+    --color-sev-crit-bg: rgba(239, 68, 68, 0.1);
+    --color-sev-crit-text: #FCA5A5;
+    --color-sev-crit-border: rgba(239, 68, 68, 0.2);
+
+    --color-sev-high-bg: rgba(245, 158, 11, 0.1);
+    --color-sev-high-text: #FDBA74;
+    --color-sev-high-border: rgba(245, 158, 11, 0.2);
+
+    --color-sev-medium-bg: rgba(234, 179, 8, 0.1);
+    --color-sev-medium-text: #FDE047;
+    --color-sev-medium-border: rgba(234, 179, 8, 0.2);
+
     --color-sev-low-bg: rgba(71, 85, 105, 0.28);
     --color-sev-low-text: #94a3b8;
     --color-sev-low-border: rgba(71, 85, 105, 0.45);
-    --color-sev-info-bg: rgba(29, 200, 122, 0.10);
-    --color-sev-info-text: #1dc87a;
-    --color-sev-info-border: rgba(29, 200, 122, 0.25);
+
+    --color-sev-info-bg: rgba(59, 130, 246, 0.1);
+    --color-sev-info-text: #93C5FD;
+    --color-sev-info-border: rgba(59, 130, 246, 0.2);
 }
 
 :root {
@@ -164,18 +175,17 @@
         @apply border-border outline-ring/50;
     }
     body {
-        @apply bg-background text-foreground;
+        @apply bg-bg-primary text-text-primary;
         background-color: var(--color-bg-primary);
-        background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
-        background-size: 24px 24px;
-        color: var(--color-text-primary);
-        font-family: 'Fira Sans', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        background-image: radial-gradient(circle, rgba(255,255,255,0.02) 1px, transparent 1px);
+        background-size: 32px 32px;
+        font-family: var(--font-sans);
         line-height: 1.5;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
-    html {
-        @apply font-sans;
+    h1, h2, h3, h4, h5, h6 {
+        font-family: var(--font-heading);
     }
 }
 
@@ -208,7 +218,7 @@
     gap: 12px;
     padding: 16px 0 8px;
     color: #3d4f68;
-    font-family: 'Fira Sans', sans-serif;
+    font-family: var(--font-heading);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.05em;
@@ -224,7 +234,7 @@
 
 /* ─── Page title typography ─── */
 .page-title {
-    font-family: 'Fira Sans', sans-serif;
+    font-family: var(--font-heading);
     font-size: 28px;
     font-weight: 800;
     letter-spacing: -0.025em;

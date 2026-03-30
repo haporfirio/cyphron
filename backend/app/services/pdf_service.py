@@ -4,14 +4,13 @@ Renders report HTML via Jinja2 templates, then converts to PDF.
 Chart SVGs are generated inline via chart_service.
 """
 
-import base64
 import datetime
 import logging
 import os
+import re
 import subprocess
 import sys
 import tempfile
-from io import BytesIO
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -25,37 +24,21 @@ _TEMPLATE_DIR = os.path.join(
     os.path.dirname(os.path.dirname(__file__)), "templates", "report"
 )
 
-# Cached base64-encoded resized logo (populated on first call)
-_logo_base64_cache: str | None = None
-
-
-def _get_logo_base64() -> str:
-    """Resize rhino logo and return base64 PNG string. Cached after first call."""
-    global _logo_base64_cache
-    if _logo_base64_cache is not None:
-        return _logo_base64_cache
-
-    logo_path = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
-        "assets", "rhino_logo_transparent.png",
-    )
-    if not os.path.exists(logo_path):
-        _logo_base64_cache = ""
-        return _logo_base64_cache
-
-    from PIL import Image
-
-    img = Image.open(logo_path)
-    # Resize to 200px width, maintaining aspect ratio
-    target_width = 200
-    ratio = target_width / img.width
-    target_height = int(img.height * ratio)
-    img = img.resize((target_width, target_height), Image.LANCZOS)
-
-    buf = BytesIO()
-    img.save(buf, format="PNG", optimize=True)
-    _logo_base64_cache = base64.b64encode(buf.getvalue()).decode()
-    return _logo_base64_cache
+# Inline SVG for the Cyphron logo (matches CyphronLogo.tsx "Geometric Sliced C")
+_LOGO_SVG = '''<svg width="80" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="neon-slice-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0066FF"/>
+      <stop offset="1" stop-color="#00E5FF"/>
+    </linearGradient>
+    <mask id="slice-mask">
+      <rect width="48" height="48" fill="white"/>
+      <line x1="0" y1="40" x2="40" y2="0" stroke="black" stroke-width="3.5"/>
+    </mask>
+  </defs>
+  <path d="M 39 8 L 19 8 A 10 10 0 0 0 9 18 L 9 30 A 10 10 0 0 0 19 40 L 39 40 L 23 24 Z"
+        fill="url(#neon-slice-grad)" mask="url(#slice-mask)"/>
+</svg>'''
 
 
 # Inline script executed in a subprocess for PDF conversion.
@@ -72,17 +55,45 @@ with open(html_path, "r", encoding="utf-8") as f:
     html = f.read()
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True)
+    browser = p.chromium.launch(
+        headless=True,
+        args=[
+            "--disable-gpu",
+            "--disable-dev-shm-usage",
+            "--disable-extensions",
+            "--no-sandbox",
+            "--single-process",
+            "--disable-background-networking",
+            "--disable-default-apps",
+            "--disable-sync",
+            "--disable-translate",
+            "--js-flags=--max-old-space-size=128",
+        ],
+    )
     page = browser.new_page()
     page.set_content(html, wait_until="networkidle")
     page.pdf(
         path=pdf_path,
         format="A4",
         print_background=True,
-        margin={"top": "10mm", "bottom": "10mm", "left": "10mm", "right": "10mm"},
+        prefer_css_page_size=True,
     )
     browser.close()
 '''
+
+
+def _strip_markdown(text):
+    """Remove markdown bold/italic syntax from text for PDF rendering."""
+    if not text:
+        return text
+    text = str(text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.DOTALL)
+    text = re.sub(r"__(.+?)__", r"\1", text, flags=re.DOTALL)
+    text = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"\1", text)
+    text = re.sub(r"^#{1,6}\s+", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^[\-\*]\s+", "", text, flags=re.MULTILINE)
+    text = text.replace("**", "").replace("__", "")
+    return text
 
 
 class PdfService:
@@ -91,6 +102,7 @@ class PdfService:
             loader=FileSystemLoader(_TEMPLATE_DIR),
             autoescape=True,
         )
+        self.env.filters["strip_markdown"] = _strip_markdown
 
     def render_html(self, report: Report, report_data: dict) -> str:
         """Render report HTML from Jinja2 templates.
@@ -116,15 +128,22 @@ class PdfService:
         breakdown = report.score_breakdown or {}
         level = breakdown.get("level", "critical")
         score_color = LEVEL_COLORS.get(level, "#ef4444")
+        level_labels = {"critical": "CRÍTICO", "warning": "ATENÇÃO", "good": "BOM"}
+        level_display = level_labels.get(level, level.upper())
 
         # Generate SVG charts
         sparkline_data = report_data.get("uptime", {}).get("sparkline", [])
         gauge_svg = render_gauge_svg(score, score_color)
         sparkline_svg = render_sparkline_svg(sparkline_data)
 
-        categories = breakdown.get("categories", [])
+        raw_categories = breakdown.get("categories", {})
+        # Support both dict (new format) and list (legacy) for categories
+        if isinstance(raw_categories, dict):
+            cat_list = list(raw_categories.values())
+        else:
+            cat_list = raw_categories
         severity_bars_svg = render_severity_bars_svg(
-            [{"name": c["name"], "score": c["score"]} for c in categories]
+            [{"name": c["name"], "score": c["score"]} for c in cat_list]
         )
 
         # Client name from relationship
@@ -146,13 +165,13 @@ class PdfService:
             "generated_date": datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
             .strftime("%d/%m/%Y %H:%M (Horário de Brasília)"),
             "score": score,
-            "score_level": level,
+            "score_level": level_display,
             "score_color": score_color,
             "gauge_svg": gauge_svg,
             "sparkline_svg": sparkline_svg,
             "severity_bars_svg": severity_bars_svg,
             "score_trend_svg": score_trend_svg,
-            "logo_base64": _get_logo_base64(),
+            "logo_svg": _LOGO_SVG,
             "sections": report.sections if report.sections else [],
             "report_data": report_data,
         }

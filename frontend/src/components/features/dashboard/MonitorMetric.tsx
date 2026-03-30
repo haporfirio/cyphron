@@ -43,7 +43,7 @@ export function MonitorMetric({ icon: Icon, name, status, primaryValue, secondar
       {/* Primary metric value */}
       <div
         className={`text-xl font-bold leading-tight ${primaryValue ? color : "text-[#6a8099]"}`}
-        style={{ fontFamily: "'Fira Code', monospace" }}
+        style={{ fontFamily: "var(--font-mono)" }}
       >
         {primaryValue ?? "Aguardando"}
       </div>

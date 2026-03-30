@@ -10,10 +10,9 @@ import {
 } from "lucide-react";
 import { updateReport, getPreviewUrl, getPdfUrl } from "@/api/reports";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { SectionEditor } from "./SectionEditor";
 import { PreviewDialog } from "./PreviewDialog";
-import type { Report, ReportSectionUpdate } from "@/types";
+import type { Report, ReportSectionUpdate, ReportStatus } from "@/types";
 
 interface ReportEditorProps {
   report: Report;
@@ -27,16 +26,16 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
   const [hasChanges, setHasChanges] = useState(false);
 
   const saveMutation = useMutation({
-    mutationFn: (data: { sections?: ReportSectionUpdate[]; status?: string }) =>
+    mutationFn: (data: { sections?: ReportSectionUpdate[]; status?: ReportStatus }) =>
       updateReport(report.id, data),
     onSuccess: () => {
-      toast.success("Relatorio salvo com sucesso.");
+      toast.success("Relatório salvo com sucesso.");
       setHasChanges(false);
       queryClient.invalidateQueries({ queryKey: ["reports"] });
       queryClient.invalidateQueries({ queryKey: ["report", report.id] });
     },
     onError: () => {
-      toast.error("Erro ao salvar relatorio.");
+      toast.error("Erro ao salvar relatório.");
     },
   });
 
@@ -93,21 +92,21 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
   const enabledCount = sections.filter((s) => s.enabled).length;
 
   return (
-    <div>
+    <div className="pb-12">
       {/* Header */}
       <div className="mb-8 flex items-start justify-between">
         <div>
           <button
             onClick={onBack}
-            className="mb-3 flex items-center gap-1 text-sm text-[#8fa3b8] transition-colors hover:text-white"
+            className="mb-3 flex items-center gap-1 text-sm text-text-secondary transition-colors hover:text-text-primary"
           >
             <ArrowLeft className="size-4" />
-            Voltar para relatorios
+            Voltar para relatórios
           </button>
-          <h1 className="text-xl font-semibold text-white">
+          <h1 className="font-heading text-xl font-semibold text-text-primary">
             {report.client_name}
           </h1>
-          <div className="mt-1 flex items-center gap-3 text-sm text-[#8fa3b8]">
+          <div className="mt-1.5 flex items-center gap-3 text-sm text-text-secondary">
             <span>
               {new Date(report.period_end + "Z").toLocaleDateString("pt-BR", {
                 timeZone: "America/Sao_Paulo",
@@ -115,22 +114,21 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
                 year: "numeric",
               })}
             </span>
-            <Badge
-              variant="outline"
-              className={
+            <span
+              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold ${
                 report.status === "published"
-                  ? "border-[#5DCAA5]/30 text-[#5DCAA5]"
-                  : "border-[#EF9F27]/30 text-[#EF9F27]"
-              }
+                  ? "border-status-ok/30 text-status-ok"
+                  : "border-status-warn/30 text-status-warn"
+              }`}
             >
               {report.status === "published" ? "Publicado" : "Rascunho"}
-            </Badge>
+            </span>
             {report.security_score !== null && (
-              <span className="text-[#0066FF] font-medium">
+              <span className="text-accent font-medium">
                 Score: {report.security_score}
               </span>
             )}
-            <span>{enabledCount} secoes ativas</span>
+            <span>{enabledCount} seções ativas</span>
           </div>
         </div>
 
@@ -139,18 +137,18 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
             variant="ghost"
             size="sm"
             onClick={() => setShowPreview(true)}
-            className="text-[#8fa3b8] hover:text-white"
+            className="text-text-secondary hover:text-text-primary hover:bg-bg-surface"
           >
-            <Eye className="mr-1 size-4" />
+            <Eye className="mr-1.5 size-4" />
             Preview
           </Button>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleDownloadPdf}
-            className="text-[#8fa3b8] hover:text-white"
+            className="text-text-secondary hover:text-text-primary hover:bg-bg-surface"
           >
-            <Download className="mr-1 size-4" />
+            <Download className="mr-1.5 size-4" />
             PDF
           </Button>
           <Button
@@ -158,9 +156,9 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
             size="sm"
             onClick={handleSave}
             disabled={!hasChanges || saveMutation.isPending}
-            className="border-[#283d58] text-white"
+            className="border-border text-text-primary hover:bg-bg-hover"
           >
-            <Save className="mr-1 size-4" />
+            <Save className="mr-1.5 size-4" />
             {saveMutation.isPending ? "Salvando..." : "Salvar"}
           </Button>
           {report.status === "draft" && (
@@ -168,9 +166,9 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
               size="sm"
               onClick={handlePublish}
               disabled={saveMutation.isPending}
-              className="bg-[#5DCAA5] text-white hover:bg-[#5DCAA5]/90"
+              className="bg-status-ok text-white hover:bg-status-ok/90"
             >
-              <CheckCircle className="mr-1 size-4" />
+              <CheckCircle className="mr-1.5 size-4" />
               Publicar
             </Button>
           )}

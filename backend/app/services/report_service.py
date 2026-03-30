@@ -27,13 +27,13 @@ REPORT_SECTIONS = [
     ("security_score", "Security Score"),
     ("uptime", "Uptime e Performance"),
     ("ssl", "Certificados SSL"),
-    ("domain", "Expiracao de Dominios"),
-    ("blacklist", "Blacklist e Reputacao IP"),
-    ("logs", "Analise de Logs e Ataques"),
+    ("domain", "Expiração de Domínios"),
+    ("blacklist", "Blacklist e Reputação IP"),
+    ("logs", "Análise de Logs e Ataques"),
     ("cves", "Vulnerabilidades (CVEs)"),
     ("cloudflare", "Cloudflare Security"),
     ("ai_summary", "Resumo AI"),
-    ("recommendations", "Recomendacoes"),
+    ("recommendations", "Recomendações"),
 ]
 
 
@@ -89,10 +89,7 @@ class ReportService:
             "blacklist": score_service.calculate_blacklist_score(blacklist_listed),
         }
 
-        has_critical_cve = cve_summary.get("critical", 0) > 0
-        penalties = score_service.detect_penalties(
-            uptime_pct, ssl_days, has_critical_cve
-        )
+        penalties = score_service.detect_penalties(uptime_pct, ssl_days)
         score_result = score_service.calculate_score(category_scores, penalties)
 
         # Build 12 sections
@@ -138,13 +135,13 @@ def _prefill_section_content(key: str, report_data: dict, score: dict) -> str:
     """Generate default text content for a section from aggregated data."""
     if key == "executive_summary":
         return (
-            f"Relatorio de seguranca dos ultimos 30 dias. "
+            f"Relatório de segurança dos últimos 30 dias. "
             f"Score geral: {score['total']}/100 ({score['level']})."
         )
 
     if key == "security_score":
         cats = score.get("categories", [])
-        lines = [f"Score total: {score['total']}/100 - Nivel: {score['level']}"]
+        lines = [f"Score total: {score['total']}/100 - Nível: {score['level']}"]
         for cat in cats:
             lines.append(f"  {cat['name']}: {cat['score']}/100 (peso {cat['weight']})")
         if score.get("penalties"):
@@ -157,7 +154,7 @@ def _prefill_section_content(key: str, report_data: dict, score: dict) -> str:
         d = report_data.get("uptime", {})
         return (
             f"Uptime: {d.get('percentage', 0)}%\n"
-            f"Tempo medio de resposta: {d.get('avg_response_ms', 0)}ms"
+            f"Tempo médio de resposta: {d.get('avg_response_ms', 0)}ms"
         )
 
     if key == "ssl":
@@ -165,28 +162,28 @@ def _prefill_section_content(key: str, report_data: dict, score: dict) -> str:
         days = d.get("days_remaining")
         if days is not None:
             return f"Certificado SSL expira em {days} dias."
-        return "Dados de SSL nao disponiveis."
+        return "Dados de SSL não disponíveis."
 
     if key == "domain":
         d = report_data.get("domain", {})
         days = d.get("days_remaining")
         if days is not None:
-            return f"Dominio expira em {days} dias."
-        return "Dados de dominio nao disponiveis."
+            return f"Domínio expira em {days} dias."
+        return "Dados de domínio não disponíveis."
 
     if key == "blacklist":
         d = report_data.get("blacklist", {})
         status = d.get("status", "clean")
         if status == "listed":
-            return "ATENCAO: IP encontrado em blacklists."
-        return "IP limpo, nao encontrado em nenhuma blacklist."
+            return "ATENÇÃO: IP encontrado em blacklists."
+        return "IP limpo, não encontrado em nenhuma blacklist."
 
     if key == "logs":
         d = report_data.get("logs", {})
         counts = d.get("detection_counts", {})
         if not counts:
-            return "Nenhuma deteccao registrada no periodo."
-        lines = ["Deteccoes por severidade:"]
+            return "Nenhuma detecção registrada no período."
+        lines = ["Detecções por severidade:"]
         for sev, count in counts.items():
             lines.append(f"  {sev}: {count}")
         return "\n".join(lines)
@@ -212,18 +209,18 @@ def _prefill_section_content(key: str, report_data: dict, score: dict) -> str:
             parts.append("DDoS Protection: ativo")
         if d.get("bots"):
             parts.append("Bot Management: ativo")
-        return "\n".join(parts) if parts else "Dados do Cloudflare nao disponiveis."
+        return "\n".join(parts) if parts else "Dados do Cloudflare não disponíveis."
 
     if key == "ai_summary":
         d = report_data.get("ai_summaries", {})
         latest = d.get("latest")
-        return latest if latest else "Resumo AI nao disponivel."
+        return latest if latest else "Resumo AI não disponível."
 
     if key == "lgpd":
         return ""  # Static content in template (D-03)
 
     if key == "recommendations":
-        return "Recomendacoes serao adicionadas pelo operador."
+        return "Recomendações serão adicionadas pelo operador."
 
     return ""
 
@@ -241,9 +238,9 @@ async def _apply_ai_prefill(
         return sections
 
     system_prompt = (
-        "Voce e um analista de seguranca cibernetica escrevendo um relatorio "
-        "profissional em portugues brasileiro. Seja objetivo, use dados concretos "
-        "e tom executivo. Nao use emojis."
+        "Você é um analista de segurança cibernética escrevendo um relatório "
+        "profissional em português brasileiro. Seja objetivo, use dados concretos "
+        "e tom executivo. Não use markdown, asteriscos ou emojis."
     )
 
     # Build context from aggregated data

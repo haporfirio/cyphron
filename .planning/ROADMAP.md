@@ -73,7 +73,7 @@ Plans:
 **Plans:** 3 plans
 
 Plans:
-- [ ] 07-01-PLAN.md -- PDF branding (rhino logo cover), LGPD compliance section, score trend chart
+- [x] 07-01-PLAN.md -- PDF branding (rhino logo cover), LGPD compliance section, score trend chart
 - [ ] 07-02-PLAN.md -- Email delivery with HTML template and API send_email option
 - [ ] 07-03-PLAN.md -- Celery Beat monthly report generation and email automation
 
@@ -104,7 +104,7 @@ Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 | 2. Simple Monitors | v1.0 | 5/5 | Complete | 2026-03-21 |
 | 3. Deep Monitoring | v1.0 | 9/9 | Complete | 2026-03-22 |
 | 4. Reports and Score | v1.0 | 4/4 | Complete | 2026-03-24 |
-| 5. Security Hardening | v2.0 | 1/4 | In Progress | - |
-| 6. Infrastructure | v2.0 | 0/3 | Not started | - |
-| 7. Reports | v2.0 | 0/3 | Not started | - |
-| 8. Client Operations | v2.0 | 0/4 | Not started | - |
+| 5. Security Hardening | v2.0 | 4/4 | Complete | 2026-03-26 |
+| 6. Infrastructure | v2.0 | 3/3 | Complete | 2026-03-27 |
+| 7. Reports | v2.0 | 1/3 | In progress | - |
+| 8. Client Operations | v2.0 | 4/4 | Complete | 2026-03-28 |

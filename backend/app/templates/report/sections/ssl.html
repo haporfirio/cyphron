@@ -1,14 +1,13 @@
-<h2 class="section-heading">Certificados SSL</h2>
-
+<h2 class="section-heading">Criptografia e Certificados SSL/TLS</h2>
 <div class="section-content">
   {% if report_data and report_data.ssl and report_data.ssl.certificates %}
     <table>
       <thead>
         <tr>
-          <th>Dominio</th>
-          <th>Validade</th>
-          <th>Dias Restantes</th>
-          <th>Status</th>
+          <th>Domínio Auditado</th>
+          <th>Data de Expiração</th>
+          <th>Vencimento em</th>
+          <th>Status de Segurança</th>
         </tr>
       </thead>
       <tbody>
@@ -16,19 +15,15 @@
           <tr>
             <td class="mono">{{ cert.domain }}</td>
             <td>{{ cert.expiry_date }}</td>
-            <td>{{ cert.days_remaining }}</td>
+            <td><strong>{{ cert.days_remaining }} dias</strong></td>
             <td class="{% if cert.days_remaining > 30 %}status-ok{% elif cert.days_remaining > 7 %}status-warn{% else %}status-crit{% endif %}">
-              {% if cert.days_remaining > 30 %}Valido{% elif cert.days_remaining > 7 %}Expirando{% elif cert.days_remaining > 0 %}Critico{% else %}Expirado{% endif %}
+              {% if cert.days_remaining > 30 %}Válido e Seguro{% elif cert.days_remaining > 7 %}Atenção (Expirando){% elif cert.days_remaining > 0 %}Crítico{% else %}Expirado (Inseguro){% endif %}
             </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p class="no-data">Nenhum certificado SSL monitorado.</p>
-  {% endif %}
-
-  {% if section.content %}
-    <p class="summary-text">{{ section.content }}</p>
+    <p class="no-data">Nenhum certificado SSL sob gestão do monitoramento.</p>
   {% endif %}
 </div>

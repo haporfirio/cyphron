@@ -5,6 +5,14 @@ from pydantic import BaseModel, Field
 from app.models.alert import AlertSeverity, AlertStatus
 
 
+class AiSummaryEmbedded(BaseModel):
+    content: str
+    model_used: str
+    generated_at: datetime.datetime
+
+    model_config = {"from_attributes": True}
+
+
 class AlertResponse(BaseModel):
     id: int
     client_id: int
@@ -17,6 +25,7 @@ class AlertResponse(BaseModel):
     technical_data: dict | None = None
     recommended_action: str | None = None
     operator_notes: str | None = None
+    ai_summary: AiSummaryEmbedded | None = None
     created_at: datetime.datetime
     read_at: datetime.datetime | None = None
     resolved_at: datetime.datetime | None = None

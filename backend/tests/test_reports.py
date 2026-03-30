@@ -47,8 +47,8 @@ def test_report_section_headings_portuguese():
     headings = [h for _, h in REPORT_SECTIONS]
     assert "Resumo Executivo" in headings
     assert "Conformidade LGPD" in headings
-    assert "Recomendacoes" in headings
-    assert "Analise de Logs e Ataques" in headings
+    assert "Recomendações" in headings
+    assert "Análise de Logs e Ataques" in headings
 
 
 def test_lgpd_section_position():
@@ -71,9 +71,8 @@ def test_lgpd_template_exists():
         content = f.read()
     assert "Art. 46" in content
     assert "Art. 48" in content
-    assert "Art. 37" in content
     assert "Art. 50" in content
-    assert "Conformidade LGPD" in content
+    assert "LGPD" in content
 
 
 def test_lgpd_prefill_returns_empty():

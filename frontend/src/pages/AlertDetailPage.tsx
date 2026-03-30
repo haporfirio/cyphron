@@ -160,33 +160,28 @@ export function AlertDetailPage() {
       <AiSummaryInline
         alertId={alert.id}
         alertType={alert.alert_type}
-        existingSummary={
-          (alert as Record<string, unknown>).ai_summary as
-            | { content: string; model_used: string; generated_at: string }
-            | null
-            | undefined
-        }
+        existingSummary={alert.ai_summary}
       />
 
       {/* CVE-specific: NVD link + tech details */}
       {(alert.alert_type === "cve_critical" || alert.alert_type === "cve_high") &&
         alert.technical_data && (
           <section className="flex flex-wrap items-center gap-2">
-            {(alert.technical_data as Record<string, unknown>).technology && (
+            {!!(alert.technical_data).technology && (
               <Badge variant="secondary">
-                {String((alert.technical_data as Record<string, unknown>).technology)}
-                {(alert.technical_data as Record<string, unknown>).version &&
-                  ` ${String((alert.technical_data as Record<string, unknown>).version)}`}
+                {String((alert.technical_data).technology)}
+                {!!(alert.technical_data).version &&
+                  ` ${String((alert.technical_data).version)}`}
               </Badge>
             )}
-            {(alert.technical_data as Record<string, unknown>).cvss_score && (
+            {!!(alert.technical_data).cvss_score && (
               <Badge className="border-transparent bg-[#f5a31a] text-white">
-                CVSS {String((alert.technical_data as Record<string, unknown>).cvss_score)}
+                CVSS {String((alert.technical_data).cvss_score)}
               </Badge>
             )}
-            {(alert.technical_data as Record<string, unknown>).cve_id && (
+            {!!(alert.technical_data).cve_id && (
               <a
-                href={`https://nvd.nist.gov/vuln/detail/${String((alert.technical_data as Record<string, unknown>).cve_id)}`}
+                href={`https://nvd.nist.gov/vuln/detail/${String((alert.technical_data).cve_id)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-sm text-[#4d70ff] hover:underline"

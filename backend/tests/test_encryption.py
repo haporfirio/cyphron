@@ -130,7 +130,7 @@ async def test_api_key_regeneration_updates_hash(async_client, auth_helper, test
         assert db_hash != hash_value(key1)
 
 
-async def test_password_reset_invalidates_sessions(async_client, auth_helper):
+async def test_password_reset_invalidates_sessions(async_client, auth_helper, test_engine):
     """HARD-08: Password reset invalidates all existing sessions."""
     # Login to create a session
     login_resp = await async_client.post(
@@ -145,11 +145,26 @@ async def test_password_reset_invalidates_sessions(async_client, auth_helper):
     assert me_resp.status_code == 200
 
     # Get the reset token from the JWT (create one manually for testing)
+    import hashlib
     import jwt as pyjwt
     from app.config import settings
+    from app.utils.security import hash_password as _hp
+
+    # Compute pwd_chk from the actual DB password hash (mirrors auth_service.forgot_password)
+    from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
+    from sqlalchemy import text
+    session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
+    async with session_factory() as db_sess:
+        result = await db_sess.execute(
+            text("SELECT password_hash FROM users WHERE id = :id"),
+            {"id": auth_helper["user_id"]},
+        )
+        db_pwd_hash = result.scalar_one()
+    pwd_chk = hashlib.sha256(db_pwd_hash.encode()).hexdigest()[:16]
 
     reset_payload = {
         "sub": str(auth_helper["user_id"]),
+        "pwd_chk": pwd_chk,
         "exp": datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=15),
     }
     reset_token = pyjwt.encode(reset_payload, settings.SECRET_KEY, algorithm="HS256")

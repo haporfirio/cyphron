@@ -1,50 +1,43 @@
-<h2 class="section-heading">Security Score</h2>
-
+<h2 class="section-heading">Score de Segurança</h2>
 <div class="section-content">
-  <div class="chart-container">
-    <div class="gauge-container">
-      {{ gauge_svg | safe }}
+
+  <div class="score-box" style="text-align: center;">
+    <div style="display: flex; align-items: center; justify-content: center; gap: 24px;">
+      <div style="width: 150px;">{{ gauge_svg | safe }}</div>
+      <div style="text-align: left;">
+        <span style="font-size: 10pt; color: #64748b; text-transform: uppercase; font-weight: 700;">Score Geral</span><br>
+        <span style="font-family: 'Outfit', sans-serif; font-size: 48pt; font-weight: 900; color: {{ score_color }}; line-height: 1;">{{ score }}</span><br>
+        <span style="font-size: 12pt; font-weight: 700; color: {{ score_color }};">{{ score_level }}</span>
+      </div>
     </div>
   </div>
 
-  <p>
-    Score geral: <strong style="color: {{ score_color }};">{{ score }}/100</strong>
-    — Nivel: <span class="score-label" style="color: {{ score_color }};">{{ score_level }}</span>
-  </p>
-
   {% if score_trend_svg %}
-    <h3>Tendencia do Score (30 dias)</h3>
-    <div class="score-trend-container">
-      {{ score_trend_svg | safe }}
-    </div>
-  {% endif %}
-
-  {% if report_data and report_data.score_breakdown and report_data.score_breakdown.categories_svg %}
-    <h3>Categorias</h3>
-    <div class="chart-container">
-      {{ report_data.score_breakdown.categories_svg | safe }}
-    </div>
+    <h3 style="margin-top: 32px; font-size: 12pt;">Tendência (Últimos 30 dias)</h3>
+    <div class="chart-container">{{ score_trend_svg | safe }}</div>
   {% endif %}
 
   {% if report_data and report_data.score_breakdown and report_data.score_breakdown.categories %}
+    <h3 style="margin-top: 32px; font-size: 12pt;">Composição do Score</h3>
     <table>
       <thead>
         <tr>
-          <th>Categoria</th>
-          <th>Score</th>
+          <th>Categoria Analisada</th>
           <th>Peso</th>
+          <th>Pontuação</th>
         </tr>
       </thead>
       <tbody>
-        {% for cat in report_data.score_breakdown.categories %}
+        {% set cats = report_data.score_breakdown.categories %}
+        {% for cat in (cats.values() if cats is mapping else cats) %}
           <tr>
-            <td>{{ cat.name }}</td>
+            <td style="font-weight: 500;">{{ cat.name }}</td>
+            <td class="muted">{{ (cat.weight * 100) | int }}%</td>
             <td>
               <span class="{% if cat.score >= 90 %}status-ok{% elif cat.score >= 70 %}accent{% elif cat.score >= 50 %}status-warn{% else %}status-crit{% endif %}">
-                {{ cat.score }}
+                {{ cat.score }} / 100
               </span>
             </td>
-            <td class="muted">{{ (cat.weight * 100) | int }}%</td>
           </tr>
         {% endfor %}
       </tbody>
@@ -52,15 +45,11 @@
   {% endif %}
 
   {% if report_data and report_data.score_breakdown and report_data.score_breakdown.penalties %}
-    <h3>Penalidades Ativas</h3>
+    <h3 style="margin-top: 32px; font-size: 12pt;">Penalidades Ativas</h3>
     {% for penalty in report_data.score_breakdown.penalties %}
       <div class="penalty-item">
-        {{ penalty.reason }} — <span class="penalty-points">-{{ penalty.points }} pts</span>
+        {{ penalty.reason }} <span class="penalty-points">-{{ penalty.points }} pts</span>
       </div>
     {% endfor %}
-  {% endif %}
-
-  {% if section.content %}
-    <p class="summary-text">{{ section.content }}</p>
   {% endif %}
 </div>

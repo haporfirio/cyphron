@@ -20,13 +20,14 @@ const SECTION_LABELS: Record<string, string> = {
   security_score: "Security Score",
   uptime: "Uptime e Performance",
   ssl: "Certificados SSL",
-  domain: "Expiracao de Dominios",
-  blacklist: "Blacklist e Reputacao IP",
-  logs: "Analise de Logs e Ataques",
+  domain: "Expiração de Domínios",
+  blacklist: "Blacklist e Reputação IP",
+  logs: "Análise de Logs e Ataques",
   cves: "Vulnerabilidades (CVEs)",
   cloudflare: "Cloudflare Security",
   ai_summary: "Resumo AI",
-  recommendations: "Recomendacoes",
+  recommendations: "Recomendações",
+  lgpd: "LGPD Compliance",
 };
 
 interface SectionEditorProps {
@@ -42,38 +43,34 @@ export function SectionEditor({
 }: SectionEditorProps) {
   const [isOpen, setIsOpen] = useState(section.enabled);
 
-  const defaultLabel =
-    SECTION_LABELS[section.key] || section.key;
+  const defaultLabel = SECTION_LABELS[section.key] || section.key;
 
   return (
     <Collapsible open={isOpen} onOpenChange={setIsOpen}>
       <div
-        className={`rounded-lg border transition-colors ${
+        className={`rounded-xl border transition-colors ${
           section.enabled
-            ? "border-[#283d58] bg-[#141f35]"
-            : "border-[#283d58]/50 bg-[#141f35]/50 opacity-60"
+            ? "border-border bg-bg-card"
+            : "border-border/50 bg-bg-card/50 opacity-60"
         }`}
       >
         <CollapsibleTrigger asChild>
           <button className="flex w-full items-center gap-3 p-4 text-left">
-            <GripVertical className="size-4 text-[#6a8099]" />
-            <span className="flex size-6 items-center justify-center rounded bg-[#283d58] text-xs font-medium text-[#8fa3b8]">
+            <GripVertical className="size-4 text-text-muted" />
+            <span className="flex size-6 items-center justify-center rounded bg-bg-surface text-xs font-medium text-text-secondary">
               {index + 1}
             </span>
             <div className="flex-1">
               <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-white">
+                <span className="text-sm font-medium text-text-primary">
                   {section.heading || defaultLabel}
                 </span>
                 {section.ai_generated && (
-                  <Sparkles className="size-3 text-[#0066FF]" />
+                  <Sparkles className="size-3 text-accent" />
                 )}
               </div>
             </div>
-            <div
-              className="mr-2"
-              onClick={(e) => e.stopPropagation()}
-            >
+            <div className="mr-2" onClick={(e) => e.stopPropagation()}>
               <Switch
                 checked={section.enabled}
                 onCheckedChange={(checked) =>
@@ -82,39 +79,39 @@ export function SectionEditor({
               />
             </div>
             {isOpen ? (
-              <ChevronDown className="size-4 text-[#8fa3b8]" />
+              <ChevronDown className="size-4 text-text-secondary" />
             ) : (
-              <ChevronRight className="size-4 text-[#8fa3b8]" />
+              <ChevronRight className="size-4 text-text-secondary" />
             )}
           </button>
         </CollapsibleTrigger>
 
         <CollapsibleContent>
-          <div className="flex flex-col gap-3 border-t border-[#283d58] p-4">
+          <div className="flex flex-col gap-3 border-t border-border p-4">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#8fa3b8]">
-                Titulo da secao
+              <label className="mb-1 block text-xs font-medium text-text-secondary">
+                Título da seção
               </label>
               <Input
                 value={section.heading}
                 onChange={(e) =>
                   onChange(section.key, "heading", e.target.value)
                 }
-                className="border-[#283d58] bg-[#0c1525] text-white"
+                className="border-border bg-bg-surface text-text-primary"
                 placeholder={defaultLabel}
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#8fa3b8]">
-                Conteudo
+              <label className="mb-1 block text-xs font-medium text-text-secondary">
+                Conteúdo
               </label>
               <Textarea
                 value={section.content}
                 onChange={(e) =>
                   onChange(section.key, "content", e.target.value)
                 }
-                className="min-h-[120px] border-[#283d58] bg-[#0c1525] text-white text-sm leading-relaxed"
-                placeholder="Conteudo da secao..."
+                className="min-h-[120px] border-border bg-bg-surface text-text-primary text-sm leading-relaxed"
+                placeholder="Conteúdo da seção..."
               />
             </div>
           </div>

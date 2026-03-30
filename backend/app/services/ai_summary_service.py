@@ -44,10 +44,10 @@ def generate_anomaly_summary(anomaly_data: dict) -> str | None:
         return None
 
     system_prompt = (
-        "Voce e um analista de seguranca cibernetica. "
-        "Gere um resumo conciso em portugues brasileiro da anomalia detectada. "
-        "Inclua: o que aconteceu, o risco potencial, e uma recomendacao de acao. "
-        "Mantenha o tom profissional."
+        "Você é um analista de segurança cibernética. "
+        "Gere um resumo conciso em português brasileiro da anomalia detectada. "
+        "Inclua: o que aconteceu, o risco potencial, e uma recomendação de ação. "
+        "Mantenha o tom profissional. Não use markdown, asteriscos ou emojis."
     )
 
     try:
@@ -83,15 +83,15 @@ def generate_daily_summary(events_data: list[dict], client_name: str) -> str | N
         return None
 
     system_prompt = (
-        "Voce e um analista de seguranca cibernetica gerando um resumo executivo diario "
-        "para o operador. Resuma em portugues brasileiro os eventos de seguranca das "
-        "ultimas 24 horas. Organize por: visao geral, eventos criticos, tendencias, "
-        "e recomendacoes. Use tom profissional e objetivo."
+        "Você é um analista de segurança cibernética gerando um resumo executivo diário "
+        "para o operador. Resuma em português brasileiro os eventos de segurança das "
+        "últimas 24 horas. Organize por: visão geral, eventos críticos, tendências, "
+        "e recomendações. Use tom profissional e objetivo. Não use markdown, asteriscos ou emojis."
     )
 
     user_message = (
         f"Cliente: {client_name}\n"
-        f"Eventos das ultimas 24h:\n"
+        f"Eventos das últimas 24h:\n"
         f"{json.dumps(events_data, indent=2, ensure_ascii=False, default=str)}"
     )
 

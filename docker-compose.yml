@@ -4,16 +4,18 @@ services:
     ports:
       - "6379:6379"
     restart: unless-stopped
+    mem_limit: 128m
 
   celery-worker:
     build: ./backend
-    command: celery -A app.celery_app worker --loglevel=info
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=2
     env_file: ./backend/.env
     environment:
       REDIS_URL: redis://redis:6379/0
     depends_on:
       - redis
     restart: unless-stopped
+    mem_limit: 768m
 
   celery-beat:
     build: ./backend
@@ -24,3 +26,4 @@ services:
     depends_on:
       - redis
     restart: unless-stopped
+    mem_limit: 192m

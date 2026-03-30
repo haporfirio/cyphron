@@ -12,7 +12,6 @@ import {
   activateClient,
   validateCfToken,
 } from "@/api/clients";
-import type { EndpointValidation } from "@/api/clients";
 import { ApiError } from "@/lib/api-client";
 
 type WizardStep = 1 | 2 | 3;

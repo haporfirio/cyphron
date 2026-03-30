@@ -42,3 +42,4 @@ class Alert(Base):
     resolved_at: Mapped[datetime.datetime | None] = mapped_column(nullable=True)
 
     client: Mapped["Client"] = relationship(back_populates="alerts")
+    ai_summary: Mapped["AiSummary | None"] = relationship(uselist=False, foreign_keys="[AiSummary.alert_id]")

@@ -1,39 +1,129 @@
+:root {
+  --orbit-navy: #0A1024;
+  --surface-bg: #0c1228;
+  --electric-blue: #0066FF;
+  --text-main: #334155;
+  --text-muted: #64748b;
+  --bg-light: #F8FAFC;
+  --border-color: #E2E8F0;
+
+  --status-ok: #10B981;
+  --status-warn: #F59E0B;
+  --status-crit: #EF4444;
+}
+
+/* Configuração de Página para Impressão (Playwright) */
 @page {
   size: A4;
-  margin: 2cm 2.5cm;
-  @bottom-center {
-    content: "Gerado por Cyphron -- " attr(data-date);
-    font-size: 9pt;
-    color: #64748b;
-  }
+  margin: 2cm;
   @bottom-right {
-    content: counter(page) "/" counter(pages);
-    font-size: 9pt;
-    color: #64748b;
+    content: "Página " counter(page) " de " counter(pages);
+    font-family: "Inter", sans-serif;
+    font-size: 8pt;
+    color: #94a3b8;
   }
+  @bottom-left {
+    content: "Gerado por Cyphron - Confidencial";
+    font-family: "Inter", sans-serif;
+    font-size: 8pt;
+    color: #94a3b8;
+  }
+}
+
+/* Tira as margens apenas da Capa para o fundo escuro cobrir tudo */
+@page :first {
+  margin: 0;
 }
 
 body {
   font-family: "Inter", sans-serif;
-  font-size: 11pt;
-  color: #0A1024;
-  line-height: 1.5;
+  font-size: 10pt;
+  color: var(--text-main);
+  line-height: 1.6;
   background: #FFFFFF;
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ---------------- CAPA ---------------- */
+.cover-page {
+  background-color: var(--orbit-navy);
+  color: #FFFFFF;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4cm 2cm;
+  box-sizing: border-box;
+  position: relative;
+}
+
+.cover-brand-name {
+  font-family: "Outfit", sans-serif;
+  font-size: 24pt;
+  font-weight: 900;
+  color: var(--electric-blue);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin: 16px 0 60px 0;
+}
+
+.cover-client-label {
+  font-size: 9pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.cover-title {
+  font-family: "Outfit", sans-serif;
+  font-size: 32pt;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #FFFFFF;
+  margin-bottom: 16px;
+}
+
+.cover-subtitle {
+  font-size: 14pt;
+  font-weight: 400;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.cover-period {
+  font-size: 11pt;
+  color: #64748b;
+  margin-bottom: 60px;
+}
+
+.cover-footer {
+  position: absolute;
+  bottom: 2cm;
+  font-size: 9pt;
+  color: #475569;
+}
+
+/* ---------------- PÁGINAS INTERNAS ---------------- */
 h1, h2, h3, h4 {
-  color: #0A1024;
+  font-family: "Outfit", sans-serif;
+  color: var(--orbit-navy);
   margin-top: 0;
 }
 
 .section-heading {
-  font-size: 14pt;
-  font-weight: 600;
-  border-left: 3px solid #0066FF;
-  padding-left: 12px;
-  margin-bottom: 12px;
+  font-size: 20pt;
+  font-weight: 700;
+  border-left: 4px solid var(--electric-blue);
+  padding-left: 16px;
+  margin-top: 24px;
+  margin-bottom: 24px;
   page-break-after: avoid;
 }
 
@@ -41,163 +131,95 @@ h1, h2, h3, h4 {
   page-break-before: always;
 }
 
+/* ---------------- TABELAS (Design Limpo) ---------------- */
 table {
   width: 100%;
   border-collapse: collapse;
-  margin: 12px 0;
+  margin: 16px 0 32px 0;
 }
 
 th {
-  background: #f8fafc;
+  background: var(--bg-light);
+  color: var(--orbit-navy);
   text-align: left;
-  padding: 8px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  font-weight: 600;
-  font-size: 10pt;
-}
-
-td {
-  padding: 8px 12px;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 10pt;
-}
-
-tr:last-child td {
-  border-bottom: none;
-}
-
-.status-ok { color: #22c55e; font-weight: 600; }
-.status-warn { color: #f59e0b; font-weight: 600; }
-.status-crit { color: #ef4444; font-weight: 600; }
-
-.accent { color: #0066FF; }
-.muted { color: #64748b; font-size: 9pt; }
-.mono { font-family: "JetBrains Mono", "Fira Code", monospace; font-size: 10pt; }
-
-.cover-title {
-  font-size: 24pt;
+  padding: 10px 12px;
+  border-bottom: 2px solid var(--border-color);
+  font-family: "Inter", sans-serif;
+  font-size: 8pt;
   font-weight: 700;
-  line-height: 1.2;
-}
-
-.cover-subtitle {
-  font-size: 14pt;
-  font-weight: 400;
-  line-height: 1.4;
-  color: #64748b;
-}
-
-.score-value {
-  font-size: 48pt;
-  font-weight: 700;
-  line-height: 1.0;
-}
-
-.score-label {
-  font-size: 12pt;
-  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-.section-content p {
-  margin-bottom: 8px;
+td {
+  padding: 12px;
+  border-bottom: 1px solid var(--bg-light);
+  font-size: 9.5pt;
+  vertical-align: middle;
 }
 
-.chart-container {
-  margin: 16px 0;
-  text-align: center;
-}
+/* ---------------- TIPOGRAFIA E CORES ---------------- */
+.status-ok { color: var(--status-ok); font-weight: 600; }
+.status-warn { color: var(--status-warn); font-weight: 600; }
+.status-crit { color: var(--status-crit); font-weight: 600; }
 
-.gauge-container {
-  display: inline-block;
-  margin: 16px auto;
+.accent { color: var(--electric-blue); font-weight: 600; }
+.muted { color: var(--text-muted); font-size: 9pt; }
+.mono { font-family: "JetBrains Mono", monospace; font-size: 9pt; }
+
+/* ---------------- CARDS E BLOCOS ---------------- */
+.score-box {
+  background: var(--bg-light);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
 }
 
 .penalty-item {
-  padding: 6px 12px;
-  margin: 4px 0;
-  background: #fef2f2;
-  border-left: 3px solid #ef4444;
-  font-size: 10pt;
+  padding: 10px 14px;
+  margin: 8px 0;
+  background: #FEF2F2;
+  border-left: 4px solid var(--status-crit);
+  border-radius: 0 4px 4px 0;
+  font-size: 9.5pt;
+  color: #7F1D1D;
 }
 
 .penalty-points {
-  font-weight: 600;
-  color: #ef4444;
-}
-
-.summary-text {
-  font-size: 11pt;
-  line-height: 1.6;
-  white-space: pre-wrap;
+  font-weight: 700;
+  color: var(--status-crit);
+  float: right;
 }
 
 .recommendation-item {
-  padding: 8px 12px;
-  margin: 6px 0;
-  background: #f0f9ff;
-  border-left: 3px solid #0066FF;
+  padding: 12px 16px;
+  margin: 12px 0;
+  background: #EFF6FF;
+  border-left: 4px solid var(--electric-blue);
+  border-radius: 0 4px 4px 0;
   font-size: 10pt;
+  color: #1E3A8A;
 }
 
-.cover-page {
-  text-align: center;
-  padding-top: 120px;
-}
-
-.cover-logo {
-  font-size: 18pt;
-  font-weight: 700;
-  color: #0066FF;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  margin-bottom: 48px;
-}
-
-.cover-period {
-  margin-top: 24px;
-  font-size: 12pt;
-  color: #64748b;
-}
-
-.cover-gauge {
-  margin: 48px auto;
+.summary-text {
+  font-size: 10pt;
+  line-height: 1.7;
+  color: var(--text-main);
+  text-align: justify;
 }
 
 .no-data {
-  color: #94a3b8;
+  color: var(--text-muted);
   font-style: italic;
   font-size: 10pt;
-}
-
-.cover-logo-img {
-  margin-bottom: 48px;
+  background: var(--bg-light);
+  padding: 12px;
+  border-radius: 6px;
   text-align: center;
 }
 
-.cover-logo-img img {
-  display: block;
-  margin: 0 auto 12px auto;
-  width: 120px;
-  height: auto;
-}
-
-.cover-brand-name {
-  font-size: 18pt;
-  font-weight: 700;
-  color: #0066FF;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  margin: 0;
-}
-
-.lgpd-intro {
-  margin-bottom: 16px;
-  line-height: 1.6;
-}
-
-.score-trend-container {
-  margin: 20px 0;
+.chart-container {
+  margin: 24px 0;
   text-align: center;
 }

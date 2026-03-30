@@ -89,9 +89,8 @@ async def create_report(
             report_data = await data_service.collect_report_data(
                 report.client_id, report.period_start, report.period_end
             )
-            pdf_service = PdfService()
-            html_string = pdf_service.render_html(report, report_data)
-            pdf_bytes = await pdf_service.html_to_pdf_async(html_string)
+            pdf_svc = PdfService()
+            pdf_bytes = await pdf_svc.html_to_pdf_async(pdf_svc.render_html(report, report_data))
 
             # Build recipient list (per D-12: operator always + client if enabled)
             recipients = []
@@ -292,7 +291,7 @@ async def export_pdf(
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Export report as downloadable PDF via Playwright."""
+    """Export report as downloadable PDF via Playwright (HTML templates)."""
     repo = ReportRepository(session)
     report = await repo.get_by_id(report_id)
     if report is None:
@@ -303,9 +302,8 @@ async def export_pdf(
         report.client_id, report.period_start, report.period_end
     )
 
-    pdf_service = PdfService()
-    html_string = pdf_service.render_html(report, report_data)
-    pdf_bytes = await pdf_service.html_to_pdf_async(html_string)
+    pdf_svc = PdfService()
+    pdf_bytes = await pdf_svc.html_to_pdf_async(pdf_svc.render_html(report, report_data))
 
     client_name = (
         report.client.name.lower().replace(" ", "-") if report.client else "report"
@@ -344,9 +342,8 @@ async def send_report_email_endpoint(
     report_data = await data_service.collect_report_data(
         report.client_id, report.period_start, report.period_end
     )
-    pdf_service = PdfService()
-    html_string = pdf_service.render_html(report, report_data)
-    pdf_bytes = await pdf_service.html_to_pdf_async(html_string)
+    pdf_svc = PdfService()
+    pdf_bytes = await pdf_svc.html_to_pdf_async(pdf_svc.render_html(report, report_data))
 
     # Build recipients (per D-12)
     recipients = []

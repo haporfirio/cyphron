@@ -18,6 +18,14 @@ CATEGORY_WEIGHTS: dict[str, float] = {
     "blacklist": 0.15,
 }
 
+CATEGORY_DISPLAY_NAMES: dict[str, str] = {
+    "cve": "CVEs",
+    "logs": "Logs",
+    "uptime": "Uptime",
+    "ssl_domain": "SSL / Domínio",
+    "blacklist": "Blacklist",
+}
+
 SCORE_LEVELS: list[tuple[int, str]] = [
     (90, "excellent"),
     (70, "good"),
@@ -64,14 +72,14 @@ def calculate_score(
 
     level = _get_level(total)
 
-    categories = [
-        {
-            "name": cat,
+    categories = {
+        cat: {
+            "name": CATEGORY_DISPLAY_NAMES.get(cat, cat),
             "score": category_scores.get(cat, 0),
             "weight": weight,
         }
         for cat, weight in CATEGORY_WEIGHTS.items()
-    ]
+    }
 
     return {
         "total": total,
@@ -81,15 +89,20 @@ def calculate_score(
     }
 
 
-def calculate_cve_score(cve_summary: dict) -> int:
+def calculate_cve_score(cve_summary: dict, *, has_scan: bool = True) -> int:
     """Calculate CVE subcategory score.
 
     Formula: base=100, critical -25 each, high -15, medium -5, low -2.
-    Floor at 0.
+    Floor at 0.  When no scan has been performed yet, returns 50
+    ("unknown risk" rather than "no risk").
 
     Args:
         cve_summary: Dict with keys critical, high, medium, low (counts).
+        has_scan: Whether at least one CVE scan has been completed.
     """
+    if not has_scan:
+        return 50
+
     base = 100
     base -= cve_summary.get("critical", 0) * 25
     base -= cve_summary.get("high", 0) * 15
@@ -98,10 +111,11 @@ def calculate_cve_score(cve_summary: dict) -> int:
     return max(0, base)
 
 
-def calculate_logs_score(detection_counts: dict) -> int:
+def calculate_logs_score(detection_counts: dict, *, has_data: bool = True) -> int:
     """Calculate log analysis subcategory score.
 
     Formula:
+      - No log collection yet: 50 (unknown risk)
       - No detections: 100
       - Critical > 0: max(0, 30 - critical*5)
       - High > 0: max(20, 70 - high*10)
@@ -109,7 +123,11 @@ def calculate_logs_score(detection_counts: dict) -> int:
 
     Args:
         detection_counts: Dict with keys critical, high, info (counts).
+        has_data: Whether the client has log collection configured.
     """
+    if not has_data:
+        return 50
+
     critical = detection_counts.get("critical", 0)
     high = detection_counts.get("high", 0)
     info = detection_counts.get("info", 0)
@@ -177,6 +195,9 @@ def calculate_ssl_domain_score(
             base -= 15
         elif ssl_days < 30:
             base -= 5
+    else:
+        # SSL not checked yet — unknown risk
+        base -= 10
 
     if domain_days is not None:
         if domain_days <= 0:
@@ -187,6 +208,9 @@ def calculate_ssl_domain_score(
             base -= 10
         elif domain_days < 60:
             base -= 5
+    else:
+        # Domain WHOIS not checked yet — unknown risk
+        base -= 10
 
     return max(0, base)
 
@@ -203,27 +227,27 @@ def calculate_blacklist_score(any_ip_listed: bool) -> int:
 
 
 def detect_penalties(
-    uptime_pct: float, ssl_days: int | None, has_critical_cve: bool
+    uptime_pct: float, ssl_days: int | None
 ) -> list[dict]:
     """Detect active penalties based on current state (D-10).
 
     Penalties:
-      - Critical CVE open: -15pts
       - Endpoint down (uptime < 90%): -10pts
       - SSL expiring < 7 days: -10pts
+
+    Note: Critical CVEs are NOT penalised here because the CVE sub-score
+    (calculate_cve_score) already deducts -25 per critical CVE, which
+    feeds into the weighted average.  Adding a separate penalty would
+    double-count.
 
     Args:
         uptime_pct: Current uptime percentage.
         ssl_days: Days until SSL expiry (None = unknown).
-        has_critical_cve: Whether client has any critical CVE.
 
     Returns:
         List of penalty dicts with "reason" and "points" keys.
     """
     penalties: list[dict] = []
-
-    if has_critical_cve:
-        penalties.append({"reason": "CVE critica aberta", "points": 15})
 
     if uptime_pct < 90.0:
         penalties.append({"reason": "Endpoint fora do ar", "points": 10})

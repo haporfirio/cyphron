@@ -1,16 +1,15 @@
-<h2 class="section-heading">Resumo AI</h2>
-
+<h2 class="section-heading">Análise Ciber-Sintética (AIOps)</h2>
 <div class="section-content">
   {% if report_data and report_data.ai_summaries %}
     {% for summary in report_data.ai_summaries %}
-      <div style="margin-bottom: 16px;">
-        <p class="muted">{{ summary.date }} - {{ summary.type }}</p>
-        <div class="summary-text">{{ summary.content }}</div>
+      <div style="margin-bottom: 24px;">
+        <h3 style="font-size: 11pt; color: #64748b; text-transform: uppercase;">{{ summary.date }} — {{ summary.type }}</h3>
+        <div class="summary-text">{{ summary.content | safe }}</div>
       </div>
     {% endfor %}
   {% elif section.content %}
-    <div class="summary-text">{{ section.content }}</div>
+    <div class="summary-text">{{ section.content | safe }}</div>
   {% else %}
-    <p class="no-data">Nenhum resumo AI gerado para o periodo.</p>
+    <p class="no-data">Motor de IA não foi acionado para síntese neste ciclo.</p>
   {% endif %}
 </div>

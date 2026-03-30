@@ -1,9 +1,8 @@
 <h2 class="section-heading">Resumo Executivo</h2>
-
 <div class="section-content">
   {% if section.content %}
-    <div class="summary-text">{{ section.content }}</div>
+    <div class="summary-text">{{ section.content | safe }}</div>
   {% else %}
-    <p class="no-data">Resumo executivo nao disponivel.</p>
+    <p class="no-data">Resumo executivo não disponível para este período.</p>
   {% endif %}
 </div>

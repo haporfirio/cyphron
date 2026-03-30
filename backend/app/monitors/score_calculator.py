@@ -128,6 +128,16 @@ def _calculate_client_score(db, client):
         if key in cve_summary:
             cve_summary[key] = count
 
+    # Check if a CVE scan has ever been run for this client
+    has_cve_scan = db.execute(
+        select(func.count(CveFinding.id)).where(CveFinding.client_id == client.id)
+    ).scalar() > 0 or db.execute(
+        select(func.count(MonitorResult.id)).where(
+            MonitorResult.client_id == client.id,
+            MonitorResult.monitor_type == "cve",
+        )
+    ).scalar() > 0
+
     # Log detection counts by severity (last 30 days)
     det_rows = db.execute(
         select(LogDetection.severity, func.count(LogDetection.id))
@@ -139,17 +149,19 @@ def _calculate_client_score(db, client):
     ).all()
     detection_counts = {sev: count for sev, count in det_rows}
 
+    # Check if client has log collection configured
+    has_log_data = client.api_key_hash is not None
+
     # Calculate category scores
     category_scores = {
-        "cve": calculate_cve_score(cve_summary),
-        "logs": calculate_logs_score(detection_counts),
+        "cve": calculate_cve_score(cve_summary, has_scan=has_cve_scan),
+        "logs": calculate_logs_score(detection_counts, has_data=has_log_data),
         "uptime": calculate_uptime_score(uptime_pct),
         "ssl_domain": calculate_ssl_domain_score(ssl_days, domain_days),
         "blacklist": calculate_blacklist_score(any_ip_listed),
     }
 
-    has_critical_cve = cve_summary.get("critical", 0) > 0
-    penalties = detect_penalties(uptime_pct, ssl_days, has_critical_cve)
+    penalties = detect_penalties(uptime_pct, ssl_days)
     result = calculate_score(category_scores, penalties)
 
     # Store new SecurityScore record

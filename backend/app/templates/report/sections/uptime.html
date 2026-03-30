@@ -1,30 +1,26 @@
-<h2 class="section-heading">Uptime &amp; Performance</h2>
-
+<h2 class="section-heading">Disponibilidade (Uptime)</h2>
 <div class="section-content">
   {% if report_data and report_data.uptime %}
-    <p>
-      Disponibilidade no periodo:
-      <strong class="{% if report_data.uptime.percentage >= 99.9 %}status-ok{% elif report_data.uptime.percentage >= 95 %}status-warn{% else %}status-crit{% endif %}">
+    <p class="summary-text">
+      O monitoramento contínuo registrou um uptime de
+      <strong class="{% if report_data.uptime.percentage >= 99.9 %}status-ok{% elif report_data.uptime.percentage >= 95 %}status-warn{% else %}status-crit{% endif %}" style="font-size: 14pt;">
         {{ "%.2f" | format(report_data.uptime.percentage) }}%
-      </strong>
+      </strong> durante o período avaliado.
     </p>
 
     {% if report_data.uptime.sparkline_svg %}
-      <h3>Historico de Resposta (30 dias)</h3>
-      <div class="chart-container">
-        {{ report_data.uptime.sparkline_svg | safe }}
-      </div>
+      <div class="chart-container">{{ report_data.uptime.sparkline_svg | safe }}</div>
     {% endif %}
 
     {% if report_data.uptime.incidents %}
-      <h3>Incidentes de Indisponibilidade</h3>
+      <h3 style="margin-top: 32px; font-size: 12pt;">Registro de Incidentes (Downtime)</h3>
       <table>
         <thead>
           <tr>
-            <th>Data</th>
-            <th>Endpoint</th>
-            <th>Duracao</th>
-            <th>Status</th>
+            <th>Data/Hora</th>
+            <th>Endpoint Afetado</th>
+            <th>Duração</th>
+            <th>Diagnóstico</th>
           </tr>
         </thead>
         <tbody>
@@ -40,10 +36,6 @@
       </table>
     {% endif %}
   {% else %}
-    <p class="no-data">Dados de uptime nao disponiveis para o periodo.</p>
-  {% endif %}
-
-  {% if section.content %}
-    <p class="summary-text">{{ section.content }}</p>
+    <p class="no-data">Métricas de disponibilidade não configuradas para este ambiente.</p>
   {% endif %}
 </div>

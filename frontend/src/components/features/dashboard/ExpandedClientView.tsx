@@ -8,77 +8,57 @@ import { LogAnalysisBlock } from "./LogAnalysisBlock";
 import { CloudflareSection } from "./CloudflareSection";
 import { AiSummaryCard } from "./AiSummaryCard";
 import { SecurityScoreCard } from "./SecurityScoreCard";
+import { Activity } from "lucide-react";
 
-interface ExpandedClientViewProps {
-  client: DashboardClient;
-}
-
-export function ExpandedClientView({ client }: ExpandedClientViewProps) {
+export function ExpandedClientView({ client }: { client: DashboardClient }) {
   return (
-    <div className="p-6" style={{ borderTop: "1px solid rgba(140, 160, 220, 0.07)" }}>
-      {/* Security Score — most prominent metric */}
-      {client.security_score && (
-        <div className="mb-6">
-          <SecurityScoreCard score={client.security_score} />
-        </div>
-      )}
+    <div className="p-6 bg-bg-surface/30 border-t border-border/50">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
-      {/* Monitor Grid replaces old indicator grid */}
-      <div className="mb-6">
-        <MonitorGrid client={client} />
+        {/* Coluna Esquerda: Score e AI */}
+        <div className="flex flex-col gap-6 xl:col-span-1">
+          {client.security_score && <SecurityScoreCard score={client.security_score} />}
+          {(client.ai_summary || client.log_data) && (
+            <AiSummaryCard summary={client.ai_summary ?? null} clientId={client.id} />
+          )}
+        </div>
+
+        {/* Coluna Central e Direita: Gráficos, CVEs e Logs */}
+        <div className="flex flex-col gap-6 xl:col-span-2">
+          <MonitorGrid client={client} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <CveMonitorBlock cveData={client.cve_data ?? undefined} clientId={client.id} />
+            <div className="flex flex-col gap-6">
+              {client.log_data && <LogAnalysisBlock logData={client.log_data} clientId={client.id} />}
+              {client.cloudflare_data && <CloudflareSection cfData={client.cloudflare_data} />}
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* CVE Monitor Block */}
-      <div className="mb-6">
-        <CveMonitorBlock cveData={client.cve_data} clientId={client.id} />
-      </div>
-
-      {/* Log Analysis Block (conditional on log_data) */}
-      {client.log_data && (
-        <div className="mb-6">
-          <LogAnalysisBlock logData={client.log_data} clientId={client.id} />
+      {/* Footer do Card: Alertas Recentes */}
+      <div className="mt-8 pt-6 border-t border-border/50">
+        <div className="flex items-center gap-2 mb-4">
+          <Activity className="size-4 text-accent" />
+          <h4 className="text-xs font-bold uppercase tracking-widest text-text-secondary">
+            Últimos Alertas
+          </h4>
         </div>
-      )}
-
-      {/* Cloudflare Section (conditional on cloudflare_data) */}
-      {client.cloudflare_data && (
-        <div className="mb-6">
-          <CloudflareSection cfData={client.cloudflare_data} />
-        </div>
-      )}
-
-      {/* AI Summary Card (conditional on ai_summary or log_data) */}
-      {(client.ai_summary || client.log_data) && (
-        <div className="mb-6">
-          <AiSummaryCard summary={client.ai_summary ?? null} clientId={client.id} />
-        </div>
-      )}
-
-      {/* Alertas Recentes section */}
-      <div>
-        <h4 className="mb-3 text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
-          Alertas Recentes
-        </h4>
         {!client.recent_alerts?.length ? (
-          <p className="text-sm text-[#8fa3b8]">
-            Nenhum alerta registrado
-          </p>
+          <p className="text-sm text-text-muted font-mono">Nenhum alerta registrado nas últimas 24h.</p>
         ) : (
-          <div className="flex flex-col gap-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {(client.recent_alerts ?? []).slice(0, 3).map((alert) => (
-              <div
-                key={alert.id}
-                className="flex items-center gap-3 text-sm"
-              >
-                <SeverityBadge severity={alert.severity} size="sm" />
-                <span className="flex-1 truncate text-white">
+              <div key={alert.id} className="flex flex-col gap-2 p-3 rounded-xl bg-bg-card border border-border shadow-sm hover:border-border-hover transition-colors">
+                <div className="flex items-center justify-between">
+                  <SeverityBadge severity={alert.severity} size="sm" />
+                  <span className="text-[10px] text-text-muted font-mono uppercase">
+                    {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true, locale: ptBR })}
+                  </span>
+                </div>
+                <span className="text-sm text-text-primary font-medium line-clamp-2 mt-1">
                   {alert.title}
-                </span>
-                <span className="shrink-0 text-xs text-[#8fa3b8]">
-                  {formatDistanceToNow(new Date(alert.created_at), {
-                    addSuffix: true,
-                    locale: ptBR,
-                  })}
                 </span>
               </div>
             ))}

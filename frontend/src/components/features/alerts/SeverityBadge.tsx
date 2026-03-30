@@ -5,22 +5,10 @@ interface SeverityBadgeProps {
   size?: "sm" | "lg";
 }
 
-const styleMap: Record<AlertSeverity, { bg: string; text: string; border: string }> = {
-  critical: {
-    bg: "rgba(220, 38, 38, 0.16)",
-    text: "#fca5a5",
-    border: "rgba(220, 38, 38, 0.32)",
-  },
-  high: {
-    bg: "rgba(220, 38, 38, 0.16)",
-    text: "#fca5a5",
-    border: "rgba(220, 38, 38, 0.32)",
-  },
-  info: {
-    bg: "rgba(29, 200, 122, 0.10)",
-    text: "#1dc87a",
-    border: "rgba(29, 200, 122, 0.25)",
-  },
+const styleMap: Record<AlertSeverity, string> = {
+  critical: "bg-status-crit/10 text-status-crit border-status-crit/20 shadow-[0_0_10px_rgba(239,68,68,0.15)]",
+  high: "bg-status-warn/10 text-status-warn border-status-warn/20 shadow-[0_0_10px_rgba(245,158,11,0.15)]",
+  info: "bg-status-ok/10 text-status-ok border-status-ok/20 shadow-[0_0_10px_rgba(16,185,129,0.15)]",
 };
 
 const labelMap: Record<AlertSeverity, string> = {
@@ -30,26 +18,13 @@ const labelMap: Record<AlertSeverity, string> = {
 };
 
 export function SeverityBadge({ severity, size = "sm" }: SeverityBadgeProps) {
-  const s = styleMap[severity] ?? styleMap.info;
-  const sizeStyle = size === "lg"
-    ? { height: "28px", padding: "0 12px", fontSize: "13px" }
-    : { height: "20px", padding: "0 8px", fontSize: "11px" };
+  const classes = styleMap[severity] ?? styleMap.info;
+  const sizeClasses = size === "lg"
+    ? "h-7 px-3 text-xs"
+    : "h-5 px-2 text-[9px]";
 
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        borderRadius: "5px",
-        fontWeight: 600,
-        fontFamily: "'Fira Sans', sans-serif",
-        letterSpacing: "0.03em",
-        backgroundColor: s.bg,
-        color: s.text,
-        border: `1px solid ${s.border}`,
-        ...sizeStyle,
-      }}
-    >
+    <span className={`inline-flex items-center justify-center rounded border font-mono font-semibold uppercase tracking-[0.1em] ${classes} ${sizeClasses}`}>
       {labelMap[severity]}
     </span>
   );

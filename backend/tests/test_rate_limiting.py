@@ -53,8 +53,8 @@ async def test_alert_update_rate_limited(async_client, auth_helper, sample_alert
 
 
 async def test_auth_rate_limit_preserved(async_client, auth_helper):
-    """HARD-02: Auth rate limits are stricter than 60/min -- login is 5/15min."""
-    for _ in range(5):
+    """HARD-02: Auth rate limits are stricter than 60/min -- login is 10/15min."""
+    for _ in range(10):
         await async_client.post(
             "/api/auth/login",
             json={"email": auth_helper["email"], "password": "wrong"},

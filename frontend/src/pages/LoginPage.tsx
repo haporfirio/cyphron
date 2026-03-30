@@ -1,7 +1,6 @@
 import { Navigate } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { LoginForm } from "@/components/features/auth/LoginForm";
-import { Card, CardContent } from "@/components/ui/card";
 import CyphronLogo from "@/assets/cyphron_logo/CyphronLogo.tsx";
 
 export function LoginPage() {
@@ -12,15 +11,83 @@ export function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-bg-primary px-4">
-      <Card className="w-full max-w-[400px] bg-bg-card border-border" style={{ boxShadow: "0 20px 60px rgba(0,0,0,0.4)" }}>
-        <CardContent className="pt-2">
-          <div className="flex justify-center mb-6">
-            <CyphronLogo variant="vertical" width={220} />
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4">
+      {/* Background layers */}
+      <div className="absolute inset-0 bg-[#020817]" />
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle at 50% 0%, rgba(59,130,246,0.08) 0%, transparent 60%), " +
+            "radial-gradient(circle at 80% 80%, rgba(59,130,246,0.04) 0%, transparent 40%)",
+        }}
+      />
+      {/* Subtle grid */}
+      <div
+        className="absolute inset-0 opacity-[0.03]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(148,163,184,0.5) 1px, transparent 1px), " +
+            "linear-gradient(90deg, rgba(148,163,184,0.5) 1px, transparent 1px)",
+          backgroundSize: "64px 64px",
+        }}
+      />
+
+      {/* Floating orb — top */}
+      <div
+        className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full"
+        style={{
+          background: "radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%)",
+          filter: "blur(80px)",
+        }}
+      />
+
+      {/* Card */}
+      <div className="relative z-10 w-full max-w-[420px]">
+        {/* Glass card */}
+        <div
+          className="relative rounded-2xl p-8 pt-10"
+          style={{
+            background: "linear-gradient(135deg, rgba(11,18,33,0.85) 0%, rgba(11,18,33,0.65) 100%)",
+            backdropFilter: "blur(40px) saturate(1.4)",
+            WebkitBackdropFilter: "blur(40px) saturate(1.4)",
+            border: "1px solid rgba(59,130,246,0.12)",
+            boxShadow:
+              "0 0 0 1px rgba(255,255,255,0.03) inset, " +
+              "0 32px 64px -16px rgba(0,0,0,0.6), " +
+              "0 0 80px -20px rgba(59,130,246,0.15)",
+          }}
+        >
+          {/* Top accent line */}
+          <div
+            className="absolute top-0 left-8 right-8 h-px"
+            style={{
+              background: "linear-gradient(90deg, transparent, rgba(59,130,246,0.5), transparent)",
+            }}
+          />
+
+          {/* Logo */}
+          <div className="flex justify-center mb-10">
+            <CyphronLogo variant="vertical" width={56} />
           </div>
+
+          {/* Form */}
           <LoginForm />
-        </CardContent>
-      </Card>
+
+          {/* Bottom accent */}
+          <div
+            className="absolute bottom-0 left-8 right-8 h-px"
+            style={{
+              background: "linear-gradient(90deg, transparent, rgba(59,130,246,0.15), transparent)",
+            }}
+          />
+        </div>
+
+        {/* Footer text */}
+        <p className="text-center text-[11px] text-[#334155] mt-6 tracking-wide font-mono">
+          Plataforma restrita a operadores autorizados
+        </p>
+      </div>
     </div>
   );
 }

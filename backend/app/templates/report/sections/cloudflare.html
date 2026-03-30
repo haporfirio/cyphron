@@ -1,59 +1,33 @@
-<h2 class="section-heading">Cloudflare Security</h2>
-
+<h2 class="section-heading">Análise de Borda (Cloudflare WAF/DDoS)</h2>
 <div class="section-content">
   {% if report_data and report_data.cloudflare %}
     {% if report_data.cloudflare.waf_events is defined %}
-      <h3>Eventos WAF</h3>
-      <p>
-        Total de eventos bloqueados:
-        <strong class="accent">{{ report_data.cloudflare.waf_events }}</strong>
-      </p>
+      <div class="score-box" style="display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-weight: 600;">Ameaças bloqueadas na borda (WAF):</span>
+        <span style="font-family: 'Outfit', sans-serif; font-size: 24pt; color: var(--electric-blue); font-weight: 700;">{{ report_data.cloudflare.waf_events }}</span>
+      </div>
     {% endif %}
 
     {% if report_data.cloudflare.ddos_stats %}
-      <h3>Protecao DDoS</h3>
+      <h3 style="margin-top: 24px; font-size: 12pt;">Mitigação de Ataques Volumétricos (DDoS)</h3>
       <table>
         <thead>
           <tr>
-            <th>Metrica</th>
-            <th>Valor</th>
+            <th>Vetor / Métrica</th>
+            <th>Volume Mitigado</th>
           </tr>
         </thead>
         <tbody>
           {% for stat in report_data.cloudflare.ddos_stats %}
             <tr>
               <td>{{ stat.metric }}</td>
-              <td>{{ stat.value }}</td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% endif %}
-
-    {% if report_data.cloudflare.bot_scores %}
-      <h3>Bot Management</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Score Range</th>
-            <th>Requisicoes</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for bot in report_data.cloudflare.bot_scores %}
-            <tr>
-              <td>{{ bot.range }}</td>
-              <td>{{ bot.count }}</td>
+              <td class="mono">{{ stat.value }}</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     {% endif %}
   {% else %}
-    <p class="no-data">Cloudflare nao configurado para este cliente.</p>
-  {% endif %}
-
-  {% if section.content %}
-    <p class="summary-text">{{ section.content }}</p>
+    <p class="no-data">Integração com Cloudflare não detectada ou sem tráfego no período.</p>
   {% endif %}
 </div>

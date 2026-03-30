@@ -214,11 +214,12 @@ class TestScanAllCves:
     """Test the scan_all_cves Celery task entry point."""
 
     @patch("app.monitors.cve_scanner._scan_client_cves")
+    @patch("app.monitors.cve_scanner.is_cve_scan_running", return_value=False)
     @patch("app.monitors.cve_scanner.should_check_client")
     @patch("app.monitors.cve_scanner.get_all_clients_with_relations")
     @patch("app.monitors.cve_scanner.get_sync_db")
     def test_scans_eligible_clients(
-        self, mock_get_db, mock_get_clients, mock_should_check, mock_scan
+        self, mock_get_db, mock_get_clients, mock_should_check, mock_running, mock_scan
     ):
         """scan_all_cves should iterate clients and scan eligible ones."""
         from app.monitors.cve_scanner import scan_all_cves

@@ -57,7 +57,7 @@ export function ClientForm({
     client?.expected_countries ?? [],
   );
   const [hasCfToken, setHasCfToken] = useState(
-    !!(client as Record<string, unknown>)?.cloudflare_token,
+    !!(client as unknown as Record<string, unknown>)?.cloudflare_token,
   );
 
   function validate(): boolean {
@@ -295,7 +295,7 @@ export function ClientForm({
           <CveScanConfigSection
             clientId={client.id}
             lastScan={
-              ((client as Record<string, unknown>)?.cve_data as Record<string, unknown>)
+              ((client as unknown as Record<string, unknown>)?.cve_data as Record<string, unknown>)
                 ?.last_scan as string | null ?? null
             }
             cveEnabled={true}

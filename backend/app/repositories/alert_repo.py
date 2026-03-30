@@ -48,7 +48,7 @@ class AlertRepository:
     async def find_by_id(self, alert_id: int) -> Alert | None:
         result = await self.session.execute(
             select(Alert)
-            .options(selectinload(Alert.client))
+            .options(selectinload(Alert.client), selectinload(Alert.ai_summary))
             .where(Alert.id == alert_id)
         )
         return result.scalar_one_or_none()

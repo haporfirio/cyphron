@@ -74,7 +74,7 @@ def _ssl_indicator(result) -> dict:
     if days is None:
         return {"status": "pending", "label": "Aguardando", "value": None, "details": None}
 
-    extra = {}
+    extra = {"days_remaining": days}
     if "expiry_date" in details:
         extra["expiry_date"] = details["expiry_date"]
     if "issuer" in details:
@@ -85,28 +85,28 @@ def _ssl_indicator(result) -> dict:
             "status": "crit",
             "label": "Expirado",
             "value": "Expirado",
-            "details": extra or None,
+            "details": extra,
         }
     elif days < 14:
         return {
             "status": "crit",
             "label": f"{days}d",
             "value": f"{days} dias",
-            "details": extra or None,
+            "details": extra,
         }
     elif days <= 30:
         return {
             "status": "warn",
             "label": f"{days}d",
             "value": f"{days} dias",
-            "details": extra or None,
+            "details": extra,
         }
     else:
         return {
             "status": "ok",
             "label": f"{days}d",
             "value": f"{days} dias",
-            "details": extra or None,
+            "details": extra,
         }
 
 
@@ -121,7 +121,7 @@ def _domain_indicator(result) -> dict:
     if days is None:
         return {"status": "pending", "label": "Aguardando", "value": None, "details": None}
 
-    extra = {}
+    extra = {"days_remaining": days}
     if "expiry_date" in details:
         extra["expiry_date"] = details["expiry_date"]
     if "registrar" in details:
@@ -132,28 +132,28 @@ def _domain_indicator(result) -> dict:
             "status": "crit",
             "label": "Expirado",
             "value": "Expirado",
-            "details": extra or None,
+            "details": extra,
         }
     elif days < 14:
         return {
             "status": "crit",
             "label": f"{days}d",
             "value": f"{days} dias",
-            "details": extra or None,
+            "details": extra,
         }
     elif days <= 60:
         return {
             "status": "warn",
             "label": f"{days}d",
             "value": f"{days} dias",
-            "details": extra or None,
+            "details": extra,
         }
     else:
         return {
             "status": "ok",
             "label": f"{days}d",
             "value": f"{days} dias",
-            "details": extra or None,
+            "details": extra,
         }
 
 

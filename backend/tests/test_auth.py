@@ -18,8 +18,8 @@ async def test_login_wrong_password(async_client, auth_helper):
 
 
 async def test_login_rate_limit(async_client, auth_helper):
-    """AUTH-01: Rate limiting blocks after 5 failed login attempts."""
-    for _ in range(5):
+    """AUTH-01: Rate limiting blocks after 10 failed login attempts (10/15min)."""
+    for _ in range(10):
         await async_client.post(
             "/api/auth/login",
             json={"email": auth_helper["email"], "password": "wrong"},

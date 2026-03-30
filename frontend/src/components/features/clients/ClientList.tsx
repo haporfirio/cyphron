@@ -74,7 +74,7 @@ export function ClientList({
                 fontSize: '15px',
                 fontWeight: 600,
                 color: '#ffffff',
-                fontFamily: "'Fira Sans', sans-serif",
+                fontFamily: "var(--font-heading)",
               }}
             >
               {client.name.charAt(0).toUpperCase()}

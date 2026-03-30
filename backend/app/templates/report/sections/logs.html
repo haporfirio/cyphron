@@ -1,23 +1,23 @@
-<h2 class="section-heading">Analise de Logs &amp; Ataques</h2>
-
+<h2 class="section-heading">Análise de Logs e Detecção de Anomalias</h2>
 <div class="section-content">
   {% if report_data and report_data.logs %}
+
     {% if report_data.logs.summary %}
       <table>
         <thead>
           <tr>
-            <th>Tipo de Deteccao</th>
-            <th>Quantidade</th>
-            <th>Severidade</th>
+            <th>Classificação da Detecção</th>
+            <th>Ocorrências</th>
+            <th>Nível de Risco</th>
           </tr>
         </thead>
         <tbody>
           {% for detection in report_data.logs.summary %}
             <tr>
               <td>{{ detection.type }}</td>
-              <td>{{ detection.count }}</td>
-              <td class="{% if detection.severity == 'critical' %}status-crit{% elif detection.severity == 'high' %}status-warn{% else %}status-ok{% endif %}">
-                {{ detection.severity | upper }}
+              <td class="mono">{{ detection.count }}</td>
+              <td class="{% if detection.severity == 'critical' %}status-crit{% elif detection.severity == 'high' %}status-warn{% else %}status-ok{% endif %}" style="text-transform: uppercase;">
+                {{ detection.severity }}
               </td>
             </tr>
           {% endfor %}
@@ -26,20 +26,11 @@
     {% endif %}
 
     {% if report_data.logs.sparkline_svg %}
-      <h3>Volume de Logs (30 dias)</h3>
-      <div class="chart-container">
-        {{ report_data.logs.sparkline_svg | safe }}
-      </div>
+      <h3 style="margin-top: 24px; font-size: 12pt;">Padrão de Tráfego e Volume (30 dias)</h3>
+      <div class="chart-container">{{ report_data.logs.sparkline_svg | safe }}</div>
     {% endif %}
 
-    {% if report_data.logs.total_entries is defined %}
-      <p class="muted">Total de entradas analisadas: {{ report_data.logs.total_entries }}</p>
-    {% endif %}
   {% else %}
-    <p class="no-data">Nenhum log analisado no periodo.</p>
-  {% endif %}
-
-  {% if section.content %}
-    <p class="summary-text">{{ section.content }}</p>
+    <p class="no-data">Sem injeção de logs para o motor de AIOps neste ciclo.</p>
   {% endif %}
 </div>

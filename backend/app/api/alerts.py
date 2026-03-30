@@ -10,6 +10,7 @@ from app.models.user import User
 from app.repositories.alert_repo import AlertRepository
 from app.services.alert_service import AlertService
 from app.schemas.alert import (
+    AiSummaryEmbedded,
     AlertResponse,
     AlertUpdateRequest,
     AlertListResponse,
@@ -101,6 +102,7 @@ async def get_alert(
         technical_data=alert.technical_data,
         recommended_action=alert.recommended_action,
         operator_notes=alert.operator_notes,
+        ai_summary=AiSummaryEmbedded.model_validate(alert.ai_summary) if alert.ai_summary else None,
         created_at=alert.created_at,
         read_at=alert.read_at,
         resolved_at=alert.resolved_at,

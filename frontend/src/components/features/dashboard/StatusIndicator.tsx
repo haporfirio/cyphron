@@ -57,7 +57,7 @@ export function StatusIndicator({ status, label, monitorKey }: StatusIndicatorPr
           <div className="flex flex-col items-center gap-0.5 min-w-[56px]">
             <span
               className="uppercase leading-none"
-              style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", color: "#8fa3b8", opacity: 0.45, fontFamily: "'Fira Sans', sans-serif" }}
+              style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", color: "#8fa3b8", opacity: 0.45, fontFamily: "var(--font-heading)" }}
             >
               {monitorKey}
             </span>

@@ -37,7 +37,7 @@ class TestCalculateScore:
         """Penalty of 15 points deducted from total."""
         result = calculate_score(
             {"cve": 100, "logs": 100, "uptime": 100, "ssl_domain": 100, "blacklist": 100},
-            [{"points": 15, "reason": "CVE critica aberta"}],
+            [{"points": 15, "reason": "CVE crítica aberta"}],
         )
         assert result["total"] == 85
         assert result["level"] == "good"
@@ -51,13 +51,15 @@ class TestCalculateScore:
         assert result["total"] == 0
 
     def test_result_contains_categories(self):
-        """Result includes categories list."""
+        """Result includes categories dict keyed by category name."""
         result = calculate_score(
             {"cve": 80, "logs": 70, "uptime": 90, "ssl_domain": 85, "blacklist": 100},
             [],
         )
         assert "categories" in result
-        assert isinstance(result["categories"], list)
+        assert isinstance(result["categories"], dict)
+        assert "cve" in result["categories"]
+        assert result["categories"]["cve"]["score"] == 80
 
     def test_result_contains_penalties(self):
         """Result includes penalties list."""
@@ -146,6 +148,11 @@ class TestCalculateCveScore:
         score = calculate_cve_score({"critical": 10, "high": 10, "medium": 10, "low": 10})
         assert score == 0
 
+    def test_no_scan_returns_50(self):
+        """When no CVE scan has been performed, return 50 (unknown risk)."""
+        score = calculate_cve_score({"critical": 0, "high": 0, "medium": 0, "low": 0}, has_scan=False)
+        assert score == 50
+
 
 class TestCalculateUptimeScore:
     """Tests for uptime subcategory scoring."""
@@ -201,9 +208,10 @@ class TestCalculateSslDomainScore:
         score = calculate_ssl_domain_score(ssl_days=-1, domain_days=-1)
         assert score == 0  # 100 - 50 - 50
 
-    def test_none_values_no_deduction(self):
+    def test_none_values_deducts_for_unknown(self):
+        """When SSL/domain not checked, deduct 10 each for unknown risk."""
         score = calculate_ssl_domain_score(ssl_days=None, domain_days=None)
-        assert score == 100
+        assert score == 80  # 100 - 10 - 10
 
     def test_ssl_14_days_deducts_15(self):
         score = calculate_ssl_domain_score(ssl_days=10, domain_days=365)
@@ -235,35 +243,39 @@ class TestCalculateLogsScore:
         # max(60, 95 - 5*2) = 85
         assert score == 85
 
+    def test_no_log_collection_returns_50(self):
+        """When no log collection is configured, return 50 (unknown risk)."""
+        score = calculate_logs_score({}, has_data=False)
+        assert score == 50
+
 
 class TestDetectPenalties:
     """Tests for penalty detection."""
 
-    def test_critical_cve_penalty(self):
-        penalties = detect_penalties(uptime_pct=99.9, ssl_days=365, has_critical_cve=True)
-        reasons = [p["reason"] for p in penalties]
-        assert "CVE critica aberta" in reasons
-        cve_penalty = next(p for p in penalties if "CVE" in p["reason"])
-        assert cve_penalty["points"] == 15
-
     def test_endpoint_down_penalty(self):
-        penalties = detect_penalties(uptime_pct=85.0, ssl_days=365, has_critical_cve=False)
+        penalties = detect_penalties(uptime_pct=85.0, ssl_days=365)
         reasons = [p["reason"] for p in penalties]
         assert "Endpoint fora do ar" in reasons
         down_penalty = next(p for p in penalties if "Endpoint" in p["reason"])
         assert down_penalty["points"] == 10
 
     def test_ssl_expiring_penalty(self):
-        penalties = detect_penalties(uptime_pct=99.9, ssl_days=5, has_critical_cve=False)
+        penalties = detect_penalties(uptime_pct=99.9, ssl_days=5)
         reasons = [p["reason"] for p in penalties]
         assert "SSL expirando em menos de 7 dias" in reasons
         ssl_penalty = next(p for p in penalties if "SSL" in p["reason"])
         assert ssl_penalty["points"] == 10
 
     def test_no_penalties(self):
-        penalties = detect_penalties(uptime_pct=99.9, ssl_days=365, has_critical_cve=False)
+        penalties = detect_penalties(uptime_pct=99.9, ssl_days=365)
         assert penalties == []
 
     def test_all_penalties(self):
-        penalties = detect_penalties(uptime_pct=85.0, ssl_days=3, has_critical_cve=True)
-        assert len(penalties) == 3
+        penalties = detect_penalties(uptime_pct=85.0, ssl_days=3)
+        assert len(penalties) == 2
+
+    def test_no_cve_penalty(self):
+        """CVE penalties are handled by the CVE sub-score, not here."""
+        penalties = detect_penalties(uptime_pct=99.9, ssl_days=365)
+        reasons = [p["reason"] for p in penalties]
+        assert "CVE" not in " ".join(reasons)

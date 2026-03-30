@@ -15,6 +15,8 @@ from app.api.deps import get_current_user
 from app.models.user import User
 from app.models.security_score import SecurityScore
 from app.repositories.score_repo import ScoreRepository
+from app.repositories.client_repo import ClientRepository
+from app.repositories.cve_repo import CveRepository
 from app.services.report_data_service import ReportDataService
 from app.services import score_service
 
@@ -75,16 +77,25 @@ async def recalculate_score(
     domain_days = report_data["domain"]["days_remaining"]
     blacklist_listed = report_data["blacklist"]["status"] == "listed"
 
+    # Check if CVE scan has been done
+    cve_repo = CveRepository(session)
+    last_scan = await cve_repo.get_last_scan_date(client_id)
+    has_cve_scan = last_scan is not None
+
+    # Check if client has log collection configured
+    client_repo = ClientRepository(session)
+    client_obj = await client_repo.find_by_id(client_id)
+    has_log_data = client_obj is not None and client_obj.api_key_hash is not None
+
     category_scores = {
-        "cve": score_service.calculate_cve_score(cve_summary),
-        "logs": score_service.calculate_logs_score(detection_counts),
+        "cve": score_service.calculate_cve_score(cve_summary, has_scan=has_cve_scan),
+        "logs": score_service.calculate_logs_score(detection_counts, has_data=has_log_data),
         "uptime": score_service.calculate_uptime_score(uptime_pct),
         "ssl_domain": score_service.calculate_ssl_domain_score(ssl_days, domain_days),
         "blacklist": score_service.calculate_blacklist_score(blacklist_listed),
     }
 
-    has_critical_cve = cve_summary.get("critical", 0) > 0
-    penalties = score_service.detect_penalties(uptime_pct, ssl_days, has_critical_cve)
+    penalties = score_service.detect_penalties(uptime_pct, ssl_days)
     result = score_service.calculate_score(category_scores, penalties)
 
     # Save new score record

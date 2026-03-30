@@ -1,14 +1,13 @@
-<h2 class="section-heading">Expiracao de Dominios</h2>
-
+<h2 class="section-heading">Monitoramento de Domínios</h2>
 <div class="section-content">
   {% if report_data and report_data.domain and report_data.domain.domains %}
     <table>
       <thead>
         <tr>
-          <th>Dominio</th>
-          <th>Validade</th>
-          <th>Dias Restantes</th>
-          <th>Status</th>
+          <th>Registro de Domínio</th>
+          <th>Data de Expiração</th>
+          <th>Vencimento em</th>
+          <th>Status do Registro</th>
         </tr>
       </thead>
       <tbody>
@@ -16,19 +15,15 @@
           <tr>
             <td class="mono">{{ dom.domain }}</td>
             <td>{{ dom.expiry_date }}</td>
-            <td>{{ dom.days_remaining }}</td>
+            <td><strong>{{ dom.days_remaining }} dias</strong></td>
             <td class="{% if dom.days_remaining > 60 %}status-ok{% elif dom.days_remaining > 14 %}status-warn{% else %}status-crit{% endif %}">
-              {% if dom.days_remaining > 60 %}Valido{% elif dom.days_remaining > 14 %}Expirando{% elif dom.days_remaining > 0 %}Critico{% else %}Expirado{% endif %}
+              {% if dom.days_remaining > 60 %}Ativo{% elif dom.days_remaining > 14 %}Renovação Próxima{% elif dom.days_remaining > 0 %}Crítico{% else %}Expirado{% endif %}
             </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p class="no-data">Nenhum dominio monitorado.</p>
-  {% endif %}
-
-  {% if section.content %}
-    <p class="summary-text">{{ section.content }}</p>
+    <p class="no-data">Nenhum domínio configurado para monitoramento de expiração.</p>
   {% endif %}
 </div>

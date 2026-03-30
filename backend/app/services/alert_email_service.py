@@ -185,7 +185,7 @@ def send_grouped_alert_email(client_id: int):
         for alert in alerts:
             alert_list.append({
                 "type_label": _get_alert_type_label(alert.alert_type),
-                "severity": "Critico",
+                "severity": "Crítico",
                 "description": alert.description,
             })
 

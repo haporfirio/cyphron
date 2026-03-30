@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     SMTP_FROM: str = ""
     OPERATOR_EMAIL: str = ""  # Defaults to SMTP_FROM if empty
     FRONTEND_URL: str = "http://localhost:5173"
-    BACKEND_URL: str = "http://localhost:8080"
+    BACKEND_URL: str = "http://localhost:8000"
     TELEGRAM_BOT_TOKEN: str = ""
     NVD_API_KEY: str = ""
     GEOIP_DB_PATH: str = "data/GeoLite2-Country.mmdb"
