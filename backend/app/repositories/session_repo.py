@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.session import Session
+from app.services.encryption_service import hash_value
 
 
 class SessionRepo:
@@ -14,7 +15,7 @@ class SessionRepo:
     async def create(self, user_id: int, token: str, expires_at: datetime.datetime) -> Session:
         db_session = Session(
             user_id=user_id,
-            token=token,
+            token=hash_value(token),
             expires_at=expires_at,
         )
         self.session.add(db_session)
@@ -27,7 +28,7 @@ class SessionRepo:
             select(Session)
             .options(selectinload(Session.user))
             .where(
-                Session.token == token,
+                Session.token == hash_value(token),
                 Session.expires_at > datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
             )
         )
@@ -35,7 +36,7 @@ class SessionRepo:
 
     async def delete_by_token(self, token: str) -> None:
         await self.session.execute(
-            delete(Session).where(Session.token == token)
+            delete(Session).where(Session.token == hash_value(token))
         )
         await self.session.commit()
 
@@ -50,7 +51,43 @@ class SessionRepo:
     async def extend_session(self, token: str, new_expires_at: datetime.datetime) -> None:
         await self.session.execute(
             update(Session)
-            .where(Session.token == token)
+            .where(Session.token == hash_value(token))
             .values(expires_at=new_expires_at)
         )
         await self.session.commit()
+
+    async def count_by_user_id(self, user_id: int) -> int:
+        """Count active sessions for a user."""
+        result = await self.session.execute(
+            select(Session)
+            .where(
+                Session.user_id == user_id,
+                Session.expires_at > datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+            )
+        )
+        return len(result.scalars().all())
+
+    async def delete_oldest_by_user_id(self, user_id: int) -> None:
+        """Delete the oldest session for a user."""
+        result = await self.session.execute(
+            select(Session)
+            .where(Session.user_id == user_id)
+            .order_by(Session.created_at.asc())
+            .limit(1)
+        )
+        oldest = result.scalar_one_or_none()
+        if oldest:
+            await self.session.execute(
+                delete(Session).where(Session.id == oldest.id)
+            )
+            await self.session.commit()
+
+    async def purge_expired(self) -> int:
+        """Delete all expired sessions. Returns count deleted."""
+        result = await self.session.execute(
+            delete(Session).where(
+                Session.expires_at <= datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+            )
+        )
+        await self.session.commit()
+        return result.rowcount

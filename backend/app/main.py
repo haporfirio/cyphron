@@ -38,7 +38,15 @@ async def generic_exception_handler(request: Request, exc: Exception):
     )
 
 
-app = FastAPI(title="Cyphron API", version="0.1.0")
+_is_prod = not settings.BACKEND_URL.startswith("http://localhost")
+
+app = FastAPI(
+    title="Cyphron API",
+    version="0.1.0",
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
+)
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -48,8 +56,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.FRONTEND_URL],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Accept", "Cookie"],
 )
 app.add_middleware(CloudflareAccessMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
@@ -57,7 +65,10 @@ app.add_middleware(SecurityHeadersMiddleware)
 @app.get("/health")
 async def health_check_dedicated():
     """Dedicated health endpoint exempt from CF Access (Docker healthcheck)."""
-    return {"status": "ok", "version": "0.1.0"}
+    resp = {"status": "ok"}
+    if not _is_prod:
+        resp["version"] = "0.1.0"
+    return resp
 
 
 app.include_router(auth_router)
@@ -73,4 +84,7 @@ app.include_router(scores_router)
 
 @app.get("/")
 async def health_check():
-    return {"status": "ok", "version": "0.1.0"}
+    resp = {"status": "ok"}
+    if not _is_prod:
+        resp["version"] = "0.1.0"
+    return resp

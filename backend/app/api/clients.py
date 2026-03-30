@@ -156,6 +156,39 @@ async def delete_client(
 # --- Phase 8: Onboarding Wizard ---
 
 
+def _is_url_safe(url: str) -> tuple[bool, str]:
+    """Resolve hostname and reject private/reserved/loopback/link-local/metadata IPs."""
+    import ipaddress
+    import socket
+    from urllib.parse import urlparse
+
+    try:
+        parsed = urlparse(url)
+        hostname = parsed.hostname
+        if not hostname:
+            return False, "URL invalida"
+
+        addr_infos = socket.getaddrinfo(hostname, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
+        if not addr_infos:
+            return False, "DNS nao resolveu"
+
+        for info in addr_infos:
+            ip = ipaddress.ip_address(info[4][0])
+            if (
+                ip.is_private
+                or ip.is_reserved
+                or ip.is_loopback
+                or ip.is_link_local
+                or ip.is_multicast
+                or ip.is_unspecified
+            ):
+                return False, "URL aponta para endereco de rede interno ou reservado"
+
+        return True, ""
+    except (socket.gaierror, ValueError) as e:
+        return False, f"Nao foi possivel resolver o hostname: {str(e)[:100]}"
+
+
 @router.post("/validate-endpoint", response_model=EndpointValidateResponse)
 @limiter.limit("30/minute")
 async def validate_endpoint(
@@ -164,11 +197,15 @@ async def validate_endpoint(
     current_user: User = Depends(get_current_user),
 ):
     """Validate that an endpoint URL is reachable. Used by onboarding wizard (D-03)."""
+    safe, reason = _is_url_safe(data.url)
+    if not safe:
+        return EndpointValidateResponse(reachable=False, error=reason)
+
     import httpx
     try:
         async with httpx.AsyncClient(
             timeout=10.0,
-            follow_redirects=True,
+            follow_redirects=False,
             headers={"User-Agent": "CyphronMonitor/1.0"},
         ) as client:
             resp = await client.get(data.url)
