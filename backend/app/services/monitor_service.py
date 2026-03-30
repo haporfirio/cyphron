@@ -143,8 +143,6 @@ def create_or_escalate_alert(
             logger.info(f"Escalated alert {existing.id} to CRITICAL after {int(age_minutes)} min")
             # ALRT-01: Send Telegram on escalation to CRITICAL
             _dispatch_telegram(db, client_id, existing)
-            # D-06/D-07: Schedule alert email for CRITICAL escalation
-            _dispatch_alert_email(db, client_id, existing)
         else:
             # Anti-flapping: update counter in technical_data
             failure_count = count_recent_failures(db, client_id, alert_type.split("_")[0], target)
@@ -175,8 +173,6 @@ def create_or_escalate_alert(
 
     # ALRT-01: Send Telegram notification for new HIGH alert
     _dispatch_telegram(db, client_id, alert)
-    # D-06/D-07: Schedule alert email if alert is CRITICAL (future-proofs direct CRITICAL creation)
-    _dispatch_alert_email(db, client_id, alert)
 
     return alert
 
@@ -208,45 +204,6 @@ def _dispatch_telegram(db: Session, client_id: int, alert: Alert) -> None:
     )
     if sent > 0:
         logger.info(f"Telegram: sent alert {alert.id} to {sent} operator(s)")
-
-
-def _dispatch_alert_email(db: Session, client_id: int, alert: Alert) -> None:
-    """Schedule alert email delivery with 15-minute incident window per D-06.
-
-    Per D-07: Only CRITICAL severity triggers client email.
-    Per D-09: Automatic when email_alerts_enabled=True.
-    Uses Celery countdown with task_id dedup: first CRITICAL alert schedules
-    a task to run in 15 minutes. The task then collects ALL unnotified CRITICAL
-    alerts for that client and sends one grouped email.
-    """
-    if alert.severity != AlertSeverity.CRITICAL:
-        return
-
-    # Check if client has email alerts enabled
-    client = db.execute(
-        select(Client).where(Client.id == client_id)
-    ).scalar_one_or_none()
-    if not client or not client.email_alerts_enabled:
-        return
-    if not client.email:
-        logger.debug("No email configured for client %d, skipping alert email", client_id)
-        return
-
-    # Schedule email task with 15-minute delay (Celery countdown)
-    # task_id dedup: if task already scheduled for this client, Celery rejects duplicate
-    try:
-        from app.services.alert_email_service import send_grouped_alert_email
-        from app.config import settings as app_settings
-
-        send_grouped_alert_email.apply_async(
-            args=[client_id],
-            countdown=app_settings.ALERT_EMAIL_WINDOW_SECONDS,
-            task_id=f"alert-email-{client_id}",
-        )
-        logger.info("Scheduled alert email for client %d in %ds", client_id, app_settings.ALERT_EMAIL_WINDOW_SECONDS)
-    except Exception as e:
-        # Fire-and-forget: scheduling failure must not block alert creation
-        logger.warning("Failed to schedule alert email for client %d: %s", client_id, e)
 
 
 def auto_resolve_alerts(
