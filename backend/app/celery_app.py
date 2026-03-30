@@ -76,6 +76,10 @@ celery_app.conf.beat_schedule = {
         "task": "app.monitors.report_generator.generate_monthly_reports",
         "schedule": crontab(day_of_month=1, hour=8, minute=0),
     },
+    "purge-expired-sessions-daily": {
+        "task": "app.monitors.maintenance.purge_expired_sessions",
+        "schedule": crontab(hour=1, minute=30),
+    },
 }
 
 celery_app.autodiscover_tasks(

@@ -9,6 +9,7 @@ from app.config import settings
 from app.database_sync import get_sync_db
 from app.models.monitor_result import MonitorResult
 from app.models.audit_log import AuditLog
+from app.models.session import Session
 
 logger = logging.getLogger(__name__)
 
@@ -53,3 +54,15 @@ def purge_old_audit_logs():
         logger.info(
             f"Audit logs purge complete: {count} records deleted (cutoff: {cutoff})"
         )
+
+
+@celery_app.task(name="app.monitors.maintenance.purge_expired_sessions")
+def purge_expired_sessions():
+    """Delete expired sessions daily at 01:30 UTC."""
+    with get_sync_db() as db:
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        result = db.execute(
+            delete(Session).where(Session.expires_at <= now)
+        )
+        count = result.rowcount
+        logger.info(f"Expired sessions purge complete: {count} sessions deleted")

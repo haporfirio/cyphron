@@ -1,6 +1,6 @@
 import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.models.alert import AlertSeverity, AlertStatus
 
@@ -26,7 +26,7 @@ class AlertResponse(BaseModel):
 
 class AlertUpdateRequest(BaseModel):
     status: AlertStatus | None = None
-    operator_notes: str | None = None
+    operator_notes: str | None = Field(default=None, max_length=5000)
 
 
 class AlertListResponse(BaseModel):
