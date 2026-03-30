@@ -75,111 +75,48 @@ async def send_password_reset_email(email: str, token: str, frontend_url: str) -
     await fm.send_message(message)
 
 
-async def send_report_email(
-    recipients: list[str],
-    client_name: str,
-    period: str,
-    score: int,
-    pdf_bytes: bytes,
-    pdf_filename: str,
-) -> bool:
-    """Send report email with PDF attachment to given recipients.
-
-    Args:
-        recipients: List of email addresses (operator + optionally client).
-        client_name: Client name for email subject and body.
-        period: Period string (e.g., "Mar/2026") for subject and body.
-        score: Security score for the period.
-        pdf_bytes: PDF file contents as bytes.
-        pdf_filename: Filename for the PDF attachment.
-
-    Returns:
-        True if email sent successfully, False otherwise.
-    """
+async def send_incident_notification(
+    recipient_email: str,
+    subject: str,
+    body: str,
+) -> None:
+    """Send a generic incident notification email to a client."""
     config = _get_mail_config()
     if config is None:
-        logger.warning("SMTP not configured, skipping report email for %s", client_name)
-        return False
+        logger.warning("SMTP not configured — skipping incident notification")
+        return
 
-    # Set template folder for Jinja2 rendering
     config.TEMPLATE_FOLDER = _EMAIL_TEMPLATE_DIR
-
-    try:
-        message = MessageSchema(
-            subject=f"Relatorio de Seguranca Mensal - {client_name} - {period}",
-            recipients=recipients,
-            template_body={
-                "client_name": client_name,
-                "period": period,
-                "score": score,
-            },
-            subtype=MessageType.html,
-            attachments=[{
-                "file": pdf_bytes,
-                "filename": pdf_filename,
-                "headers": {"Content-Type": "application/pdf"},
-            }],
-        )
-
-        fm = FastMail(config)
-        await fm.send_message(message, template_name="report.html")
-        logger.info("Report email sent to %s for client %s", recipients, client_name)
-        return True
-    except Exception:
-        logger.error(
-            "Failed to send report email for %s to %s",
-            client_name, recipients, exc_info=True,
-        )
-        return False
+    mail = FastMail(config)
+    message = MessageSchema(
+        subject=subject,
+        recipients=[recipient_email],
+        template_body={"body": body},
+        subtype=MessageType.html,
+    )
+    await mail.send_message(message, template_name="notification.html")
+    logger.info("Incident notification sent to %s", recipient_email)
 
 
-async def send_alert_email(
-    recipients: list[str],
-    cc: list[str],
-    client_name: str,
-    alerts: list[dict],
-    recommendation: str,
-) -> bool:
-    """Send grouped alert email to client with operator CC.
-
-    Args:
-        recipients: Client email address(es).
-        cc: Operator email(s) for CC per D-09.
-        client_name: Client name for subject and body.
-        alerts: List of dicts with keys: type_label, severity, description.
-        recommendation: AI-reformulated recommendation paragraph.
-
-    Returns:
-        True if email sent successfully, False otherwise.
-    """
+async def send_monthly_status(recipient_email: str) -> None:
+    """Send the generic monthly monitoring-active status email."""
     config = _get_mail_config()
     if config is None:
-        logger.warning("SMTP not configured, skipping alert email for %s", client_name)
-        return False
+        logger.warning("SMTP not configured — skipping monthly status email")
+        return
 
     config.TEMPLATE_FOLDER = _EMAIL_TEMPLATE_DIR
-
-    try:
-        message = MessageSchema(
-            subject=f"Relatorio de Seguranca - Alertas Detectados - {client_name}",
-            recipients=recipients,
-            cc=cc,
-            template_body={
-                "client_name": client_name,
-                "alerts": alerts,
-                "recommendation": recommendation,
-                "alert_count": len(alerts),
-            },
-            subtype=MessageType.html,
-        )
-
-        fm = FastMail(config)
-        await fm.send_message(message, template_name="alert.html")
-        logger.info("Alert email sent to %s (cc: %s) for client %s", recipients, cc, client_name)
-        return True
-    except Exception:
-        logger.error(
-            "Failed to send alert email for %s to %s",
-            client_name, recipients, exc_info=True,
-        )
-        return False
+    body = (
+        "Prezado(a), informamos que o monitoramento de segurança da sua "
+        "infraestrutura está ativo e operando normalmente. Caso tenha "
+        "dúvidas, entre em contato com seu consultor. — Equipe Cyphron"
+    )
+    mail = FastMail(config)
+    message = MessageSchema(
+        subject="Cyphron — Monitoramento Ativo",
+        recipients=[recipient_email],
+        template_body={"body": body},
+        subtype=MessageType.html,
+    )
+    await mail.send_message(message, template_name="notification.html")
+    logger.info("Monthly status email sent to %s", recipient_email)
