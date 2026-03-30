@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import logging
 
 import jwt
@@ -31,8 +32,15 @@ class AuthService:
             return None
         return user
 
+    MAX_SESSIONS_PER_USER = 5
+
     async def create_session(self, user_id: int) -> str:
         """Generate a session token, store it in DB, return the token string."""
+        # Enforce max sessions per user — evict oldest if at limit
+        count = await self.session_repo.count_by_user_id(user_id)
+        if count >= self.MAX_SESSIONS_PER_USER:
+            await self.session_repo.delete_oldest_by_user_id(user_id)
+
         token = generate_session_token()
         expires_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(
             days=settings.SESSION_EXPIRE_DAYS
@@ -46,11 +54,13 @@ class AuthService:
         if db_session is None:
             return None
 
-        # Auto-renew session on each access (per CONTEXT.md)
-        new_expires_at = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(
-            days=settings.SESSION_EXPIRE_DAYS
-        )
-        await self.session_repo.extend_session(token, new_expires_at)
+        # Only renew if less than 50% of session lifetime remains
+        now = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+        remaining = (db_session.expires_at - now).total_seconds()
+        half_life = settings.SESSION_EXPIRE_DAYS * 24 * 3600 / 2
+        if remaining < half_life:
+            new_expires_at = now + datetime.timedelta(days=settings.SESSION_EXPIRE_DAYS)
+            await self.session_repo.extend_session(token, new_expires_at)
 
         return db_session.user
 
@@ -67,8 +77,12 @@ class AuthService:
         if user is None:
             return
 
+        # Bind token to current password hash so it becomes single-use:
+        # after reset_password changes the hash, the token's pwd_chk won't match.
+        pwd_chk = hashlib.sha256(user.password_hash.encode()).hexdigest()[:16]
         payload = {
             "sub": str(user.id),
+            "pwd_chk": pwd_chk,
             "exp": datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
             + datetime.timedelta(minutes=RESET_TOKEN_EXPIRE_MINUTES),
         }
@@ -86,6 +100,15 @@ class AuthService:
             raise ValueError("Invalid or expired reset token") from exc
 
         user_id = int(payload["sub"])
+
+        # Verify token hasn't been used (pwd_chk must match current hash)
+        user = await self.user_repo.find_by_id(user_id)
+        if user is None:
+            raise ValueError("Invalid or expired reset token")
+        expected_chk = hashlib.sha256(user.password_hash.encode()).hexdigest()[:16]
+        if payload.get("pwd_chk") != expected_chk:
+            raise ValueError("Invalid or expired reset token")
+
         new_hash = hash_password(new_password)
         await self.user_repo.update_password(user_id, new_hash)
         # HARD-08: Invalidate all existing sessions after password reset

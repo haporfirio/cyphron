@@ -24,7 +24,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=LoginResponse)
-@limiter.limit("100/15minutes")
+@limiter.limit("10/15minutes")
 async def login(
     request: Request,
     data: LoginRequest,
@@ -53,7 +53,7 @@ async def login(
         value=token,
         httponly=True,
         secure=is_secure,
-        samesite="lax",
+        samesite="strict",
         max_age=7 * 24 * 60 * 60,  # 7 days
     )
 
