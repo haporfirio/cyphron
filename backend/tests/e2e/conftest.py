@@ -114,26 +114,3 @@ def mock_smtp_config():
         yield mock_config
 
 
-@pytest.fixture
-def mock_openrouter():
-    """Mock OpenRouter API calls to avoid external dependency."""
-    with patch("app.services.alert_email_service._get_openrouter_client") as mock_client:
-        mock_ai = MagicMock()
-        mock_response = MagicMock()
-        mock_response.choices = [MagicMock()]
-        mock_response.choices[0].message.content = (
-            "Recomendamos verificar a disponibilidade do seu sistema e entrar em contato "
-            "com a equipe tecnica para garantir que os servicos estejam funcionando normalmente."
-        )
-        mock_ai.chat.completions.create.return_value = mock_response
-        mock_client.return_value = mock_ai
-        yield mock_ai
-
-
-@pytest.fixture
-def mock_celery_task():
-    """Mock Celery task dispatch to avoid Redis/broker dependency."""
-    with patch("app.services.alert_email_service.send_grouped_alert_email") as mock_task:
-        mock_task.apply_async = MagicMock()
-        mock_task.delay = MagicMock()
-        yield mock_task
