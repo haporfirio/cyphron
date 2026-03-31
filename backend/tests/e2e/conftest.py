@@ -41,8 +41,7 @@ async def active_client(test_engine, auth_cookies, async_client):
                 "email": "cliente@e2eteste.com.br",
                 "domains": [{"domain": "e2eteste.com.br"}],
                 "endpoints": [{"url": "https://e2eteste.com.br/health"}],
-                "email_alerts_enabled": True,
-                "email_report_enabled": True,
+                "email_notifications_enabled": True,
             },
             cookies=auth_cookies,
         )

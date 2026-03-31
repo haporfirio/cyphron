@@ -9,7 +9,7 @@ from app.models.alert import AlertSeverity
 
 
 @pytest.mark.asyncio
-async def test_full_lifecycle(async_client, auth_cookies, alert_factory):
+async def test_full_lifecycle(async_client, auth_cookies, alert_factory, test_engine):
     """D-17: test_e2e_report_generation -- full lifecycle test.
 
     Flow: onboard client -> verify active -> create CRITICAL alert ->
@@ -24,8 +24,7 @@ async def test_full_lifecycle(async_client, auth_cookies, alert_factory):
                 "email": "lifecycle@teste.com.br",
                 "domains": [{"domain": "lifecycle.com.br"}],
                 "endpoints": [{"url": "https://lifecycle.com.br"}],
-                "email_alerts_enabled": True,
-                "email_report_enabled": True,
+                "email_notifications_enabled": True,
             },
             cookies=auth_cookies,
         )
@@ -63,23 +62,18 @@ async def test_full_lifecycle(async_client, auth_cookies, alert_factory):
     critical_alerts = [a for a in alerts if a["severity"] == "critical"]
     assert len(critical_alerts) >= 1
 
-    # 5. Verify alert email dispatch would be triggered
-    from app.services.monitor_service import _dispatch_alert_email
+    # 5. Verify no automated email was dispatched (emails are now manual via /notify)
+    from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
+    from sqlalchemy import select
+    from app.models.email_log import EmailLog
 
-    with patch("app.services.alert_email_service.send_grouped_alert_email") as mock_task:
-        mock_client_obj = MagicMock()
-        mock_client_obj.email_alerts_enabled = True
-        mock_client_obj.email = "lifecycle@teste.com.br"
-
-        mock_result = MagicMock()
-        mock_result.scalar_one_or_none.return_value = mock_client_obj
-
-        mock_db = MagicMock()
-        mock_db.execute.return_value = mock_result
-
-        mock_task.apply_async = MagicMock()
-        _dispatch_alert_email(mock_db, client["id"], alert)
-        mock_task.apply_async.assert_called_once()
+    session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
+    async with session_factory() as session:
+        result = await session.execute(
+            select(EmailLog).where(EmailLog.alert_id == alert.id)
+        )
+        logs = result.scalars().all()
+        assert len(logs) == 0, "CRITICAL alert should not auto-send email"
 
     # 6. Verify report endpoint is accessible for this client
     reports_resp = await async_client.get(
