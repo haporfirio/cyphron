@@ -45,6 +45,16 @@ export function getUnreadCount(): Promise<{ count: number }> {
   return apiClient<{ count: number }>("/api/alerts/unread-count");
 }
 
+export function notifyClient(
+  id: number,
+  message: string,
+): Promise<{ status: string }> {
+  return apiClient<{ status: string }>(`/api/alerts/${id}/notify`, {
+    method: "POST",
+    body: JSON.stringify({ message }),
+  });
+}
+
 export function deleteAlert(id: number): Promise<void> {
   return apiClient<void>(`/api/alerts/${id}`, { method: "DELETE" });
 }
