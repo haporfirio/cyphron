@@ -1,30 +1,32 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.0
-milestone_name: Client-Ready
-status: Milestone complete
-stopped_at: Completed 08-04-PLAN.md
-last_updated: "2026-03-27T19:29:57.596Z"
+milestone: v3.0
+milestone_name: SaaS Self-Service
+status: Defining requirements
+stopped_at: null
+last_updated: "2026-04-01T00:00:00.000Z"
 progress:
-  total_phases: 4
-  completed_phases: 4
-  total_plans: 14
-  completed_plans: 14
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-03-19)
+See: .planning/PROJECT.md (updated 2026-04-01)
 
-**Core value:** Operadores (Henrique e Igor) conseguem monitorar multiplos clientes em um unico dashboard e gerar relatorios profissionais que justificam a cobranca mensal.
-**Current focus:** Phase 08 — client-operations
+**Core value:** Cada empresa PME acessa seu proprio dashboard com analises de seguranca e sugestoes de remediacao da IA, sem precisar de time tecnico.
+**Current focus:** Defining requirements for v3.0
 
 ## Current Position
 
-Phase: 08
-Plan: Not started
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-04-01 — Milestone v3.0 started
 
 ## Performance Metrics
 
