@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ShieldAlert, Loader2 } from "lucide-react";
+import { ShieldAlert, Loader2, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -30,6 +30,7 @@ function getHighestSeverityColor(counts: CveData["summary"]): string {
 export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
   const [isScanning, setIsScanning] = useState(false);
   const [cooldown, setCooldown] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const queryClient = useQueryClient();
 
@@ -164,8 +165,12 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
 
   return (
     <div className="rounded-lg p-4" style={{ background: "#090d1f", border: "1px solid rgba(140,160,220,0.07)" }}>
-      {/* Top row: icon + label + severity badges */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      {/* Top row: icon + label + severity badges + toggle */}
+      <button
+        type="button"
+        onClick={() => setExpanded(!expanded)}
+        className="flex w-full flex-wrap items-center gap-2 text-left"
+      >
         <ShieldAlert className={`size-4 ${iconColor}`} />
         <span className="uppercase text-[#8fa3b8]" style={{ fontSize: "10px", fontWeight: 700, letterSpacing: "0.1em", opacity: 0.45 }}>
           Vulnerabilidades (CVE)
@@ -192,25 +197,27 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
             </span>
           )}
         </div>
-      </div>
+        <ChevronDown className={`ml-auto size-4 text-[#6a8099] transition-transform ${expanded ? "rotate-180" : ""}`} />
+      </button>
 
       {/* Technologies */}
       {technologies.length > 0 && (
-        <div className="mb-3">
+        <div className="mt-3">
           <TechnologyBadges technologies={technologies} />
         </div>
       )}
 
-      {/* CVE list — fixed height container for proper ScrollArea overflow */}
-      <div className="h-[320px]">
-        <ScrollArea className="h-full">
-          <div className="flex flex-col">
-            {findings.map((finding) => (
-              <CveListItem key={finding.id} finding={finding} />
-            ))}
-          </div>
-        </ScrollArea>
-      </div>
+      {expanded && (
+        <div className="mt-3 h-[320px]">
+          <ScrollArea className="h-full">
+            <div className="flex flex-col">
+              {findings.map((finding) => (
+                <CveListItem key={finding.id} finding={finding} />
+              ))}
+            </div>
+          </ScrollArea>
+        </div>
+      )}
 
       {/* Footer */}
       <div className="mt-3 flex items-center justify-between">
