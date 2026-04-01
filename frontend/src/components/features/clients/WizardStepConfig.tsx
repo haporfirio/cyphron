@@ -5,8 +5,7 @@ import { CheckCircle, XCircle, Loader2, Shield } from "lucide-react";
 
 interface StepConfigData {
   cloudflareToken: string;
-  emailAlertsEnabled: boolean;
-  emailReportEnabled: boolean;
+  emailNotificationsEnabled: boolean;
 }
 
 interface WizardStepConfigProps {
@@ -59,26 +58,16 @@ export function WizardStepConfig({
         <p className="text-xs text-[#4a5e78]">Habilita monitoramento de WAF, DDoS e trafego via Cloudflare.</p>
       </div>
 
-      {/* Email toggles */}
+      {/* Email toggle */}
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <Label className="text-sm text-white">Alertas por email</Label>
-            <p className="text-xs text-[#4a5e78]">Cliente recebe email quando alertas criticos sao detectados.</p>
+            <Label className="text-sm text-white">Notificacoes por email</Label>
+            <p className="text-xs text-[#4a5e78]">Cliente recebe notificacoes de alertas e relatorios por email.</p>
           </div>
           <Switch
-            checked={data.emailAlertsEnabled}
-            onCheckedChange={(checked) => onChange({ ...data, emailAlertsEnabled: checked })}
-          />
-        </div>
-        <div className="flex items-center justify-between">
-          <div>
-            <Label className="text-sm text-white">Relatorio mensal por email</Label>
-            <p className="text-xs text-[#4a5e78]">Cliente recebe o relatorio PDF mensal automaticamente.</p>
-          </div>
-          <Switch
-            checked={data.emailReportEnabled}
-            onCheckedChange={(checked) => onChange({ ...data, emailReportEnabled: checked })}
+            checked={data.emailNotificationsEnabled}
+            onCheckedChange={(checked) => onChange({ ...data, emailNotificationsEnabled: checked })}
           />
         </div>
       </div>

@@ -83,6 +83,9 @@ export interface Alert {
   recommended_action: string | null;
   operator_notes: string | null;
   ai_summary: AiSummaryData | null;
+  notification_sent: boolean;
+  client_has_email: boolean;
+  client_email: string | null;
   created_at: string;
   read_at: string | null;
   resolved_at: string | null;

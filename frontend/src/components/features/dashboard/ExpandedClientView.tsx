@@ -15,27 +15,33 @@ export function ExpandedClientView({ client }: { client: DashboardClient }) {
     <div className="p-6 bg-bg-surface/30 border-t border-border/50">
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
-        {/* Coluna Esquerda: Score e AI */}
+        {/* Coluna Esquerda: Score */}
         <div className="flex flex-col gap-6 xl:col-span-1">
           {client.security_score && <SecurityScoreCard score={client.security_score} />}
-          {(client.ai_summary || client.log_data) && (
-            <AiSummaryCard summary={client.ai_summary ?? null} clientId={client.id} />
-          )}
         </div>
 
-        {/* Coluna Central e Direita: Gráficos, CVEs e Logs */}
+        {/* Coluna Central e Direita: Gráficos e Logs */}
         <div className="flex flex-col gap-6 xl:col-span-2">
           <MonitorGrid client={client} />
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <CveMonitorBlock cveData={client.cve_data ?? undefined} clientId={client.id} />
-            <div className="flex flex-col gap-6">
-              {client.log_data && <LogAnalysisBlock logData={client.log_data} clientId={client.id} />}
-              {client.cloudflare_data && <CloudflareSection cfData={client.cloudflare_data} />}
-            </div>
+            {client.log_data && <LogAnalysisBlock logData={client.log_data} clientId={client.id} />}
+            {client.cloudflare_data && <CloudflareSection cfData={client.cloudflare_data} />}
           </div>
         </div>
       </div>
+
+      {/* CVE — largura total */}
+      <div className="mt-6">
+        <CveMonitorBlock cveData={client.cve_data ?? undefined} clientId={client.id} />
+      </div>
+
+      {/* Resumo AI — largura total */}
+      {(client.ai_summary || client.log_data) && (
+        <div className="mt-6">
+          <AiSummaryCard summary={client.ai_summary ?? null} clientId={client.id} />
+        </div>
+      )}
 
       {/* Footer do Card: Alertas Recentes */}
       <div className="mt-8 pt-6 border-t border-border/50">

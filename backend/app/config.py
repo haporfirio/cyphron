@@ -33,11 +33,6 @@ class Settings(BaseSettings):
     BRUTE_FORCE_WINDOW_MINUTES: int = 5
     BASELINE_LEARNING_DAYS: int = 7
 
-    # Alert email AI reformulation (D-06, D-14)
-    AI_ALERT_EMAIL_MODEL: str = "meta-llama/llama-3.1-8b-instruct"
-    AI_ALERT_EMAIL_MAX_TOKENS: int = 400
-    ALERT_EMAIL_WINDOW_SECONDS: int = 900  # 15 minutes per D-06
-
     # Cloudflare Access (zero-trust)
     CF_AUD_TAG: str = ""
     CF_TEAM_DOMAIN: str = ""

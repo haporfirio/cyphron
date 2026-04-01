@@ -33,8 +33,7 @@ class ClientCreate(BaseModel):
     domains: list[DomainCreate] = Field(default=[], max_length=50)
     endpoints: list[EndpointCreate] = Field(default=[], max_length=100)
     # Phase 8: Wizard fields (optional, default False to preserve backward compat)
-    email_alerts_enabled: bool = False
-    email_report_enabled: bool = False
+    email_notifications_enabled: bool = False
     cloudflare_token: str | None = Field(default=None, max_length=1024)
 
 
@@ -49,8 +48,7 @@ class ClientResponse(BaseModel):
     id: int
     name: str
     email: str
-    email_alerts_enabled: bool = False
-    email_report_enabled: bool = False
+    email_notifications_enabled: bool = False
     setup_status: str = "pending"
     api_key: str | None = None
     expected_countries: list[str] | None = None
@@ -66,8 +64,7 @@ class ClientListResponse(BaseModel):
     id: int
     name: str
     email: str
-    email_alerts_enabled: bool = False
-    email_report_enabled: bool = False
+    email_notifications_enabled: bool = False
     setup_status: str = "pending"
     domain_count: int
     endpoint_count: int
