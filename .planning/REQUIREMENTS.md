@@ -107,13 +107,54 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated by roadmapper) | | |
+| TENANT-01 | Phase 9 | Pending |
+| TENANT-02 | Phase 9 | Pending |
+| TENANT-03 | Phase 9 | Pending |
+| TENANT-04 | Phase 9 | Pending |
+| AUTH-01 | Phase 9 | Pending |
+| AUTH-02 | Phase 9 | Pending |
+| AUTH-03 | Phase 9 | Pending |
+| AUTH-04 | Phase 9 | Pending |
+| AUTH-05 | Phase 9 | Pending |
+| AUTH-06 | Phase 10 | Pending |
+| AUTH-07 | Phase 10 | Pending |
+| AUTH-08 | Phase 10 | Pending |
+| DASH-01 | Phase 10 | Pending |
+| DASH-02 | Phase 10 | Pending |
+| DASH-03 | Phase 10 | Pending |
+| DASH-04 | Phase 10 | Pending |
+| DASH-05 | Phase 10 | Pending |
+| DASH-06 | Phase 10 | Pending |
+| REMED-01 | Phase 10 | Pending |
+| REMED-02 | Phase 10 | Pending |
+| REMED-03 | Phase 10 | Pending |
+| LGPD-01 | Phase 10 | Pending |
+| LGPD-02 | Phase 10 | Pending |
+| ONBRD-01 | Phase 11 | Pending |
+| ONBRD-02 | Phase 11 | Pending |
+| ONBRD-03 | Phase 11 | Pending |
+| ONBRD-04 | Phase 11 | Pending |
+| ONBRD-05 | Phase 11 | Pending |
+| ONBRD-06 | Phase 11 | Pending |
+| ADMIN-01 | Phase 12 | Pending |
+| ADMIN-02 | Phase 12 | Pending |
+| ADMIN-03 | Phase 12 | Pending |
+| ADMIN-04 | Phase 12 | Pending |
+| BILL-01 | Phase 12 | Pending |
+| BILL-02 | Phase 12 | Pending |
+| BILL-03 | Phase 12 | Pending |
+| BILL-04 | Phase 12 | Pending |
+| BILL-05 | Phase 12 | Pending |
+| SEC-01 | Phase 13 (cross-cutting: applies to Phases 9-12) | Pending |
+| SEC-02 | Phase 13 | Pending |
+| SEC-03 | Phase 13 | Pending |
+| SEC-04 | Phase 13 | Pending |
 
 **Coverage:**
-- v3.0 requirements: 37 total
-- Mapped to phases: 0
-- Unmapped: 37
+- v3.0 requirements: 42 total
+- Mapped to phases: 42
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-04-01*
-*Last updated: 2026-04-01 after initial definition*
+*Last updated: 2026-04-01 after roadmap creation (traceability populated)*
