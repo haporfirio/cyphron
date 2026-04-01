@@ -1,475 +1,489 @@
-# Pitfalls Research: Cyphron v2.0 Client-Ready
+# Domain Pitfalls: v3.0 SaaS Multi-Tenant Conversion
 
-**Domain:** Security monitoring platform hardening, Supabase migration, Cloudflare zero-trust, professional reports, email notifications
-**Researched:** 2026-03-25
-**Confidence:** HIGH (code-verified + official documentation + multiple community sources)
+**Domain:** Single-tenant internal tool to multi-tenant SaaS platform (cybersecurity monitoring)
+**Researched:** 2026-04-01
+**Confidence:** HIGH (code-verified against current codebase + official documentation + multiple industry sources)
+**Supersedes:** v2.0 pitfalls research (2026-03-25) -- those infrastructure pitfalls remain valid; this document adds multi-tenant-specific pitfalls
 
-> This document supersedes the v1.0 pitfalls research. It focuses specifically on pitfalls when **adding** hardening, Supabase migration, Cloudflare Tunnel/Access, professional PDF reports, client email notifications, and onboarding flow to the existing Cyphron codebase.
+> This document catalogs pitfalls specific to CONVERTING the existing single-operator Cyphron system into a SaaS multi-tenant platform. The v2.0 pitfalls (Supabase connection pooling, Cloudflare Tunnel, WeasyPrint rendering, email deliverability, etc.) remain valid and are not repeated here.
 
 ---
 
 ## Critical Pitfalls
 
-Mistakes that cause data loss, security breaches, extended downtime, or require architectural rewrites.
-
-### Pitfall 1: asyncpg Prepared Statement Errors with Supabase Transaction Pooler
-
-**What goes wrong:**
-After migrating to Supabase, the FastAPI async engine throws `DuplicatePreparedStatementError` or `prepared statement "__asyncpg_stmt_1__" already exists` errors. Queries fail intermittently under load. The existing `database.py` uses `create_async_engine` with asyncpg and default connection pooling -- this configuration is fundamentally incompatible with Supabase's Supavisor transaction pooler (port 6543).
-
-**Why it happens:**
-asyncpg creates prepared statements by default for performance. Supabase's transaction pooler (PgBouncer/Supavisor) runs in transaction mode, which reassigns connections between transactions. A prepared statement created on connection A is invalid when the pooler assigns connection B for the next query. The current `database.py` uses `pool_size=5, max_overflow=10` with QueuePool -- this creates a local pool ON TOP of Supabase's external pool, causing double-pooling and connection exhaustion.
-
-**How to avoid:**
-1. Use `NullPool` to delegate all connection management to Supavisor
-2. Disable asyncpg statement caching: `connect_args={"statement_cache_size": 0, "prepared_statement_cache_size": 0}`
-3. Connect via Supabase transaction pooler port (6543), not direct port (5432)
-4. Add `sslmode=require` and `connect_timeout=10` to the connection string
-5. The engine configuration must change from:
-   ```python
-   # CURRENT (broken with Supabase)
-   engine = create_async_engine(settings.DATABASE_URL, pool_size=5, max_overflow=10, pool_pre_ping=True)
-   ```
-   to:
-   ```python
-   # CORRECT for Supabase
-   from sqlalchemy.pool import NullPool
-   engine = create_async_engine(
-       settings.DATABASE_URL,  # must use port 6543
-       poolclass=NullPool,
-       connect_args={"statement_cache_size": 0, "prepared_statement_cache_size": 0},
-   )
-   ```
-
-**Warning signs:**
-- Intermittent `InvalidCachedStatementError` or `DuplicatePreparedStatementError`
-- Queries work fine in testing (low concurrency) but fail under real Celery + API load
-- Connection count on Supabase dashboard exceeds expected limits
-- 4x slower queries if using NullPool without understanding the tradeoff (~800ms vs ~200ms)
-
-**Phase to address:** Phase 2 (Infrastructure) -- Supabase migration
-
-**Confidence:** HIGH -- verified via Supabase official docs, GitHub issue #39227, and multiple community reports
+Mistakes that cause cross-tenant data breaches, LGPD violations, or require architectural rewrites. Every one of these must be addressed before any client accesses the system.
 
 ---
 
-### Pitfall 2: Celery Sync Workers + Supabase = Different Connection String, Different Driver, Different Gotchas
+### Pitfall 1: IDOR -- Every Existing Endpoint Leaks Cross-Tenant Data
 
-**What goes wrong:**
-The current `database_sync.py` converts `postgresql+asyncpg://` to `postgresql+psycopg://` via string replacement. After Supabase migration, this breaks because: (a) the connection string format changes (includes project ref, pooler hostname), (b) psycopg (sync driver) needs different SSL and pooling settings than asyncpg, and (c) Celery workers create a new connection per task via `get_sync_db()` context manager, which is fine for local Postgres but will exhaust Supabase connection limits rapidly with 12 scheduled tasks.
+**What goes wrong:** The current codebase has 50+ API endpoints that accept `client_id` as a URL path parameter (e.g., `GET /api/monitors/config/{client_id}`, `GET /api/scores/{client_id}`, `GET /api/alerts?client_id=X`). The `get_current_user` dependency in `deps.py` verifies the user is authenticated but performs ZERO authorization -- it never checks whether that user should access data for that specific `client_id`. Any authenticated user can access any other tenant's security vulnerabilities, CVE findings, attack logs, SSL certificates, AI security summaries, and security scores by simply changing the `client_id` number in the URL. This is a textbook Insecure Direct Object Reference (IDOR) vulnerability.
 
-**Why it happens:**
-The codebase has two completely separate database configurations: `database.py` (async for FastAPI) and `database_sync.py` (sync for Celery). Developers fix the async config for Supabase and forget the sync config, or assume the same connection string works for both drivers. Additionally, Celery tasks like `check_all_endpoints` (every 3 minutes) create a new sync session per invocation, and each session opens a connection to the remote Supabase instance.
+**Why it happens:** The existing architecture treated authentication as sufficient authorization because there was only one operator (Henrique) who legitimately had access to everything. The `ClientRepository.find_all()` returns ALL clients with no scoping. The `AlertService.list_alerts(client_id)` accepts an optional `client_id` parameter with no ownership check. This was a correct architectural decision for v1.0/v2.0 but becomes the single most dangerous vulnerability in a multi-tenant system.
 
-**How to avoid:**
-1. Maintain TWO separate Supabase connection strings: one for asyncpg (FastAPI), one for psycopg2/psycopg (Celery)
-2. For the sync engine, also use `NullPool` -- Celery workers should not maintain their own connection pool to a remote database
-3. Add `pool_pre_ping=True` and `connect_args={"connect_timeout": 10, "sslmode": "require"}` to the sync engine
-4. Consider adding `pool_recycle=300` (5 min) if keeping QueuePool, to prevent stale connections from Supabase idle timeouts
-5. Test Celery tasks specifically with Supabase latency -- a 3-minute uptime check that takes 50ms locally may take 500ms+ with remote DB round-trips
-6. Monitor Supabase connection count dashboard during Celery beat execution
+**Cyphron-specific evidence:**
+- `backend/app/api/deps.py` line 14-29: `get_current_user` returns a `User` but never validates tenant ownership
+- `backend/app/api/monitors.py` line 23-40: `get_monitor_config(client_id)` -- any authenticated user can query any client's monitor configuration
+- `backend/app/repositories/client_repo.py` line 39-45: `find_all()` returns every client in the database, unscoped
+- `backend/app/services/alert_service.py` line 12-22: `list_alerts(client_id)` has no ownership verification
+- `backend/app/api/clients.py`: All CRUD operations accept `client_id` from URL with no tenant validation
+- `backend/app/api/scores.py`: Security scores for any client accessible by any user
+- `backend/app/api/reports.py`: Reports containing full security assessments accessible cross-tenant
 
-**Warning signs:**
-- Celery tasks fail with `connection refused` or `timeout` after migration
-- `database_sync.py` still references `localhost` or uses the wrong port
-- Supabase dashboard shows connection limit warnings (free tier: ~60 direct connections)
-- Tasks that ran in 200ms now take 2-5 seconds due to network latency
+**Consequences:** Complete cross-tenant data leakage. For a cybersecurity monitoring product, this is catastrophic -- Tenant A can see Tenant B's exact vulnerabilities, attack patterns, unpatched CVEs, and security scores. This violates LGPD Art. 46 (failure to implement adequate security measures) and Art. 48 (mandatory breach notification). ANPD fines can reach 2% of Brazilian revenue, capped at R$50M per infraction.
 
-**Phase to address:** Phase 2 (Infrastructure) -- must be tested simultaneously with async migration
+**Prevention:**
+1. Create a `get_current_tenant` dependency that extracts `organization_id` from the JWT and makes it mandatory on all protected endpoints
+2. Replace `client_id` path parameters with tenant-scoped lookups: the backend derives which data to return from the JWT, never from the URL
+3. Add a base repository class that auto-appends `.where(Model.organization_id == current_org_id)` to every query using SQLAlchemy session events
+4. For the admin panel (Henrique), use a separate role with explicitly coded and audited bypass -- never use a generic "superuser sees everything" pattern
+5. Never trust the frontend to filter data -- all scoping must happen server-side
 
-**Confidence:** HIGH -- observed pattern in existing code + documented Supabase connection limits
+**Detection:** Write integration tests that authenticate as Tenant A and attempt to access Tenant B's resources on every single endpoint. Every attempt must return 403, not 200 with another tenant's data. Automate this in CI.
 
----
-
-### Pitfall 3: Security Hardening Without Understanding What the Vibecoded App Actually Exposes
-
-**What goes wrong:**
-The security audit focuses on adding new security features (rate limiting, headers, etc.) without first cataloging what the existing code already exposes. Specific vulnerabilities found in the current codebase:
-
-1. **Default SECRET_KEY in production:** `config.py` line 7 has `SECRET_KEY: str = "change-me-in-production-use-secrets-token-urlsafe-32"` -- if `.env` is missing or misconfigured, the app runs with a known secret, allowing session token forgery and password reset token crafting
-2. **API keys stored in plaintext:** `clients.py` stores `api_key = secrets.token_hex(32)` directly on the Client model with no encryption at rest
-3. **Cloudflare tokens stored in plaintext:** `client.cloudflare_token` is set directly from user input with no encryption
-4. **No CSRF protection:** Cookie-based auth with `samesite="lax"` but no CSRF token -- state-changing operations (DELETE, POST, PATCH) rely solely on the cookie
-5. **Session token never rotated on privilege change:** Password reset does not invalidate existing sessions
-6. **No password complexity validation:** `reset_password` accepts any `new_password` string
-7. **CORS allows credentials with configurable origin:** If `FRONTEND_URL` is misconfigured, any origin can make authenticated requests
-8. **Docker Compose exposes Postgres on port 5432 and Redis on 6379:** Both are publicly accessible with no authentication
-
-**Why it happens:**
-Rapid prototyping ("vibecoding") prioritizes functionality over security. In 5 days and 133 commits, security was deferred for later. This is normal for MVPs but becomes critical when handling real client data.
-
-**How to avoid:**
-1. Create a security audit checklist BEFORE adding new features:
-   - [ ] SECRET_KEY is generated randomly at deploy time and stored in secrets manager
-   - [ ] All sensitive fields (api_key, cloudflare_token, smtp_password) encrypted at rest
-   - [ ] Password complexity enforcement (min 12 chars, mixed case, special chars)
-   - [ ] Session invalidation on password change
-   - [ ] Docker Compose does NOT expose DB/Redis ports externally in production
-   - [ ] CORS origin is an exact match, not configurable via env in production
-2. Audit EVERY endpoint for: authentication required? Input validated? Output sanitized?
-3. Run `pip-audit --strict` on all dependencies
-4. Generate a new SECRET_KEY: `python -c "import secrets; print(secrets.token_urlsafe(32))"`
-
-**Warning signs:**
-- `.env` file missing in production and app starts with default SECRET_KEY
-- Supabase dashboard shows plaintext client tokens in the clients table
-- Redis accessible without password from outside the Docker network
-- No failed login attempt logging
-
-**Phase to address:** Phase 1 (Security Hardening) -- this is the FIRST thing to do, before any other feature work
-
-**Confidence:** HIGH -- verified by direct code inspection of auth.py, config.py, clients.py, docker-compose.yml
+**Phase:** Must be the first thing addressed in the multi-tenant foundation phase. Nothing else matters if this is not solved.
 
 ---
 
-### Pitfall 4: Cloudflare Tunnel Without Backend JWT Validation = False Sense of Security
+### Pitfall 2: Tenant Column Confusion -- `client_id` Is Not `tenant_id`
 
-**What goes wrong:**
-The team sets up Cloudflare Tunnel + Access, sees the login screen on the Cloudflare side, and assumes the backend is now protected. But Cloudflare Access only authenticates at the edge -- the backend must ALSO validate the `Cf-Access-Jwt-Assertion` header to confirm requests actually came through Access. Without this validation, anyone who discovers the origin IP (via Shodan, DNS history, certificate transparency logs) can bypass Cloudflare entirely and hit the backend directly.
+**What goes wrong:** The codebase uses `client_id` as a foreign key to the `clients` table on all 19 data tables. Developers might assume they can simply "use `client_id` as the tenant scope" and write RLS policies filtering by it. But in multi-tenant SaaS, "client" (the business being monitored) and "tenant" (the company that subscribes to Cyphron and pays the bill) are fundamentally different concepts. A tenant may monitor multiple clients/domains. If you conflate the two, you either force one-tenant-per-monitored-site (wrong business model) or create a confusing data model that breaks when a single subscription monitors multiple websites.
 
-**Why it happens:**
-Cloudflare Tunnel is designed to make the origin "invisible" by not requiring open ports. This gives a false sense of security -- developers think "no open ports = no direct access possible." But the origin IP can leak through email headers, DNS records, or SSL certificate fingerprints. Additionally, the existing FastAPI auth (`get_current_user` in deps.py) checks the session cookie but has no concept of Cloudflare Access tokens.
+**Why it happens:** The current model was designed for Henrique-as-sole-operator monitoring multiple businesses. "Client" meant "a business Henrique monitors." In multi-tenant, "client" becomes ambiguous: is it the Cyphron subscriber (tenant) or the website being monitored (asset/site)? This naming confusion leads to incorrect RLS policies, wrong data scoping, and a data model that cannot express the real business relationships.
 
-**How to avoid:**
-1. **Always validate Cf-Access-Jwt-Assertion in the backend** -- add a FastAPI middleware that:
-   - Fetches the team's public key from `https://<team-domain>.cloudflareaccess.com/cdn-cgi/access/certs`
-   - Validates the JWT signature, expiration, and audience claim
-   - Rejects requests without a valid Cloudflare Access JWT (except health checks and log ingest API)
-2. **Bind the backend to 127.0.0.1 only** -- do not bind to 0.0.0.0 in production
-3. **Configure cloudflared to validate Access JWT** using `access: required` in tunnel config
-4. **Never expose the origin IP** -- use Cloudflare DNS proxy for all records
-5. The log ingest endpoint (`/api/logs/ingest`) uses API key auth, not cookies -- this endpoint needs special handling in the Cloudflare Access policy (service token or bypass for specific paths)
+**Cyphron-specific evidence:**
+- `backend/app/models/client.py`: `Client` model has `id`, `name`, `email` -- it represents a monitored business, not a SaaS subscriber
+- 19 tables reference `client_id` via FK to `clients.id`: `alerts`, `monitor_results`, `access_logs`, `cve_findings`, `ai_summaries`, `reports`, `security_scores`, `technologies`, `cloudflare_snapshots`, `log_detections`, `monitor_configs`, `email_logs`, `domains`, `endpoints`
+- `User` model has `id`, `email`, `name`, `password_hash` -- no FK to any organization/tenant
+- No `organization_id`, `tenant_id`, or `org_id` column exists anywhere in the codebase
+- The RLS migration `010_enable_rls_all_tables.py` enables RLS with no policies, blocking all Supabase API access -- this is correct as a stopgap but cannot remain once client auth is introduced
 
-**Warning signs:**
-- Backend accessible directly via IP:port without Cloudflare
-- No Cf-Access-Jwt-Assertion validation middleware in FastAPI
-- Cloudflare Access policies only cover some paths, not the entire application
-- Log ingest endpoint blocked by Access (breaks client log forwarding)
+**Consequences:** If you write RLS policies as `USING (client_id = auth.jwt()->>'organization_id')`, you create a 1:1 mapping between tenant and monitored site. When a tenant wants to monitor a second domain, the model breaks. If you add `organization_id` but forget to update all 19 tables, some tables leak data and others are correctly scoped -- the worst possible state because it passes casual testing.
 
-**Phase to address:** Phase 2 (Infrastructure) -- Cloudflare Tunnel setup
+**Prevention:**
+1. Decide terminology NOW and document it in a glossary: `Organization` = SaaS subscriber/tenant (pays), `Site` or `MonitoredAsset` = website/domain being monitored (current `Client`)
+2. Create a new `organizations` table with UUID primary key (not integer -- prevents enumeration)
+3. Add `organization_id` (UUID, FK to `organizations`) to the `users` table
+4. Either rename `clients` to `sites`/`monitored_assets` OR keep `clients` but add `organization_id` FK so each client belongs to an organization
+5. Add `organization_id` to ALL 19 data tables -- every row must be attributable to a tenant
+6. Backfill existing data: create a default organization, assign all existing clients and data to it
+7. Create RLS policies using `auth.uid()` -> users table -> `organization_id`, not using `client_id`
 
-**Confidence:** HIGH -- Cloudflare official docs explicitly state: "Unless your application is connected to Access through Cloudflare Tunnel, your application must validate the token to ensure the security of your origin"
+**Detection:** After migration, verify: every table has `organization_id` column, every row has a non-null value, foreign key constraints are valid, and a query `SELECT * FROM alerts WHERE organization_id IS NULL` returns 0 rows.
+
+**Phase:** Data model redesign phase. This must be the first structural change, before any auth migration or frontend work.
 
 ---
 
-### Pitfall 5: Supabase Migration Breaks Alembic Migrations and Existing Data
+### Pitfall 3: Celery Background Tasks Losing or Contaminating Tenant Context
 
-**What goes wrong:**
-The migration from local Postgres to Supabase fails in one of several ways: (a) Alembic migration history is lost because Supabase starts with a fresh database, (b) existing data is not migrated or is partially migrated with broken foreign keys, (c) Supabase has its own `auth` schema and system tables that conflict with SQLAlchemy models, (d) the `public` schema in Supabase has Row Level Security (RLS) infrastructure that interferes with direct table access.
+**What goes wrong:** The current Celery Beat tasks (uptime monitoring every 3 min, SSL checks, blacklist scans, CVE scanning, AI summaries, monthly report generation at 08:00 UTC on the 1st) all iterate over ALL clients via `client_repo.find_all()` and process them sequentially in a single task. They run as the `postgres` role which bypasses RLS. In multi-tenant, if tenant context is added via thread-local/contextvar but not properly cleaned between task executions, data bleeds: Tenant A's security data appears in Tenant B's reports, alerts for Tenant A's SSL expiry get sent to Tenant B's Telegram channel, or AI summaries mix vulnerability data from multiple tenants.
 
-**Why it happens:**
-Teams treat "migrate to Supabase" as "just change the connection string." In reality, Supabase is a managed Postgres with opinionated defaults: RLS is available but must be understood even if not used, the `auth` schema exists by default, and certain extensions or configurations may differ from local Postgres 16.
+**Why it happens:** Celery workers maintain thread-local state between task executions. The "process all clients" pattern (`find_all()` -> iterate) has no concept of tenant boundaries. If you add per-tenant context (e.g., `set_tenant(tenant_id)` via contextvar) but forget to clear it after task completion, the previous tenant's context persists in the worker thread for the next task. This is particularly insidious because it passes testing (tests run in isolation) but fails in production where worker threads are reused.
 
-**How to avoid:**
-1. **Export existing data BEFORE migration:** `pg_dump` the local database, then `psql` restore to Supabase
-2. **Mark all existing Alembic migrations as applied:** After importing the schema, run `alembic stamp head` on Supabase to sync migration history
-3. **Test schema compatibility:** Run `alembic check` against Supabase to verify all models match
-4. **Do NOT enable RLS for v2.0** -- it adds complexity that is unnecessary for a single-operator system. RLS belongs in the future multi-tenant phase
-5. **Verify Supabase extensions:** Ensure `uuid-ossp`, `pgcrypto`, etc. are enabled if your models depend on them
-6. **Backup strategy:** Supabase has automatic daily backups on paid plans, but test the restore process before relying on it
+**Cyphron-specific evidence:**
+- `backend/app/monitors/uptime.py`, `ssl_monitor.py`, `cloudflare_monitor.py`, `log_analyzer.py`, `cve_scanner.py`, `ai_summary.py` all call `find_all()` without scoping
+- Celery Beat schedules are global (not per-tenant)
+- Monthly report generation processes all clients in a single task invocation
+- No context cleanup mechanism exists anywhere in the codebase
+- The `database_sync.py` creates a fresh session per `get_sync_db()` call but has no tenant scoping
 
-**Warning signs:**
-- `alembic upgrade head` on Supabase creates duplicate tables or fails with "relation already exists"
-- Foreign key constraints fail during data import due to ordering
-- Queries return empty results after migration (data not transferred)
-- Supabase dashboard shows tables in unexpected schemas
+**Consequences:** Cross-tenant data contamination in reports, alerts, and AI summaries. For a cybersecurity product, this means one company's vulnerability data appearing in another company's security report -- a data breach that must be reported under LGPD Art. 48.
 
-**Phase to address:** Phase 2 (Infrastructure) -- requires a migration plan document before execution
+**Prevention:**
+1. Refactor from "process all in one task" to "dispatcher + per-tenant task" pattern: a dispatcher task queries all active organizations, then enqueues a separate task per organization with `organization_id` as an explicit argument
+2. Pass `organization_id` as a task argument, never rely on thread-local context
+3. Create a `@tenant_task` decorator that wraps execution in a context manager: `set_tenant(org_id)` on entry, `clear_tenant()` on exit (including on exception)
+4. Add an assertion at the start of every tenant-aware task: `assert organization_id is not None` before any database access
+5. Add logging that records `organization_id` on every task execution for audit trail
+6. For periodic tasks, consider per-tenant Celery Beat schedules (e.g., via `django-celery-beat`-style dynamic scheduling adapted for FastAPI)
 
-**Confidence:** MEDIUM -- Supabase Postgres is standard Postgres, but edge cases with managed features are common
+**Detection:** Add integration tests that: (a) create data for Tenant A, (b) run a task for Tenant B, (c) verify Tenant B's output contains ZERO of Tenant A's data. Add audit logging that flags mismatches between task's `organization_id` and the data it writes/reads.
+
+**Phase:** Backend tenant isolation phase. Every monitor and scheduled task needs refactoring before the system goes multi-tenant.
+
+---
+
+### Pitfall 4: Dual Authentication Systems Creating Security Gaps
+
+**What goes wrong:** The current system uses custom session-based auth (cookie `session_token`, `sessions` table, `AuthService.validate_session()`). Supabase Auth uses JWTs with `auth.uid()`. During transition, running both systems simultaneously creates a split-brain scenario: (a) Supabase RLS policies reference `auth.uid()` and `auth.jwt()` which only work with Supabase Auth, (b) the custom backend uses SQLAlchemy sessions via the `postgres` role which bypasses RLS entirely, (c) the Cloudflare Access middleware adds a third auth layer. Any bug in determining which auth system to use for a given request could route a client request through the operator/admin path, bypassing all tenant isolation.
+
+**Why it happens:** "We'll keep the old auth for the admin and add Supabase Auth for clients" sounds reasonable but creates a system where two authentication mechanisms coexist with different session models, different security properties, and different database access patterns. The `postgres` role used by SQLAlchemy sessions bypasses all RLS -- if a client request accidentally hits the old auth path, it has god-mode database access.
+
+**Cyphron-specific evidence:**
+- `backend/app/api/deps.py`: Custom `get_current_user` uses cookie-based sessions with no tenant concept
+- `backend/app/middleware/cf_access.py`: Cloudflare Access adds JWT validation as a separate layer
+- `backend/app/database.py`: Single async engine connecting as `postgres` role (bypasses RLS by design)
+- `backend/app/models/session.py`: Custom session model with 7-day expiry
+- `backend/app/models/user.py`: `User` model has no FK to any organization, no role field
+
+**Consequences:** If a client's request is routed through the old auth path (e.g., via a misconfigured reverse proxy, a stale cookie, or a frontend routing bug), they bypass all RLS and can access all data. Conversely, if the admin's request goes through Supabase Auth without the proper admin role, they lose access to platform management functions.
+
+**Prevention:**
+1. Migrate to Supabase Auth for ALL users -- both client users and admin (Henrique). Do not maintain two auth systems
+2. Use Supabase Custom Access Token Hooks to embed `organization_id` and `role` (e.g., `client_user`, `platform_admin`) in every JWT
+3. Replace the custom `get_current_user` dependency with a new `get_authenticated_user` that validates the Supabase JWT and extracts tenant claims
+4. For backend-only operations (Celery tasks, webhooks, internal APIs), use a Supabase `service_role` key with explicit tenant scoping in every query -- never rely on RLS for backend-to-backend calls
+5. Remove the custom session table and auth service entirely after migration -- dead code paths are security liabilities
+6. Define a clear auth flow diagram: `client login -> Supabase Auth -> JWT with claims -> backend validates JWT -> extracts organization_id -> scopes all queries`
+
+**Detection:** Penetration testing matrix: (a) no auth -> 401, (b) expired JWT -> 401, (c) valid JWT for Tenant A accessing Tenant B's endpoints -> 403, (d) client JWT accessing admin endpoints -> 403, (e) admin JWT accessing client security data -> 403.
+
+**Phase:** Authentication migration phase. Must happen after the data model has `organization_id` but before any client-facing features are built.
+
+---
+
+### Pitfall 5: Vibecoded Input Validation Gaps Becoming Multi-Tenant Attack Vectors
+
+**What goes wrong:** Veracode's 2025 State of Software Security report found that 45% of AI-generated code fails security tests. XSS appeared in 86% of AI-generated cases, SQL injection in 20%, and 14% used weak cryptography. A security audit of Lovable-built apps found that 170 applications had data-exposure vulnerabilities, with one flaw exposing 18,697 user records from an unprotected Supabase database. The Cyphron codebase was vibecoded in 5 days (24.9K LOC, 133 commits) and the PROJECT.md explicitly states: "Codigo atual foi vibecoded, hardening obrigatorio antes de dados reais." In a single-operator internal tool, these vulnerabilities are low-risk. In a multi-tenant SaaS where untrusted users create accounts and input data, every unvalidated input becomes a cross-tenant attack vector.
+
+**Why it happens:** AI code generation optimizes for functionality, not defense-in-depth. Rapid prototyping skips output encoding, CSRF protection, input length limits, and type coercion validation. The vibecoded codebase likely has patterns that "work" but are not safe for adversarial input.
+
+**Cyphron-specific attack surface:**
+- Log ingest endpoint (`/api/logs/ingest`) accepts bulk log lines from external servers -- injection point for malicious log data that gets stored and rendered
+- AI summary service sends client data to OpenRouter API -- prompt injection risk where one tenant's crafted data extracts context from another tenant's summary
+- Report generation renders HTML/PDF with client-provided data (client name, domain names, alert descriptions) -- stored XSS in PDF reports
+- Client names and emails are user-provided strings rendered in the dashboard UI and email templates
+- The `expected_countries` field stores raw JSON from user input without schema validation
+- Endpoint URLs in the `endpoints` table could be internal IPs or cloud metadata URLs -- SSRF via the uptime monitoring system
+
+**Consequences:** Cross-tenant XSS (Tenant A injects script that executes in Tenant B's dashboard or admin panel), stored XSS in PDF reports sent to clients, prompt injection revealing other tenants' data via AI summaries, SSRF via malicious monitoring endpoints, SQL injection via log parsing.
+
+**Prevention:**
+1. Run OWASP ZAP and Snyk against the codebase BEFORE deploying multi-tenant features
+2. Add strict Pydantic validators on ALL input schemas: URL format validation, string length limits, allowed character sets
+3. Sanitize all user-provided content before rendering in HTML/PDF (HTML-escape client names, alert descriptions, etc.)
+4. Validate endpoint URLs: reject private IP ranges (10.x, 172.16.x, 192.168.x, 169.254.169.254), reject non-HTTP(S) schemes
+5. Isolate AI prompts per tenant: never include data from multiple tenants in a single prompt, sanitize user-provided strings before including in prompts
+6. Add Content Security Policy headers for the client dashboard
+7. Rate-limit all endpoints per tenant, not just globally
+
+**Detection:** Security audit checklist before launch: input validation coverage on every endpoint, output encoding in every template, CSRF protection on state-changing operations, CSP headers present, dependency vulnerability scan clean.
+
+**Phase:** Security hardening phase. Should happen BEFORE any external user access. Ideally the very first phase of work.
+
+---
+
+### Pitfall 6: RLS Policy Performance Cliff on High-Volume Tables
+
+**What goes wrong:** RLS policies add an implicit `WHERE` clause to every query. On high-volume tables like `access_logs` (stores every parsed log line from client web servers) and `monitor_results` (stores every uptime check result, running every 3 minutes per endpoint), this can cause 10-100x performance degradation if the `organization_id` column is not properly indexed. Supabase's own documentation confirms that missing indexes on columns referenced in RLS policies is the single most common performance killer.
+
+**Why it happens:** Developers enable RLS, write correct policies, test with small datasets, and ship. In production with thousands of log entries and monitor results, the lack of indexes on `organization_id` causes Postgres to do sequential scans on every query. Additionally, RLS policy functions like `auth.uid()` that involve subquery joins add overhead -- but wrapping them in `SELECT` (e.g., `(SELECT auth.uid())` instead of `auth.uid()`) allows the optimizer to cache the result once per query instead of evaluating per row.
+
+**Cyphron-specific evidence:**
+- `access_logs` has existing indexes on `(client_id, logged_at)` and `(client_id, source_ip)` -- these reference `client_id`, not `organization_id`. They need updating or duplicating
+- `monitor_results` has an index on `client_id` -- same issue
+- `security_scores`, `alerts`, `ai_summaries`, `cve_findings`, `log_detections`, `cloudflare_snapshots` all need indexed `organization_id`
+- Supabase docs show a concrete example: a policy that took ~450ms for 10,000 rows dropped to ~45ms after index + function optimization
+- The current `access_logs` table will grow continuously as clients ingest server logs -- this is the highest-volume table
+
+**Consequences:** Dashboard loads that take 200ms in development take 5-10 seconds in production with real data volume. Sparkline queries that aggregate monitor results become unusably slow. The entire UX degrades, making the product feel broken.
+
+**Prevention:**
+1. Create B-tree indexes on `organization_id` for EVERY table in the same migration that adds the column
+2. For frequently-queried tables, create compound indexes: `(organization_id, created_at)`, `(organization_id, client_id)`, `(organization_id, severity)`
+3. Use the `(SELECT auth.uid())` pattern in all RLS policies to enable initPlan caching
+4. Use `CREATE INDEX CONCURRENTLY` in migrations to avoid table locks on large tables
+5. Run `EXPLAIN ANALYZE` on every critical query path with RLS enabled before deploying
+6. Use the Supabase Performance Advisor and Security Advisor to detect missing indexes
+7. For `access_logs` specifically, consider table partitioning by `organization_id` or by month once volume exceeds 1M rows
+
+**Detection:** Benchmark critical queries (dashboard load, sparkline, alert list, score history) with and without RLS on realistic data volumes. Any query >100ms needs index optimization. Monitor `pg_stat_user_tables` for sequential scans after RLS is enabled.
+
+**Phase:** Data model migration phase. Indexes MUST be created in the same migration that adds `organization_id`. Never add RLS policies without indexes.
 
 ---
 
 ## Moderate Pitfalls
 
-### Pitfall 6: WeasyPrint Professional PDF Redesign Hits CSS Rendering Walls
-
-**What goes wrong:**
-The PDF redesign aims for "professional" output (matching design agencies) but WeasyPrint's CSS support has specific gaps that cause layout frustration: (a) CSS Grid works but advanced features like `min-content`/`max-content`/`fit-content()` sizing are not supported, (b) page breaks inside complex components (multi-column layouts, nested flexbox) produce unexpected results, (c) web fonts require explicit bundling -- Google Fonts or CDN fonts do not load during PDF generation, (d) interactive CSS features (`:hover`, `:focus`) are silently ignored but waste debugging time.
-
-**Why it happens:**
-Designers create mockups in Figma/browser that use modern CSS features extensively. The template developer ports these to HTML/CSS assuming WeasyPrint = browser rendering. It does not. WeasyPrint is based on its own rendering engine, not Chromium.
-
-**How to avoid:**
-1. **Use explicit page breaks:** Add `break-after: page` between sections -- this turns a global layout problem into local ones and also dramatically improves performance for large reports
-2. **Bundle all fonts:** The current `styles.css` likely references system or web fonts -- bundle Geist or Inter as local WOFF2 files in the templates directory
-3. **Stick to Flexbox for layout** -- it has better WeasyPrint support than Grid for complex cases
-4. **Test PDF rendering early and often** -- generate a sample PDF after every template change, not at the end
-5. **Use SVG for charts** (already done with Matplotlib/chart_service) -- this is correct, do NOT switch to canvas-based charting
-6. **Design for A4 print from the start** -- margins, page breaks, and content sizing should be designed for 210mm x 297mm, not screen
-
-**Warning signs:**
-- "It looks perfect in the HTML preview but breaks in the PDF"
-- Page breaks splitting tables or charts in half
-- Missing fonts in the PDF (fallback to Times New Roman)
-- PDF generation taking >30 seconds for a single report
-
-**Phase to address:** Phase 3 (Professional Reports)
-
-**Confidence:** HIGH -- verified via WeasyPrint documentation and existing pdf_service.py code review
+Mistakes that cause significant rework, degraded UX, or operational complexity. Should be addressed early but are not immediate data breach risks.
 
 ---
 
-### Pitfall 7: Email Deliverability Failure Undermines Client Communication
+### Pitfall 7: Billing Integration as Afterthought (Stripe Webhook Complexity)
 
-**What goes wrong:**
-Alert emails and report delivery emails land in spam, get rate-limited, silently bounce, or never arrive. The client never receives the security alert email, creating a dangerous gap in the monitoring service. The current `config.py` has SMTP settings but no validation, no delivery tracking, and no fallback.
+**What goes wrong:** Adding billing to a previously-free internal tool is deceptively complex. Common first-time mistakes: (a) processing Stripe webhooks synchronously -- Stripe expects a 200 response within 20 seconds, and slow processing causes retries and duplicate event handling, (b) storing subscription prices and plan details in your database instead of treating Stripe as the source of truth, (c) not handling webhook retry/dedup (Stripe retries failed webhooks for up to 3 days), (d) building custom payment forms instead of using Stripe Checkout, (e) not handling edge cases like failed payments, upgrades/downgrades mid-billing-cycle, trial periods, proration, and cancellation with remaining days.
 
-**Why it happens:**
-Direct SMTP from a VPS IP is almost guaranteed to hit spam filters in 2025/2026. Google and Yahoo now require SPF, DKIM, and DMARC authentication for all senders. A Hetzner VPS IP is likely already flagged by multiple reputation lists. Additionally, sending from `cyphron.com` without proper DNS records means emails fail authentication checks.
+**Why it happens:** "Just add Stripe" appears simple in tutorials. The reality is that billing has more edge cases than the core product. Subscription state management, failed payment retry logic, webhook idempotency, and plan changes mid-cycle all require careful architecture.
 
-**How to avoid:**
-1. **Use a transactional email service** -- Resend, Postmark, or Amazon SES. Do NOT use direct SMTP from the VPS
-2. **Configure DNS records BEFORE sending any email:**
-   - SPF: `v=spf1 include:_spf.provider.com ~all`
-   - DKIM: 2048-bit key via the email provider
-   - DMARC: Start with `v=DMARC1; p=none; rua=mailto:dmarc@cyphron.com` then tighten to `p=quarantine` after verification
-3. **Separate transactional from marketing domains** -- send alerts from `alerts.cyphron.com` to protect the main domain reputation
-4. **Implement delivery tracking:** Log whether the email provider accepted the message, and surface delivery failures in the dashboard
-5. **Always duplicate email content in the dashboard** -- email is a notification channel, not the source of truth
-6. **Rate limit client notification emails** -- do not send 50 alert emails in an hour to the same client contact
+**Cyphron-specific considerations:**
+- Brazilian market requires PIX and Boleto payment methods (not just credit cards) -- Stripe Brazil supports PIX since 2023
+- R$600/month subscription + R$3,000-4,500 setup fee requires handling both one-time charges AND recurring billing
+- Plan changes (basic self-service -> enterprise with onboarding) need proration logic
+- MRR tracking for business metrics requires accurate billing state
+- Webhook processing should use the existing Celery infrastructure, not block the API server
 
-**Warning signs:**
-- Email provider returning 550/553 errors (rejected by recipient)
-- SPF/DKIM/DMARC check failures in email headers
-- Client says "I never received the alert/report"
-- Gmail marking emails as spam despite valid content
+**Prevention:**
+1. Use Stripe Checkout (hosted payment page) -- never build custom card/PIX forms
+2. Acknowledge webhooks immediately (return 200), enqueue processing to Celery
+3. Stripe is the source of truth for ALL billing data -- your database mirrors state via webhooks, never duplicates it
+4. Use idempotency keys on all Stripe API calls to prevent double-charging
+5. Handle PIX and Boleto payment methods from day one if targeting Brazilian SMBs
+6. Start with a simple `subscription_status` enum in your organization model: `trialing`, `active`, `past_due`, `canceled`. Sync from Stripe webhooks
+7. Use the Stripe Customer Portal for plan management/cancellation -- do not build your own
 
-**Phase to address:** Phase 3 (Reports) and Phase 4 (Client operations) -- DNS records should be set up in Phase 2 (Infrastructure)
+**Detection:** Test with Stripe CLI (`stripe listen --forward-to localhost:8080/api/webhooks/stripe`). Simulate: successful payment, failed payment, payment retry, subscription upgrade, subscription cancellation, webhook replay. Verify database state matches Stripe state after each scenario.
 
-**Confidence:** HIGH -- Gmail/Yahoo sender requirements are well-documented 2024/2025 policy changes
+**Phase:** Billing phase. Can be deferred until after multi-tenant auth and data isolation are working. Do not block the first tenant on billing integration.
 
 ---
 
-### Pitfall 8: Onboarding Flow Missing Validation Steps = Broken Monitoring for New Clients
+### Pitfall 8: Frontend State Contamination Between Tenants
 
-**What goes wrong:**
-The client onboarding flow creates the client record and starts monitoring, but skips critical validation: (a) endpoints return 403/401 because the client's WAF blocks the monitoring IP, (b) Cloudflare token is invalid or has insufficient permissions, (c) DNS for the client's domain is misconfigured, (d) log forwarding is not set up or the API key is not deployed to the client's server. The operator discovers these issues days later when the dashboard shows all monitors in error state.
+**What goes wrong:** React's in-memory state, localStorage, sessionStorage, and browser cache can leak data between tenants if a user belongs to multiple organizations, switches accounts, or if session management has gaps. Cached API responses for Tenant A remain visible when the user logs in as Tenant B. React Query/SWR caches hold stale data from the previous tenant. localStorage tokens persist after logout and could grant access to a previous tenant's data on re-login.
 
-**Why it happens:**
-The current `create_client` endpoint in `clients.py` immediately dispatches all monitor tasks (`_dispatch_initial_scans`) without verifying that the prerequisites are met. It fires `check_all_endpoints.delay()`, `check_all_certificates.delay()`, etc. blindly. There is no validation step between "client created" and "monitoring started."
+**Why it happens:** The current Cyphron frontend was built for a single operator who sees everything -- there is no concept of "current tenant context" in the React app. The dashboard loads all clients via a global `find_all()` endpoint. There are no cache keys scoped by tenant. The `session_token` cookie has no tenant information.
 
-**How to avoid:**
-1. **Build a multi-step onboarding wizard** with validation at each step:
-   - Step 1: Client info (name, contact email, domains) -- validate DNS resolution
-   - Step 2: Endpoints -- validate HTTP reachability from the monitoring server
-   - Step 3: Cloudflare integration -- validate token + zone ID with API call
-   - Step 4: Log forwarding -- generate API key, provide setup instructions, verify first log batch received
-   - Step 5: Review + activate monitoring
-2. **Do NOT auto-dispatch all monitors on client creation** -- wait for the onboarding wizard to complete
-3. **Add a "setup status" field to the Client model** with states: `configuring`, `validating`, `active`, `paused`
-4. **Include a 7-day baseline learning period** indicator (already planned from v1.0 pitfalls)
-5. **Generate setup documentation for each client** -- a PDF/page with instructions for: adding monitoring IP to WAF allowlist, setting up log forwarding, etc.
+**Cyphron-specific evidence:**
+- Frontend stores `session_token` as a cookie with no tenant scoping
+- Dashboard fetches all clients, all alerts, all scores -- no tenant filtering on the frontend
+- No `TenantContext` or `OrganizationProvider` exists in the React app
+- If React Query caches responses from the "all clients" endpoint, switching tenants shows stale data
 
-**Warning signs:**
-- New client dashboard shows all metrics as "N/A" or error state for days
-- Uptime monitor immediately flags the client site as "down" (when it is actually blocking the monitor)
-- Client receives alert emails before their monitoring is properly configured
+**Prevention:**
+1. NEVER use the frontend to filter tenant data -- all scoping must happen server-side via JWT claims
+2. On logout or account switch, clear ALL browser storage: `localStorage.clear()`, `sessionStorage.clear()`, invalidate all React Query/SWR caches
+3. Include `organization_id` in all React Query cache keys so cross-tenant data is never served from cache
+4. Create a `TenantProvider` React context that wraps the entire app, provides current org info, and resets on tenant change
+5. Force full page reload (not just SPA navigation) when switching organizations to guarantee clean state
+6. Use Supabase Auth session management which handles JWT refresh and scoping
 
-**Phase to address:** Phase 4 (Client Operations) -- but the Client model changes (setup status field) should be planned in Phase 1
+**Detection:** Test flow: login as Tenant A user, navigate through dashboard, log out, login as Tenant B user. Open browser DevTools: verify localStorage is clean, verify no cached API responses from Tenant A appear, verify Network tab shows fresh requests (not 304/cached).
 
-**Confidence:** HIGH -- verified by code inspection of clients.py `_dispatch_initial_scans` pattern
+**Phase:** Frontend conversion phase. Must be addressed when building the client self-service dashboard.
 
 ---
 
-### Pitfall 9: Docker Networking Breaks When Adding cloudflared Container
+### Pitfall 9: Admin Panel Architecture Anti-Pattern (Henrique Seeing Client Security Data)
 
-**What goes wrong:**
-Adding the `cloudflared` container to `docker-compose.yml` creates networking issues: (a) cloudflared cannot reach the FastAPI backend because they are on different Docker networks, (b) cloudflared resolves `localhost` to its own container, not the host or the backend container, (c) TLS verification fails between cloudflared and the backend because the backend uses HTTP internally, (d) the existing port mappings (5432, 6379) in docker-compose.yml expose services that should be internal-only in production.
+**What goes wrong:** The PROJECT.md explicitly states the admin panel should show "metricas da plataforma, gestao de planos, SEM acesso a dados de seguranca dos clientes." If admin access is implemented as "superuser that bypasses RLS" (the simplest and most common pattern), Henrique CAN see everything -- CVEs, attack logs, vulnerability scores, AI security summaries. This violates the stated design principle and creates LGPD liability: if Henrique has access to client security data, he becomes a data processor with additional legal obligations, and the "clients control their own data" selling point evaporates.
 
-**Why it happens:**
-The current `docker-compose.yml` is designed for development: Postgres on 5432, Redis on 6379, both mapped to the host. In production with Cloudflare Tunnel, the backend should ONLY be accessible through cloudflared, not directly. Developers add cloudflared to the compose file without restructuring the network topology.
+**Why it happens:** The easiest admin implementation is "bypass all restrictions." Every tutorial, every boilerplate, every SaaS framework defaults to "admin sees everything." Building an admin that deliberately CANNOT see certain data requires intentional architecture, not just role-based access.
 
-**How to avoid:**
-1. **Create a production docker-compose.prod.yml** separate from the dev compose file
-2. **Remove external port mappings** for Postgres and Redis in production -- they should only be accessible within the Docker network
-3. **Use Docker service names for cloudflared routing:** `service: http://backend:8000` (where `backend` is the FastAPI container name), NOT `http://localhost:8000`
-4. **Set `noTLSVerify: true`** in cloudflared config since internal communication is HTTP
-5. **Keep Redis accessible to Celery workers** within the Docker network -- do NOT route Redis through Cloudflare Tunnel
-6. **Verify DNS resolution** between containers before deploying: `docker exec cloudflared nslookup backend`
+**Cyphron-specific context:**
+- Professor Rafael Santos (FIAP) specifically recommended this separation to eliminate legal risk
+- Current system has Henrique seeing all client data -- this must change
+- The value proposition is "PMEs control their own security data without intermediaries"
+- LGPD Art. 46 places responsibility on whoever has access to personal data
 
-**Warning signs:**
-- cloudflared logs showing "502 Bad Gateway" errors
-- Backend container unreachable from cloudflared container
-- Redis/Postgres still accessible from the internet on the VPS
-- Celery workers unable to connect to Redis after network restructuring
+**Prevention:**
+1. Admin panel uses a SEPARATE set of API endpoints that only expose aggregate/billing data: org count, MRR, subscription status, last_active timestamp
+2. Admin JWT role does NOT grant access to security data tables (alerts, cve_findings, monitor_results, access_logs, security_scores, ai_summaries)
+3. RLS policies for admin: explicit DENY on security data tables, ALLOW only on platform management tables (organizations, subscriptions, billing)
+4. Create database views for the admin dashboard that only expose non-sensitive aggregate columns
+5. Audit logging on all admin actions to prove the admin does not access client security data
+6. The admin panel frontend should have NO routes or components for viewing individual client security data
 
-**Phase to address:** Phase 2 (Infrastructure) -- Cloudflare Tunnel setup
+**Detection:** Attempt to access `/api/clients/{id}/cves`, `/api/alerts?client_id=X`, `/api/monitors/sparkline/{id}`, `/api/scores/{id}` with an admin-role JWT. ALL must return 403. Run a query audit to verify the admin role never touches security tables.
 
-**Confidence:** HIGH -- 502 errors with Docker + Cloudflare Tunnel are the #1 reported issue in community forums
+**Phase:** Admin panel design phase. Must be designed ALONGSIDE the tenant isolation model, not retrofitted after.
 
 ---
 
-### Pitfall 10: Password Reset Flow Allows Session Hijacking After Reset
+### Pitfall 10: Migration Downtime and Data Integrity During Schema Transition
 
-**What goes wrong:**
-The current `reset_password` implementation in `auth_service.py` changes the password but does NOT invalidate existing sessions. If an attacker has stolen a session token, the legitimate user can reset their password and still be compromised -- the attacker's stolen session remains valid for up to 7 days (`SESSION_EXPIRE_DAYS = 7`).
+**What goes wrong:** Adding `organization_id` to 19 existing tables, backfilling values, creating indexes, adding NOT NULL constraints, updating foreign keys, and enabling RLS policies is a complex, multi-step migration. If executed in a single Alembic migration, it can lock tables for extended periods. If executed incrementally without coordination, some tables have tenant scoping while others do not -- creating a partially-enforced isolation that is worse than no isolation (it passes casual testing but leaks on untested paths). Adding NOT NULL columns to large tables (`access_logs`, `monitor_results`) requires backfilling defaults before the constraint can be enforced.
 
-**Why it happens:**
-The vibecoded auth flow treats password reset and session management as separate concerns. The `reset_password` method only calls `update_password` -- it does not call `delete_all_sessions_for_user`. Similarly, there is no session revocation on password change from the settings page (if one existed).
+**Why it happens:** Alembic migrations run as a single transaction by default. Adding a column, backfilling millions of rows, creating an index, and adding a NOT NULL constraint in one transaction will lock the table for the entire duration. Celery Beat tasks running during the migration will fail on schema changes.
 
-**How to avoid:**
-1. After password reset: invalidate ALL sessions for that user (`DELETE FROM sessions WHERE user_id = ?`)
-2. After password change: invalidate all sessions EXCEPT the current one
-3. Add a `revoked_at` or `is_valid` check to `validate_session` that checks against a user-level `sessions_invalidated_at` timestamp
-4. Implement a "logout all devices" feature accessible from settings
-5. Log all authentication events (login, logout, password reset, session creation) to an audit table
+**Cyphron-specific considerations:**
+- `access_logs` grows continuously with ingested log data -- potentially the largest table
+- `monitor_results` accumulates one row per uptime check per endpoint every 3 minutes
+- Sequential revision IDs (`010`, `011`, `012`) will conflict if multiple developers work on migrations simultaneously
+- 19 tables need synchronized migration -- partial completion leaves the system in an inconsistent state
+- Celery Beat schedules will fire during long migrations and fail
 
-**Warning signs:**
-- No `delete_all_sessions` method in `SessionRepo`
-- Password reset tests only verify the password changed, not that old sessions were invalidated
-- No audit log for authentication events
+**Prevention:**
+1. Break the migration into multiple Alembic revisions: (a) add `organization_id` as NULLABLE, (b) backfill in batches of 1000 rows, (c) create indexes CONCURRENTLY, (d) add NOT NULL constraint, (e) add RLS policies
+2. Stop Celery Beat before running migrations, restart after completion
+3. Test the full migration sequence on a copy of the production database before running on prod
+4. Use `CREATE INDEX CONCURRENTLY` to avoid table locks (requires `autocommit` mode in Alembic -- set `op.execute("COMMIT")` before the concurrent index creation)
+5. Switch to UUID-based Alembic revision IDs to prevent conflicts
+6. Keep a tested rollback plan for each migration step
+7. Set a maintenance window and communicate it to active clients (if any exist at migration time)
 
-**Phase to address:** Phase 1 (Security Hardening)
+**Detection:** Measure migration time on a copy of the production database. If any step takes >30 seconds, it needs optimization. Verify zero data loss by comparing row counts and checksums before and after migration.
 
-**Confidence:** HIGH -- verified by code inspection of auth_service.py lines 78-89
+**Phase:** Data model migration phase. Must be carefully planned and rehearsed before execution.
 
 ---
 
-## Technical Debt Patterns
+## Minor Pitfalls
 
-Shortcuts that seem reasonable but create long-term problems.
+Issues that cause friction, technical debt, or minor bugs. Should be tracked but can be addressed incrementally.
 
-| Shortcut | Immediate Benefit | Long-term Cost | When Acceptable |
-|----------|-------------------|----------------|-----------------|
-| Using `str.replace("+asyncpg", "+psycopg")` for sync DB URL | Quick way to derive sync URL | Breaks when Supabase URL format differs from local Postgres format | Never in production -- use separate config vars |
-| Storing api_key/cloudflare_token as plaintext | Faster CRUD development | Single DB breach exposes all client credentials | Never for a security product |
-| Default SECRET_KEY in config.py | App starts without .env file | Allows token forgery if .env is missing in prod | Development only, must fail-fast in production |
-| Single docker-compose.yml for dev and prod | Simpler setup | Port exposures, wrong volumes, no cloudflared | MVP only -- split before first client |
-| Auto-dispatching all scans on client creation | Immediate data for new client | Monitors fail on unconfigured clients, wasted API calls | Only after onboarding validation is in place |
-| `get_sync_db()` creating new session per call | Simple Celery task pattern | Connection exhaustion with remote DB | Acceptable locally, must use pooling for remote |
+---
 
-## Integration Gotchas
+### Pitfall 11: Email and Notification Routing Confusion in Multi-Tenant
 
-Common mistakes when connecting to external services in this specific stack.
+**What goes wrong:** The current email system sends reports and alerts to a client email address set by the operator. In multi-tenant, emails must route through tenant-specific configuration: each organization may have multiple users who receive notifications, users may have individual notification preferences, and branded templates may differ per plan. Sending Tenant A's security report to an email address belonging to Tenant B is a data breach.
 
-| Integration | Common Mistake | Correct Approach |
-|-------------|----------------|------------------|
-| Supabase + asyncpg | Using default QueuePool with transaction pooler | Use NullPool + `statement_cache_size=0` + port 6543 |
-| Supabase + psycopg (Celery) | Reusing the async connection string with driver substitution | Maintain separate connection string with SSL and timeout settings |
-| Cloudflare Tunnel + Docker | Using `localhost` in cloudflared config to reach backend | Use Docker service name (e.g., `http://backend:8000`) |
-| Cloudflare Access + FastAPI | Trusting Cloudflare edge auth without backend validation | Validate `Cf-Access-Jwt-Assertion` header in FastAPI middleware |
-| Cloudflare Access + Log Ingest API | Access blocks the log ingest endpoint (uses API key, not cookies) | Create a Service Token policy or bypass rule for `/api/logs/ingest` |
-| WeasyPrint + Web Fonts | Referencing Google Fonts CDN in CSS | Bundle fonts as local WOFF2 files in the templates directory |
-| Transactional Email + Hetzner VPS | Sending via direct SMTP from VPS IP | Use Resend/Postmark/SES with proper SPF/DKIM/DMARC |
-| Alembic + Supabase | Running `alembic upgrade head` on fresh Supabase DB | Import schema via pg_dump/pg_restore, then `alembic stamp head` |
+**Prevention:**
+1. Derive email recipients from the organization's user list, not from a single `email` column on the old `clients` table
+2. Include `organization_id` validation before sending any email: recipient must belong to the same organization
+3. Queue emails via Celery with `organization_id` as metadata for audit trail
+4. Use the existing `email_logs` table (add `organization_id` to it) to track which tenant received what
+5. Implement per-user notification preferences within each organization
 
-## Performance Traps
+**Phase:** Notification system refactor, after core multi-tenant isolation is working.
 
-Patterns that work at small scale but fail as the system grows.
+---
 
-| Trap | Symptoms | Prevention | When It Breaks |
-|------|----------|------------|----------------|
-| NullPool + remote DB for every request | 800ms avg query latency (vs 200ms with local pool) | Use session pooler (port 5432) for FastAPI if latency matters, or accept tradeoff | Noticeable immediately with Supabase |
-| Celery sync tasks creating new DB connection each run | Connection exhaustion, Supabase limit hit | Use connection recycling, `pool_recycle=300`, monitor connection count | At 5+ clients with 12 scheduled tasks |
-| WeasyPrint global pagination for large reports | PDF generation >30s, memory spike | Use `break-after: page` between sections for local pagination | Reports with >15 pages |
-| Loading all clients with all relations in every Celery task | Slow task execution, ORM N+1 queries | Use `joinedload` for needed relations only, filter inactive clients | At 10+ clients |
-| Uptime checks every 3 minutes for all clients | Each check opens HTTP + DB connections | Stagger checks across the interval, not all at timestamp :00 | At 20+ endpoints across clients |
+### Pitfall 12: API Key Scoping for Log Ingest in Multi-Tenant
 
-## Security Mistakes
+**What goes wrong:** The current log ingest endpoint (`/api/logs/ingest`) authenticates via API key (`X-Api-Key` header) that maps directly to a `client_id` through the `api_key_hash` column on the `clients` table. In multi-tenant, the API key must map to both an `organization_id` AND a specific monitored site within that organization. If API keys are not scoped to organizations, a leaked key from one tenant could be used to ingest malicious log data into another tenant's monitoring pipeline, corrupting their security analysis.
 
-Security issues specific to this domain and codebase.
+**Prevention:**
+1. API keys must be scoped to `organization_id`, not just the monitored site
+2. The `verify_api_key` dependency must verify the API key belongs to the organization that owns the target site
+3. Rate limit ingest per API key AND per organization
+4. Provide a key management UI where tenant users can create, rotate, and revoke API keys
+5. Log all ingest attempts with `organization_id` for audit
 
-| Mistake | Risk | Prevention |
-|---------|------|------------|
-| Default SECRET_KEY `"change-me-in-production..."` | Session forgery, password reset token crafting | Fail-fast on startup if SECRET_KEY matches the default |
-| Plaintext api_key and cloudflare_token in DB | DB breach exposes all client infrastructure access | Encrypt with `cryptography.fernet`, store key in env var |
-| No session invalidation on password reset | Stolen sessions survive password reset | Delete all user sessions after password change |
-| Docker Compose exposes Postgres 5432 and Redis 6379 | Anyone on the network can access DB and cache | Remove port mappings in production compose file |
-| No CSRF protection on state-changing endpoints | Cross-site request forgery via cookie auth | Add CSRF tokens or use SameSite=Strict + custom header check |
-| Log ingest API key compared via `==` (timing attack) | API key brute-force via timing analysis | Use `hmac.compare_digest()` for constant-time comparison |
-| No rate limiting on log ingest beyond 100/min | Resource exhaustion via bulk log submission | Add per-client rate limits and payload size limits |
-| Password reset token uses app SECRET_KEY | Key compromise affects both sessions AND password resets | Use a separate signing key for password reset tokens |
-| No audit logging for sensitive operations | Cannot trace who did what, LGPD compliance gap | Log all auth events, client CRUD, report access, data exports |
+**Phase:** API refactoring phase, aligned with tenant isolation work.
 
-## UX Pitfalls
+---
 
-Common user experience mistakes in onboarding and operational flows.
+### Pitfall 13: Test Fixtures and Seed Data Assuming Single-Tenant Schema
 
-| Pitfall | User Impact | Better Approach |
-|---------|-------------|-----------------|
-| Onboarding dumps all config at once | Operator overwhelmed, skips validation steps | Multi-step wizard with validation at each step |
-| No feedback during onboarding validation | Operator unsure if endpoint check passed | Show real-time validation results (green check / red X) per item |
-| Alert email with technical data only | Client cannot understand the alert or its severity | Include plain-language summary, severity badge, and recommended action in client-facing emails |
-| Report sent without preview | Operator sends report with formatting issues to client | Require preview confirmation before email send |
-| Generic "monitoring started" message after onboarding | No guidance on what happens next | Show a "what to expect" summary: "First results in ~5 minutes, baseline complete in 7 days" |
-| No learning mode indicator in dashboard | Operator sees anomaly alerts during baseline period | Show "Learning mode" badge for clients in baseline period, suppress anomaly alerts |
+**What goes wrong:** The codebase has seed scripts (`seeds/seed_sample_data.py`, `seeds/seed_operators.py`, `seeds/seed_monitor_data.py`) and test fixtures (`tests/conftest.py`) that assume the current single-tenant schema. Adding `organization_id` as a required column breaks ALL seeds and most tests. Worse, if tests are updated to pass but do not actually test cross-tenant isolation, they give false confidence -- tests pass in CI while the app leaks data in production.
 
-## "Looks Done But Isn't" Checklist
+**Prevention:**
+1. Update test fixtures FIRST when changing the data model -- tests should ENFORCE tenant isolation, not just pass
+2. Create a `create_test_organization()` fixture that all tests use as a prerequisite
+3. Add dedicated cross-tenant isolation tests: create data for Org A, authenticate as Org B user, verify 0 results returned on every data endpoint
+4. Update seed scripts to create a default organization and assign all sample data to it
+5. Add CI validation: if a new endpoint is added without a corresponding cross-tenant test, the PR is flagged
 
-Things that appear complete but are missing critical pieces.
+**Phase:** Must be done alongside every data model change. Not a separate phase -- it is part of every phase.
 
-- [ ] **Supabase migration:** Connection string changed and FastAPI works -- but Celery workers still using old config or wrong pooling settings
-- [ ] **Cloudflare Tunnel working:** Site accessible through tunnel -- but backend does not validate Cf-Access-Jwt-Assertion, origin IP still reachable
-- [ ] **Security headers added:** CSP/HSTS/X-Frame-Options in responses -- but Docker still exposes raw DB/Redis ports, SECRET_KEY still default
-- [ ] **PDF redesign complete:** Template looks great in HTML preview -- but fonts missing in actual PDF, page breaks splitting tables
-- [ ] **Email sending works:** Emails delivered to operator's inbox -- but SPF/DKIM not configured, emails go to client's spam folder
-- [ ] **Onboarding wizard built:** Client can be created via form -- but no pre-flight validation (endpoint reachable? WAF blocking? Cloudflare token valid?)
-- [ ] **Rate limiting in place:** slowapi configured on auth endpoints -- but log ingest has no per-client limits, no rate limiting on bulk operations
-- [ ] **Audit logging added:** Auth events logged -- but no logging for data access, report downloads, client data exports (LGPD requirement)
-- [ ] **Session security fixed:** Sessions have expiry -- but password reset does not invalidate sessions, no "logout all devices" capability
-- [ ] **Client email notifications work:** Alert emails sent -- but no delivery tracking, no unsubscribe mechanism, no email preferences per client
+---
 
-## Recovery Strategies
+### Pitfall 14: Onboarding UX Assuming Technical Users
 
-When pitfalls occur despite prevention, how to recover.
+**What goes wrong:** The current system was designed for a cybersecurity professional. Self-service onboarding for Brazilian PMEs without technical teams requires a fundamentally different UX. If the signup flow asks for "endpoint URLs to monitor," "DNSBL providers," "Cloudflare zone IDs," or "nginx log format," non-technical business owners will abandon onboarding immediately. The PROJECT.md states: "UX simples focada em PMEs sem time tecnico."
 
-| Pitfall | Recovery Cost | Recovery Steps |
-|---------|---------------|----------------|
-| Supabase prepared statement errors | LOW | Change engine config to NullPool + disable caching, redeploy. No data loss. |
-| Celery connection exhaustion on Supabase | LOW | Restart workers, adjust pool settings, add connection limits. No data loss. |
-| SECRET_KEY was default in production | HIGH | Generate new key, invalidate ALL sessions (force re-login), rotate password reset tokens, audit for unauthorized access. |
-| Plaintext credentials exposed via DB breach | CRITICAL | Rotate ALL client API keys and Cloudflare tokens, notify affected clients, encrypt fields, conduct forensic analysis. |
-| Cloudflare Access bypassed via origin IP | HIGH | Bind backend to 127.0.0.1, add JWT validation middleware, scan for origin IP exposure in DNS/certificate records. |
-| Alembic migrations broken on Supabase | MEDIUM | Drop and recreate from pg_dump of working local DB, `alembic stamp head`, verify data integrity. |
-| Email deliverability failed (spam) | MEDIUM | Switch to transactional email service, configure SPF/DKIM/DMARC, warm up sending domain over 2-4 weeks. |
-| Client monitoring broken after onboarding | LOW | Pause monitoring, run validation checks, fix configuration, re-enable. Communicate delay to client. |
-| PDF rendering broken in production | LOW | Test with exact production Docker image, bundle fonts, fix CSS. WeasyPrint output is deterministic per environment. |
-| Docker network misconfiguration with cloudflared | LOW | Check docker network connectivity, use service names not IPs, add `noTLSVerify`. No data loss. |
+**Prevention:**
+1. Onboarding asks for domain name ONLY -- auto-discover endpoints, SSL certificates, DNS records, and technology stack
+2. Cloudflare integration should be optional, guided with screenshots, and offer a "connect later" option
+3. Log ingest setup should provide copy-paste one-liner scripts for common platforms
+4. Use progressive disclosure: show advanced settings only after basic monitoring is running and delivering value
+5. Include a "what to expect" step: "Your first security report will arrive in 24 hours. We are learning your site's baseline."
+6. Design in Portuguese (already the plan) with non-technical language
 
-## Pitfall-to-Phase Mapping
+**Phase:** Onboarding UX design phase. Design this before building, user-test with non-technical business owners.
 
-How roadmap phases should address these pitfalls.
+---
 
-| Pitfall | Prevention Phase | Verification |
-|---------|------------------|--------------|
-| Default SECRET_KEY | Phase 1 (Hardening) | App fails to start if SECRET_KEY equals default string |
-| Plaintext credentials in DB | Phase 1 (Hardening) | Query DB and verify fields are encrypted blobs, not readable strings |
-| Session hijacking after password reset | Phase 1 (Hardening) | Reset password, verify old session returns 401 |
-| No CSRF protection | Phase 1 (Hardening) | Attempt cross-origin POST with valid cookie -- should be rejected |
-| No audit logging | Phase 1 (Hardening) | Perform sensitive operations, verify audit table has entries |
-| Supabase async connection config | Phase 2 (Infrastructure) | Load test: 50 concurrent requests, no prepared statement errors |
-| Supabase sync (Celery) connection config | Phase 2 (Infrastructure) | Run all 12 Celery beat tasks, verify no connection errors in Supabase dashboard |
-| Alembic migration to Supabase | Phase 2 (Infrastructure) | `alembic check` returns no differences; row counts match local DB |
-| Cloudflare Tunnel Docker networking | Phase 2 (Infrastructure) | Site accessible via tunnel URL; direct IP returns connection refused |
-| Cloudflare Access JWT validation | Phase 2 (Infrastructure) | Request without Cf-Access-Jwt-Assertion header returns 403 |
-| Docker production port exposure | Phase 2 (Infrastructure) | `nmap` VPS shows only ports 80/443 (or no ports if tunnel-only) |
-| WeasyPrint font and layout issues | Phase 3 (Reports) | Generate PDF on production Docker image, verify fonts and page breaks |
-| Email SPF/DKIM/DMARC setup | Phase 3 (Reports) | Send test email, check headers show `spf=pass`, `dkim=pass`, `dmarc=pass` |
-| Email delivery tracking | Phase 3 (Reports) | Send email, verify delivery status logged in database |
-| Onboarding validation steps | Phase 4 (Operations) | Create client via wizard, verify each step validates before proceeding |
-| Client alert email quality | Phase 4 (Operations) | Send test alert email, verify plain-language summary and recommended action visible |
-| Log ingest API key timing attack | Phase 1 (Hardening) | Verify `hmac.compare_digest` used in `verify_api_key` |
+### Pitfall 15: Alembic Migration Revision Conflicts
+
+**What goes wrong:** The current codebase uses sequential integer revision IDs (`001` through `010`). Adding multi-tenant features generates many migrations (schema changes, backfills, indexes, RLS policies, new tables). If developed across branches or over time, sequential IDs collide and require manual renumbering.
+
+**Prevention:**
+1. Switch to UUID-based revision IDs immediately (Alembic default behavior when `revision_id` is not manually set)
+2. Coordinate migration order: schema changes first, then backfill, then constraints, then RLS policies
+3. Test `alembic upgrade head` and `alembic downgrade -1` on every PR
+4. Consider squashing migrations before production deploy to reduce the chain
+
+**Phase:** Implement immediately as part of any development work.
+
+---
+
+## Phase-Specific Warnings
+
+| Phase Topic | Likely Pitfall | Severity | Mitigation |
+|-------------|---------------|----------|------------|
+| Security hardening | Pitfall 5 (vibecoded vulnerabilities) | CRITICAL | OWASP scan before any external access, Pydantic strict mode everywhere |
+| Data model redesign | Pitfall 2 (terminology confusion), Pitfall 10 (migration downtime) | CRITICAL | Define glossary first, multi-step migration, rehearse on DB copy |
+| Auth migration | Pitfall 4 (dual auth systems), Pitfall 1 (IDOR) | CRITICAL | Single auth system (Supabase Auth), JWT-based tenant scoping |
+| Backend tenant isolation | Pitfall 1 (missing scoping), Pitfall 3 (Celery context) | CRITICAL | Auto-append tenant filter, explicit tenant_id in every task |
+| RLS policies | Pitfall 2 (no tenant column), Pitfall 6 (performance) | CRITICAL | Add indexes before policies, benchmark with EXPLAIN ANALYZE |
+| Frontend conversion | Pitfall 8 (state contamination) | MODERATE | TenantProvider, cache invalidation, server-only data filtering |
+| Admin panel | Pitfall 9 (data access anti-pattern) | MODERATE | Separate API surface, explicit deny on security data tables |
+| Billing integration | Pitfall 7 (Stripe complexity) | MODERATE | Stripe Checkout, async webhooks, Stripe as source of truth |
+| Onboarding UX | Pitfall 14 (technical assumptions) | MODERATE | Domain-only signup, auto-discovery, progressive disclosure |
+| Celery refactoring | Pitfall 3 (context loss/contamination) | CRITICAL | Dispatcher + per-tenant tasks, explicit args, context cleanup |
+| LGPD compliance | Pitfall 9 (admin seeing client data) | CRITICAL | Architectural separation, audit logs, admin-only aggregates |
+| Testing | Pitfall 13 (false confidence) | MODERATE | Cross-tenant isolation tests mandatory in CI for every endpoint |
+
+---
+
+## Recommended Phase Order (Based on Pitfall Dependency Chain)
+
+The order below ensures no critical pitfall is left unmitigated when dependent phases begin:
+
+1. **Security Hardening** -- Pitfall 5. Audit and fix the vibecoded attack surface before any external user has access
+2. **Data Model + Terminology** -- Pitfalls 2, 10. Define org/tenant/site glossary, add `organization_id` to all tables, create indexes, backfill
+3. **Auth Migration** -- Pitfalls 1, 4. Switch to Supabase Auth for all users, embed `organization_id` in JWT, kill dual auth
+4. **Backend Tenant Isolation** -- Pitfalls 1, 3. Mandatory tenant scoping on all queries, refactor Celery tasks to per-tenant pattern
+5. **RLS Policies** -- Pitfall 6. Enable after backend isolation is verified and indexes are in place, benchmark performance
+6. **Frontend Conversion** -- Pitfall 8. TenantProvider, cache management, client self-service dashboard
+7. **Admin Panel** -- Pitfall 9. Separate admin API surface with explicit data access restrictions
+8. **Billing** -- Pitfall 7. Stripe Checkout + PIX, webhook processing via Celery
+9. **Onboarding UX** -- Pitfall 14. Domain-only signup with auto-discovery and progressive disclosure
+
+---
 
 ## Sources
 
-- [Supabase SQLAlchemy Troubleshooting Guide](https://supabase.com/docs/guides/troubleshooting/using-sqlalchemy-with-supabase-FUqebT) (official docs)
-- [Supabase Connection Management](https://supabase.com/docs/guides/database/connection-management) (official docs)
-- [asyncpg + Supabase Pooler Issue #39227](https://github.com/supabase/supabase/issues/39227) (community report, verified)
-- [Supabase Pooling and asyncpg Don't Mix](https://medium.com/@patrickduch93/supabase-pooling-and-asyncpg-dont-mix-here-s-the-real-fix-44f700b05249) (community analysis)
-- [FastAPI + Supabase Connection Scaling Guide](https://dev.to/papansarkar101/supabase-connection-scaling-the-essential-guide-for-fastapi-developers-348o) (community guide)
-- [Solving SQLAlchemy Connection Issues in Celery Workers](https://ryan-zheng.medium.com/solving-sqlalchemy-connection-issues-in-celery-workers-9d7cbf299221) (community analysis)
-- [Cloudflare Access JWT Validation](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) (official docs)
-- [Cloudflare Bypass via Exposed Origin IP](https://medium.com/@terp0x0/cloudflare-bypass-via-exposed-origin-ip-the-power-of-shodan-recon-fb7a8cef8ce6) (security research, Nov 2025)
-- [Cloudflare Tunnel Docker 502 Errors](https://community.cloudflare.com/t/can-t-access-docker-container-via-cloudflare-tunnel-502-error/638663) (community report)
-- [WeasyPrint Documentation](https://doc.courtbouillon.org/weasyprint/stable/) (official docs)
-- [WeasyPrint PDF Performance Guide](https://cliffordgama.com/tech/speed-up-weasyprint-pdf-generation/) (community guide)
-- [Transactional Email Best Practices 2026](https://mailtrap.io/blog/transactional-emails-best-practices/) (industry guide)
-- [Email Authentication Requirements 2025](https://www.mailgun.com/state-of-email-deliverability/chapter/email-authentication-requirements/) (Mailgun analysis)
-- [CVE-2025-68481: FastAPI Users OAuth Vulnerability](https://github.com/advisories/GHSA-5j53-63w8-8625) (relevant FastAPI security advisory)
-- Direct code inspection of: `auth.py`, `config.py`, `clients.py`, `deps.py`, `database.py`, `database_sync.py`, `celery_app.py`, `auth_service.py`, `security.py`, `log_ingest.py`, `pdf_service.py`, `main.py`, `docker-compose.yml`
+### Multi-Tenant Architecture and Pitfalls
+- [Developer's Guide to SaaS Multi-Tenant Architecture -- WorkOS](https://workos.com/blog/developers-guide-saas-multi-tenant-architecture)
+- [Multi-Tenant Architecture with FastAPI: Patterns and Pitfalls -- Medium](https://medium.com/@koushiksathish3/multi-tenant-architecture-with-fastapi-design-patterns-and-pitfalls-aa3f9e75bf8c)
+- [FastAPI Multi-Tenancy: 5 Isolation Patterns That Scale -- Medium](https://medium.com/@ThinkingLoop/fastapi-multi-tenancy-5-isolation-patterns-that-scale-f381c50e262e)
+- [Multi-Tenant Design with FastAPI: Tenant Isolation and Authorization -- Greeden](https://blog.greeden.me/en/2026/03/10/introduction-to-multi-tenant-design-with-fastapi-practical-patterns-for-tenant-isolation-authorization-database-strategy-and-audit-logs/)
+- [Multi-Tenant SPAs: Dos and Don'ts -- Marmelab](https://marmelab.com/blog/2022/12/14/multitenant-spa.html)
+- [Multi-Tenancy in React Applications -- Clerk](https://clerk.com/articles/multi-tenancy-in-react-applications-guide)
+- [Six Shades of Multi-Tenant Mayhem -- Medium](https://borabastab.medium.com/six-shades-of-multi-tenant-mayhem-the-invisible-vulnerabilities-hiding-in-plain-sight-182e9ad538b5)
+- [2026 Tenant Isolation Guide -- Qrvey](https://qrvey.com/blog/tenant-isolation/)
+- [Multi-Tenant Architecture Strategies 2026 -- GainHQ](https://gainhq.com/blog/multi-tenant-architecture/)
+- [SaaS Migration: Real-World Multi-Tenant Transformation -- AWS re:Invent](https://d1.awsstatic.com/events/Summits/reinvent2022/SAS306_SaaS-migration-Inside-a-real-world-multi-tenant-transformation.pdf)
+
+### Supabase RLS and Multi-Tenancy
+- [Row Level Security -- Supabase Docs](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [RLS Performance and Best Practices -- Supabase Docs](https://supabase.com/docs/guides/troubleshooting/rls-performance-and-best-practices-Z5Jjwv)
+- [Custom Claims and RBAC -- Supabase Docs](https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac)
+- [Custom Access Token Hook -- Supabase Docs](https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook)
+- [JWT Claims Reference -- Supabase Docs](https://supabase.com/docs/guides/auth/jwt-fields)
+- [Token Security and Row Level Security -- Supabase Docs](https://supabase.com/docs/guides/auth/oauth-server/token-security)
+- [Supabase RLS Best Practices: Production Patterns -- MakerKit](https://makerkit.dev/blog/tutorials/supabase-rls-best-practices)
+- [Multi-Tenant Applications with RLS on Supabase -- AntStack](https://www.antstack.com/blog/multi-tenant-applications-with-rls-on-supabase-postgress/)
+- [Enforcing RLS in Multi-Tenant Architecture -- DEV Community](https://dev.to/blackie360/-enforcing-row-level-security-in-supabase-a-deep-dive-into-lockins-multi-tenant-architecture-4hd2)
+- [Supabase RLS Guide: Policies That Actually Work -- DesignRevision](https://designrevision.com/blog/supabase-row-level-security)
+
+### Billing and Stripe
+- [Integrate a SaaS Business on Stripe -- Stripe Docs](https://docs.stripe.com/saas)
+- [Build a Subscriptions Integration -- Stripe Docs](https://docs.stripe.com/billing/subscriptions/build-subscriptions)
+- [Stripe Subscription Notes from First-Time SaaS Builder -- Medium](https://medium.com/@mustafaturan/stripe-subscription-notes-from-a-first-time-saas-builder-d2034f5d0006)
+- [SaaS Stripe Integration: Billing Made Simple 2026 -- DesignRevision](https://designrevision.com/blog/saas-stripe-integration)
+
+### Vibecoded Security
+- [45% of Vibe-Coded Apps Have Security Vulnerabilities -- Geminate Solutions](https://geminatesolutions.com/blog/ai-code-audit)
+- [Security Risks of Vibe Coding -- Kaspersky](https://www.kaspersky.com/blog/vibe-coding-2025-risks/54584/)
+- [Vibe Coding Against OWASP Top 10 2025 -- SoftwareMill](https://softwaremill.com/vibe-coding-against-owasp-top-10-2025/)
+- [Vibe Coding Security: Risks and Secure AI Coding -- Checkmarx](https://checkmarx.com/blog/security-in-vibe-coding/)
+- [The Risks of Vibe Coding -- Retool](https://retool.com/blog/vibe-coding-risks)
+
+### LGPD and Data Compliance
+- [Multi-Tenant SaaS Privacy: Data Isolation and Compliance -- ComplyDog](https://complydog.com/blog/multi-tenant-saas-privacy-data-isolation-compliance-architecture)
+- [Brazil LGPD: Complete Data Protection Compliance Guide for SaaS -- ComplyDog](https://complydog.com/blog/brazil-lgpd-complete-data-protection-compliance-guide-saas)
+- [SaaS Privacy Compliance Requirements 2025 Guide -- SecurePrivacy](https://secureprivacy.ai/blog/saas-privacy-compliance-requirements-2025-guide)
+
+### Celery Multi-Tenant Context
+- [Multi-Tenancy in Django -- Viget](https://www.viget.com/articles/multi-tenancy-in-django/) (tenant context in background jobs pattern)
+- [tenant-schemas-celery -- GitHub](https://github.com/maciej-gol/tenant-schemas-celery) (reference implementation for tenant-aware Celery)
+
+### SQLAlchemy Multi-Tenant Patterns
+- [Python FastAPI Postgres SQLAlchemy RLS Multitenancy -- Aditya Mattos](https://adityamattos.com/multi-tenancy-in-python-fastapi-and-sqlalchemy-using-postgres-row-level-security)
+- [FastAPI Multi-Tenancy Discussion -- GitHub](https://github.com/fastapi/fastapi/discussions/7564)
+- [sqlalchemy-tenants -- GitHub](https://github.com/Telemaco019/sqlalchemy-tenants)
+
+### Data Migration
+- [Multi-Tenant Schema Migration -- Citus Docs](https://docs.citusdata.com/en/v7.4/develop/migration_mt_schema.html)
+- [Multi-Tenant Data Model Transitioning -- Citus Docs](https://docs.citusdata.com/en/v7.1/migration/transitioning.html)
+- [Data Migration -- AWS SaaS Storage Strategies Whitepaper](https://docs.aws.amazon.com/whitepapers/latest/multi-tenant-saas-storage-strategies/data-migration.html)
 
 ---
-*Pitfalls research for: Cyphron v2.0 Client-Ready*
-*Researched: 2026-03-25*
-*Supersedes: v1.0 pitfalls research (2026-03-19)*
+*Pitfalls research for: Cyphron v3.0 SaaS Multi-Tenant Conversion*
+*Researched: 2026-04-01*
+*Supersedes: v2.0 pitfalls research (2026-03-25) for multi-tenant-specific concerns*
+*v2.0 infrastructure pitfalls (Supabase pooling, Cloudflare Tunnel, email deliverability, WeasyPrint) remain valid*
