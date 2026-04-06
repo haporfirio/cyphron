@@ -42,6 +42,12 @@ Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e g
 - ✓ Envio de relatorio por email com template HTML profissional e PDF anexado — Phase 7
 - ✓ Geracao automatica mensal de relatorios via Celery Beat (1o dia do mes, 08:00 UTC) — Phase 7
 
+- ✓ Multi-tenancy com isolamento RLS em 16 tabelas + ClientUser bridge model — Phase 9
+- ✓ Autenticacao dual separada: operador (cookie) vs cliente (Supabase JWT) — Phase 9
+- ✓ Signup self-service de cliente com criacao atomica Client+ClientUser — Phase 9
+- ✓ Frontend de auth do cliente (login/signup/reset) com Supabase Auth — Phase 9
+- ✓ Celery tenant hardening com assert client_id em todos monitors — Phase 9
+
 ### Active
 
 See: .planning/REQUIREMENTS.md (v2.0 requirements with REQ-IDs)
@@ -116,4 +122,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-01 after v3.0 milestone start*
+*Last updated: 2026-04-06 after Phase 9 (multi-tenant-foundation) completion*
