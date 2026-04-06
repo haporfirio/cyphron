@@ -50,7 +50,14 @@
   3. Usuario pode redefinir senha esquecida via link de email e a sessao persiste apos refresh do browser
   4. Tasks do Celery processam monitoramento de cada tenant isoladamente -- relatorio/alerta de um tenant nunca contem dados de outro
   5. Operador admin e usuario cliente usam fluxos de autenticacao separados com roles distintos no mesmo sistema
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 09-01-PLAN.md -- Data layer: ClientUser model, RLS policies (16 tables), composite indexes
+- [ ] 09-02-PLAN.md -- Backend auth: Supabase config, JWT deps, CF Access exemption, signup endpoint
+- [ ] 09-03-PLAN.md -- Frontend auth: Supabase client, auth store/hook, login/signup/reset pages
+- [ ] 09-04-PLAN.md -- Celery hardening: assert guards, per-client try/except, dual auth tests
+
 **Note**: SEC-01 applies -- security review of all new code in this phase (OWASP top 10, IDOR, injection)
 
 ### Phase 10: Client Dashboard & AI
@@ -121,7 +128,7 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 6. Infrastructure | v2.0 | 3/3 | Complete | 2026-03-27 |
 | 7. Reports | v2.0 | 1/3 | In progress | - |
 | 8. Client Operations | v2.0 | 4/4 | Complete | 2026-03-28 |
-| 9. Multi-Tenant Foundation | v3.0 | 0/? | Not started | - |
+| 9. Multi-Tenant Foundation | v3.0 | 0/4 | Planned | - |
 | 10. Client Dashboard & AI | v3.0 | 0/? | Not started | - |
 | 11. Signup & Onboarding | v3.0 | 0/? | Not started | - |
 | 12. Admin Panel & Billing | v3.0 | 0/? | Not started | - |
