@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 _cached_public_keys: list = []
 
 EXEMPT_PATHS = {"/health"}
+EXEMPT_PREFIXES = ("/api/client/",)  # Client endpoints use Supabase Auth, not CF Access (D-03)
 
 
 def _get_public_keys() -> list:
@@ -47,6 +48,10 @@ class CloudflareAccessMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         # Skip validation in dev (no CF_AUD_TAG) or for exempt paths
         if not settings.CF_AUD_TAG or request.url.path in EXEMPT_PATHS:
+            return await call_next(request)
+
+        # Exempt client API routes (authenticated by Supabase JWT instead) -- T-09-05
+        if any(request.url.path.startswith(p) for p in EXEMPT_PREFIXES):
             return await call_next(request)
 
         # Extract token from header (API/proxy) or cookie (browser)
