@@ -53,10 +53,10 @@
 **Plans**: 4 plans
 
 Plans:
-- [ ] 09-01-PLAN.md -- Data layer: ClientUser model, RLS policies (16 tables), composite indexes
-- [ ] 09-02-PLAN.md -- Backend auth: Supabase config, JWT deps, CF Access exemption, signup endpoint
-- [ ] 09-03-PLAN.md -- Frontend auth: Supabase client, auth store/hook, login/signup/reset pages
-- [ ] 09-04-PLAN.md -- Celery hardening: assert guards, per-client try/except, dual auth tests
+- [x] 09-01-PLAN.md -- Data layer: ClientUser model, RLS policies (16 tables), composite indexes
+- [x] 09-02-PLAN.md -- Backend auth: Supabase config, JWT deps, CF Access exemption, signup endpoint
+- [x] 09-03-PLAN.md -- Frontend auth: Supabase client, auth store/hook, login/signup/reset pages
+- [x] 09-04-PLAN.md -- Celery hardening: assert guards, per-client try/except, dual auth tests
 
 **Note**: SEC-01 applies -- security review of all new code in this phase (OWASP top 10, IDOR, injection)
 
