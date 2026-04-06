@@ -42,6 +42,12 @@ class Settings(BaseSettings):
     CF_AUD_TAG: str = ""
     CF_TEAM_DOMAIN: str = ""
 
+    # Supabase Auth (Phase 9 - Multi-Tenant)
+    SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
+    SUPABASE_SERVICE_KEY: str = ""  # Admin ops only (create_user) -- NEVER expose to frontend
+    SUPABASE_JWT_SECRET: str = ""   # For local JWT validation with PyJWT
+
     model_config = {"env_file": ".env"}
 
 
@@ -82,6 +88,20 @@ def _validate_production_config():
                 "FATAL: CF_TEAM_DOMAIN is not set. "
                 "Find it in Cloudflare Zero Trust Dashboard -> Settings -> Team domain "
                 "(e.g. https://yourteam.cloudflareaccess.com).",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.SUPABASE_JWT_SECRET:
+            print(
+                "FATAL: SUPABASE_JWT_SECRET is not set. "
+                "Find it in Supabase Dashboard -> Settings -> API -> JWT Secret.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.SUPABASE_URL:
+            print(
+                "FATAL: SUPABASE_URL is not set. "
+                "Find it in Supabase Dashboard -> Settings -> API -> Project URL.",
                 file=sys.stderr,
             )
             sys.exit(1)
