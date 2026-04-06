@@ -81,17 +81,21 @@ def check_all_ips():
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)
         for client in clients:
-            # D-15: Skip client if checked more recently than their configured interval
-            if not should_check_client(db, client.id, "blacklist"):
+            try:
+                # D-15: Skip client if checked more recently than their configured interval
+                if not should_check_client(db, client.id, "blacklist"):
+                    continue
+
+                client_ips = set()
+                for domain_obj in client.domains:
+                    ips = resolve_domain_ips(domain_obj.domain)
+                    client_ips.update(ips)
+
+                for ip in client_ips:
+                    _check_single_ip(db, checker, client, ip)
+            except Exception as e:
+                logger.error("Monitor blacklist failed for client %d: %s", client.id, e)
                 continue
-
-            client_ips = set()
-            for domain_obj in client.domains:
-                ips = resolve_domain_ips(domain_obj.domain)
-                client_ips.update(ips)
-
-            for ip in client_ips:
-                _check_single_ip(db, checker, client, ip)
 
 
 @celery_app.task(name="app.monitors.blacklist.check_client_ips")

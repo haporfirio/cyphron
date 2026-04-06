@@ -87,8 +87,8 @@ def generate_monthly_reports():
                 _generate_client_report(db, client)
             except Exception as e:
                 logger.error(
-                    "Failed to generate monthly report for client %s (id=%d): %s",
-                    client.name, client.id, e,
+                    "Monitor report_generator failed for client %d (%s): %s",
+                    client.id, client.name, e,
                 )
 
 

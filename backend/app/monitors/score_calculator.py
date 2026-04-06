@@ -39,7 +39,7 @@ def calculate_all_scores():
                 _calculate_client_score(db, client)
             except Exception as e:
                 logger.error(
-                    f"Failed to calculate score for client {client.name}: {e}"
+                    "Monitor score_calculator failed for client %d (%s): %s", client.id, client.name, e
                 )
 
 
