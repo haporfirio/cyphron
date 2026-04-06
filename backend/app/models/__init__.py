@@ -15,6 +15,8 @@ from .ai_summary import AiSummary
 from .report import Report
 from .security_score import SecurityScore
 from .audit_log import AuditLog
+from .email_log import EmailLog, EmailType, EmailStatus  # noqa: F401
+from .client_user import ClientUser, ClientUserRole
 
 __all__ = [
     "Base",
@@ -39,4 +41,9 @@ __all__ = [
     "Report",
     "SecurityScore",
     "AuditLog",
+    "EmailLog",
+    "EmailType",
+    "EmailStatus",
+    "ClientUser",
+    "ClientUserRole",
 ]
