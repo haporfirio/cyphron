@@ -29,11 +29,15 @@ def check_all_endpoints():
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)
         for client in clients:
-            # D-15: Skip client if checked more recently than their configured interval
-            if not should_check_client(db, client.id, "uptime"):
+            try:
+                # D-15: Skip client if checked more recently than their configured interval
+                if not should_check_client(db, client.id, "uptime"):
+                    continue
+                for endpoint in client.endpoints:
+                    _check_single_endpoint(db, client, endpoint)
+            except Exception as e:
+                logger.error("Monitor uptime failed for client %d: %s", client.id, e)
                 continue
-            for endpoint in client.endpoints:
-                _check_single_endpoint(db, client, endpoint)
 
 
 @celery_app.task(name="app.monitors.uptime.check_client_endpoints")

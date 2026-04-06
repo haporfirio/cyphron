@@ -55,8 +55,12 @@ def check_all_certificates():
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)
         for client in clients:
-            for domain_obj in client.domains:
-                _check_single_certificate(db, client, domain_obj.domain)
+            try:
+                for domain_obj in client.domains:
+                    _check_single_certificate(db, client, domain_obj.domain)
+            except Exception as e:
+                logger.error("Monitor ssl failed for client %d: %s", client.id, e)
+                continue
 
 
 @celery_app.task(name="app.monitors.ssl_monitor.check_client_certificates")

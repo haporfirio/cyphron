@@ -31,7 +31,11 @@ def generate_daily_summaries():
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)
         for client in clients:
-            _generate_client_daily_summary(db, client)
+            try:
+                _generate_client_daily_summary(db, client)
+            except Exception as e:
+                logger.error("Monitor ai_summary failed for client %d: %s", client.id, e)
+                continue
 
 
 def _generate_client_daily_summary(db, client):
