@@ -22,7 +22,7 @@ export function ResetPasswordForm() {
   useEffect(() => {
     if (!isSuccess) return;
     const timer = setTimeout(() => {
-      navigate("/login", { replace: true });
+      navigate("/admin/login", { replace: true });
     }, 2000);
     return () => clearTimeout(timer);
   }, [isSuccess, navigate]);
@@ -121,7 +121,7 @@ export function ResetPasswordForm() {
       </Button>
 
       <Link
-        to="/login"
+        to="/admin/login"
         className="text-sm text-accent hover:underline text-center"
       >
         Voltar para o login

@@ -149,7 +149,7 @@ export function LoginForm() {
 
       {/* Forgot password */}
       <Link
-        to="/forgot-password"
+        to="/admin/forgot-password"
         className="text-xs text-[#475569] hover:text-[#94A3B8] transition-colors text-center"
       >
         Esqueci minha senha
