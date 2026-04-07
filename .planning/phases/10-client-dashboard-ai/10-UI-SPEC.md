@@ -1,7 +1,8 @@
 ---
 phase: 10
 slug: client-dashboard-ai
-status: draft
+status: approved
+reviewed_at: 2026-04-07
 shadcn_initialized: true
 preset: radix-nova
 created: 2026-04-07
@@ -57,7 +58,7 @@ Exceptions: Touch targets on mobile for "O que fazer?" buttons and sidebar nav i
 | Label | 12px | 400 (regular) | 1.4 | Inter | Severity badges, status tags, timestamps, meta text, chart labels |
 | Heading | 18px | 700 (bold) | 1.3 | Outfit | Card titles ("Resumo diario da IA"), section headers ("Alertas Recentes") |
 | Display | 28px | 700 (bold) | 1.2 | Outfit | Page titles ("Visao Geral", "Alertas", "LGPD"), score number in gauge |
-| Mono | 13px | 400 (regular) | 1.5 | JetBrains Mono | Inline technical identifiers (IP addresses, domain names, port numbers) displayed within alert details or remediation text |
+| Mono | 14px | 400 (regular) | 1.5 | JetBrains Mono | Inline technical identifiers (IP addresses, domain names, port numbers) displayed within alert details or remediation text |
 
 Additional type rules:
 - Score number inside gauge: uses Display size (28px / 700 / Inter) — numeric content uses body font, not heading font
