@@ -70,7 +70,15 @@ Plans:
   3. Cliente pode acessar lista de relatorios PDF gerados com download, e relatorios mensais aparecem automaticamente no dashboard
   4. Cliente pode ver dashboard LGPD interativo mapeando monitoramentos ativos aos artigos da LGPD (46, 48, 37, 50) com status de conformidade em tempo real
   5. Cliente pode editar perfil (nome, email), alterar senha e configurar preferencias de notificacao (alertas por email, limites de severidade)
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+- [ ] 10-01-PLAN.md -- Backend data layer: indicator service extraction, schemas, score trend, notification migration
+- [ ] 10-02-PLAN.md -- Backend client API: dashboard, alerts, reports, LGPD, AI summaries, settings endpoints
+- [ ] 10-03-PLAN.md -- Frontend core: API client module, types, sidebar update (D-01), Overview dynamic conversion
+- [ ] 10-04-PLAN.md -- Frontend pages: AlertsPage (inline remediation), ReportsPage (PDF download), LGPDPage (article cards)
+- [ ] 10-05-PLAN.md -- Frontend pages: AISummariesPage (tabs), SettingsPage (profile/password/notifications), route wiring
+
 **UI hint**: yes
 **Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio
 
@@ -128,8 +136,8 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 6. Infrastructure | v2.0 | 3/3 | Complete | 2026-03-27 |
 | 7. Reports | v2.0 | 1/3 | In progress | - |
 | 8. Client Operations | v2.0 | 4/4 | Complete | 2026-03-28 |
-| 9. Multi-Tenant Foundation | v3.0 | 0/4 | Planned | - |
-| 10. Client Dashboard & AI | v3.0 | 0/? | Not started | - |
+| 9. Multi-Tenant Foundation | v3.0 | 4/4 | Complete | - |
+| 10. Client Dashboard & AI | v3.0 | 0/5 | Planned | - |
 | 11. Signup & Onboarding | v3.0 | 0/? | Not started | - |
 | 12. Admin Panel & Billing | v3.0 | 0/? | Not started | - |
 | 13. Security Audit & Launch | v3.0 | 0/? | Not started | - |
