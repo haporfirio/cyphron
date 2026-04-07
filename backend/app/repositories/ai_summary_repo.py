@@ -58,3 +58,43 @@ class AiSummaryRepository:
         )
         row = await self.session.execute(stmt)
         return row.scalar_one_or_none()
+
+    async def get_daily_history(self, client_id: int, limit: int = 30) -> list[AiSummary]:
+        """Get daily summary history for client, newest first."""
+        stmt = (
+            select(AiSummary)
+            .where(
+                AiSummary.client_id == client_id,
+                AiSummary.summary_type.in_(["daily", "daily_client"]),
+            )
+            .order_by(desc(AiSummary.generated_at))
+            .limit(limit)
+        )
+        row = await self.session.execute(stmt)
+        return list(row.scalars().all())
+
+    async def get_monthly_advisors(self, client_id: int, limit: int = 12) -> list[AiSummary]:
+        """Get monthly advisor summaries for client, newest first."""
+        stmt = (
+            select(AiSummary)
+            .where(
+                AiSummary.client_id == client_id,
+                AiSummary.summary_type == "monthly_advisor",
+            )
+            .order_by(desc(AiSummary.generated_at))
+            .limit(limit)
+        )
+        row = await self.session.execute(stmt)
+        return list(row.scalars().all())
+
+    async def get_for_alerts_batch(self, alert_ids: list[int]) -> dict[int, AiSummary]:
+        """Batch fetch AI summaries for multiple alerts. Returns {alert_id: AiSummary}.
+        Avoids N+1 when enriching alert lists with remediation data."""
+        if not alert_ids:
+            return {}
+        stmt = (
+            select(AiSummary)
+            .where(AiSummary.alert_id.in_(alert_ids))
+        )
+        rows = await self.session.execute(stmt)
+        return {s.alert_id: s for s in rows.scalars().all() if s.alert_id is not None}
