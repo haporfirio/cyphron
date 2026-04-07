@@ -21,7 +21,7 @@ export function ClientResetPasswordPage() {
     setIsSubmitting(true);
     try {
       await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + "/update-password",
+        redirectTo: window.location.origin + "/reset-password",
       });
     } catch {
       // Always show success message -- don't reveal if email exists

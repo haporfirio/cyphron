@@ -7,6 +7,10 @@ import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
 import { ClientLoginPage } from "@/pages/client/ClientLoginPage";
 import { ClientSignupPage } from "@/pages/client/ClientSignupPage";
 import { ClientResetPasswordPage } from "@/pages/client/ClientResetPasswordPage";
+import { LandingPage } from "@/pages/LandingPage";
+import { ClientProtectedRoute } from "@/components/layout/ClientProtectedRoute";
+import { DashboardLayout } from "@/layouts/DashboardLayout";
+import { Overview } from "@/pages/dashboard/Overview";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ClientsPage } from "@/pages/ClientsPage";
 import { AlertsPage } from "@/pages/AlertsPage";
@@ -29,9 +33,17 @@ function App() {
       <Route path="/signup" element={<ClientSignupPage />} />
       <Route path="/reset-password" element={<ClientResetPasswordPage />} />
 
-      {/* Protected routes -- wrapped in AppShell */}
+      {/* Landing page */}
+      <Route index element={<LandingPage />} />
+
+      {/* Client dashboard -- sidebar layout, protected by Supabase auth */}
+      <Route path="/dashboard" element={<ClientProtectedRoute><DashboardLayout /></ClientProtectedRoute>}>
+        <Route index element={<Overview />} />
+      </Route>
+
+      {/* Operator protected routes -- wrapped in AppShell */}
       <Route element={<AppShell />}>
-        <Route index element={<DashboardPage />} />
+        <Route path="/admin/dashboard" element={<DashboardPage />} />
         <Route path="/clientes" element={<ClientsPage />} />
         <Route path="/alertas" element={<AlertsPage />} />
         <Route path="/alertas/:id" element={<AlertDetailPage />} />

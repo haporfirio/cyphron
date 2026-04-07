@@ -1,41 +1,53 @@
+import asyncio
 import logging
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 from pathlib import Path
 
-from fastapi_mail import ConnectionConfig, FastMail, MessageSchema, MessageType
+from jinja2 import Environment, FileSystemLoader
 
 from app.config import settings
 
 logger = logging.getLogger(__name__)
 
 _EMAIL_TEMPLATE_DIR = Path(__file__).parent.parent / "templates" / "email"
+_jinja_env = Environment(loader=FileSystemLoader(str(_EMAIL_TEMPLATE_DIR)), autoescape=True)
 
 
-def _get_mail_config() -> ConnectionConfig | None:
-    """Build mail config. Returns None if SMTP is not configured."""
-    if not settings.SMTP_HOST:
-        return None
-    return ConnectionConfig(
-        MAIL_USERNAME=settings.SMTP_USER,
-        MAIL_PASSWORD=settings.SMTP_PASSWORD,
-        MAIL_FROM=settings.SMTP_FROM or settings.SMTP_USER,
-        MAIL_PORT=settings.SMTP_PORT,
-        MAIL_SERVER=settings.SMTP_HOST,
-        MAIL_STARTTLS=True,
-        MAIL_SSL_TLS=False,
-        USE_CREDENTIALS=True,
-        VALIDATE_CERTS=True,
-    )
+def _smtp_configured() -> bool:
+    return bool(settings.SMTP_HOST)
+
+
+def _send_smtp(recipient: str, subject: str, html_body: str) -> None:
+    """Send an email via SMTP (synchronous — run in thread)."""
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = settings.SMTP_FROM or settings.SMTP_USER
+    msg["To"] = recipient
+    msg.attach(MIMEText(html_body, "html"))
+
+    if settings.SMTP_PORT == 465:
+        with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT) as s:
+            s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            s.send_message(msg)
+    else:
+        with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as s:
+            s.starttls()
+            s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+            s.send_message(msg)
+
+
+def _render_template(template_name: str, **kwargs: str) -> str:
+    template = _jinja_env.get_template(template_name)
+    return template.render(**kwargs)
 
 
 async def send_password_reset_email(email: str, token: str, frontend_url: str) -> None:
-    """Send a password reset email with the given token.
-
-    If SMTP_HOST is empty, logs a warning and skips sending (dev mode fallback).
-    """
+    """Send a password reset email with the given token."""
     reset_url = f"{frontend_url}/reset-password?token={token}"
 
-    config = _get_mail_config()
-    if config is None:
+    if not _smtp_configured():
         logger.warning(
             "SMTP not configured. Password reset link for %s: %s",
             email,
@@ -64,15 +76,7 @@ async def send_password_reset_email(email: str, token: str, frontend_url: str) -
     </html>
     """
 
-    message = MessageSchema(
-        subject="Cyphron - Redefinir Senha",
-        recipients=[email],
-        body=html_body,
-        subtype=MessageType.html,
-    )
-
-    fm = FastMail(config)
-    await fm.send_message(message)
+    await asyncio.to_thread(_send_smtp, email, "Cyphron - Redefinir Senha", html_body)
 
 
 async def send_incident_notification(
@@ -81,42 +85,28 @@ async def send_incident_notification(
     body: str,
 ) -> None:
     """Send a generic incident notification email to a client."""
-    config = _get_mail_config()
-    if config is None:
+    if not _smtp_configured():
         logger.warning("SMTP not configured — skipping incident notification")
         return
 
-    config.TEMPLATE_FOLDER = _EMAIL_TEMPLATE_DIR
-    mail = FastMail(config)
-    message = MessageSchema(
-        subject=subject,
-        recipients=[recipient_email],
-        template_body={"body": body},
-        subtype=MessageType.html,
-    )
-    await mail.send_message(message, template_name="notification.html")
+    html_body = _render_template("notification.html", body=body)
+    await asyncio.to_thread(_send_smtp, recipient_email, subject, html_body)
     logger.info("Incident notification sent to %s", recipient_email)
 
 
 async def send_monthly_status(recipient_email: str) -> None:
     """Send the generic monthly monitoring-active status email."""
-    config = _get_mail_config()
-    if config is None:
+    if not _smtp_configured():
         logger.warning("SMTP not configured — skipping monthly status email")
         return
 
-    config.TEMPLATE_FOLDER = _EMAIL_TEMPLATE_DIR
     body = (
         "Prezado(a), informamos que o monitoramento de segurança da sua "
         "infraestrutura está ativo e operando normalmente. Caso tenha "
         "dúvidas, entre em contato com seu consultor. — Equipe Cyphron"
     )
-    mail = FastMail(config)
-    message = MessageSchema(
-        subject="Cyphron — Monitoramento Ativo",
-        recipients=[recipient_email],
-        template_body={"body": body},
-        subtype=MessageType.html,
+    html_body = _render_template("notification.html", body=body)
+    await asyncio.to_thread(
+        _send_smtp, recipient_email, "Cyphron — Monitoramento Ativo", html_body
     )
-    await mail.send_message(message, template_name="notification.html")
     logger.info("Monthly status email sent to %s", recipient_email)

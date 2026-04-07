@@ -55,6 +55,7 @@ settings = Settings()
 
 _DEFAULT_SECRET_KEYS = {
     "change-me-in-production-use-secrets-token-urlsafe-32",
+    "dev-secret-key-change-in-production-32chars",
 }
 
 

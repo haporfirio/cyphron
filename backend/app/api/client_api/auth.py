@@ -5,13 +5,14 @@ and authenticated user info endpoint.
 """
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
 from app.models.client_user import ClientUser
 from app.schemas.client_auth import ClientSignupRequest, ClientSignupResponse, ClientMeResponse
+from app.limiter import limiter
 from app.services.supabase_service import create_client_signup
 
 logger = logging.getLogger(__name__)
@@ -20,7 +21,9 @@ router = APIRouter(prefix="/auth", tags=["client-auth"])
 
 
 @router.post("/signup", response_model=ClientSignupResponse, status_code=201)
+@limiter.limit("5/15minutes")
 async def client_signup(
+    request: Request,
     data: ClientSignupRequest,
     db: AsyncSession = Depends(get_db),
 ):
