@@ -57,6 +57,7 @@ Exceptions: Touch targets on mobile for "O que fazer?" buttons and sidebar nav i
 | Label | 12px | 400 (regular) | 1.4 | Inter | Severity badges, status tags, timestamps, meta text, chart labels |
 | Heading | 18px | 700 (bold) | 1.3 | Outfit | Card titles ("Resumo diario da IA"), section headers ("Alertas Recentes") |
 | Display | 28px | 700 (bold) | 1.2 | Outfit | Page titles ("Visao Geral", "Alertas", "LGPD"), score number in gauge |
+| Mono | 13px | 400 (regular) | 1.5 | JetBrains Mono | Inline technical identifiers (IP addresses, domain names, port numbers) displayed within alert details or remediation text |
 
 Additional type rules:
 - Score number inside gauge: uses Display size (28px / 700 / Inter) — numeric content uses body font, not heading font
@@ -300,7 +301,7 @@ AI Security Advisor mensal (REMED-03) housed as second tab within this page.
 
 | Section | Elements |
 |---------|----------|
-| Perfil | `input` for name, `input` for email (shows current), "Salvar" button |
+| Perfil | `input` for name, `input` for email (shows current), "Salvar Alteracoes" button |
 | Senha | Current password `input`, new password `input`, confirm password `input`, "Alterar Senha" button |
 | Notificacoes | `switch` for "Receber alertas por email", `select` for severity threshold (Todos / Critico / Alto / Medio), "Salvar Preferencias" button |
 
