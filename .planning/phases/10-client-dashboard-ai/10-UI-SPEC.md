@@ -21,8 +21,8 @@ created: 2026-04-07
 | Preset | `radix-nova` (baseColor: neutral, cssVariables: true) |
 | Component library | Radix UI (via shadcn/ui, 21 components installed) |
 | Icon library | lucide-react 0.577.0 |
-| Font (body) | Inter, 400/600 |
-| Font (headings) | Outfit, 700/800 |
+| Font (body) | Inter, 400/700 |
+| Font (headings) | Outfit, 700 |
 | Font (mono) | JetBrains Mono |
 
 **Source:** `frontend/components.json`, `frontend/src/styles/globals.css`
@@ -43,7 +43,7 @@ Declared values (multiples of 4):
 | 2xl | 48px | Major section breaks (between score row and monitor grid) |
 | 3xl | 64px | Page-level vertical padding (top/bottom of scrollable content) |
 
-Exceptions: Touch targets on mobile for "O que fazer?" buttons and sidebar nav items must be minimum 44px tall (11 * 4px).
+Exceptions: Touch targets on mobile for "O que fazer?" buttons and sidebar nav items must be minimum 48px tall (12 x 4px), which exceeds the WCAG 2.5.5 44px touch target floor.
 
 **Source:** Established in `DashboardLayout.tsx` (p-8 = 32px main padding), `Overview.tsx` (space-y-8 = 32px, gap-6 = 24px, gap-4 = 16px)
 
@@ -54,15 +54,15 @@ Exceptions: Touch targets on mobile for "O que fazer?" buttons and sidebar nav i
 | Role | Size | Weight | Line Height | Font Family | Usage |
 |------|------|--------|-------------|-------------|-------|
 | Body | 14px | 400 (regular) | 1.5 | Inter | Paragraph text, AI summary body, alert descriptions, table cells |
-| Label | 12px | 500 (medium) | 1.4 | Inter | Severity badges, status tags, timestamps, meta text, chart labels |
-| Heading | 18px | 600 (semibold) | 1.3 | Outfit | Card titles ("Resumo diario da IA"), section headers ("Alertas Recentes") |
-| Display | 28px | 800 (extrabold) | 1.2 | Outfit | Page titles ("Visao Geral", "Alertas", "LGPD"), score number in gauge |
+| Label | 12px | 400 (regular) | 1.4 | Inter | Severity badges, status tags, timestamps, meta text, chart labels |
+| Heading | 18px | 700 (bold) | 1.3 | Outfit | Card titles ("Resumo diario da IA"), section headers ("Alertas Recentes") |
+| Display | 28px | 700 (bold) | 1.2 | Outfit | Page titles ("Visao Geral", "Alertas", "LGPD"), score number in gauge |
 
 Additional type rules:
-- Score number inside gauge: 36px / 700 / Inter (numeric, not heading font)
+- Score number inside gauge: uses Display size (28px / 700 / Inter) — numeric content uses body font, not heading font
 - Score label "/100": 12px / 400 / Inter / `text-gray-400`
 - All uppercase labels: `letter-spacing: 0.05em` (established in `.list-end-indicator`)
-- Page title class: `.page-title` already defined in globals.css (28px, 800, -0.025em tracking)
+- Page title class: `.page-title` already defined in globals.css (28px, 700, -0.025em tracking)
 
 **Source:** `globals.css` (.page-title), `Overview.tsx` (text-2xl, text-lg, text-sm, text-xs usage), `DashboardLayout.tsx` (text-sm nav labels)
 
@@ -203,7 +203,7 @@ Each page gets a consistent header area:
 
 | Element | Spec |
 |---------|------|
-| Page title | `.page-title` class (28px, Outfit 800, `#eaf0f7`) |
+| Page title | `.page-title` class (28px, Outfit 700, `#eaf0f7`) |
 | Subtitle | 14px, Inter 400, `text-gray-400`, margin-top 4px |
 | Spacing below header | 32px (space-y-8 between header and content) |
 
