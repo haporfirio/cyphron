@@ -5,7 +5,7 @@ Per D-04: includes recommended_action for inline remediation.
 Per Pitfall 1: client_id from JWT, never from URL params.
 """
 import logging
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -37,7 +37,10 @@ async def client_alerts(
         try:
             sev_filter = AlertSeverity(severity)
         except ValueError:
-            pass  # ignore invalid severity, return all
+            raise HTTPException(
+                status_code=400,
+                detail=f"Severidade invalida: {severity}. Valores aceitos: critical, high, medium, low, info",
+            )
 
     alerts, total = await alert_repo.find_all(
         client_id=client_id,
