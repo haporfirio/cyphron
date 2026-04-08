@@ -20,7 +20,7 @@ export function ClientLoginPage() {
     setError("");
 
     if (!email || !password) {
-      setError("Email e senha sao obrigatorios.");
+      setError("Email e senha são obrigatórios.");
       return;
     }
 
@@ -33,9 +33,9 @@ export function ClientLoginPage() {
 
       if (authError) {
         if (authError.message.includes("Email not confirmed")) {
-          setError("Email nao verificado. Verifique sua caixa de entrada.");
+          setError("Email não verificado. Verifique sua caixa de entrada.");
         } else {
-          setError("Email ou senha invalidos.");
+          setError("Email ou senha inválidos.");
         }
         return;
       }
@@ -174,7 +174,7 @@ export function ClientLoginPage() {
 
         {/* Footer */}
         <p className="text-gray-400 text-sm text-center mt-6">
-          Nao tem uma conta?{" "}
+          Não tem uma conta?{" "}
           <Link to="/signup" className="text-[#0066FF] hover:underline">
             Criar conta
           </Link>

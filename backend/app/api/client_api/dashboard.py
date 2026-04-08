@@ -39,8 +39,8 @@ def _score_quality_label(score: int) -> str:
     if score >= 80:
         return "Excelente"
     elif score >= 50:
-        return "Atencao"
-    return "Critico"
+        return "Atenção"
+    return "Crítico"
 
 
 @router.get("/overview", response_model=ClientOverviewResponse)
@@ -128,11 +128,11 @@ async def client_overview(
         for a in alerts
     )
     if has_critical:
-        greeting = "Bem-vindo de volta. Ha alertas criticos que precisam de acao imediata."
+        greeting = "Bem-vindo de volta. Há alertas críticos que precisam de ação imediata."
     elif current_score is not None and current_score < 80:
-        greeting = "Bem-vindo de volta. Alguns itens precisam da sua atencao."
+        greeting = "Bem-vindo de volta. Alguns itens precisam da sua atenção."
     else:
-        greeting = "Bem-vindo de volta. Sua infraestrutura esta segura hoje."
+        greeting = "Bem-vindo de volta. Sua infraestrutura está segura hoje."
 
     return ClientOverviewResponse(
         security_score=score_data,

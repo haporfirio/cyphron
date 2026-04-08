@@ -58,17 +58,17 @@ export function CloudflareTokenSection({
         setTokenInput("");
         setValidationError("");
         toast.success(
-          "Token valido. Dados do Cloudflare serao exibidos no dashboard.",
+          "Token válido. Dados do Cloudflare serão exibidos no dashboard.",
         );
       } else {
         setValidationError(
-          "Token invalido ou sem permissoes suficientes.",
+          "Token inválido ou sem permissões suficientes.",
         );
       }
     },
     onError: () => {
       setValidationError(
-        "Token invalido ou sem permissoes suficientes.",
+        "Token inválido ou sem permissões suficientes.",
       );
     },
   });
@@ -88,10 +88,10 @@ export function CloudflareTokenSection({
   return (
     <div className="border-t border-[#283d58] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
-        Integracao Cloudflare
+        Integração Cloudflare
       </h3>
       <p className="mt-1 text-sm text-[#8fa3b8]">
-        Token de API read-only do Cloudflare para monitoramento de seguranca.
+        Token de API read-only do Cloudflare para monitoramento de segurança.
       </p>
 
       <div className="mt-4">

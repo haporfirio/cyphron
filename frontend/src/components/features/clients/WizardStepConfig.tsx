@@ -26,8 +26,8 @@ export function WizardStepConfig({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-medium text-white mb-1">Configuracao</h2>
-        <p className="text-sm text-[#6a8099] mb-5">Integracoes opcionais e preferencias de notificacao.</p>
+        <h2 className="text-lg font-medium text-white mb-1">Configuração</h2>
+        <p className="text-sm text-[#6a8099] mb-5">Integrações opcionais e preferências de notificação.</p>
       </div>
 
       {/* Cloudflare token */}
@@ -55,15 +55,15 @@ export function WizardStepConfig({
           )}
         </div>
         {errors.cloudflareToken && <p className="text-xs text-red-400">{errors.cloudflareToken}</p>}
-        <p className="text-xs text-[#4a5e78]">Habilita monitoramento de WAF, DDoS e trafego via Cloudflare.</p>
+        <p className="text-xs text-[#4a5e78]">Habilita monitoramento de WAF, DDoS e tráfego via Cloudflare.</p>
       </div>
 
       {/* Email toggle */}
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <Label className="text-sm text-white">Notificacoes por email</Label>
-            <p className="text-xs text-[#4a5e78]">Cliente recebe notificacoes de alertas e relatorios por email.</p>
+            <Label className="text-sm text-white">Notificações por email</Label>
+            <p className="text-xs text-[#4a5e78]">Cliente recebe notificações de alertas e relatórios por email.</p>
           </div>
           <Switch
             checked={data.emailNotificationsEnabled}

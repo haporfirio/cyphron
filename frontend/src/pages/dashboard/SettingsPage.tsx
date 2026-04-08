@@ -56,7 +56,7 @@ function ProfileSection() {
       toast.success("Perfil atualizado com sucesso")
     },
     onError: () =>
-      toast.error("Nao foi possivel salvar as alteracoes. Tente novamente."),
+      toast.error("Não foi possível salvar as alterações. Tente novamente."),
   })
 
   const hasChanges =
@@ -70,10 +70,10 @@ function ProfileSection() {
       // WR-02: sync email change with Supabase Auth to prevent desync
       const { error } = await supabase.auth.updateUser({ email })
       if (error) {
-        toast.error("Nao foi possivel atualizar o email na autenticacao. Tente novamente.")
+        toast.error("Não foi possível atualizar o email na autenticação. Tente novamente.")
         return
       }
-      toast.info("Um link de confirmacao foi enviado ao novo email.")
+      toast.info("Um link de confirmação foi enviado ao novo email.")
     }
     profileMutation.mutate(updates)
   }
@@ -123,7 +123,7 @@ function ProfileSection() {
             placeholder="seu@email.com"
           />
           <p className="text-xs text-gray-500">
-            A alteracao de email requer confirmacao via link enviado ao email
+            A alteração de email requer confirmação via link enviado ao email
             atual.
           </p>
         </div>
@@ -136,7 +136,7 @@ function ProfileSection() {
           {profileMutation.isPending && (
             <Loader2 className="size-4 mr-2 animate-spin" />
           )}
-          Salvar Alteracoes
+          Salvar Alterações
         </Button>
       </CardContent>
     </Card>
@@ -153,7 +153,7 @@ function PasswordSection() {
 
   async function handlePasswordChange() {
     if (newPassword !== confirmPassword) {
-      toast.error("As senhas nao conferem")
+      toast.error("As senhas não conferem")
       return
     }
     if (newPassword.length < 8) {
@@ -165,7 +165,7 @@ function PasswordSection() {
       // Per AUTH-07 + CR-02: verify current password before allowing change
       const { data: { user } } = await supabase.auth.getUser()
       if (!user?.email) {
-        toast.error("Nao foi possivel obter o email do usuario.")
+        toast.error("Não foi possível obter o email do usuário.")
         return
       }
       const { error: signInError } = await supabase.auth.signInWithPassword({
@@ -187,7 +187,7 @@ function PasswordSection() {
       setConfirmPassword("")
     } catch {
       toast.error(
-        "Nao foi possivel alterar a senha. Verifique se a senha atual esta correta.",
+        "Não foi possível alterar a senha. Verifique se a senha atual está correta.",
       )
     } finally {
       setPasswordLoading(false)
@@ -233,7 +233,7 @@ function PasswordSection() {
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
             className="bg-[#0A1024] border-white/10 text-white"
-            placeholder="Minimo 8 caracteres"
+            placeholder="Mínimo 8 caracteres"
           />
         </div>
 
@@ -266,7 +266,7 @@ function PasswordSection() {
   )
 }
 
-/* ---------- Section 3: Notificacoes (AUTH-08) ---------- */
+/* ---------- Section 3: Notificações (AUTH-08) ---------- */
 
 function NotificationsSection() {
   const queryClient = useQueryClient()
@@ -290,10 +290,10 @@ function NotificationsSection() {
     mutationFn: updateClientNotifications,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["client-notifications"] })
-      toast.success("Preferencias de notificacao atualizadas")
+      toast.success("Preferências de notificação atualizadas")
     },
     onError: () =>
-      toast.error("Nao foi possivel salvar as preferencias."),
+      toast.error("Não foi possível salvar as preferências."),
   })
 
   const hasChanges =
@@ -323,7 +323,7 @@ function NotificationsSection() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
           <Bell className="size-5 text-[#0066FF]" />
-          Notificacoes
+          Notificações
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -340,7 +340,7 @@ function NotificationsSection() {
 
         <div className="space-y-2">
           <Label htmlFor="severity-select" className="text-gray-300">
-            Severidade minima para notificacao
+            Severidade mínima para notificação
           </Label>
           <Select
             value={severityThreshold}
@@ -351,9 +351,9 @@ function NotificationsSection() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos os alertas</SelectItem>
-              <SelectItem value="critical">Critico</SelectItem>
+              <SelectItem value="critical">Crítico</SelectItem>
               <SelectItem value="high">Alto e acima</SelectItem>
-              <SelectItem value="medium">Medio e acima</SelectItem>
+              <SelectItem value="medium">Médio e acima</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -366,7 +366,7 @@ function NotificationsSection() {
           {notifMutation.isPending && (
             <Loader2 className="size-4 mr-2 animate-spin" />
           )}
-          Salvar Preferencias
+          Salvar Preferências
         </Button>
       </CardContent>
     </Card>
@@ -380,9 +380,9 @@ export function ClientSettingsPage() {
     <div>
       {/* Page header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Configuracoes</h1>
+        <h1 className="text-2xl font-bold text-white">Configurações</h1>
         <p className="text-sm text-gray-400 mt-1">
-          Gerencie seu perfil e preferencias.
+          Gerencie seu perfil e preferências.
         </p>
       </div>
 

@@ -54,10 +54,10 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
 
   function validateStep1(): boolean {
     const errs: Record<string, string> = {};
-    if (!data.name.trim()) errs.name = "Nome e obrigatorio.";
+    if (!data.name.trim()) errs.name = "Nome é obrigatório.";
     else if (data.name.trim().length > 255) errs.name = "Nome muito longo (max 255 caracteres).";
-    if (!data.email.trim()) errs.email = "Email e obrigatorio.";
-    else if (!EMAIL_REGEX.test(data.email.trim())) errs.email = "Email invalido.";
+    if (!data.email.trim()) errs.email = "Email é obrigatório.";
+    else if (!EMAIL_REGEX.test(data.email.trim())) errs.email = "Email inválido.";
     setErrors(errs);
     return Object.keys(errs).length === 0;
   }
@@ -67,20 +67,20 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
     const filledDomains = data.domains.filter((d) => d.trim());
     const filledEndpoints = data.endpoints.filter((e) => e.trim());
 
-    if (filledDomains.length === 0) errs.domains = "Pelo menos um dominio e obrigatorio.";
+    if (filledDomains.length === 0) errs.domains = "Pelo menos um domínio é obrigatório.";
     else {
       for (const d of filledDomains) {
         if (!DOMAIN_REGEX.test(d.trim())) {
-          errs.domains = `Dominio invalido: ${d}`;
+          errs.domains = `Domínio inválido: ${d}`;
           break;
         }
       }
     }
-    if (filledEndpoints.length === 0) errs.endpoints = "Pelo menos um endpoint e obrigatorio.";
+    if (filledEndpoints.length === 0) errs.endpoints = "Pelo menos um endpoint é obrigatório.";
     else {
       for (const e of filledEndpoints) {
         if (!e.trim().startsWith("http://") && !e.trim().startsWith("https://")) {
-          errs.endpoints = `Endpoint deve comecar com http:// ou https://: ${e}`;
+          errs.endpoints = `Endpoint deve começar com http:// ou https://: ${e}`;
           break;
         }
       }
@@ -112,7 +112,7 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
 
       if (!allReachable) {
         const unreachable = results.filter((r) => !r.result.reachable);
-        errs.endpoints = `${unreachable.length} endpoint(s) inacessivel(is). Verifique os URLs marcados em vermelho.`;
+        errs.endpoints = `${unreachable.length} endpoint(s) inacessível(is). Verifique os URLs marcados em vermelho.`;
       }
     } catch {
       errs.endpoints = "Erro ao validar endpoints. Tente novamente.";
@@ -186,10 +186,10 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
           const cfResult = await validateCfToken(client.id, data.cloudflareToken.trim());
           setCfValidation({ valid: cfResult.valid, checked: true });
           if (!cfResult.valid) {
-            toast.warning("Token Cloudflare invalido. Cliente criado sem integracao Cloudflare.");
+            toast.warning("Token Cloudflare inválido. Cliente criado sem integração Cloudflare.");
           }
         } catch {
-          toast.warning("Nao foi possivel validar o token Cloudflare.");
+          toast.warning("Não foi possível validar o token Cloudflare.");
         }
       }
 

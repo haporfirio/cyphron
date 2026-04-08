@@ -34,10 +34,10 @@ export function TelegramSettings() {
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["operator-settings"] });
-      toast.success("Configuracao salva.");
+      toast.success("Configuração salva.");
     },
     onError: () => {
-      toast.error("Erro ao salvar configuracao.");
+      toast.error("Erro ao salvar configuração.");
     },
   });
 
@@ -57,7 +57,7 @@ export function TelegramSettings() {
 
   function validateChatId(value: string): boolean {
     if (value && !/^\d+$/.test(value)) {
-      setChatIdError("Chat ID deve conter apenas numeros.");
+      setChatIdError("Chat ID deve conter apenas números.");
       return false;
     }
     setChatIdError("");
@@ -95,7 +95,7 @@ export function TelegramSettings() {
     <Card className="border-[rgba(140,160,220,0.07)] bg-[#0c1228]">
       <CardContent className="p-6">
         <h2 className="text-xl font-semibold text-white">
-          Notificacoes Telegram
+          Notificações Telegram
         </h2>
         <p className="mt-2 text-sm text-[#8fa3b8]">
           Para receber alertas no Telegram, envie /start para @CyphronBot e informe o Chat ID abaixo.
@@ -126,7 +126,7 @@ export function TelegramSettings() {
           {/* Enable/disable toggle */}
           <div className="flex items-center justify-between">
             <Label>
-              {enabled ? "Notificacoes ativas" : "Notificacoes desativadas"}
+              {enabled ? "Notificações ativas" : "Notificações desativadas"}
             </Label>
             <Switch checked={enabled} onCheckedChange={setEnabled} />
           </div>
@@ -138,7 +138,7 @@ export function TelegramSettings() {
               disabled={saveMutation.isPending}
               className="flex-1 bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             >
-              {saveMutation.isPending ? "Salvando..." : "Salvar Configuracao"}
+              {saveMutation.isPending ? "Salvando..." : "Salvar Configuração"}
             </Button>
             <Button
               variant="secondary"

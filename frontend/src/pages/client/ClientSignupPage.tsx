@@ -23,17 +23,17 @@ export function ClientSignupPage() {
     setError("");
 
     if (!companyName || !name || !email || !password || !confirmPassword) {
-      setError("Todos os campos sao obrigatorios.");
+      setError("Todos os campos são obrigatórios.");
       return;
     }
 
     if (password.length < 8) {
-      setError("Senha deve ter no minimo 8 caracteres.");
+      setError("Senha deve ter no mínimo 8 caracteres.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setError("As senhas nao coincidem.");
+      setError("As senhas não coincidem.");
       return;
     }
 
@@ -82,10 +82,10 @@ export function ClientSignupPage() {
             <img src={LogoIcon} alt="Cyphron" className="relative z-10 w-16 h-16" />
           </div>
           <h1 className="text-white font-bold text-2xl mt-6 text-center">
-            Crie sua conta gratis
+            Crie sua conta grátis
           </h1>
           <p className="text-gray-400 text-sm text-center mt-2">
-            Teste gratis por 14 dias. Sem cartao.
+            Teste grátis por 14 dias. Sem cartão.
           </p>
         </div>
 
@@ -210,14 +210,14 @@ export function ClientSignupPage() {
                 Criando...
               </span>
             ) : (
-              "Criar Conta Gratis"
+              "Criar Conta Grátis"
             )}
           </button>
         </form>
 
         {/* Footer */}
         <p className="text-gray-400 text-sm text-center mt-6">
-          Ja tem uma conta?{" "}
+          Já tem uma conta?{" "}
           <Link to="/login" className="text-[#0066FF] hover:underline">
             Entrar
           </Link>

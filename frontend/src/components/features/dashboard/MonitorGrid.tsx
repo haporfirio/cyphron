@@ -40,7 +40,7 @@ export function MonitorGrid({ client }: MonitorGridProps) {
 
   // Uptime secondary: avg response time
   const uptimeSecondary = uptime.status !== "pending" && uptime.details?.avg_response_ms
-    ? `Tempo medio de resposta: ${Math.round(uptime.details.avg_response_ms as number)}ms`
+    ? `Tempo médio de resposta: ${Math.round(uptime.details.avg_response_ms as number)}ms`
     : "";
 
   return (

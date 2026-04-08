@@ -27,7 +27,7 @@ const SEVERITY_STYLES: Record<
 > = {
   critical: {
     bg: "bg-red-500/10 text-red-400 border-red-500/20",
-    label: "Critico",
+    label: "Crítico",
   },
   high: {
     bg: "bg-amber-500/10 text-amber-400 border-amber-500/20",
@@ -35,7 +35,7 @@ const SEVERITY_STYLES: Record<
   },
   medium: {
     bg: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    label: "Medio",
+    label: "Médio",
   },
   low: {
     bg: "bg-gray-500/28 text-gray-400 border-gray-500/45",
@@ -63,47 +63,47 @@ function SeverityBadge({ severity }: { severity: string }) {
 function AlertRow({ alert }: { alert: ClientAlertData }) {
   return (
     <Collapsible>
-      <div className="bg-[#0B1221] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors">
-        <div className="flex items-center gap-4">
-          {/* Severity badge */}
-          <SeverityBadge severity={alert.severity} />
+      <CollapsibleTrigger asChild>
+        <button
+          type="button"
+          className="w-full text-left bg-[#0B1221] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors cursor-pointer group"
+        >
+          <div className="flex items-center gap-4">
+            {/* Severity badge */}
+            <SeverityBadge severity={alert.severity} />
 
-          {/* Content */}
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white truncate">
-              {alert.title}
-            </p>
-            <p className="text-xs text-gray-500 mt-0.5">
-              {formatDistanceToNow(new Date(alert.created_at), {
-                addSuffix: true,
-                locale: ptBR,
-              })}
-            </p>
-          </div>
+            {/* Content */}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-white truncate">
+                {alert.title}
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                {formatDistanceToNow(new Date(alert.created_at), {
+                  addSuffix: true,
+                  locale: ptBR,
+                })}
+              </p>
+            </div>
 
-          {/* "O que fazer?" trigger */}
-          <CollapsibleTrigger asChild>
-            <button
-              type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#0066FF] hover:bg-[#0066FF]/5 transition-colors group"
-            >
+            {/* Expand indicator */}
+            <div className="flex items-center gap-1.5 text-xs font-medium text-gray-400 group-hover:text-[#0066FF] transition-colors">
               <HelpCircle className="size-3.5" />
               <span>O que fazer?</span>
               <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
-            </button>
-          </CollapsibleTrigger>
-        </div>
-
-        {/* Remediation content */}
-        <CollapsibleContent>
-          <div className="mt-3 bg-[#0066FF]/5 rounded-lg p-4">
-            <p className="text-sm text-gray-300 leading-relaxed">
-              {alert.recommended_action ??
-                "Nenhuma sugestao de remediacao disponivel para este alerta."}
-            </p>
+            </div>
           </div>
-        </CollapsibleContent>
-      </div>
+        </button>
+      </CollapsibleTrigger>
+
+      {/* Remediation content */}
+      <CollapsibleContent>
+        <div className="mx-0 mt-1 bg-[#0066FF]/5 border border-[#0066FF]/10 rounded-xl p-4">
+          <p className="text-sm text-gray-300 leading-relaxed">
+            {alert.recommended_action ??
+              "Nenhuma sugestão de remediação disponível para este alerta."}
+          </p>
+        </div>
+      </CollapsibleContent>
     </Collapsible>
   )
 }
@@ -137,8 +137,8 @@ function EmptyState() {
         Nenhum alerta ativo
       </h2>
       <p className="text-sm text-gray-400 max-w-md leading-relaxed">
-        Sua infraestrutura esta operando normalmente. Alertas aparecerao aqui
-        quando detectarmos algo que precisa da sua atencao.
+        Sua infraestrutura está operando normalmente. Alertas aparecerão aqui
+        quando detectarmos algo que precisa da sua atenção.
       </p>
     </div>
   )
@@ -184,9 +184,9 @@ export function AlertsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="critical">Critico</SelectItem>
+            <SelectItem value="critical">Crítico</SelectItem>
             <SelectItem value="high">Alto</SelectItem>
-            <SelectItem value="medium">Medio</SelectItem>
+            <SelectItem value="medium">Médio</SelectItem>
             <SelectItem value="low">Baixo</SelectItem>
             <SelectItem value="info">Info</SelectItem>
           </SelectContent>

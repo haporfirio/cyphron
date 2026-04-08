@@ -13,7 +13,7 @@ class HealthIndicator(BaseModel):
 class ScoreData(BaseModel):
     overall_score: int
     calculated_at: datetime.datetime
-    quality_label: str   # "Excelente" | "Atencao" | "Critico"
+    quality_label: str   # "Excelente" | "Atenção" | "Crítico"
 
     model_config = ConfigDict(from_attributes=True)
 

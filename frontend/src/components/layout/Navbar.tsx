@@ -115,7 +115,7 @@ export function Navbar() {
               <DropdownMenuItem asChild>
                 <Link to="/configuracoes" className="flex items-center gap-2">
                   <Settings className="size-4" />
-                  Configuracoes
+                  Configurações
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />

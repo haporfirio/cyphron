@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/collapsible";
 
 const statusLabelMap: Record<string, string> = {
-  unread: "Nao lido",
+  unread: "Não lido",
   read: "Lido",
   resolved: "Resolvido",
 };
@@ -125,7 +125,7 @@ export function AlertDetailPage() {
     return (
       <div className="py-24 text-center">
         <p className="mb-2 text-white">Erro ao carregar alerta.</p>
-        <p className="mb-4 text-sm text-[#8fa3b8]">Verifique sua conexao e tente novamente.</p>
+        <p className="mb-4 text-sm text-[#8fa3b8]">Verifique sua conexão e tente novamente.</p>
         <Link to="/alertas" className="text-[#4d70ff] hover:underline">
           Voltar para Alertas
         </Link>
@@ -136,7 +136,7 @@ export function AlertDetailPage() {
   if (!alert) {
     return (
       <div className="py-24 text-center">
-        <p className="text-[#8fa3b8]">Alerta nao encontrado.</p>
+        <p className="text-[#8fa3b8]">Alerta não encontrado.</p>
         <Link to="/alertas" className="text-[#4d70ff] hover:underline">
           Voltar para Alertas
         </Link>
@@ -169,7 +169,7 @@ export function AlertDetailPage() {
       {/* Descricao */}
       <section>
         <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-          Descricao
+          Descrição
         </h2>
         <p className="text-sm text-white">{alert.description}</p>
       </section>
@@ -217,7 +217,7 @@ export function AlertDetailPage() {
       {alert.technical_data && (
         <section>
           <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-            Dados Tecnicos
+            Dados Técnicos
           </h2>
           <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
             <dl className="flex flex-col gap-2 font-mono text-sm">
@@ -236,7 +236,7 @@ export function AlertDetailPage() {
       {alert.recommended_action && (
         <section>
           <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-            Acao Recomendada
+            Ação Recomendada
           </h2>
           <p className="text-sm text-white">
             {alert.recommended_action}
@@ -244,10 +244,10 @@ export function AlertDetailPage() {
         </section>
       )}
 
-      {/* Historico */}
+      {/* Histórico */}
       <section>
         <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-          Historico
+          Histórico
         </h2>
         <AlertTimeline alert={alert} />
       </section>
@@ -259,7 +259,7 @@ export function AlertDetailPage() {
         </h2>
         <textarea
           className="min-h-[120px] w-full rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4 text-sm text-white placeholder:text-[#8fa3b8] focus:border-[#4d70ff] focus:outline-none focus:ring-2 focus:ring-[#4d70ff]/50"
-          placeholder="Adicione notas sobre as acoes tomadas..."
+          placeholder="Adicione notas sobre as ações tomadas..."
           value={operatorNotes}
           onChange={(e) => setOperatorNotes(e.target.value)}
         />

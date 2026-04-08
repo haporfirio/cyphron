@@ -96,7 +96,7 @@ async def update_notifications(
     if data.notification_severity_threshold not in VALID_SEVERITY_THRESHOLDS:
         raise HTTPException(
             status_code=400,
-            detail=f"Limiar invalido. Valores aceitos: {', '.join(sorted(VALID_SEVERITY_THRESHOLDS))}",
+            detail=f"Limiar inválido. Valores aceitos: {', '.join(sorted(VALID_SEVERITY_THRESHOLDS))}",
         )
 
     client = client_user.client

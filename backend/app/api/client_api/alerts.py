@@ -39,7 +39,7 @@ async def client_alerts(
         except ValueError:
             raise HTTPException(
                 status_code=400,
-                detail=f"Severidade invalida: {severity}. Valores aceitos: critical, high, medium, low, info",
+                detail=f"Severidade inválida: {severity}. Valores aceitos: critical, high, medium, low, info",
             )
 
     alerts, total = await alert_repo.find_all(

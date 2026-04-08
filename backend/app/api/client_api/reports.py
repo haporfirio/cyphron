@@ -63,15 +63,15 @@ async def download_report_pdf(
     report = await report_repo.get_by_id(report_id)
 
     if not report:
-        raise HTTPException(status_code=404, detail="Relatorio nao encontrado")
+        raise HTTPException(status_code=404, detail="Relatório não encontrado")
 
     # IDOR prevention: verify report belongs to this client
     # Return 404 (not 403) to avoid tenant enumeration (T-10-04)
     if report.client_id != client_user.client_id:
-        raise HTTPException(status_code=404, detail="Relatorio nao encontrado")
+        raise HTTPException(status_code=404, detail="Relatório não encontrado")
 
     if report.status != "published":
-        raise HTTPException(status_code=404, detail="Relatorio nao encontrado")
+        raise HTTPException(status_code=404, detail="Relatório não encontrado")
 
     # Generate PDF on-the-fly from DB JSON (same pattern as operator endpoint)
     data_service = ReportDataService(session)

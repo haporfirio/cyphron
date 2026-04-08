@@ -35,8 +35,8 @@ router = APIRouter(prefix="/lgpd", tags=["client-lgpd"])
 LGPD_ARTICLE_MAPPING = [
     {
         "article": "Art. 46",
-        "title": "Medidas de Seguranca Tecnicas",
-        "description": "Monitoramento ativo de vulnerabilidades, criptografia e protecao de borda.",
+        "title": "Medidas de Segurança Técnicas",
+        "description": "Monitoramento ativo de vulnerabilidades, criptografia e proteção de borda.",
         "monitors": [
             {"type": "ssl", "label": "Certificado SSL"},
             {"type": "uptime", "label": "Disponibilidade"},
@@ -45,8 +45,8 @@ LGPD_ARTICLE_MAPPING = [
     },
     {
         "article": "Art. 48",
-        "title": "Comunicacao de Incidentes",
-        "description": "Registro de anomalias e alertas para analise e comunicacao de incidentes de seguranca.",
+        "title": "Comunicação de Incidentes",
+        "description": "Registro de anomalias e alertas para análise e comunicação de incidentes de segurança.",
         "monitors": [
             {"type": "uptime", "label": "Disponibilidade"},
             {"type": "blacklist", "label": "Listas Negras (DNSBL)"},
@@ -54,18 +54,18 @@ LGPD_ARTICLE_MAPPING = [
     },
     {
         "article": "Art. 37",
-        "title": "Registro das Operacoes de Tratamento",
-        "description": "Relatorios mensais documentando atividades de monitoramento e medidas de seguranca.",
+        "title": "Registro das Operações de Tratamento",
+        "description": "Relatórios mensais documentando atividades de monitoramento e medidas de segurança.",
         "monitors": [
-            {"type": "reports", "label": "Relatorios Mensais"},
+            {"type": "reports", "label": "Relatórios Mensais"},
         ],
     },
     {
         "article": "Art. 50",
-        "title": "Governanca e Boas Praticas",
-        "description": "Security Score periodico e recomendacoes corretivas baseadas em inteligencia artificial.",
+        "title": "Governança e Boas Práticas",
+        "description": "Security Score periódico e recomendações corretivas baseadas em inteligência artificial.",
         "monitors": [
-            {"type": "score", "label": "Score de Seguranca"},
+            {"type": "score", "label": "Score de Segurança"},
             {"type": "ai_summary", "label": "Resumos de IA"},
         ],
     },

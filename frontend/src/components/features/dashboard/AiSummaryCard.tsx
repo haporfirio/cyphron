@@ -35,9 +35,9 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
             Resumo AI
           </span>
         </div>
-        <p className="text-sm text-[#8fa3b8]">Nenhum resumo disponivel</p>
+        <p className="text-sm text-[#8fa3b8]">Nenhum resumo disponível</p>
         <p className="mt-1 text-xs text-[#6a8099]">
-          O resumo diario sera gerado automaticamente as 03:00 (Horario de Brasilia).
+          O resumo diário será gerado automaticamente às 03:00 (Horário de Brasília).
         </p>
         <div className="mt-3">
           <Button

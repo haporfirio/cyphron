@@ -39,14 +39,14 @@ export function ClientResetPasswordPage() {
             Redefinir Senha
           </CardTitle>
           <p className="text-sm text-[#8fa3b8] mt-1">
-            Informe seu email para receber o link de redefinicao
+            Informe seu email para receber o link de redefinição
           </p>
         </CardHeader>
         <CardContent>
           {isSent ? (
             <div className="flex flex-col gap-4 text-center">
               <p className="text-sm text-green-400">
-                Se o email estiver cadastrado, voce recebera um link para redefinir sua senha.
+                Se o email estiver cadastrado, você receberá um link para redefinir sua senha.
               </p>
               <Link
                 to="/login"
