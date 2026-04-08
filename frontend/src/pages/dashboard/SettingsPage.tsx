@@ -153,7 +153,21 @@ function PasswordSection() {
     }
     setPasswordLoading(true)
     try {
-      // Per AUTH-07: password change via Supabase client-side
+      // Per AUTH-07 + CR-02: verify current password before allowing change
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user?.email) {
+        toast.error("Nao foi possivel obter o email do usuario.")
+        return
+      }
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword,
+      })
+      if (signInError) {
+        toast.error("Senha atual incorreta.")
+        return
+      }
+      // Step 2: update password via Supabase client-side
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       })
