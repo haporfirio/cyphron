@@ -1,4 +1,4 @@
-import Joyride, { type Step, type CallBackProps, STATUS } from "react-joyride";
+import { Joyride, type Step, type CallBackProps, STATUS } from "react-joyride";
 
 const TOUR_STEPS: Step[] = [
   {

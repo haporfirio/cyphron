@@ -9,7 +9,7 @@ interface ClientProtectedRouteProps {
 }
 
 export function ClientProtectedRoute({ children }: ClientProtectedRouteProps) {
-  useClientAuth(); // starts session listener + initial check
+  useClientAuth();
 
   const { isAuthenticated, isLoading } = useClientAuthStore();
 

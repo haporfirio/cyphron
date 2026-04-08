@@ -12,7 +12,7 @@ import {
   BrainCircuit,
   ShieldCheck,
 } from "lucide-react";
-import LogoHorizontal from "@/assets/cyphron_logo/logo-horizontal.svg";
+import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
 const navItems = [
   { to: "/dashboard", label: "Vis\u00e3o Geral", icon: LayoutDashboard, end: true },
@@ -43,12 +43,9 @@ export function DashboardLayout() {
       {/* Sidebar */}
       <aside className="w-64 bg-[#030712] border-r border-white/5 h-screen fixed flex flex-col z-30">
         {/* Logo */}
-        <div className="flex items-center h-16 px-6 border-b border-white/5 shrink-0">
-          <img
-            src={LogoHorizontal}
-            alt="Cyphron"
-            className="h-6 w-auto"
-          />
+        <div className="flex items-center gap-2 h-16 px-6 border-b border-white/5 shrink-0">
+          <img src={logoIcon} alt="Cyphron" className="h-7 w-7" />
+          <span className="font-heading font-bold text-lg text-[#F8FAFC]">Cyphron</span>
         </div>
 
         {/* Navigation */}
