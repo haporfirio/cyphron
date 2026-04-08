@@ -1,26 +1,37 @@
 import { Outlet, NavLink, useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase";
 import { useClientAuthStore } from "@/stores/clientAuthStore";
+import { getClientMe } from "@/api/client-auth";
+import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   Bell,
   FileText,
   Settings,
   LogOut,
+  BrainCircuit,
+  ShieldCheck,
 } from "lucide-react";
 import LogoHorizontal from "@/assets/cyphron_logo/logo-horizontal.svg";
 
 const navItems = [
   { to: "/dashboard", label: "Vis\u00e3o Geral", icon: LayoutDashboard, end: true },
-  // Routes below will be enabled as pages are implemented
-  // { to: "/dashboard/alertas", label: "Alertas", icon: Bell },
-  // { to: "/dashboard/relatorios", label: "Relatórios", icon: FileText },
-  // { to: "/dashboard/configuracoes", label: "Configurações", icon: Settings },
+  { to: "/dashboard/alertas", label: "Alertas", icon: Bell },
+  { to: "/dashboard/resumos-ai", label: "Resumos AI", icon: BrainCircuit },
+  { to: "/dashboard/lgpd", label: "LGPD", icon: ShieldCheck },
+  { to: "/dashboard/relatorios", label: "Relat\u00f3rios", icon: FileText },
+  { to: "/dashboard/configuracoes", label: "Configura\u00e7\u00f5es", icon: Settings },
 ];
 
 export function DashboardLayout() {
   const navigate = useNavigate();
-  const { session } = useClientAuthStore();
+  const { session, isAuthenticated } = useClientAuthStore();
+  const { data: clientUser } = useQuery({
+    queryKey: ["client-me"],
+    queryFn: getClientMe,
+    enabled: isAuthenticated,
+    staleTime: 10 * 60 * 1000, // 10 min
+  });
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -65,14 +76,14 @@ export function DashboardLayout() {
         <div className="border-t border-white/5 p-4 shrink-0">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-full bg-[#0066FF]/20 flex items-center justify-center text-[#0066FF] text-sm font-bold shrink-0">
-              C
+              {clientUser?.company_name?.[0]?.toUpperCase() || "C"}
             </div>
             <div className="min-w-0">
               <p className="text-sm text-white font-medium truncate">
-                {session?.user?.user_metadata?.company_name ?? "Minha Empresa"}
+                {clientUser?.company_name || "Carregando..."}
               </p>
               <p className="text-xs text-gray-500 truncate">
-                {session?.user?.email ?? ""}
+                {clientUser?.email || ""}
               </p>
             </div>
           </div>

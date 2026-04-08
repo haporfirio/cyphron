@@ -1,21 +1,87 @@
+import { useQuery } from "@tanstack/react-query";
+import { getClientOverview } from "@/api/client-dashboard";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+} from "recharts";
+import { formatDistanceToNow } from "date-fns";
+import { ptBR } from "date-fns/locale/pt-BR";
 import {
   BrainCircuit,
   Server,
   Lock,
   Globe,
   Shield,
+  RefreshCw,
 } from "lucide-react";
+import type {
+  ClientOverviewResponse,
+  MonitorHealthIndicator,
+  ClientAlertData,
+  ScoreTrendPoint,
+} from "@/types";
 
-/* ---------- Score Gauge ---------- */
-const SCORE = 98;
+/* ---------- Constants ---------- */
 const RADIUS = 54;
 const STROKE = 8;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-const OFFSET = CIRCUMFERENCE - (SCORE / 100) * CIRCUMFERENCE;
 
-function ScoreGauge() {
+const MONITOR_META: Record<
+  string,
+  { icon: React.ElementType; title: string }
+> = {
+  uptime: { icon: Server, title: "Uptime" },
+  ssl: { icon: Lock, title: "SSL" },
+  domain: { icon: Globe, title: "Dom\u00ednio" },
+  blacklist: { icon: Shield, title: "DNSBL" },
+};
+
+const STATUS_MAP: Record<
+  string,
+  { text: string; className: string }
+> = {
+  ok: { text: "OK", className: "bg-emerald-500/10 text-emerald-400" },
+  warn: { text: "Aten\u00e7\u00e3o", className: "bg-[#F59E0B]/10 text-[#F59E0B]" },
+  crit: { text: "Cr\u00edtico", className: "bg-red-500/10 text-red-400" },
+  pending: { text: "Pendente", className: "bg-gray-500/10 text-gray-400" },
+};
+
+const SEVERITY_MAP: Record<
+  string,
+  { text: string; className: string }
+> = {
+  critical: { text: "Cr\u00edtico", className: "bg-red-500/20 text-red-400" },
+  high: { text: "Alto", className: "bg-orange-500/20 text-orange-400" },
+  medium: { text: "M\u00e9dio", className: "bg-[#F59E0B]/20 text-[#F59E0B]" },
+  low: { text: "Baixo", className: "bg-blue-500/20 text-blue-400" },
+  info: { text: "Info", className: "bg-gray-500/20 text-gray-400" },
+};
+
+/* ---------- Score Gauge ---------- */
+function ScoreGauge({
+  score,
+  qualityLabel,
+}: {
+  score: number;
+  qualityLabel: string;
+}) {
+  const offset = CIRCUMFERENCE - (score / 100) * CIRCUMFERENCE;
+  const strokeColor =
+    score >= 80 ? "#10B981" : score >= 50 ? "#F59E0B" : "#EF4444";
+  const labelColor =
+    score >= 80
+      ? "text-emerald-400"
+      : score >= 50
+        ? "text-[#F59E0B]"
+        : "text-red-400";
+
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6 flex flex-col items-center justify-center">
+    <div className="flex flex-col items-center justify-center">
       <div className="relative size-40 mb-4">
         <svg viewBox="0 0 128 128" className="size-full -rotate-90">
           <circle
@@ -31,209 +97,415 @@ function ScoreGauge() {
             cy="64"
             r={RADIUS}
             fill="none"
-            stroke="#10B981"
+            stroke={strokeColor}
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={OFFSET}
+            strokeDashoffset={offset}
             className="transition-all duration-1000"
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-4xl font-bold text-white">{SCORE}</span>
+          <span className="text-4xl font-bold text-white">{score}</span>
           <span className="text-xs text-gray-400">/100</span>
         </div>
       </div>
       <p className="text-sm font-medium text-white">Score de Seguran&ccedil;a</p>
-      <p className="text-xs text-emerald-400 mt-1">Excelente</p>
+      <p className={`text-xs mt-1 ${labelColor}`}>{qualityLabel}</p>
+    </div>
+  );
+}
+
+function ScoreGaugeSkeleton() {
+  return (
+    <div className="flex flex-col items-center justify-center">
+      <Skeleton className="size-40 rounded-full mb-4" />
+      <Skeleton className="h-4 w-32 mb-1" />
+      <Skeleton className="h-3 w-20" />
+    </div>
+  );
+}
+
+/* ---------- Score Trend Chart ---------- */
+function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
+  if (data.length < 2) {
+    return (
+      <div className="flex items-center justify-center h-24 text-xs text-gray-500">
+        Dados insuficientes para gerar o gr&aacute;fico de tend&ecirc;ncia
+      </div>
+    );
+  }
+
+  return (
+    <div className="h-24 mt-4">
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data}>
+          <defs>
+            <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#0066FF" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#0066FF" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <XAxis
+            dataKey="date"
+            hide
+          />
+          <YAxis domain={[0, 100]} hide />
+          <Tooltip
+            contentStyle={{
+              backgroundColor: "#0B1221",
+              border: "1px solid rgba(255,255,255,0.1)",
+              borderRadius: "8px",
+              color: "#fff",
+              fontSize: "12px",
+            }}
+            labelStyle={{ color: "#9CA3AF" }}
+            formatter={(value: number) => [`${value}/100`, "Score"]}
+          />
+          <Area
+            type="monotone"
+            dataKey="score"
+            stroke="#0066FF"
+            strokeWidth={2}
+            fill="url(#scoreGradient)"
+          />
+        </AreaChart>
+      </ResponsiveContainer>
     </div>
   );
 }
 
 /* ---------- AI Summary ---------- */
-function AISummary() {
+function AISummaryCard({
+  content,
+  generatedAt,
+}: {
+  content: string;
+  generatedAt: string;
+}) {
+  const timeAgo = formatDistanceToNow(new Date(generatedAt), {
+    addSuffix: true,
+    locale: ptBR,
+  });
+
   return (
-    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col">
+    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
         <div className="size-10 rounded-xl bg-[#0066FF]/10 flex items-center justify-center">
           <BrainCircuit className="size-5 text-[#0066FF]" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-white">
-            Resumo di{"á"}rio da IA
+            Resumo di&aacute;rio da IA
           </h2>
-          <p className="text-xs text-gray-500">Gerado hoje {"à"}s 06:00 UTC</p>
+          <p className="text-xs text-gray-500">Gerado {timeAgo}</p>
         </div>
       </div>
-      <p className="text-sm text-gray-400 leading-relaxed">
-        Sua infraestrutura operou sem interrup{"çõ"}es nas {"ú"}ltimas 24h. O
-        certificado SSL do dom{"í"}nio principal foi renovado com sucesso ontem.
-        Nenhuma vulnerabilidade cr{"í"}tica (CVE) foi identificada no {"ú"}ltimo
-        scan semanal. Recomendamos verificar a expira{"çã"}o do dom{"í"}nio,
-        que vence em 42 dias.
+      <p className="text-sm text-gray-400 leading-relaxed">{content}</p>
+    </div>
+  );
+}
+
+function AISummaryEmpty() {
+  return (
+    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col h-full">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="size-10 rounded-xl bg-[#0066FF]/10 flex items-center justify-center">
+          <BrainCircuit className="size-5 text-[#0066FF]" />
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold text-white">
+            Resumo di&aacute;rio da IA
+          </h2>
+        </div>
+      </div>
+      <p className="text-sm text-gray-500 leading-relaxed">
+        Resumos di&aacute;rios da IA ser&atilde;o gerados ap&oacute;s o primeiro ciclo de
+        monitoramento do seu dom&iacute;nio.
       </p>
     </div>
   );
 }
 
-/* ---------- Monitor Card ---------- */
-interface MonitorCardProps {
-  icon: React.ElementType;
-  title: string;
-  value: string;
-  detail: string;
-  status: "ok" | "warning";
+function AISummarySkeleton() {
+  return (
+    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col h-full">
+      <div className="flex items-center gap-3 mb-4">
+        <Skeleton className="size-10 rounded-xl" />
+        <div>
+          <Skeleton className="h-5 w-40 mb-1" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+      <Skeleton className="h-4 w-full mb-2" />
+      <Skeleton className="h-4 w-full mb-2" />
+      <Skeleton className="h-4 w-3/4" />
+    </div>
+  );
 }
 
-function MonitorCard({ icon: Icon, title, value, detail, status }: MonitorCardProps) {
+/* ---------- Monitor Card ---------- */
+function MonitorCard({
+  icon: Icon,
+  title,
+  indicator,
+}: {
+  icon: React.ElementType;
+  title: string;
+  indicator: MonitorHealthIndicator;
+}) {
+  const statusInfo = STATUS_MAP[indicator.status] || STATUS_MAP.pending;
+
   return (
     <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors">
       <div className="flex items-center justify-between mb-3">
         <Icon className="size-5 text-gray-400" />
         <span
-          className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-            status === "ok"
-              ? "bg-emerald-500/10 text-emerald-400"
-              : "bg-[#F59E0B]/10 text-[#F59E0B]"
-          }`}
+          className={`text-xs font-medium px-2 py-0.5 rounded-full ${statusInfo.className}`}
         >
-          {status === "ok" ? "OK" : "Aten\u00e7\u00e3o"}
+          {statusInfo.text}
         </span>
       </div>
-      <p className="text-2xl font-bold text-white mb-1">{value}</p>
+      <p className="text-2xl font-bold text-white mb-1">
+        {indicator.value || indicator.label}
+      </p>
       <p className="text-xs text-gray-500">{title}</p>
-      <p className="text-xs text-gray-500 mt-0.5">{detail}</p>
+      {indicator.value && (
+        <p className="text-xs text-gray-500 mt-0.5">{indicator.label}</p>
+      )}
     </div>
   );
 }
 
-/* ---------- Alerts Table ---------- */
-const alerts = [
-  {
-    severity: "critical" as const,
-    event: "Tentativa de acesso n\u00e3o autorizado detectada",
-    date: "06 Abr 2026, 09:14",
-  },
-  {
-    severity: "info" as const,
-    event: "Certificado SSL renovado automaticamente",
-    date: "05 Abr 2026, 22:00",
-  },
-  {
-    severity: "info" as const,
-    event: "Scan de vulnerabilidades conclu\u00eddo sem alertas",
-    date: "05 Abr 2026, 18:30",
-  },
-];
+function MonitorCardSkeleton() {
+  return (
+    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-5">
+      <div className="flex items-center justify-between mb-3">
+        <Skeleton className="size-5 rounded" />
+        <Skeleton className="h-5 w-12 rounded-full" />
+      </div>
+      <Skeleton className="h-8 w-20 mb-1" />
+      <Skeleton className="h-3 w-16" />
+    </div>
+  );
+}
 
-function severityBadge(level: "critical" | "info") {
-  if (level === "critical") {
+/* ---------- Severity Badge ---------- */
+function SeverityBadge({ severity }: { severity: string }) {
+  const info = SEVERITY_MAP[severity] || SEVERITY_MAP.info;
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${info.className}`}
+    >
+      {info.text}
+    </span>
+  );
+}
+
+/* ---------- Alerts Table ---------- */
+function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
+  if (alerts.length === 0) {
     return (
-      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/20 text-red-400">
-        Cr{"í"}tico
-      </span>
+      <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-8 text-center">
+        <p className="text-sm font-medium text-white mb-1">
+          Nenhum alerta ativo
+        </p>
+        <p className="text-xs text-gray-500">
+          Sua infraestrutura est&aacute; operando normalmente.
+        </p>
+      </div>
     );
   }
+
   return (
-    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-500/20 text-gray-400">
-      Info
-    </span>
+    <div className="bg-[#0B1221] border border-white/5 rounded-2xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-white/5">
+        <h2 className="text-base font-semibold text-white">
+          Alertas Recentes
+        </h2>
+      </div>
+      <table className="w-full">
+        <thead>
+          <tr className="border-b border-white/5 text-xs text-gray-500 uppercase tracking-wider">
+            <th className="text-left px-6 py-3 font-medium">Severidade</th>
+            <th className="text-left px-6 py-3 font-medium">Evento</th>
+            <th className="text-left px-6 py-3 font-medium">Data</th>
+          </tr>
+        </thead>
+        <tbody>
+          {alerts.map((alert) => (
+            <tr
+              key={alert.id}
+              className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors"
+            >
+              <td className="px-6 py-4">
+                <SeverityBadge severity={alert.severity} />
+              </td>
+              <td className="px-6 py-4 text-sm text-gray-300">
+                {alert.title}
+              </td>
+              <td className="px-6 py-4 text-sm text-gray-500">
+                {formatDistanceToNow(new Date(alert.created_at), {
+                  addSuffix: true,
+                  locale: ptBR,
+                })}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function AlertsTableSkeleton() {
+  return (
+    <div className="bg-[#0B1221] border border-white/5 rounded-2xl overflow-hidden">
+      <div className="px-6 py-4 border-b border-white/5">
+        <Skeleton className="h-5 w-32" />
+      </div>
+      <div className="p-6 space-y-4">
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-4">
+            <Skeleton className="h-6 w-16 rounded-full" />
+            <Skeleton className="h-4 flex-1" />
+            <Skeleton className="h-4 w-24" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Error State ---------- */
+function ErrorState({ onRetry }: { onRetry: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 space-y-4">
+      <p className="text-sm text-gray-400 text-center max-w-md">
+        N&atilde;o foi poss&iacute;vel carregar os dados. Verifique sua
+        conex&atilde;o e tente novamente.
+      </p>
+      <button
+        onClick={onRetry}
+        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0066FF] text-white text-sm font-medium hover:bg-[#0055DD] transition-colors"
+      >
+        <RefreshCw className="size-4" />
+        Tentar novamente
+      </button>
+    </div>
+  );
+}
+
+/* ---------- Loading State ---------- */
+function OverviewSkeleton() {
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div>
+        <Skeleton className="h-8 w-48 mb-2" />
+        <Skeleton className="h-4 w-72" />
+      </div>
+
+      {/* Score + AI Summary */}
+      <div className="grid grid-cols-3 gap-6">
+        <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6">
+          <ScoreGaugeSkeleton />
+        </div>
+        <div className="col-span-2">
+          <AISummarySkeleton />
+        </div>
+      </div>
+
+      {/* Monitor Cards */}
+      <div className="grid grid-cols-4 gap-4">
+        {[1, 2, 3, 4].map((i) => (
+          <MonitorCardSkeleton key={i} />
+        ))}
+      </div>
+
+      {/* Alerts */}
+      <AlertsTableSkeleton />
+    </div>
+  );
+}
+
+/* ---------- Overview Content ---------- */
+function OverviewContent({ data }: { data: ClientOverviewResponse }) {
+  const score = data.security_score;
+  const monitorKeys = Object.keys(MONITOR_META);
+
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-bold text-white">Vis&atilde;o Geral</h1>
+        <p className="text-sm text-gray-400 mt-1">{data.greeting}</p>
+      </div>
+
+      {/* Score + AI Summary */}
+      <div className="grid grid-cols-3 gap-6">
+        <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6">
+          {score ? (
+            <>
+              <ScoreGauge
+                score={score.overall_score}
+                qualityLabel={score.quality_label}
+              />
+              <ScoreTrendChart data={data.score_trend} />
+            </>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-8">
+              <p className="text-sm text-gray-500">Score ainda n&atilde;o calculado</p>
+            </div>
+          )}
+        </div>
+        <div className="col-span-2">
+          {data.ai_summary ? (
+            <AISummaryCard
+              content={data.ai_summary.content}
+              generatedAt={data.ai_summary.generated_at}
+            />
+          ) : (
+            <AISummaryEmpty />
+          )}
+        </div>
+      </div>
+
+      {/* Monitor Cards */}
+      <div className="grid grid-cols-4 gap-4">
+        {monitorKeys.map((key) => {
+          const meta = MONITOR_META[key];
+          const indicator = data.health_status[key];
+          if (!indicator) return null;
+          return (
+            <MonitorCard
+              key={key}
+              icon={meta.icon}
+              title={meta.title}
+              indicator={indicator}
+            />
+          );
+        })}
+      </div>
+
+      {/* Alerts */}
+      <AlertsTable alerts={data.recent_alerts} />
+    </div>
   );
 }
 
 /* ---------- Overview Page ---------- */
 export function Overview() {
-  return (
-    <div className="space-y-8">
-      {/* Placeholder banner */}
-      <div className="rounded-lg border border-[#F59E0B]/30 bg-[#F59E0B]/5 px-4 py-3">
-        <p className="text-sm text-[#F59E0B]">
-          Os dados abaixo s{"ã"}o ilustrativos. A integra{"çã"}o com dados reais
-          ser{"á"} ativada em breve.
-        </p>
-      </div>
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ["client-overview"],
+    queryFn: getClientOverview,
+    staleTime: 5 * 60 * 1000, // 5 min per UI-SPEC
+    refetchOnWindowFocus: true,
+  });
 
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-white">Vis{"ã"}o Geral</h1>
-        <p className="text-sm text-gray-400 mt-1">
-          Bem-vindo de volta. Sua infraestrutura est{"á"} segura hoje.
-        </p>
-      </div>
+  if (isLoading) return <OverviewSkeleton />;
+  if (error) return <ErrorState onRetry={() => refetch()} />;
+  if (!data) return <ErrorState onRetry={() => refetch()} />;
 
-      {/* Score + AI Summary */}
-      <div className="grid grid-cols-3 gap-6">
-        <ScoreGauge />
-        <div className="col-span-2">
-          <AISummary />
-        </div>
-      </div>
-
-      {/* Monitoring Grid */}
-      <div className="grid grid-cols-4 gap-4">
-        <MonitorCard
-          icon={Server}
-          title="Uptime"
-          value="100%"
-          detail={"\u00daltimo check: 1m atr\u00e1s"}
-          status="ok"
-        />
-        <MonitorCard
-          icon={Lock}
-          title="SSL"
-          value="V\u00e1lido"
-          detail="Expira em 214 dias"
-          status="ok"
-        />
-        <MonitorCard
-          icon={Globe}
-          title="Dom\u00ednio"
-          value="Registrado"
-          detail="Expira em 42 dias"
-          status="warning"
-        />
-        <MonitorCard
-          icon={Shield}
-          title="DNSBL"
-          value="Limpo"
-          detail="Nenhuma blacklist"
-          status="ok"
-        />
-      </div>
-
-      {/* Recent Alerts Table */}
-      <div className="bg-[#0B1221] border border-white/5 rounded-2xl overflow-hidden">
-        <div className="px-6 py-4 border-b border-white/5">
-          <h2 className="text-base font-semibold text-white">
-            Alertas Recentes
-          </h2>
-        </div>
-        <table className="w-full">
-          <thead>
-            <tr className="border-b border-white/5 text-xs text-gray-500 uppercase tracking-wider">
-              <th className="text-left px-6 py-3 font-medium">Severidade</th>
-              <th className="text-left px-6 py-3 font-medium">Evento</th>
-              <th className="text-left px-6 py-3 font-medium">Data</th>
-            </tr>
-          </thead>
-          <tbody>
-            {alerts.map((alert, i) => (
-              <tr
-                key={i}
-                className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors"
-              >
-                <td className="px-6 py-4">{severityBadge(alert.severity)}</td>
-                <td className="px-6 py-4 text-sm text-gray-300">
-                  {alert.event}
-                </td>
-                <td className="px-6 py-4 text-sm text-gray-500">
-                  {alert.date}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
+  return <OverviewContent data={data} />;
 }
