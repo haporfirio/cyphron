@@ -54,17 +54,19 @@ Exceptions:
 
 | Role | Size | Weight | Line Height | Font Family | Usage |
 |------|------|--------|-------------|-------------|-------|
-| Body | 16px (text-base) | 400 (regular) | 1.5 | Inter | Landing paragraphs, FAQ answers, activation form labels |
-| Label | 14px (text-sm) | 500 (medium) | 1.4 | Inter | Navbar links, badges, input placeholders, step labels, tour tooltips |
+| Body | 16px (text-base) | 400 (regular) | 1.5 | Inter | Landing paragraphs, FAQ answers, FAQ question text, hero subtitle, activation form labels |
+| Label | 14px (text-sm) | 400 (regular) | 1.4 | Inter | Navbar links, badges, input placeholders, step labels, step numbers, tour tooltips |
 | Heading | 24px (text-2xl) | 700 (bold) | 1.2 | Outfit | Section titles (Features, HowItWorks, FAQ), activation page title |
-| Display | 48px mobile / 72px desktop (text-5xl md:text-7xl) | 800 (extrabold) | 1.1 | Outfit | Hero headline only |
+| Display | 48px mobile / 72px desktop (text-5xl md:text-7xl) | 700 (bold) | 1.1 | Outfit | Hero headline only |
 
-Additional typography rules:
-- Hero subtitle: 18px mobile / 20px desktop, weight 400, line-height 1.6, color #94A3B8
-- Step numbers (HowItWorks): 14px, weight 600, uppercase, tracking-wide, color #0066FF
-- FAQ question text: 16px mobile / 18px desktop, weight 600, color #F8FAFC
-- Tour tooltip body: 14px, weight 400, line-height 1.5, color #1e293b (dark text on light tooltip)
-- Activation page heading: 24px, weight 700, color #FFFFFF
+Allowed weights are 400 and 700. No other weights permitted.
+
+Element-specific clarifications (all within the 4 roles above):
+- Hero subtitle: Body role (16px), weight 400, line-height 1.6, color #94A3B8. Use slightly looser line-height via leading-relaxed but same size/weight as Body.
+- Step numbers (HowItWorks): Label role (14px), weight 700, uppercase, tracking-wide, color #0066FF.
+- FAQ question text: Body role (16px), weight 700, color #F8FAFC. Distinguished from FAQ answers by weight, not size.
+- Tour tooltip body: Label role (14px), weight 400, line-height 1.5, color #1e293b (dark text on light tooltip).
+- Activation page heading: Heading role (24px), weight 700, color #FFFFFF.
 
 ---
 
@@ -210,7 +212,7 @@ Tour appearance:
 - Spotlight: semi-transparent overlay rgba(0,0,0,0.7)
 - Tooltip: white background, 14px Inter body, 16px border-radius
 - primaryColor: #0066FF
-- Buttons: "Proximo" (primary), "Pular tour" (ghost)
+- Buttons: "Proximo passo" (primary), "Pular tour" (ghost)
 - Progress: dots indicator (4 dots)
 - zIndex: 10000
 
@@ -362,7 +364,7 @@ All animations use `viewport: { once: true }` to fire only once on scroll.
 ### Tour Interactions
 - Auto-starts on first dashboard visit after activation
 - `localStorage` key `cyphron_tour_completed` prevents re-showing
-- "Proximo" advances, "Pular tour" dismisses all remaining steps
+- "Proximo passo" advances, "Pular tour" dismisses all remaining steps
 - Both "finished" and "skipped" set localStorage flag
 - Continuous mode (auto-advance between steps)
 - Scroll-into-view for off-screen targets
