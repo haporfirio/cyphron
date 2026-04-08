@@ -98,6 +98,7 @@ async def create_invitation(
         logger.warning("Failed to send invitation email to %s: %s", email, e)
 
     logger.info("Invitation created for %s, token=%s...", email, token[:8])
+    logger.info("Activation URL: %s/activate/%s", settings.FRONTEND_URL, token)
     return invitation, token, email_sent
 
 

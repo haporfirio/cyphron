@@ -43,10 +43,10 @@ class Settings(BaseSettings):
     CF_TEAM_DOMAIN: str = ""
 
     # Supabase (Phase 9+: client auth)
-    supabase_url: str = ""
-    supabase_anon_key: str = ""
-    supabase_service_key: str = ""
-    supabase_jwt_secret: str = ""
+    SUPABASE_URL: str = ""
+    SUPABASE_ANON_KEY: str = ""
+    SUPABASE_SERVICE_KEY: str = ""
+    SUPABASE_JWT_SECRET: str = ""
 
     model_config = {"env_file": ".env"}
 
