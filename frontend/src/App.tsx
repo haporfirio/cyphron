@@ -11,6 +11,11 @@ import { LandingPage } from "@/pages/LandingPage";
 import { ClientProtectedRoute } from "@/components/layout/ClientProtectedRoute";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { Overview } from "@/pages/dashboard/Overview";
+import { AlertsPage as ClientAlertsPage } from "@/pages/dashboard/AlertsPage";
+import { ClientReportsPage } from "@/pages/dashboard/ReportsPage";
+import { LGPDPage } from "@/pages/dashboard/LGPDPage";
+import { AISummariesPage } from "@/pages/dashboard/AISummariesPage";
+import { ClientSettingsPage } from "@/pages/dashboard/SettingsPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ClientsPage } from "@/pages/ClientsPage";
 import { AlertsPage } from "@/pages/AlertsPage";
@@ -39,6 +44,11 @@ function App() {
       {/* Client dashboard -- sidebar layout, protected by Supabase auth */}
       <Route path="/dashboard" element={<ClientProtectedRoute><DashboardLayout /></ClientProtectedRoute>}>
         <Route index element={<Overview />} />
+        <Route path="alertas" element={<ClientAlertsPage />} />
+        <Route path="resumos-ai" element={<AISummariesPage />} />
+        <Route path="lgpd" element={<LGPDPage />} />
+        <Route path="relatorios" element={<ClientReportsPage />} />
+        <Route path="configuracoes" element={<ClientSettingsPage />} />
       </Route>
 
       {/* Operator protected routes -- wrapped in AppShell */}
