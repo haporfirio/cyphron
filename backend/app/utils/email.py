@@ -94,6 +94,37 @@ async def send_incident_notification(
     logger.info("Incident notification sent to %s", recipient_email)
 
 
+async def send_invitation_email(
+    email: str, client_name: str, activation_url: str
+) -> bool:
+    """Send branded invitation email with activation link.
+
+    Returns True on success, False on failure (never raises).
+    """
+    if not _smtp_configured():
+        logger.warning(
+            "SMTP not configured. Activation link for %s: %s",
+            email,
+            activation_url,
+        )
+        return False
+
+    try:
+        html_body = _render_template(
+            "invitation.html",
+            client_name=client_name,
+            activation_url=activation_url,
+        )
+        await asyncio.to_thread(
+            _send_smtp, email, "Cyphron - Ative sua conta", html_body
+        )
+        logger.info("Invitation email sent to %s", email)
+        return True
+    except Exception as e:
+        logger.error("Failed to send invitation email to %s: %s", email, e)
+        return False
+
+
 async def send_monthly_status(recipient_email: str) -> None:
     """Send the generic monthly monitoring-active status email."""
     if not _smtp_configured():

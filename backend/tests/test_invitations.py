@@ -32,7 +32,7 @@ async def test_create_invitation_generates_secure_token(test_session: AsyncSessi
         mock_admin.admin.create_user.return_value = mock_user_resp
         mock_supa.return_value = mock_admin
 
-        with patch("app.services.invitation_service.send_invitation_email", new_callable=AsyncMock, return_value=True):
+        with patch("app.utils.email.send_invitation_email", new_callable=AsyncMock, return_value=True):
             invitation, token, email_sent = await create_invitation(
                 email="cliente@teste.com",
                 client_id=client.id,
@@ -64,7 +64,7 @@ async def test_activate_account_valid_token(test_session: AsyncSession):
         mock_admin.admin.create_user.return_value = mock_user_resp
         mock_supa.return_value = mock_admin
 
-        with patch("app.services.invitation_service.send_invitation_email", new_callable=AsyncMock, return_value=True):
+        with patch("app.utils.email.send_invitation_email", new_callable=AsyncMock, return_value=True):
             invitation, token, _ = await create_invitation(
                 email="ativar@teste.com",
                 client_id=client.id,
