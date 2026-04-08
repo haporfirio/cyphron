@@ -89,12 +89,18 @@ class AiSummaryRepository:
 
     async def get_for_alerts_batch(self, alert_ids: list[int]) -> dict[int, AiSummary]:
         """Batch fetch AI summaries for multiple alerts. Returns {alert_id: AiSummary}.
-        Avoids N+1 when enriching alert lists with remediation data."""
+        Avoids N+1 when enriching alert lists with remediation data.
+        Orders by generated_at desc so first-wins dict keeps newest summary per alert."""
         if not alert_ids:
             return {}
         stmt = (
             select(AiSummary)
             .where(AiSummary.alert_id.in_(alert_ids))
+            .order_by(desc(AiSummary.generated_at))
         )
         rows = await self.session.execute(stmt)
-        return {s.alert_id: s for s in rows.scalars().all() if s.alert_id is not None}
+        result: dict[int, AiSummary] = {}
+        for s in rows.scalars().all():
+            if s.alert_id is not None and s.alert_id not in result:
+                result[s.alert_id] = s  # first encountered = newest
+        return result
