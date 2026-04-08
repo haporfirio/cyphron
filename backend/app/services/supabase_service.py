@@ -73,7 +73,7 @@ async def create_client_signup(
         client_id=client.id,
         email=email,
         name=name,
-        role=ClientUserRole.OWNER,
+        role=ClientUserRole.OWNER.value,
     )
     db.add(client_user)
     await db.commit()

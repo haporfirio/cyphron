@@ -56,6 +56,6 @@ async def client_me(
         email=client_user.email,
         name=client_user.name,
         client_id=client_user.client_id,
-        role=client_user.role.value,
+        role=client_user.role,
         company_name=client_user.client.name,
     )

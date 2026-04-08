@@ -5,7 +5,7 @@ Supports multiple users per tenant for future MULTI-01/02 (v3.x).
 """
 import enum
 
-from sqlalchemy import String, ForeignKey, Enum as SqlEnum
+from sqlalchemy import String, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, TimestampMixin
@@ -28,8 +28,8 @@ class ClientUser(TimestampMixin, Base):
     )
     email: Mapped[str] = mapped_column(String(255))
     name: Mapped[str] = mapped_column(String(255))
-    role: Mapped[ClientUserRole] = mapped_column(
-        SqlEnum(ClientUserRole), default=ClientUserRole.OWNER
+    role: Mapped[str] = mapped_column(
+        String(6), default=ClientUserRole.OWNER.value
     )
     is_active: Mapped[bool] = mapped_column(default=True)
 

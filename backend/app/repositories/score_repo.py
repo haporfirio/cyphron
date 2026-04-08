@@ -31,8 +31,7 @@ class ScoreRepository:
     async def get_trend(self, client_id: int, days: int = 30) -> list[SecurityScore]:
         """Get historical scores for trend chart, most recent first.
         Returns up to `days` records (one per day, last N days)."""
-        # WR-04: keep timezone-aware datetime for Supabase/PostgreSQL timestamptz columns
-        since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
+        since = datetime.datetime.utcnow() - datetime.timedelta(days=days)
         result = await self.session.execute(
             select(SecurityScore)
             .where(

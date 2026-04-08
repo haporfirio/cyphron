@@ -1,7 +1,7 @@
 import logging
 import traceback
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
@@ -26,6 +26,8 @@ from app.api.client_api import router as client_api_router
 
 async def generic_exception_handler(request: Request, exc: Exception):
     """Return generic 500 in production; log full traceback server-side (HARD-10)."""
+    if isinstance(exc, HTTPException):
+        raise exc
     logger.error(
         "Unhandled exception on %s %s: %s\n%s",
         request.method,

@@ -80,7 +80,7 @@ async def client_overview(
     trend = [
         ScoreTrendPoint(
             date=s.calculated_at.strftime("%d/%m"),
-            score=s.overall_score,
+            score=s.total,
         )
         for s in trend_raw
     ]
@@ -89,9 +89,9 @@ async def client_overview(
     score_data = None
     if score:
         score_data = ScoreData(
-            overall_score=score.overall_score,
+            overall_score=score.total,
             calculated_at=score.calculated_at,
-            quality_label=_score_quality_label(score.overall_score),
+            quality_label=_score_quality_label(score.total),
         )
 
     # Format alerts
@@ -122,7 +122,7 @@ async def client_overview(
         )
 
     # Greeting based on score
-    current_score = score.overall_score if score else None
+    current_score = score.total if score else None
     has_critical = any(
         (a.severity.value if hasattr(a.severity, "value") else str(a.severity)) == "critical"
         for a in alerts

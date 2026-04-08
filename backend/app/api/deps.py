@@ -1,4 +1,9 @@
+import json
+import logging
+
+import httpx
 import jwt as pyjwt
+from jwt.algorithms import ECAlgorithm
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,6 +15,26 @@ from app.models.user import User
 from app.repositories.user_repo import UserRepository
 from app.repositories.session_repo import SessionRepo
 from app.services.auth_service import AuthService
+
+logger = logging.getLogger(__name__)
+
+# Cached JWKS public keys for ES256 verification
+_jwks_keys: list = []
+
+
+def _get_jwks_keys() -> list:
+    """Fetch Supabase JWKS public keys for ES256 JWT verification."""
+    global _jwks_keys
+    jwks_url = f"{settings.SUPABASE_URL}/auth/v1/.well-known/jwks.json"
+    resp = httpx.get(jwks_url, timeout=10)
+    resp.raise_for_status()
+    jwk_set = resp.json()
+    keys = []
+    for key_dict in jwk_set.get("keys", []):
+        public_key = ECAlgorithm(ECAlgorithm.SHA256).from_jwk(json.dumps(key_dict))
+        keys.append(public_key)
+    _jwks_keys = keys
+    return keys
 
 
 async def get_current_user(
@@ -45,6 +70,9 @@ async def get_current_client_user(
         raise HTTPException(status_code=401, detail="Not authenticated")
 
     token = auth_header.split(" ", 1)[1]
+
+    # Try HS256 first (legacy Supabase projects), then ES256 with JWKS
+    payload = None
     try:
         payload = pyjwt.decode(
             token,
@@ -53,6 +81,21 @@ async def get_current_client_user(
             audience="authenticated",
         )
     except pyjwt.PyJWTError:
+        # Try ES256 with JWKS (newer Supabase projects)
+        keys = _jwks_keys or _get_jwks_keys()
+        for key in keys:
+            try:
+                payload = pyjwt.decode(
+                    token,
+                    key,
+                    algorithms=["ES256"],
+                    audience="authenticated",
+                )
+                break
+            except pyjwt.PyJWTError:
+                continue
+
+    if payload is None:
         raise HTTPException(status_code=401, detail="Invalid token")
 
     supabase_uid = payload.get("sub")
@@ -60,13 +103,20 @@ async def get_current_client_user(
         raise HTTPException(status_code=401, detail="Invalid token claims")
 
     # Check email is verified (T-09-04 mitigation)
-    email_confirmed = payload.get("email_confirmed_at")
+    # Supabase puts this in different fields depending on version
+    email_confirmed = (
+        payload.get("email_confirmed_at")
+        or (payload.get("user_metadata") or {}).get("email_verified")
+    )
     if not email_confirmed:
         raise HTTPException(status_code=403, detail="Email not verified")
 
-    # Lookup ClientUser by Supabase UUID
+    # Lookup ClientUser by Supabase UUID (eagerly load client for .client.name)
+    from sqlalchemy.orm import selectinload
     result = await session.execute(
-        select(ClientUser).where(ClientUser.supabase_uid == supabase_uid)
+        select(ClientUser)
+        .where(ClientUser.supabase_uid == supabase_uid)
+        .options(selectinload(ClientUser.client))
     )
     client_user = result.scalar_one_or_none()
     if not client_user or not client_user.is_active:
