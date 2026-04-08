@@ -1,83 +1,105 @@
-# Requirements: Cyphron v2.0 Client-Ready
+# Requirements: Cyphron v3.0 SaaS Self-Service
 
-**Defined:** 2026-03-25
-**Core Value:** Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
+**Defined:** 2026-04-01
+**Core Value:** Cada empresa PME acessa seu proprio dashboard com analises de seguranca e sugestoes de remediacao da IA, sem precisar de time tecnico.
 
-## v2.0 Requirements
+## v3.0 Requirements
 
-Requirements for client-ready release. Each maps to roadmap phases.
+Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a fases do roadmap.
 
-### Hardening de Seguranca
+### Multi-Tenancy & Isolamento
 
-- [x] **HARD-01**: Operador recebe headers HTTP de seguranca em todas as respostas (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
-- [x] **HARD-02**: Endpoints de autenticacao sao protegidos por rate limiting (max tentativas por IP/minuto)
-- [x] **HARD-03**: Endpoints sensiveis (API, admin) sao protegidos por rate limiting
-- [x] **HARD-04**: Todas as entradas da API sao validadas com limites de tamanho e padroes regex nos modelos Pydantic
-- [x] **HARD-05**: Toda acao mutavel do operador gera log de auditoria estruturado (usuario, IP, acao, timestamp)
-- [x] **HARD-06**: Aplicacao recusa iniciar se SECRET_KEY nao estiver configurada ou for o valor default
-- [x] **HARD-07**: Credenciais de clientes (API keys, Cloudflare tokens) sao criptografadas at-rest com Fernet
-- [x] **HARD-08**: Sessoes ativas sao invalidadas quando operador reseta senha
-- [x] **HARD-09**: JWT usa PyJWT em vez de python-jose (abandonado desde 2021)
-- [x] **HARD-10**: Respostas de erro em producao nao expoe stack traces ou detalhes internos
+- [ ] **TENANT-01**: Todas as tabelas do banco aplicam RLS que restringe acesso apenas ao tenant autenticado
+- [ ] **TENANT-02**: Todo endpoint da API valida que o recurso pertence ao tenant do usuario autenticado
+- [ ] **TENANT-03**: Tasks do Celery processam dados com escopo por tenant sem contaminacao cruzada
+- [ ] **TENANT-04**: Migracoes adicionam indexes em tenant_id nas tabelas de alto volume (access_logs, monitor results)
 
-### Infraestrutura
+### Autenticacao & Conta
 
-- [x] **INFRA-01**: Banco de dados migrado para Supabase com conexao direta (port 5432) e backups automaticos
-- [x] **INFRA-02**: Celery workers (async e sync) conectam ao Supabase com pool_recycle e pool_pre_ping para estabilidade WAN
-- [x] **INFRA-03**: Cloudflare Tunnel configurado via container cloudflared no Docker Compose sem portas inbound
-- [x] **INFRA-04**: Cloudflare Access protege o dashboard com autenticacao zero-trust (email OTP)
-- [x] **INFRA-05**: Backend valida JWT do Cloudflare Access server-side em todas as requests (exceto paths isentos)
-- [x] **INFRA-06**: Rate limiting usa CF-Connecting-IP como chave quando atras do Tunnel (nao Docker IP)
-- [x] **INFRA-07**: Docker Compose de producao nao expoe portas de Postgres, Redis ou backend
-- [x] **INFRA-08**: Modelo Client estendido com campos email, email_alerts_enabled, email_report_enabled, setup_status
+- [ ] **AUTH-01**: Usuario pode se cadastrar como cliente com email e senha
+- [ ] **AUTH-02**: Usuario recebe verificacao de email apos cadastro
+- [ ] **AUTH-03**: Usuario pode redefinir senha via link de email
+- [ ] **AUTH-04**: Sessao do usuario persiste apos refresh do browser
+- [ ] **AUTH-05**: Auth de operador (admin) e cliente sao separados com roles distintos
+- [ ] **AUTH-06**: Usuario pode editar informacoes de perfil (nome, email)
+- [ ] **AUTH-07**: Usuario pode alterar senha nas configuracoes da conta
+- [ ] **AUTH-08**: Usuario pode configurar preferencias de notificacao (alertas por email, limites de severidade)
 
-### Relatorios
+### Dashboard do Cliente
 
-- [ ] **RPT-01**: Relatorio PDF tem design profissional com marca Cyphron, cover page e layout polido
-- [ ] **RPT-02**: Relatorio PDF inclui secao de conformidade LGPD mapeando capacidades de monitoramento para artigos especificos (46, 48, 37, 50)
-- [ ] **RPT-03**: Relatorio PDF inclui grafico de tendencia do security score ao longo do tempo
-- [ ] **RPT-04**: Relatorio PDF e enviado automaticamente por email ao operador e/ou cliente apos geracao
-- [ ] **RPT-05**: Geracao de relatorio mensal e agendada automaticamente via Celery Beat
-- [ ] **RPT-06**: Templates de email sao profissionais em HTML com marca Cyphron
+- [ ] **DASH-01**: Cliente pode ver seu score de seguranca (0-100) com grafico de tendencia
+- [ ] **DASH-02**: Cliente pode ver alertas ativos com indicadores de severidade
+- [ ] **DASH-03**: Cliente pode ver cards de status de monitoramento (uptime, SSL, dominio, DNSBL)
+- [ ] **DASH-04**: Cliente pode ver o ultimo resumo AI em portugues nao-tecnico
+- [ ] **DASH-05**: Cliente pode acessar lista de relatorios PDF gerados com download
+- [ ] **DASH-06**: Relatorios mensais sao auto-gerados e aparecem no dashboard do cliente
 
-### Operacao com Cliente
+### AI & Remediacao
 
-- [x] **OPS-01**: Operador pode adicionar cliente via wizard de onboarding multi-step com validacao em cada etapa
-- [x] **OPS-02**: Onboarding valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueia IP do monitor
-- [x] **OPS-03**: Alertas criticos geram email automatico ao cliente com explicacao em linguagem clara e recomendacao de acao
-- [x] **OPS-04**: Emails de alerta incluem recomendacao gerada por IA (reutilizando engine de AI summaries existente)
-- [x] **OPS-05**: Fluxo completo testado end-to-end com dados reais do primeiro cliente (onboarding -> monitoramento -> alerta -> relatorio)
+- [ ] **REMED-01**: Resumos AI para clientes sao escritos em portugues nao-tecnico ("O que aconteceu" + "O que fazer")
+- [ ] **REMED-02**: Cliente pode ver sugestoes de remediacao por finding (CVE, alerta)
+- [ ] **REMED-03**: Cliente pode ver AI Security Advisor mensal com recomendacoes priorizadas
 
-## Future Requirements
+### LGPD Compliance
 
-Deferred to v3.0+. Tracked but not in current roadmap.
+- [ ] **LGPD-01**: Cliente pode ver dashboard interativo mapeando atividades de monitoramento aos artigos da LGPD (46, 48, 37, 50)
+- [ ] **LGPD-02**: Dashboard LGPD mostra status de conformidade em tempo real baseado nos monitoramentos ativos
 
-### Multi-tenant / Plataforma
+### Signup & Onboarding
 
-- **PLAT-01**: Clientes podem acessar portal read-only com seus proprios dados
-- **PLAT-02**: White-label theming para consultores revendedores
-- **PLAT-03**: RBAC com roles diferenciados (operador, viewer, admin)
+- [ ] **ONBRD-01**: Usuario pode ver landing page com info do produto e opcoes de plano
+- [ ] **ONBRD-02**: Usuario pode selecionar um plano durante o signup
+- [ ] **ONBRD-03**: Apos signup, usuario e guiado por wizard de onboarding (empresa, dominio, endpoints, Cloudflare opcional, confirmacao)
+- [ ] **ONBRD-04**: Wizard valida alcancabilidade do dominio
+- [ ] **ONBRD-05**: Usuario pode verificar propriedade do dominio via registro DNS TXT
+- [ ] **ONBRD-06**: Apos conclusao do onboarding, monitoramento inicia automaticamente
 
-### Expansao
+### Painel Admin
 
-- **EXP-01**: Suporte a internacionalizacao (i18n) para mercado americano
-- **EXP-02**: Integracao com sistema de billing/invoicing
+- [ ] **ADMIN-01**: Admin pode ver metricas da plataforma (total clientes, MRR estimado, distribuicao de planos, signups recentes)
+- [ ] **ADMIN-02**: Admin pode gerenciar planos/tiers (criar, editar, desativar)
+- [ ] **ADMIN-03**: Admin pode ver overview de clientes (nome, plano, status) SEM acessar dados de seguranca
+- [ ] **ADMIN-04**: Admin pode ver saude do sistema (tasks Celery, status de monitoramento)
+
+### Billing & Planos
+
+- [ ] **BILL-01**: Banco suporta modelo de planos/tiers com limites de features (dominios, endpoints, frequencia)
+- [ ] **BILL-02**: Plano do cliente determina limites de acesso a features
+- [ ] **BILL-03**: Cliente pode ver seu plano atual e uso
+- [ ] **BILL-04**: Integracao Stripe permite processamento de pagamento automatizado
+- [ ] **BILL-05**: Cliente pode assinar e pagar via Stripe Checkout (suporte a PIX)
+
+### Seguranca
+
+- [ ] **SEC-01**: Cada fase inclui revisao de seguranca do codigo novo (OWASP top 10, IDOR, injection)
+- [ ] **SEC-02**: Fase final inclui auditoria de seguranca abrangente (validacao RLS, headers, simulacao de pentest)
+- [ ] **SEC-03**: Cloudflare WAF e Access policies configurados para producao
+- [ ] **SEC-04**: Todos os endpoints client-facing possuem rate limiting
+
+## v3.x Requirements
+
+Deferred para apos validacao com primeiros 5-10 clientes.
+
+### Futuras Melhorias
+
+- **NOTIF-01**: Usuario recebe notificacoes in-app no dashboard
+- **NOTIF-02**: Usuario pode configurar digest diario/semanal vs imediato
+- **MULTI-01**: Organizacao pode convidar membros com roles (admin, viewer)
+- **MULTI-02**: Organizacao pode gerenciar permissoes por membro
 
 ## Out of Scope
 
-Explicitly excluded. Documented to prevent scope creep.
+Explicitamente excluido. Documentado para prevenir scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| Client login portal | Multi-tenant complexity nao justificada para 1-5 clientes |
-| White-label theming | So faz sentido com parceiros revendedores (Fase 2 negocio) |
-| RBAC | Operador unico, nao ha roles para gerenciar |
-| Real-time WebSocket alerts | Telegram + email suficiente; complexidade desnecessaria |
-| Billing/invoicing | Preocupacao separada; usar ferramenta externa |
-| Custom monitoring intervals | UI e Celery scheduling complexity desnecessaria para 1-5 clientes |
-| i18n | Todos os clientes sao PMEs brasileiras |
-| App mobile | Dashboard web responsivo suficiente para operador solo |
-| Site institucional | Codebase separada, nao faz parte deste milestone |
+| White-label para consultores | Modelo de negocio nao validado, complexidade desproporcional |
+| Real-time WebSocket dashboard | PMEs checam dashboard semanalmente, custo de infra sem valor de retencao |
+| Full SIEM correlation | Produto foca em web security monitoring para PMEs, nao e SIEM |
+| Intervalos custom de monitoramento por cliente | Intervalos fixos suficientes para <50 clientes |
+| App mobile | Web responsivo com shadcn/ui suficiente, PWA como fallback |
+| i18n (English) | Foco mercado brasileiro, expansao US e milestone futuro |
+| Self-service troca de plano | Admin altera manualmente para <50 clientes |
 
 ## Traceability
 
@@ -85,41 +107,54 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| HARD-01 | Phase 5 | Complete |
-| HARD-02 | Phase 5 | Complete |
-| HARD-03 | Phase 5 | Complete |
-| HARD-04 | Phase 5 | Complete |
-| HARD-05 | Phase 5 | Complete |
-| HARD-06 | Phase 5 | Complete |
-| HARD-07 | Phase 5 | Complete |
-| HARD-08 | Phase 5 | Complete |
-| HARD-09 | Phase 5 | Complete |
-| HARD-10 | Phase 5 | Complete |
-| INFRA-01 | Phase 6 | Complete |
-| INFRA-02 | Phase 6 | Complete |
-| INFRA-03 | Phase 6 | Complete |
-| INFRA-04 | Phase 6 | Complete |
-| INFRA-05 | Phase 6 | Complete |
-| INFRA-06 | Phase 6 | Complete |
-| INFRA-07 | Phase 6 | Complete |
-| INFRA-08 | Phase 6 | Complete |
-| RPT-01 | Phase 7 | Pending |
-| RPT-02 | Phase 7 | Pending |
-| RPT-03 | Phase 7 | Pending |
-| RPT-04 | Phase 7 | Pending |
-| RPT-05 | Phase 7 | Pending |
-| RPT-06 | Phase 7 | Pending |
-| OPS-01 | Phase 8 | Complete |
-| OPS-02 | Phase 8 | Complete |
-| OPS-03 | Phase 8 | Complete |
-| OPS-04 | Phase 8 | Complete |
-| OPS-05 | Phase 8 | Complete |
+| TENANT-01 | Phase 9 | Pending |
+| TENANT-02 | Phase 9 | Pending |
+| TENANT-03 | Phase 9 | Pending |
+| TENANT-04 | Phase 9 | Pending |
+| AUTH-01 | Phase 9 | Pending |
+| AUTH-02 | Phase 9 | Pending |
+| AUTH-03 | Phase 9 | Pending |
+| AUTH-04 | Phase 9 | Pending |
+| AUTH-05 | Phase 9 | Pending |
+| AUTH-06 | Phase 10 | Pending |
+| AUTH-07 | Phase 10 | Pending |
+| AUTH-08 | Phase 10 | Pending |
+| DASH-01 | Phase 10 | Pending |
+| DASH-02 | Phase 10 | Pending |
+| DASH-03 | Phase 10 | Pending |
+| DASH-04 | Phase 10 | Pending |
+| DASH-05 | Phase 10 | Pending |
+| DASH-06 | Phase 10 | Pending |
+| REMED-01 | Phase 10 | Pending |
+| REMED-02 | Phase 10 | Pending |
+| REMED-03 | Phase 10 | Pending |
+| LGPD-01 | Phase 10 | Pending |
+| LGPD-02 | Phase 10 | Pending |
+| ONBRD-01 | Phase 11 | Pending |
+| ONBRD-02 | Phase 11 | Pending |
+| ONBRD-03 | Phase 11 | Pending |
+| ONBRD-04 | Phase 11 | Pending |
+| ONBRD-05 | Phase 11 | Pending |
+| ONBRD-06 | Phase 11 | Pending |
+| ADMIN-01 | Phase 12 | Pending |
+| ADMIN-02 | Phase 12 | Pending |
+| ADMIN-03 | Phase 12 | Pending |
+| ADMIN-04 | Phase 12 | Pending |
+| BILL-01 | Phase 12 | Pending |
+| BILL-02 | Phase 12 | Pending |
+| BILL-03 | Phase 12 | Pending |
+| BILL-04 | Phase 12 | Pending |
+| BILL-05 | Phase 12 | Pending |
+| SEC-01 | Phase 13 (cross-cutting: applies to Phases 9-12) | Pending |
+| SEC-02 | Phase 13 | Pending |
+| SEC-03 | Phase 13 | Pending |
+| SEC-04 | Phase 13 | Pending |
 
 **Coverage:**
-- v2.0 requirements: 29 total
-- Mapped to phases: 29
+- v3.0 requirements: 42 total
+- Mapped to phases: 42
 - Unmapped: 0
 
 ---
-*Requirements defined: 2026-03-25*
-*Last updated: 2026-03-26 after roadmap creation*
+*Requirements defined: 2026-04-01*
+*Last updated: 2026-04-01 after roadmap creation (traceability populated)*
