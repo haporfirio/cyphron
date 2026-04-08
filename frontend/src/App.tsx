@@ -4,6 +4,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { LoginPage } from "@/pages/LoginPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
+import { LandingPage } from "@/pages/LandingPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { ClientsPage } from "@/pages/ClientsPage";
 import { AlertsPage } from "@/pages/AlertsPage";
@@ -21,9 +22,12 @@ function App() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
+      {/* Landing page */}
+      <Route index element={<LandingPage />} />
+
       {/* Protected routes -- wrapped in AppShell */}
       <Route element={<AppShell />}>
-        <Route index element={<DashboardPage />} />
+        <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/clientes" element={<ClientsPage />} />
         <Route path="/alertas" element={<AlertsPage />} />
         <Route path="/alertas/:id" element={<AlertDetailPage />} />
