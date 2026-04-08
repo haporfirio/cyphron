@@ -1,0 +1,317 @@
+import { useQuery } from "@tanstack/react-query"
+import {
+  getClientAISummaries,
+  getClientMonthlyAdvisors,
+} from "@/api/client-dashboard"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { BrainCircuit, CalendarDays, Sparkles } from "lucide-react"
+import { format } from "date-fns"
+import { ptBR } from "date-fns/locale/pt-BR"
+import type { AISummaryData, MonthlyAdvisorData } from "@/types"
+
+/* ---------- Helper: split content into sections ---------- */
+
+function splitContent(content: string): {
+  happened: string | null
+  action: string | null
+} {
+  // Look for "O que fazer" heading in the content
+  const markers = [
+    "O que fazer",
+    "o que fazer",
+    "**O que fazer**",
+    "## O que fazer",
+    "### O que fazer",
+  ]
+
+  for (const marker of markers) {
+    const idx = content.indexOf(marker)
+    if (idx > 0) {
+      return {
+        happened: content.slice(0, idx).trim(),
+        action: content.slice(idx).trim(),
+      }
+    }
+  }
+
+  // No split marker found -- show as single block
+  return { happened: null, action: null }
+}
+
+/* ---------- Daily Summary Card ---------- */
+
+function DailySummaryCard({ summary }: { summary: AISummaryData }) {
+  const dateFormatted = format(
+    new Date(summary.generated_at),
+    "dd 'de' MMMM 'de' yyyy",
+    { locale: ptBR },
+  )
+  const { happened, action } = splitContent(summary.content)
+
+  return (
+    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-3">
+          <div className="size-9 rounded-xl bg-[#0066FF]/10 flex items-center justify-center">
+            <BrainCircuit className="size-4 text-[#0066FF]" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-white">{dateFormatted}</p>
+            <p className="text-xs text-gray-500">
+              Gerado em{" "}
+              {format(new Date(summary.generated_at), "HH:mm", {
+                locale: ptBR,
+              })}
+            </p>
+          </div>
+        </div>
+        {summary.model_used && (
+          <Badge
+            variant="outline"
+            className="bg-[#0066FF]/10 text-[#0066FF] border-[#0066FF]/20 text-[10px]"
+          >
+            IA
+          </Badge>
+        )}
+      </div>
+
+      {/* Content */}
+      {happened && action ? (
+        <div className="space-y-4">
+          {/* O que aconteceu */}
+          <div>
+            <p className="text-sm text-gray-300 leading-relaxed">{happened}</p>
+          </div>
+
+          {/* O que fazer */}
+          <div className="border-l-2 border-[#0066FF] pl-4">
+            <p className="text-sm text-gray-300 leading-relaxed">{action}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="border-l-2 border-[#0066FF] pl-4">
+          <p className="text-sm text-gray-300 leading-relaxed">
+            {summary.content}
+          </p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ---------- Monthly Advisor Card ---------- */
+
+function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
+  const dateFormatted = format(
+    new Date(advisor.generated_at),
+    "MMMM 'de' yyyy",
+    { locale: ptBR },
+  )
+
+  // Parse content into lines for numbered list display
+  const lines = advisor.content
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+
+  return (
+    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+      {/* Header */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+          <CalendarDays className="size-4 text-emerald-400" />
+        </div>
+        <div>
+          <p className="text-sm font-semibold text-white capitalize">
+            {dateFormatted}
+          </p>
+          <p className="text-xs text-gray-500">AI Security Advisor</p>
+        </div>
+      </div>
+
+      {/* Recommendations list */}
+      <div className="space-y-3">
+        {lines.map((line, idx) => {
+          // Detect severity hints in the line
+          const severity = detectSeverity(line)
+          return (
+            <div key={idx} className="flex items-start gap-3">
+              <span className="shrink-0 size-6 rounded-full bg-[#0066FF]/10 flex items-center justify-center text-xs font-medium text-[#0066FF]">
+                {idx + 1}
+              </span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-gray-300 leading-relaxed">{line}</p>
+                {severity && (
+                  <Badge
+                    variant="outline"
+                    className={`mt-1 text-[10px] ${severity.className}`}
+                  >
+                    {severity.label}
+                  </Badge>
+                )}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function detectSeverity(
+  text: string,
+): { label: string; className: string } | null {
+  const lower = text.toLowerCase()
+  if (
+    lower.includes("critico") ||
+    lower.includes("critical") ||
+    lower.includes("urgente")
+  )
+    return {
+      label: "Critico",
+      className: "bg-red-500/10 text-red-400 border-red-500/20",
+    }
+  if (lower.includes("alto") || lower.includes("high"))
+    return {
+      label: "Alto",
+      className: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+    }
+  if (lower.includes("medio") || lower.includes("medium"))
+    return {
+      label: "Medio",
+      className: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+    }
+  return null
+}
+
+/* ---------- Loading skeletons ---------- */
+
+function SummaryCardSkeleton() {
+  return (
+    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6">
+      <div className="flex items-center gap-3 mb-4">
+        <Skeleton className="size-9 rounded-xl" />
+        <div>
+          <Skeleton className="h-4 w-40 mb-1" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+      <Skeleton className="h-4 w-full mb-2" />
+      <Skeleton className="h-4 w-full mb-2" />
+      <Skeleton className="h-4 w-5/6 mb-2" />
+      <Skeleton className="h-4 w-3/4" />
+    </div>
+  )
+}
+
+/* ---------- Empty state ---------- */
+
+function EmptyState({ tab }: { tab: "daily" | "monthly" }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="size-14 rounded-2xl bg-[#0066FF]/10 flex items-center justify-center mb-4">
+        <Sparkles className="size-7 text-[#0066FF]" />
+      </div>
+      <h2 className="text-lg font-semibold text-white mb-2">
+        Nenhum resumo disponivel
+      </h2>
+      <p className="text-sm text-gray-400 max-w-md leading-relaxed">
+        {tab === "daily"
+          ? "Resumos diarios da IA serao gerados apos o primeiro ciclo de monitoramento do seu dominio. Isso geralmente leva 24 horas."
+          : "O Advisor Mensal de Seguranca e gerado no inicio de cada mes com recomendacoes priorizadas baseadas nos dados de monitoramento acumulados."}
+      </p>
+    </div>
+  )
+}
+
+/* ---------- Main page component ---------- */
+
+export function AISummariesPage() {
+  const { data: dailyData, isLoading: dailyLoading } = useQuery({
+    queryKey: ["client-ai-daily"],
+    queryFn: () => getClientAISummaries(30),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: monthlyData, isLoading: monthlyLoading } = useQuery({
+    queryKey: ["client-ai-monthly"],
+    queryFn: () => getClientMonthlyAdvisors(12),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const dailySummaries = dailyData?.summaries ?? []
+  const monthlyAdvisors = monthlyData?.advisors ?? []
+
+  return (
+    <div>
+      {/* Page header */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-white">Resumos da IA</h1>
+        <p className="text-sm text-gray-400 mt-1">
+          Analises automaticas da sua postura de seguranca.
+        </p>
+      </div>
+
+      {/* Tabs */}
+      <Tabs defaultValue="daily">
+        <TabsList className="bg-[#0B1221] border border-white/5 mb-6">
+          <TabsTrigger
+            value="daily"
+            className="data-active:bg-[#0066FF]/10 data-active:text-[#0066FF]"
+          >
+            <BrainCircuit className="size-4 mr-1.5" />
+            Diarios
+          </TabsTrigger>
+          <TabsTrigger
+            value="monthly"
+            className="data-active:bg-[#0066FF]/10 data-active:text-[#0066FF]"
+          >
+            <CalendarDays className="size-4 mr-1.5" />
+            Advisor Mensal
+          </TabsTrigger>
+        </TabsList>
+
+        {/* Daily Summaries Tab */}
+        <TabsContent value="daily">
+          <div className="space-y-4">
+            {dailyLoading ? (
+              <>
+                <SummaryCardSkeleton />
+                <SummaryCardSkeleton />
+                <SummaryCardSkeleton />
+              </>
+            ) : dailySummaries.length === 0 ? (
+              <EmptyState tab="daily" />
+            ) : (
+              dailySummaries.map((summary) => (
+                <DailySummaryCard key={summary.id} summary={summary} />
+              ))
+            )}
+          </div>
+        </TabsContent>
+
+        {/* Monthly Advisor Tab */}
+        <TabsContent value="monthly">
+          <div className="space-y-4">
+            {monthlyLoading ? (
+              <>
+                <SummaryCardSkeleton />
+                <SummaryCardSkeleton />
+                <SummaryCardSkeleton />
+              </>
+            ) : monthlyAdvisors.length === 0 ? (
+              <EmptyState tab="monthly" />
+            ) : (
+              monthlyAdvisors.map((advisor) => (
+                <MonthlyAdvisorCard key={advisor.id} advisor={advisor} />
+              ))
+            )}
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}
