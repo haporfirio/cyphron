@@ -480,27 +480,47 @@ const navItems = [
 
 | # | Claim | Section | Risk if Wrong |
 |---|-------|---------|---------------|
-| A1 | AI summaries stored in ai_summaries table have client-friendly language suitable for PME audience | Architecture Patterns | May need AI prompt template changes to generate non-technical summaries; existing summaries may be too technical |
-| A2 | Celery Beat monthly report generation already creates reports visible to clients (status="published") | Phase Requirements (DASH-06) | If auto-generated reports have status="draft", clients won't see them; may need status change logic |
-| A3 | PDF files are stored in a location accessible to the backend for proxied download | Common Pitfalls (Pitfall 4) | If PDFs are stored externally (S3, Supabase Storage) the download proxy pattern differs |
+| A1 | ~~AI summaries have client-friendly language~~ **RESOLVED: FALSE.** Existing prompts target operators ("para o operador", "tom profissional"). Need new client-specific prompt template with "O que aconteceu" + "O que fazer" format, zero jargon. See Resolved Questions below. | Architecture Patterns | Phase 10 MUST create a new client-facing prompt variant in ai_summary_service.py |
+| A2 | ~~Celery Beat creates reports as published~~ **RESOLVED: TRUE.** Auto-generated monthly reports use `status="published"` (report_generator.py line 142). Clients see them immediately. No operator intervention needed. | Phase Requirements (DASH-06) | No risk — DASH-06 is satisfied by existing behavior |
+| A3 | ~~PDF files stored in accessible location~~ **RESOLVED: ON-THE-FLY.** PDFs are generated on-the-fly from DB JSON using Playwright (Chromium). Temporary files deleted after generation. No persistent storage. Download endpoint regenerates each time. | Common Pitfalls (Pitfall 4) | Client download endpoint must proxy through backend, regenerating PDF from report.sections JSON |
 | A4 | Art. 37 LGPD mapping is valid (existing template only maps 46, 48, 50 -- CONTEXT.md adds 37) | Phase Requirements (LGPD-01) | Art. 37 may require different monitoring coverage; current template doesn't include it |
 
-## Open Questions
+## Resolved Questions
 
-1. **AI Summary Language Adaptation**
-   - What we know: Existing AI summaries are generated via OpenRouter with prompts designed for the operator. REMED-01 requires "portugues nao-tecnico" for client-facing summaries.
-   - What's unclear: Whether existing daily summaries already use non-technical language or if a separate prompt template is needed for client-facing summaries.
-   - Recommendation: Check the AI prompt template in `ai_summary_service.py`. If technical, create a client-specific prompt. If already non-technical, reuse as-is. Planner should include a task to verify and adapt if needed.
+All three open questions from initial research have been investigated and resolved:
 
-2. **PDF Storage Location**
-   - What we know: Reports are generated and stored (report model tracks report records, not file paths directly -- sections are JSON in the DB).
-   - What's unclear: Whether PDFs are stored as files on disk, in Supabase Storage, or generated on-the-fly from report sections.
-   - Recommendation: Check `pdf_reportlab_service.py` to determine storage. This affects the download endpoint implementation.
+### 1. AI Summary Language Adaptation — NEEDS NEW PROMPT
+**Finding:** Existing prompts are NOT suitable for PME clients.
+- **On-demand prompt** (`ai_summary_service.py:46-51`): "Você é um analista de segurança cibernética. Gere um resumo conciso..." — professional tone, no audience simplification.
+- **Daily prompt** (`ai_summary_service.py:85-90`): Explicitly says "para o operador" — targets operators, not clients.
+- Only two `summary_type` variants exist: `"daily"` and `"on_demand"`. No client-specific variant.
+- **Action required:** Phase 10 must create a new client-facing prompt template with:
+  - Format: "O que aconteceu" + "O que fazer" (per REMED-01, D-03)
+  - Tone: linguagem leiga, zero jargão técnico
+  - Length: 3-5 frases simples em português não-técnico
+  - New `summary_type`: e.g., `"daily_client"` to distinguish from operator summaries
+- **Files to modify:** `ai_summary_service.py` (new method or prompt variant), `ai_summary_repo.py` (new query for client type)
 
-3. **Monthly Auto-Generated Report Status**
-   - What we know: Celery Beat auto-generates monthly reports. The Report model has a `status` field (draft/published).
-   - What's unclear: Whether auto-generated reports are created with status "published" (visible to client) or "draft" (needs operator approval).
-   - Recommendation: Planner should include verification/task to ensure auto-generated reports land as "published" for DASH-06 compliance.
+### 2. PDF Storage Location — ON-THE-FLY FROM DB JSON
+**Finding:** PDFs are generated on-demand, never persisted.
+- Report model (`models/report.py`) stores `sections` (JSON) and `score_breakdown` (JSON). No `file_path`, `pdf_data`, or `storage_url` field.
+- `pdf_service.py` uses Playwright (Chromium) to render HTML→PDF via subprocess. Temporary files deleted immediately after (`os.unlink` in finally block).
+- Download endpoint (`api/reports.py:243-275`): `GET /api/reports/{report_id}/pdf` regenerates PDF fresh from DB JSON on every request → returns `StreamingResponse`.
+- Celery monthly task (`report_generator.py:156-161`) generates PDF in memory for logging (`pdf_size` bytes) but does NOT save it.
+- No S3, MinIO, or Supabase Storage configured anywhere in codebase.
+- **Action required:** Client download endpoint must:
+  1. Fetch report from DB
+  2. Verify `report.client_id == client_user.client_id` (IDOR prevention)
+  3. Regenerate PDF via `PdfService` (same as operator endpoint)
+  4. Stream as `application/pdf` response
+
+### 3. Monthly Auto-Generated Report Status — PUBLISHED
+**Finding:** Auto-generated reports are created with `status="published"`.
+- `report_generator.py:137-142`: `Report(..., status="published")` — explicitly published, not draft.
+- Manual reports via API (`report_service.py:125`) start as `status="draft"`.
+- Operator UI (`ReportEditor.tsx:164-174`) shows "Publicar" button only for drafts.
+- `report_repo.py:36-51`: `list_reports()` accepts optional `status` filter.
+- **Action required:** Client reports endpoint should filter `status="published"` to avoid showing operator drafts. Auto-generated monthly reports are already visible — DASH-06 compliant out of the box.
 
 ## Validation Architecture
 

@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
-import CyphronLogo from "@/assets/cyphron_logo/CyphronLogo.tsx";
+import LogoHorizontal from "@/assets/cyphron_logo/logo-horizontal.svg";
+import LogoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -54,10 +55,7 @@ export function Navbar() {
       <div className="mx-auto max-w-[1200px] h-full flex items-center justify-between px-8">
         {/* Left: Logo */}
         <Link to="/" className="logo-container flex items-center shrink-0">
-          <CyphronLogo variant="icon" width={32} className="logo-icon" />
-          <span style={{ fontSize: '16px', fontWeight: 500, letterSpacing: '4px', color: '#FFFFFF' }}>
-            CYPHRON
-          </span>
+          <img src={LogoHorizontal} alt="Cyphron Logo" className="h-8 w-auto" />
         </Link>
 
         {/* Center: Navigation */}
