@@ -17,6 +17,7 @@ from .security_score import SecurityScore
 from .audit_log import AuditLog
 from .email_log import EmailLog, EmailType, EmailStatus  # noqa: F401
 from .client_user import ClientUser, ClientUserRole
+from .invitation import Invitation
 
 __all__ = [
     "Base",
@@ -46,4 +47,5 @@ __all__ = [
     "EmailStatus",
     "ClientUser",
     "ClientUserRole",
+    "Invitation",
 ]
