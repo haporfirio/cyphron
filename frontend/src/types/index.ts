@@ -310,3 +310,112 @@ export interface ReportUpdateRequest {
   sections?: ReportSectionUpdate[];
   status?: ReportStatus;
 }
+
+// --- Phase 10: Client Dashboard Types ---
+
+export interface ScoreData {
+  overall_score: number
+  calculated_at: string
+  quality_label: string
+}
+
+export interface ScoreTrendPoint {
+  date: string
+  score: number
+}
+
+export interface AISummaryData {
+  id: number
+  content: string
+  summary_type: string
+  generated_at: string
+  model_used: string | null
+}
+
+export interface ClientAlertData {
+  id: number
+  title: string
+  description: string | null
+  severity: string
+  status: string
+  alert_type: string | null
+  recommended_action: string | null
+  created_at: string
+  resolved_at: string | null
+}
+
+export interface ClientOverviewResponse {
+  security_score: ScoreData | null
+  score_trend: ScoreTrendPoint[]
+  health_status: Record<string, MonitorHealthIndicator>
+  recent_alerts: ClientAlertData[]
+  ai_summary: AISummaryData | null
+  greeting: string
+}
+
+export interface ClientAlertsResponse {
+  alerts: ClientAlertData[]
+  total: number
+}
+
+export interface ClientReportData {
+  id: number
+  title: string
+  report_type: string
+  status: string
+  score_breakdown: Record<string, unknown> | null
+  created_at: string
+  is_auto_generated: boolean
+}
+
+export interface ClientReportsResponse {
+  reports: ClientReportData[]
+}
+
+export interface LGPDMonitorMapping {
+  monitor_type: string
+  label: string
+  status: "ok" | "warn" | "crit" | "pending"
+}
+
+export interface LGPDArticleStatus {
+  article: string
+  title: string
+  description: string
+  monitors: LGPDMonitorMapping[]
+  compliance_status: "conforme" | "parcial" | "nao_conforme"
+  compliance_percentage: number
+}
+
+export interface LGPDComplianceResponse {
+  articles: LGPDArticleStatus[]
+}
+
+export interface AISummaryHistoryResponse {
+  summaries: AISummaryData[]
+}
+
+export interface MonthlyAdvisorData {
+  id: number
+  content: string
+  generated_at: string
+  model_used: string | null
+}
+
+export interface MonthlyAdvisorResponse {
+  advisors: MonthlyAdvisorData[]
+}
+
+export interface ProfileResponse {
+  id: number
+  name: string
+  email: string
+  company_name: string
+  email_notifications_enabled: boolean
+  notification_severity_threshold: string
+}
+
+export interface NotificationPreferencesResponse {
+  email_notifications_enabled: boolean
+  notification_severity_threshold: string
+}
