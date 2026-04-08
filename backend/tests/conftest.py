@@ -5,7 +5,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
 
-from app.models import Base, User, Client, Domain, Endpoint, Alert, AlertSeverity, AlertStatus, ClientUser, ClientUserRole
+from app.models import Base, User, Client, Domain, Endpoint, Alert, AlertSeverity, AlertStatus
 from app.main import app
 from app.database import get_db
 from app.utils.security import hash_password
@@ -131,27 +131,6 @@ async def sample_client(test_engine):
         await session.refresh(client)
 
     return client
-
-
-@pytest.fixture
-async def sample_client_user(test_engine, sample_client):
-    """Create a test ClientUser linked to sample_client with a fake Supabase UID."""
-    session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
-
-    async with session_factory() as session:
-        client_user = ClientUser(
-            supabase_uid="test-supabase-uid-00000000-0000-0000-0000-000000000001",
-            client_id=sample_client.id,
-            email="cliente@empresateste.com",
-            name="Cliente Teste",
-            role=ClientUserRole.OWNER,
-            is_active=True,
-        )
-        session.add(client_user)
-        await session.commit()
-        await session.refresh(client_user)
-
-    return client_user
 
 
 @pytest.fixture

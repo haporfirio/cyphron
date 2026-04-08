@@ -31,7 +31,7 @@ export function LoginForm() {
     setIsSubmitting(true);
     try {
       await login({ email, password });
-      navigate("/admin/dashboard", { replace: true });
+      navigate("/", { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) {
@@ -149,7 +149,7 @@ export function LoginForm() {
 
       {/* Forgot password */}
       <Link
-        to="/admin/forgot-password"
+        to="/forgot-password"
         className="text-xs text-[#475569] hover:text-[#94A3B8] transition-colors text-center"
       >
         Esqueci minha senha

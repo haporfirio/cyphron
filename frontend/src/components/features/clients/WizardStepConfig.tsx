@@ -5,7 +5,8 @@ import { CheckCircle, XCircle, Loader2, Shield } from "lucide-react";
 
 interface StepConfigData {
   cloudflareToken: string;
-  emailNotificationsEnabled: boolean;
+  emailAlertsEnabled: boolean;
+  emailReportEnabled: boolean;
 }
 
 interface WizardStepConfigProps {
@@ -26,8 +27,8 @@ export function WizardStepConfig({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-medium text-white mb-1">Configuração</h2>
-        <p className="text-sm text-[#6a8099] mb-5">Integrações opcionais e preferências de notificação.</p>
+        <h2 className="text-lg font-medium text-white mb-1">Configuracao</h2>
+        <p className="text-sm text-[#6a8099] mb-5">Integracoes opcionais e preferencias de notificacao.</p>
       </div>
 
       {/* Cloudflare token */}
@@ -55,19 +56,29 @@ export function WizardStepConfig({
           )}
         </div>
         {errors.cloudflareToken && <p className="text-xs text-red-400">{errors.cloudflareToken}</p>}
-        <p className="text-xs text-[#4a5e78]">Habilita monitoramento de WAF, DDoS e tráfego via Cloudflare.</p>
+        <p className="text-xs text-[#4a5e78]">Habilita monitoramento de WAF, DDoS e trafego via Cloudflare.</p>
       </div>
 
-      {/* Email toggle */}
+      {/* Email toggles */}
       <div className="space-y-4 pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <Label className="text-sm text-white">Notificações por email</Label>
-            <p className="text-xs text-[#4a5e78]">Cliente recebe notificações de alertas e relatórios por email.</p>
+            <Label className="text-sm text-white">Alertas por email</Label>
+            <p className="text-xs text-[#4a5e78]">Cliente recebe email quando alertas criticos sao detectados.</p>
           </div>
           <Switch
-            checked={data.emailNotificationsEnabled}
-            onCheckedChange={(checked) => onChange({ ...data, emailNotificationsEnabled: checked })}
+            checked={data.emailAlertsEnabled}
+            onCheckedChange={(checked) => onChange({ ...data, emailAlertsEnabled: checked })}
+          />
+        </div>
+        <div className="flex items-center justify-between">
+          <div>
+            <Label className="text-sm text-white">Relatorio mensal por email</Label>
+            <p className="text-xs text-[#4a5e78]">Cliente recebe o relatorio PDF mensal automaticamente.</p>
+          </div>
+          <Switch
+            checked={data.emailReportEnabled}
+            onCheckedChange={(checked) => onChange({ ...data, emailReportEnabled: checked })}
           />
         </div>
       </div>

@@ -18,7 +18,8 @@ async def test_wizard_creates_active_client(async_client, auth_cookies):
                 "email": "teste@onboarding.com.br",
                 "domains": [{"domain": "onboarding.com.br"}],
                 "endpoints": [{"url": "https://onboarding.com.br/health"}],
-                "email_notifications_enabled": True,
+                "email_alerts_enabled": True,
+                "email_report_enabled": False,
             },
             cookies=auth_cookies,
         )
@@ -106,7 +107,7 @@ async def test_activate_rejects_already_active(async_client, auth_cookies, activ
 
 @pytest.mark.asyncio
 async def test_wizard_email_alerts_persisted(async_client, auth_cookies):
-    """OPS-01: email_notifications_enabled is persisted on creation."""
+    """OPS-01: email_alerts_enabled and email_report_enabled are persisted on creation."""
     with patch("app.api.clients._dispatch_initial_scans"):
         create_resp = await async_client.post(
             "/api/clients/",
@@ -115,18 +116,20 @@ async def test_wizard_email_alerts_persisted(async_client, auth_cookies):
                 "email": "toggle@teste.com.br",
                 "domains": [{"domain": "toggle.com.br"}],
                 "endpoints": [{"url": "https://toggle.com.br"}],
-                "email_notifications_enabled": True,
+                "email_alerts_enabled": True,
+                "email_report_enabled": True,
             },
             cookies=auth_cookies,
         )
     assert create_resp.status_code == 201
     client = create_resp.json()
 
-    # Fetch full client and verify toggle
+    # Fetch full client and verify toggles
     detail_resp = await async_client.get(
         f"/api/clients/{client['id']}",
         cookies=auth_cookies,
     )
     assert detail_resp.status_code == 200
     detail = detail_resp.json()
-    assert detail["email_notifications_enabled"] is True
+    assert detail["email_alerts_enabled"] is True
+    assert detail["email_report_enabled"] is True

@@ -68,14 +68,14 @@ export function ClientForm({
     }
 
     if (!contactEmail.trim()) {
-      newErrors.email = "Email é obrigatório.";
+      newErrors.email = "Email e obrigatorio.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
-      newErrors.email = "Email inválido.";
+      newErrors.email = "Email invalido.";
     }
 
     const validDomains = domains.filter((d) => d.trim());
     if (validDomains.length === 0) {
-      newErrors.domains = "Adicione pelo menos um domínio.";
+      newErrors.domains = "Adicione pelo menos um dominio.";
     }
 
     const validEndpoints = endpoints.filter((e) => e.trim());
@@ -168,9 +168,9 @@ export function ClientForm({
         )}
       </div>
 
-      {/* Domínios */}
+      {/* Dominios */}
       <div className="flex flex-col gap-2">
-        <Label>Domínios</Label>
+        <Label>Dominios</Label>
         {domains.map((domain, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
@@ -186,7 +186,7 @@ export function ClientForm({
               className="shrink-0"
               onClick={() => removeDomain(index)}
               disabled={domains.length <= 1}
-              aria-label="Remover domínio"
+              aria-label="Remover dominio"
             >
               <Trash2 className="size-4" />
             </Button>

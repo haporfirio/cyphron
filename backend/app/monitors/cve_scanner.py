@@ -50,17 +50,13 @@ def scan_all_cves():
         clients = get_all_clients_with_relations(db)
         scanned = 0
         for client in clients:
-            try:
-                if not should_check_client(db, client.id, "cve"):
-                    continue
-                if is_cve_scan_running(client.id):
-                    logger.info(f"CVE scan skipped for client {client.id}: already running")
-                    continue
-                _scan_client_cves(db, client)
-                scanned += 1
-            except Exception as e:
-                logger.error("Monitor cve failed for client %d: %s", client.id, e)
+            if not should_check_client(db, client.id, "cve"):
                 continue
+            if is_cve_scan_running(client.id):
+                logger.info(f"CVE scan skipped for client {client.id}: already running")
+                continue
+            _scan_client_cves(db, client)
+            scanned += 1
         logger.info(f"CVE scan complete: {scanned}/{len(clients)} clients scanned")
 
 

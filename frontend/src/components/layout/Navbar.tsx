@@ -12,8 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
-import LogoHorizontal from "@/assets/cyphron_logo/logo-horizontal.svg";
-import LogoIcon from "@/assets/cyphron_logo/logo-icon.svg";
+import CyphronLogo from "@/assets/cyphron_logo/CyphronLogo.tsx";
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -29,7 +28,7 @@ export function Navbar() {
 
   async function handleLogout() {
     await logout();
-    navigate("/admin/login", { replace: true });
+    navigate("/login", { replace: true });
   }
 
   const userInitials = (user?.name ?? "Op")
@@ -55,7 +54,10 @@ export function Navbar() {
       <div className="mx-auto max-w-[1200px] h-full flex items-center justify-between px-8">
         {/* Left: Logo */}
         <Link to="/" className="logo-container flex items-center shrink-0">
-          <img src={LogoHorizontal} alt="Cyphron Logo" className="h-8 w-auto" />
+          <CyphronLogo variant="icon" width={32} className="logo-icon" />
+          <span style={{ fontSize: '16px', fontWeight: 500, letterSpacing: '4px', color: '#FFFFFF' }}>
+            CYPHRON
+          </span>
         </Link>
 
         {/* Center: Navigation */}
@@ -115,7 +117,7 @@ export function Navbar() {
               <DropdownMenuItem asChild>
                 <Link to="/configuracoes" className="flex items-center gap-2">
                   <Settings className="size-4" />
-                  Configurações
+                  Configuracoes
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />

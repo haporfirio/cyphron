@@ -1,13 +1,13 @@
 import { Navigate } from "react-router";
 import { useAuth } from "@/hooks/useAuth";
 import { LoginForm } from "@/components/features/auth/LoginForm";
-import LogoIcon from "@/assets/cyphron_logo/logo-icon.svg";
+import CyphronLogo from "@/assets/cyphron_logo/CyphronLogo.tsx";
 
 export function LoginPage() {
   const { isAuthenticated, isLoading } = useAuth();
 
   if (!isLoading && isAuthenticated) {
-    return <Navigate to="/admin/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return (
@@ -67,19 +67,8 @@ export function LoginPage() {
           />
 
           {/* Logo */}
-          <div className="flex flex-col items-center justify-center gap-6 mb-10">
-            <div className="relative">
-              <div className="absolute inset-0 bg-[#0066FF]/30 blur-[40px] rounded-full scale-[1.8]"></div>
-              <img src={LogoIcon} alt="Cyphron" className="relative z-10 w-24 h-24" />
-            </div>
-            <div className="flex flex-col items-center text-center">
-              <span className="font-heading text-4xl font-black tracking-[0.3em] text-white leading-none ml-4">
-                CYPHRON
-              </span>
-              <span className="text-[11px] font-mono font-bold uppercase tracking-[0.4em] text-[#0066FF] mt-3 ml-3 opacity-90">
-                Cybersecurity Platform
-              </span>
-            </div>
+          <div className="flex justify-center mb-10">
+            <CyphronLogo variant="vertical" width={56} />
           </div>
 
           {/* Form */}

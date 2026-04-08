@@ -92,12 +92,8 @@ def check_all_domains():
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)
         for client in clients:
-            try:
-                for domain_obj in client.domains:
-                    _check_single_domain(db, client, domain_obj.domain)
-            except Exception as e:
-                logger.error("Monitor domain failed for client %d: %s", client.id, e)
-                continue
+            for domain_obj in client.domains:
+                _check_single_domain(db, client, domain_obj.domain)
 
 
 @celery_app.task(name="app.monitors.domain_monitor.check_client_domains")

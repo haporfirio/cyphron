@@ -19,8 +19,7 @@ def store_result(
     status_code: int | None = None,
     details: dict | None = None,
 ) -> MonitorResult:
-    """Store a monitor check result. Per D-10: asserts client_id is set."""
-    assert client_id is not None, "client_id must be set before storing results (D-10)"
+    """Store a monitor check result."""
     result = MonitorResult(
         client_id=client_id,
         monitor_type=monitor_type,

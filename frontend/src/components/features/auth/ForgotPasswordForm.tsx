@@ -40,7 +40,7 @@ export function ForgotPasswordForm() {
           Link enviado! Verifique sua caixa de entrada.
         </p>
         <Link
-          to="/admin/login"
+          to="/login"
           className="text-sm text-accent hover:underline"
         >
           Voltar para o login
@@ -97,7 +97,7 @@ export function ForgotPasswordForm() {
       </Button>
 
       <Link
-        to="/admin/login"
+        to="/login"
         className="text-sm text-accent hover:underline text-center"
       >
         Voltar para o login

@@ -195,82 +195,78 @@ def check_rate_spikes():
         window_start = now - datetime.timedelta(minutes=settings.RATE_SPIKE_WINDOW_MINUTES)
 
         for client in clients:
-            try:
-                # Count logs in last 5 minutes
-                current_count = db.execute(
-                    select(func.count(AccessLog.id)).where(
-                        and_(
-                            AccessLog.client_id == client.id,
-                            AccessLog.ingested_at >= window_start,
-                            AccessLog.ingested_at <= now,
-                        )
+            # Count logs in last 5 minutes
+            current_count = db.execute(
+                select(func.count(AccessLog.id)).where(
+                    and_(
+                        AccessLog.client_id == client.id,
+                        AccessLog.ingested_at >= window_start,
+                        AccessLog.ingested_at <= now,
                     )
-                ).scalar_one() or 0
+                )
+            ).scalar_one() or 0
 
-                if current_count == 0:
-                    continue
-
-                # Check if client has enough history (D-08: 7-day baseline learning)
-                baseline_cutoff = now - datetime.timedelta(days=settings.BASELINE_LEARNING_DAYS)
-                earliest_log = db.execute(
-                    select(func.min(AccessLog.ingested_at)).where(
-                        AccessLog.client_id == client.id
-                    )
-                ).scalar_one()
-
-                if earliest_log is None or earliest_log > baseline_cutoff:
-                    logger.debug(f"Client {client.id}: insufficient history for rate spike baseline, skipping")
-                    continue
-
-                # Calculate baseline: avg 5-min volume over 7 days
-                total_logs_in_baseline = db.execute(
-                    select(func.count(AccessLog.id)).where(
-                        and_(
-                            AccessLog.client_id == client.id,
-                            AccessLog.ingested_at >= baseline_cutoff,
-                            AccessLog.ingested_at < window_start,
-                        )
-                    )
-                ).scalar_one() or 0
-
-                baseline_duration_minutes = (window_start - baseline_cutoff).total_seconds() / 60
-                windows_in_baseline = baseline_duration_minutes / settings.RATE_SPIKE_WINDOW_MINUTES
-                baseline_avg = total_logs_in_baseline / windows_in_baseline if windows_in_baseline > 0 else 0
-
-                if baseline_avg > 0 and current_count > baseline_avg * settings.RATE_SPIKE_MULTIPLIER:
-                    # Rate spike detected
-                    detection = LogDetection(
-                        client_id=client.id,
-                        detection_type="rate_spike",
-                        severity="info",
-                        description=f"Pico de trafego: {current_count} requisicoes em 5min (baseline: {baseline_avg:.1f})",
-                        count=current_count,
-                        details={
-                            "current_volume": current_count,
-                            "baseline_avg": round(baseline_avg, 2),
-                            "multiplier": round(current_count / baseline_avg, 2),
-                        },
-                    )
-                    db.add(detection)
-
-                    create_or_escalate_alert(
-                        db,
-                        client_id=client.id,
-                        alert_type="rate_spike",
-                        target=f"client-{client.id}",
-                        title=f"Pico de trafego detectado para {client.name}",
-                        description=f"{current_count} requisicoes nos ultimos 5 minutos (media baseline: {baseline_avg:.1f}). Fator: {current_count / baseline_avg:.1f}x.",
-                        recommended_action="Verificar se ha ataque DDoS ou evento legítimo de trafego.",
-                        technical_data={
-                            "current_volume": current_count,
-                            "baseline_avg": round(baseline_avg, 2),
-                            "multiplier": round(current_count / baseline_avg, 2),
-                        },
-                    )
-                    logger.info(f"Rate spike for client {client.id}: {current_count} vs baseline {baseline_avg:.1f}")
-            except Exception as e:
-                logger.error("Monitor rate_spike failed for client %d: %s", client.id, e)
+            if current_count == 0:
                 continue
+
+            # Check if client has enough history (D-08: 7-day baseline learning)
+            baseline_cutoff = now - datetime.timedelta(days=settings.BASELINE_LEARNING_DAYS)
+            earliest_log = db.execute(
+                select(func.min(AccessLog.ingested_at)).where(
+                    AccessLog.client_id == client.id
+                )
+            ).scalar_one()
+
+            if earliest_log is None or earliest_log > baseline_cutoff:
+                logger.debug(f"Client {client.id}: insufficient history for rate spike baseline, skipping")
+                continue
+
+            # Calculate baseline: avg 5-min volume over 7 days
+            total_logs_in_baseline = db.execute(
+                select(func.count(AccessLog.id)).where(
+                    and_(
+                        AccessLog.client_id == client.id,
+                        AccessLog.ingested_at >= baseline_cutoff,
+                        AccessLog.ingested_at < window_start,
+                    )
+                )
+            ).scalar_one() or 0
+
+            baseline_duration_minutes = (window_start - baseline_cutoff).total_seconds() / 60
+            windows_in_baseline = baseline_duration_minutes / settings.RATE_SPIKE_WINDOW_MINUTES
+            baseline_avg = total_logs_in_baseline / windows_in_baseline if windows_in_baseline > 0 else 0
+
+            if baseline_avg > 0 and current_count > baseline_avg * settings.RATE_SPIKE_MULTIPLIER:
+                # Rate spike detected
+                detection = LogDetection(
+                    client_id=client.id,
+                    detection_type="rate_spike",
+                    severity="info",
+                    description=f"Pico de trafego: {current_count} requisicoes em 5min (baseline: {baseline_avg:.1f})",
+                    count=current_count,
+                    details={
+                        "current_volume": current_count,
+                        "baseline_avg": round(baseline_avg, 2),
+                        "multiplier": round(current_count / baseline_avg, 2),
+                    },
+                )
+                db.add(detection)
+
+                create_or_escalate_alert(
+                    db,
+                    client_id=client.id,
+                    alert_type="rate_spike",
+                    target=f"client-{client.id}",
+                    title=f"Pico de trafego detectado para {client.name}",
+                    description=f"{current_count} requisicoes nos ultimos 5 minutos (media baseline: {baseline_avg:.1f}). Fator: {current_count / baseline_avg:.1f}x.",
+                    recommended_action="Verificar se ha ataque DDoS ou evento legítimo de trafego.",
+                    technical_data={
+                        "current_volume": current_count,
+                        "baseline_avg": round(baseline_avg, 2),
+                        "multiplier": round(current_count / baseline_avg, 2),
+                    },
+                )
+                logger.info(f"Rate spike for client {client.id}: {current_count} vs baseline {baseline_avg:.1f}")
 
 
 @celery_app.task(name="app.monitors.log_analyzer.check_brute_force")
@@ -287,73 +283,69 @@ def check_brute_force():
         window_start = now - datetime.timedelta(minutes=settings.BRUTE_FORCE_WINDOW_MINUTES)
 
         for client in clients:
-            try:
-                # Get failed auth entries (401/403)
-                result = db.execute(
-                    select(AccessLog).where(
-                        and_(
-                            AccessLog.client_id == client.id,
-                            AccessLog.status_code.in_([401, 403]),
-                            AccessLog.ingested_at >= window_start,
-                        )
+            # Get failed auth entries (401/403)
+            result = db.execute(
+                select(AccessLog).where(
+                    and_(
+                        AccessLog.client_id == client.id,
+                        AccessLog.status_code.in_([401, 403]),
+                        AccessLog.ingested_at >= window_start,
                     )
                 )
-                failed_logs = list(result.scalars().all())
+            )
+            failed_logs = list(result.scalars().all())
 
-                if not failed_logs:
+            if not failed_logs:
+                continue
+
+            # Group by source_ip
+            by_ip = defaultdict(list)
+            for log in failed_logs:
+                by_ip[log.source_ip].append({
+                    "remote_addr": log.source_ip,
+                    "method": log.method,
+                    "path": log.path,
+                    "status": log.status_code,
+                })
+
+            for ip, entries in by_ip.items():
+                if len(entries) < settings.BRUTE_FORCE_THRESHOLD:
                     continue
 
-                # Group by source_ip
-                by_ip = defaultdict(list)
-                for log in failed_logs:
-                    by_ip[log.source_ip].append({
-                        "remote_addr": log.source_ip,
-                        "method": log.method,
-                        "path": log.path,
-                        "status": log.status_code,
-                    })
+                det = detect_brute_force(entries, {"threshold": settings.BRUTE_FORCE_THRESHOLD})
+                if det is None:
+                    continue
 
-                for ip, entries in by_ip.items():
-                    if len(entries) < settings.BRUTE_FORCE_THRESHOLD:
-                        continue
+                detection = LogDetection(
+                    client_id=client.id,
+                    detection_type="brute_force",
+                    severity="critical",
+                    source_ip=ip,
+                    description=det["description"],
+                    matched_pattern=det["matched_pattern"],
+                    count=len(entries),
+                    details={"failed_paths": list(set(e["path"] for e in entries[:20]))},
+                )
+                db.add(detection)
 
-                    det = detect_brute_force(entries, {"threshold": settings.BRUTE_FORCE_THRESHOLD})
-                    if det is None:
-                        continue
+                alert = create_or_escalate_alert(
+                    db,
+                    client_id=client.id,
+                    alert_type="brute_force",
+                    target=ip,
+                    title=f"Ataque de forca bruta detectado de {ip}",
+                    description=f"{len(entries)} tentativas de autenticacao falharam do IP {ip} nos ultimos {settings.BRUTE_FORCE_WINDOW_MINUTES} minutos.",
+                    recommended_action=f"Bloquear IP {ip} no firewall/WAF e verificar contas alvo.",
+                    technical_data={
+                        "source_ip": ip,
+                        "attempt_count": len(entries),
+                        "window_minutes": settings.BRUTE_FORCE_WINDOW_MINUTES,
+                    },
+                )
+                # D-19: Brute force is CRITICAL, dispatch AI summary
+                _dispatch_ai_summary(alert)
 
-                    detection = LogDetection(
-                        client_id=client.id,
-                        detection_type="brute_force",
-                        severity="critical",
-                        source_ip=ip,
-                        description=det["description"],
-                        matched_pattern=det["matched_pattern"],
-                        count=len(entries),
-                        details={"failed_paths": list(set(e["path"] for e in entries[:20]))},
-                    )
-                    db.add(detection)
-
-                    alert = create_or_escalate_alert(
-                        db,
-                        client_id=client.id,
-                        alert_type="brute_force",
-                        target=ip,
-                        title=f"Ataque de forca bruta detectado de {ip}",
-                        description=f"{len(entries)} tentativas de autenticacao falharam do IP {ip} nos ultimos {settings.BRUTE_FORCE_WINDOW_MINUTES} minutos.",
-                        recommended_action=f"Bloquear IP {ip} no firewall/WAF e verificar contas alvo.",
-                        technical_data={
-                            "source_ip": ip,
-                            "attempt_count": len(entries),
-                            "window_minutes": settings.BRUTE_FORCE_WINDOW_MINUTES,
-                        },
-                    )
-                    # D-19: Brute force is CRITICAL, dispatch AI summary
-                    _dispatch_ai_summary(alert)
-
-                    logger.info(f"Brute force from {ip}: {len(entries)} attempts for client {client.id}")
-            except Exception as e:
-                logger.error("Monitor brute_force failed for client %d: %s", client.id, e)
-                continue
+                logger.info(f"Brute force from {ip}: {len(entries)} attempts for client {client.id}")
 
 
 @celery_app.task(name="app.monitors.log_analyzer.purge_old_logs")
@@ -372,13 +364,9 @@ def purge_old_logs():
         total_purged = 0
 
         for client in clients:
-            try:
-                count = LogRepository.delete_old_logs(db, client.id, cutoff)
-                if count > 0:
-                    logger.info(f"Purged {count} old logs for client {client.id}")
-                    total_purged += count
-            except Exception as e:
-                logger.error("Monitor purge_old_logs failed for client %d: %s", client.id, e)
-                continue
+            count = LogRepository.delete_old_logs(db, client.id, cutoff)
+            if count > 0:
+                logger.info(f"Purged {count} old logs for client {client.id}")
+                total_purged += count
 
         logger.info(f"Log purge complete: {total_purged} records deleted (cutoff: {cutoff})")

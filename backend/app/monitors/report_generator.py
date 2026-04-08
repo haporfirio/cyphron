@@ -1,4 +1,4 @@
-"""Celery task for monthly report generation and status notification.
+"""Celery task for monthly report generation and email delivery.
 
 Generates reports for all active clients on the 1st of each month at 08:00 UTC.
 Uses sync DB queries (Celery worker context) following score_calculator.py pattern.
@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select, func
 
 from app.celery_app import celery_app
+from app.config import settings
 from app.database_sync import get_sync_db
 from app.models.client import Client
 from app.models.report import Report
@@ -87,18 +88,17 @@ def generate_monthly_reports():
                 _generate_client_report(db, client)
             except Exception as e:
                 logger.error(
-                    "Monitor report_generator failed for client %d (%s): %s",
-                    client.id, client.name, e,
+                    "Failed to generate monthly report for client %s (id=%d): %s",
+                    client.name, client.id, e,
                 )
 
 
 def _generate_client_report(db, client):
-    """Generate report, render PDF, and send status notification for one client.
+    """Generate report, render PDF, and send email for one client.
 
     Uses sync DB for report data collection and Celery-safe patterns.
-    PDF is generated for dashboard display; a generic status email is sent
-    via _run_async_email() which handles both normal and nested-event-loop
-    scenarios safely.
+    Email is sent via _run_async_email() which handles both normal and
+    nested-event-loop scenarios safely.
     """
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     period_end = now
@@ -165,39 +165,41 @@ def _generate_client_report(db, client):
         client.name, score_total, len(pdf_bytes),
     )
 
-    # Send generic monthly status email to client (PDF stays on dashboard only)
-    if getattr(client, "email_notifications_enabled", False) and getattr(client, "email", None):
-        from app.utils.email import send_monthly_status
-        from app.models.email_log import EmailLog, EmailType, EmailStatus
+    # Send email (per D-12: operator always + client if email_report_enabled)
+    recipients = []
+    operator_email = getattr(settings, "OPERATOR_EMAIL", None) or settings.SMTP_FROM
+    if operator_email:
+        recipients.append(operator_email)
+
+    if getattr(client, "email", None) and getattr(client, "email_report_enabled", False):
+        recipients.append(client.email)
+
+    if recipients:
+        period_str = period_end.strftime("%b/%Y")
+        filename_client = client.name.lower().replace(" ", "-")
+        filename_period = period_end.strftime("%Y-%m")
+        pdf_filename = f"relatorio-{filename_client}-{filename_period}.pdf"
 
         try:
-            _run_async_email(send_monthly_status(client.email))
-            email_log = EmailLog(
-                client_id=client.id,
-                alert_id=None,
-                type=EmailType.MONTHLY_STATUS,
-                recipient_email=client.email,
-                subject="Cyphron — Monitoramento Ativo",
-                body="Prezado(a), informamos que o monitoramento de segurança da sua infraestrutura está ativo e operando normalmente. Caso tenha dúvidas, entre em contato com seu consultor. — Equipe Cyphron",
-                status=EmailStatus.SENT,
-                sent_by="system",
-            )
-            db.add(email_log)
-            logger.info("Monthly status email sent to %s for client %s", client.email, client.name)
+            from app.utils.email import send_report_email
+
+            # Run async email function from sync Celery context
+            # Uses _run_async_email() which handles RuntimeError fallback
+            # if the Celery worker already has an active event loop
+            _run_async_email(send_report_email(
+                recipients=recipients,
+                client_name=client.name,
+                period=period_str,
+                score=score_total,
+                pdf_bytes=pdf_bytes,
+                pdf_filename=pdf_filename,
+            ))
+            logger.info("Report email sent to %s for client %s", recipients, client.name)
         except Exception as e:
-            logger.error("Failed to send monthly status to %s: %s", client.email, e)
-            email_log = EmailLog(
-                client_id=client.id,
-                alert_id=None,
-                type=EmailType.MONTHLY_STATUS,
-                recipient_email=client.email,
-                subject="Cyphron — Monitoramento Ativo",
-                body="(monthly status)",
-                status=EmailStatus.FAILED,
-                error_message=str(e)[:500],
-                sent_by="system",
+            # Email failure must not block (RESEARCH Pitfall 5)
+            logger.warning(
+                "Failed to send report email for client %s: %s", client.name, e
             )
-            db.add(email_log)
 
 
 def _collect_sync_report_data(db, client_id: int, period_start, period_end) -> dict:

@@ -21,10 +21,10 @@ const valueColorMap: Record<IndicatorStatus, string> = {
 };
 
 const tooltipMap: Record<IndicatorStatus, string> = {
-  pending: "Monitoramento será ativado na próxima atualização",
+  pending: "Monitoramento sera ativado na proxima atualizacao",
   ok: "Status normal",
-  warn: "Atenção necessária",
-  crit: "Situação crítica",
+  warn: "Atencao necessaria",
+  crit: "Situacao critica",
 };
 
 /** Resolve semantic color for specific label text, overriding status-based default */

@@ -3,7 +3,7 @@ import { useParams, Link } from "react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
-import { getAlert, updateAlert, notifyClient } from "@/api/alerts";
+import { getAlert, updateAlert } from "@/api/alerts";
 import { SeverityBadge } from "@/components/features/alerts/SeverityBadge";
 import { AlertTimeline } from "@/components/features/alerts/AlertTimeline";
 import { AiSummaryInline } from "@/components/features/alerts/AiSummaryInline";
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/collapsible";
 
 const statusLabelMap: Record<string, string> = {
-  unread: "Não lido",
+  unread: "Nao lido",
   read: "Lido",
   resolved: "Resolvido",
 };
@@ -30,10 +30,6 @@ export function AlertDetailPage() {
 
   const [operatorNotes, setOperatorNotes] = useState("");
   const [rawDataOpen, setRawDataOpen] = useState(false);
-  const [notifyModalOpen, setNotifyModalOpen] = useState(false);
-  const [notifyMessage, setNotifyMessage] = useState(
-    "Prezado(a), identificamos uma situação que requer atenção em sua infraestrutura. Nossa equipe entrará em contato para detalhar as medidas necessárias. — Equipe Cyphron"
-  );
 
   const { data: alert, isLoading, isError } = useQuery({
     queryKey: ["alert", alertId],
@@ -95,20 +91,6 @@ export function AlertDetailPage() {
     },
   });
 
-  // Notify client mutation
-  const notifyMutation = useMutation({
-    mutationFn: () => notifyClient(alertId, notifyMessage),
-    onSuccess: () => {
-      toast.success("Notificação enviada com sucesso");
-      setNotifyModalOpen(false);
-      queryClient.invalidateQueries({ queryKey: ["alert", alertId] });
-      queryClient.invalidateQueries({ queryKey: ["alerts"] });
-    },
-    onError: (err: Error) => {
-      toast.error(err?.message || "Erro ao enviar notificação");
-    },
-  });
-
   if (isLoading) {
     return (
       <div className="flex flex-col gap-6">
@@ -125,7 +107,7 @@ export function AlertDetailPage() {
     return (
       <div className="py-24 text-center">
         <p className="mb-2 text-white">Erro ao carregar alerta.</p>
-        <p className="mb-4 text-sm text-[#8fa3b8]">Verifique sua conexão e tente novamente.</p>
+        <p className="mb-4 text-sm text-[#8fa3b8]">Verifique sua conexao e tente novamente.</p>
         <Link to="/alertas" className="text-[#4d70ff] hover:underline">
           Voltar para Alertas
         </Link>
@@ -136,7 +118,7 @@ export function AlertDetailPage() {
   if (!alert) {
     return (
       <div className="py-24 text-center">
-        <p className="text-[#8fa3b8]">Alerta não encontrado.</p>
+        <p className="text-[#8fa3b8]">Alerta nao encontrado.</p>
         <Link to="/alertas" className="text-[#4d70ff] hover:underline">
           Voltar para Alertas
         </Link>
@@ -169,7 +151,7 @@ export function AlertDetailPage() {
       {/* Descricao */}
       <section>
         <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-          Descrição
+          Descricao
         </h2>
         <p className="text-sm text-white">{alert.description}</p>
       </section>
@@ -217,7 +199,7 @@ export function AlertDetailPage() {
       {alert.technical_data && (
         <section>
           <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-            Dados Técnicos
+            Dados Tecnicos
           </h2>
           <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
             <dl className="flex flex-col gap-2 font-mono text-sm">
@@ -236,7 +218,7 @@ export function AlertDetailPage() {
       {alert.recommended_action && (
         <section>
           <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-            Ação Recomendada
+            Acao Recomendada
           </h2>
           <p className="text-sm text-white">
             {alert.recommended_action}
@@ -244,10 +226,10 @@ export function AlertDetailPage() {
         </section>
       )}
 
-      {/* Histórico */}
+      {/* Historico */}
       <section>
         <h2 className="mb-2 text-xs uppercase tracking-[0.05em] text-[#8fa3b8]">
-          Histórico
+          Historico
         </h2>
         <AlertTimeline alert={alert} />
       </section>
@@ -259,7 +241,7 @@ export function AlertDetailPage() {
         </h2>
         <textarea
           className="min-h-[120px] w-full rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4 text-sm text-white placeholder:text-[#8fa3b8] focus:border-[#4d70ff] focus:outline-none focus:ring-2 focus:ring-[#4d70ff]/50"
-          placeholder="Adicione notas sobre as ações tomadas..."
+          placeholder="Adicione notas sobre as acoes tomadas..."
           value={operatorNotes}
           onChange={(e) => setOperatorNotes(e.target.value)}
         />
@@ -291,9 +273,9 @@ export function AlertDetailPage() {
         </Collapsible>
       )}
 
-      {/* Action buttons */}
-      <div className="border-t border-[rgba(140,160,220,0.07)] pt-6 flex items-center gap-3">
-        {alert.status !== "resolved" && (
+      {/* Resolve button */}
+      {alert.status !== "resolved" && (
+        <div className="border-t border-[rgba(140,160,220,0.07)] pt-6">
           <Button
             className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
             onClick={() => resolveMutation.mutate()}
@@ -303,73 +285,6 @@ export function AlertDetailPage() {
               ? "Resolvendo..."
               : "Marcar como Resolvido"}
           </Button>
-        )}
-
-        {/* Notify Client Button — only for CRITICAL/HIGH with client email */}
-        {alert.client_has_email &&
-          ["critical", "high"].includes(alert.severity) && (
-            <Button
-              onClick={() => setNotifyModalOpen(true)}
-              disabled={alert.notification_sent}
-              variant={alert.notification_sent ? "secondary" : "default"}
-              className={
-                alert.notification_sent
-                  ? "bg-gray-700 text-gray-400 cursor-not-allowed"
-                  : "bg-blue-600 hover:bg-blue-700 text-white"
-              }
-            >
-              {alert.notification_sent
-                ? "Notificação enviada"
-                : "Notificar Cliente"}
-            </Button>
-          )}
-      </div>
-
-      {/* Notification Modal */}
-      {notifyModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-[#0F1A2E] border border-gray-700 rounded-xl p-6 w-full max-w-lg mx-4">
-            <h3 className="text-lg font-semibold text-white mb-4">
-              Notificar Cliente
-            </h3>
-            <div className="mb-4 text-sm text-gray-400">
-              <p>
-                <strong>Cliente:</strong> {alert.client_name}
-              </p>
-              <p>
-                <strong>Email:</strong> {alert.client_email || "\u2014"}
-              </p>
-            </div>
-            <textarea
-              value={notifyMessage}
-              onChange={(e) => setNotifyMessage(e.target.value)}
-              rows={6}
-              maxLength={2000}
-              className="w-full bg-[#1A2540] border border-gray-600 rounded-lg p-3 text-white text-sm resize-none focus:border-blue-500 focus:outline-none"
-            />
-            <p className="text-xs text-gray-500 mt-1 mb-4">
-              {notifyMessage.length}/2000
-            </p>
-            <div className="flex justify-end gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => setNotifyModalOpen(false)}
-                disabled={notifyMutation.isPending}
-                className="text-gray-300 hover:bg-gray-700"
-              >
-                Cancelar
-              </Button>
-              <Button
-                onClick={() => notifyMutation.mutate()}
-                disabled={notifyMutation.isPending || !notifyMessage.trim()}
-                className="bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-50"
-              >
-                {notifyMutation.isPending
-                  ? "Enviando..."
-                  : "Enviar notificação"}
-              </Button>
-            </div>
-          </div>
         </div>
       )}
     </div>

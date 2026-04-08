@@ -1,7 +1,7 @@
 import logging
 import traceback
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
@@ -22,12 +22,9 @@ from app.api.settings import router as settings_router
 from app.api.log_ingest import router as log_ingest_router
 from app.api.reports import router as reports_router
 from app.api.scores import router as scores_router
-from app.api.client_api import router as client_api_router
 
 async def generic_exception_handler(request: Request, exc: Exception):
     """Return generic 500 in production; log full traceback server-side (HARD-10)."""
-    if isinstance(exc, HTTPException):
-        raise exc
     logger.error(
         "Unhandled exception on %s %s: %s\n%s",
         request.method,
@@ -60,7 +57,7 @@ app.add_middleware(
     allow_origins=[settings.FRONTEND_URL],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Accept", "Cookie", "Authorization"],
+    allow_headers=["Content-Type", "Accept", "Cookie"],
 )
 app.add_middleware(CloudflareAccessMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
@@ -83,7 +80,6 @@ app.include_router(settings_router)
 app.include_router(log_ingest_router)
 app.include_router(reports_router)
 app.include_router(scores_router)
-app.include_router(client_api_router)
 
 
 @app.get("/")

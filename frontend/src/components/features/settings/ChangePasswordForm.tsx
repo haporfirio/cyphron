@@ -40,11 +40,11 @@ export function ChangePasswordForm() {
     setError("");
 
     if (newPassword.length < 8) {
-      setError("Nova senha deve ter no mínimo 8 caracteres.");
+      setError("Nova senha deve ter no minimo 8 caracteres.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("As senhas não coincidem.");
+      setError("As senhas nao coincidem.");
       return;
     }
     if (currentPassword === newPassword) {
@@ -95,7 +95,7 @@ export function ChangePasswordForm() {
                 type={showNew ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Mínimo 8 caracteres"
+                placeholder="Minimo 8 caracteres"
                 required
               />
               <button
