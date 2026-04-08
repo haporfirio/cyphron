@@ -62,10 +62,19 @@ function ProfileSection() {
   const hasChanges =
     profile && (name !== profile.name || email !== profile.email)
 
-  function handleSave() {
+  async function handleSave() {
     const updates: { name?: string; email?: string } = {}
     if (profile && name !== profile.name) updates.name = name
-    if (profile && email !== profile.email) updates.email = email
+    if (profile && email !== profile.email) {
+      updates.email = email
+      // WR-02: sync email change with Supabase Auth to prevent desync
+      const { error } = await supabase.auth.updateUser({ email })
+      if (error) {
+        toast.error("Nao foi possivel atualizar o email na autenticacao. Tente novamente.")
+        return
+      }
+      toast.info("Um link de confirmacao foi enviado ao novo email.")
+    }
     profileMutation.mutate(updates)
   }
 
