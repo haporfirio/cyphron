@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, ArrowLeft, ShieldPlus } from "lucide-react";
+import { Plus, ArrowLeft, ShieldPlus, Mail } from "lucide-react";
 import {
   listClients,
   getClient,
@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api-client";
 import { ClientList } from "@/components/features/clients/ClientList";
 import { ClientForm } from "@/components/features/clients/ClientForm";
 import { DeleteConfirmDialog } from "@/components/features/clients/DeleteConfirmDialog";
+import { InviteDialog } from "@/components/features/clients/InviteDialog";
 import { OnboardingWizard } from "@/components/features/clients/OnboardingWizard";
 import { Button } from "@/components/ui/button";
 import type { ClientListItem } from "@/types";
@@ -24,6 +25,7 @@ export function ClientsPage() {
   const[viewMode, setViewMode] = useState<ViewMode>("list");
   const [editingClientId, setEditingClientId] = useState<number | null>(null);
   const [deletingClient, setDeletingClient] = useState<ClientListItem | null>(null);
+  const [inviteClient, setInviteClient] = useState<{ id: number; name: string } | null>(null);
 
   // List clients
   const { data: clients, isLoading: isLoadingList } = useQuery({
@@ -233,6 +235,7 @@ export function ClientsPage() {
             clients={clients ?? []}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onInvite={(client) => setInviteClient({ id: client.id, name: client.name })}
             isLoading={isLoadingList}
           />
         </div>
@@ -244,6 +247,13 @@ export function ClientsPage() {
         onClose={() => setDeletingClient(null)}
         onConfirm={() => deleteMutation.mutate()}
         isDeleting={deleteMutation.isPending}
+      />
+
+      <InviteDialog
+        clientId={inviteClient?.id ?? 0}
+        clientName={inviteClient?.name ?? ""}
+        open={!!inviteClient}
+        onOpenChange={(open) => !open && setInviteClient(null)}
       />
     </div>
   );

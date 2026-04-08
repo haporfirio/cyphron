@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Trash2, Mail } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { ClientListItem } from "@/types";
@@ -30,6 +30,7 @@ interface ClientListProps {
   clients: ClientListItem[];
   onEdit: (id: number) => void;
   onDelete: (client: ClientListItem) => void;
+  onInvite?: (client: ClientListItem) => void;
   isLoading?: boolean;
 }
 
@@ -37,6 +38,7 @@ export function ClientList({
   clients,
   onEdit,
   onDelete,
+  onInvite,
   isLoading,
 }: ClientListProps) {
   if (isLoading) {
@@ -101,6 +103,16 @@ export function ClientList({
 
           {/* Right: action icons */}
           <div className="client-actions flex items-center" style={{ gap: '8px' }}>
+            {onInvite && (
+              <button
+                className="action-icon edit-icon"
+                onClick={() => onInvite(client)}
+                aria-label={`Convidar ${client.name}`}
+                title="Convidar"
+              >
+                <Mail style={{ width: '18px', height: '18px' }} />
+              </button>
+            )}
             <button
               className="action-icon edit-icon"
               onClick={() => onEdit(client.id)}

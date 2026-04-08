@@ -263,6 +263,37 @@ export interface OperatorSettingsUpdate {
   telegram_enabled?: boolean;
 }
 
+// Phase 11: Invitation types
+export interface ValidateTokenResponse {
+  valid: boolean;
+  email: string;
+  company_name: string;
+  error_state: string;
+}
+
+export interface ActivateAccountRequest {
+  token: string;
+  password: string;
+  name: string;
+}
+
+export interface ActivateAccountResponse {
+  message: string;
+  email: string;
+}
+
+export interface CreateInvitationRequest {
+  email: string;
+  client_id: number;
+}
+
+export interface CreateInvitationResponse {
+  message: string;
+  email: string;
+  expires_at: string;
+  email_sent: boolean;
+}
+
 // Reports
 export type ReportStatus = "draft" | "published";
 
