@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import logoIcon from "@/assets/cyphron_logo/icon-512.svg";
+import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
 export function Navbar() {
   return (

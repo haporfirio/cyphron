@@ -1,14 +1,7 @@
-<svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="neon-slice-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0066FF" />
-      <stop offset="1" stop-color="#00E5FF" />
-    </linearGradient>
-    <mask id="slice-mask">
-      <rect width="48" height="48" fill="white" />
-      <line x1="0" y1="40" x2="40" y2="0" stroke="black" stroke-width="3.5" />
-    </mask>
-  </defs>
-
-  <path d="M 39 8 L 19 8 A 10 10 0 0 0 9 18 L 9 30 A 10 10 0 0 0 19 40 L 39 40 L 23 24 Z" fill="url(#neon-slice-grad)" mask="url(#slice-mask)" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <g transform="skewX(-15) translate(12, 4)">
+    <rect x="14" y="2" width="12" height="12" rx="2.5" fill="#0066FF"/>
+    <rect x="0" y="16" width="12" height="12" rx="2.5" fill="#0066FF" opacity="0.9"/>
+    <rect x="14" y="16" width="12" height="12" rx="2.5" fill="#0066FF" opacity="0.4"/>
+  </g>
 </svg>

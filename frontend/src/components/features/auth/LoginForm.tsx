@@ -52,7 +52,7 @@ export function LoginForm() {
   const inputWrapperClass =
     "group flex items-center gap-3 rounded-lg border border-[#1E293B] bg-[#030712]/60 px-3.5 " +
     "transition-all duration-200 " +
-    "focus-within:border-[#3B82F6]/50 focus-within:bg-[#030712]/80 " +
+    "focus-within:border-[#0066FF]/50 focus-within:bg-[#030712]/80 " +
     "focus-within:shadow-[0_0_0_3px_rgba(59,130,246,0.08)]";
 
   const inputClass =
@@ -67,7 +67,7 @@ export function LoginForm() {
           Email
         </label>
         <div className={inputWrapperClass}>
-          <Mail className="size-4 text-[#475569] transition-colors group-focus-within:text-[#3B82F6]" />
+          <Mail className="size-4 text-[#475569] transition-colors group-focus-within:text-[#0066FF]" />
           <input
             id="email"
             type="email"
@@ -87,7 +87,7 @@ export function LoginForm() {
           Senha
         </label>
         <div className={inputWrapperClass}>
-          <Lock className="size-4 text-[#475569] transition-colors group-focus-within:text-[#3B82F6]" />
+          <Lock className="size-4 text-[#475569] transition-colors group-focus-within:text-[#0066FF]" />
           <input
             id="password"
             type={showPassword ? "text" : "password"}
@@ -130,7 +130,7 @@ export function LoginForm() {
         type="submit"
         disabled={isSubmitting}
         className="relative w-full h-11 text-sm font-semibold tracking-wide rounded-lg
-                   bg-[#3B82F6] text-white
+                   bg-[#0066FF] text-white
                    hover:bg-[#2563EB]
                    disabled:opacity-50 disabled:cursor-not-allowed
                    transition-all duration-200
