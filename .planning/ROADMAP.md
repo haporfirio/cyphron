@@ -33,8 +33,8 @@
 **Milestone Goal:** Transformar Cyphron de ferramenta interna para plataforma SaaS multi-tenant onde cada empresa PME acessa seu proprio dashboard com analises de seguranca da IA, sem intermediario tecnico.
 
 - [ ] **Phase 9: Multi-Tenant Foundation** - Isolamento de dados com RLS, autenticacao self-service com Supabase Auth, e separacao de roles admin/cliente
-- [ ] **Phase 10: Client Dashboard & AI** - Dashboard do cliente com score, alertas, resumos AI em portugues, sugestoes de remediacao, LGPD compliance e configuracoes de conta
-- [ ] **Phase 11: Signup & Onboarding** - Landing page, selecao de plano, wizard de onboarding com validacao de dominio e provisionamento automatico de monitoramento
+- [x] **Phase 10: Client Dashboard & AI** - Dashboard do cliente com score, alertas, resumos AI em portugues, sugestoes de remediacao, LGPD compliance e configuracoes de conta (completed 2026-04-08)
+- [ ] **Phase 11: Signup & Onboarding** - Landing page institucional, fluxo invite-only (convite + ativacao + tour guiado), validacao de dominio
 - [ ] **Phase 12: Admin Panel & Billing** - Painel admin com metricas da plataforma, gestao de planos, integracao Stripe com PIX e feature gating
 - [ ] **Phase 13: Security Audit & Launch** - Auditoria de seguranca abrangente, validacao RLS cross-tenant, WAF producao, rate limiting final
 
@@ -77,23 +77,29 @@ Plans:
 - [x] 10-02-PLAN.md -- Backend client API: dashboard, alerts, reports, LGPD, AI summaries, settings endpoints
 - [x] 10-03-PLAN.md -- Frontend core: API client module, types, sidebar update (D-01), Overview dynamic conversion
 - [x] 10-04-PLAN.md -- Frontend pages: AlertsPage (inline remediation), ReportsPage (PDF download), LGPDPage (article cards)
-- [ ] 10-05-PLAN.md -- Frontend pages: AISummariesPage (tabs), SettingsPage (profile/password/notifications), route wiring
+- [x] 10-05-PLAN.md -- Frontend pages: AISummariesPage (tabs), SettingsPage (profile/password/notifications), route wiring
 
 **UI hint**: yes
 **Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio
 
 ### Phase 11: Signup & Onboarding
-**Goal**: Um visitante pode conhecer o produto, criar conta, escolher plano e configurar monitoramento do seu dominio via wizard guiado -- sem intervencao humana
+**Goal**: Operador pode convidar clientes via painel admin com link de ativacao, cliente ativa conta e ve tour guiado no primeiro acesso, landing page institucional serve como vitrine publica do produto
 **Depends on**: Phase 9 (auth system), Phase 10 (dashboard exists to land on)
 **Requirements**: ONBRD-01, ONBRD-02, ONBRD-03, ONBRD-04, ONBRD-05, ONBRD-06
 **Success Criteria** (what must be TRUE):
-  1. Visitante pode ver landing page com informacoes do produto e opcoes de plano antes de criar conta
-  2. Apos signup, usuario e guiado por wizard de onboarding (empresa, dominio, endpoints, Cloudflare opcional, confirmacao) com validacao de alcancabilidade do dominio em cada etapa
-  3. Usuario pode verificar propriedade do dominio via registro DNS TXT antes de ativar monitoramento
-  4. Apos conclusao do wizard, monitoramento inicia automaticamente e usuario ve dados populando no dashboard
-**Plans**: TBD
+  1. Visitante pode ver landing page institucional com features, como funciona, FAQ e CTA "Solicitar Demonstracao"
+  2. Operador pode convidar cliente via painel admin (email + empresa), cliente recebe email branded com link de ativacao
+  3. Cliente pode ativar conta via link (define senha + nome), e apos ativacao ve tour guiado de 4 passos no dashboard
+  4. Dominio e validado por alcancabilidade (DNS + HTTP) quando operador adiciona no painel
+**Plans**: 3 plans
+
+Plans:
+- [ ] 11-01-PLAN.md -- Backend: invitation model, endpoints (create/activate), email template, domain validation, tests
+- [ ] 11-02-PLAN.md -- Frontend: landing page rewrite (7 components, institutional, no signup/pricing)
+- [ ] 11-03-PLAN.md -- Frontend: ActivatePage, GuidedTour, InviteDialog, route wiring, human verification
+
 **UI hint**: yes
-**Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio. Research flags UX testing with non-technical PME users before building wizard.
+**Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio. Modelo mudou de self-service para invite-only (ver 11-CONTEXT.md). ONBRD-02 e ONBRD-05 deferidos.
 
 ### Phase 12: Admin Panel & Billing
 **Goal**: Henrique gerencia a plataforma via painel admin com metricas de negocio (SEM acesso a dados de seguranca de clientes), e clientes podem assinar e pagar via Stripe com suporte a PIX
@@ -137,7 +143,7 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 7. Reports | v2.0 | 1/3 | In progress | - |
 | 8. Client Operations | v2.0 | 4/4 | Complete | 2026-03-28 |
 | 9. Multi-Tenant Foundation | v3.0 | 4/4 | Complete | - |
-| 10. Client Dashboard & AI | v3.0 | 4/5 | In Progress|  |
-| 11. Signup & Onboarding | v3.0 | 0/? | Not started | - |
+| 10. Client Dashboard & AI | v3.0 | 5/5 | Complete   | 2026-04-08 |
+| 11. Signup & Onboarding | v3.0 | 0/3 | Planned | - |
 | 12. Admin Panel & Billing | v3.0 | 0/? | Not started | - |
 | 13. Security Audit & Launch | v3.0 | 0/? | Not started | - |
