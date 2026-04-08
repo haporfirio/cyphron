@@ -28,8 +28,8 @@ export function getClientAlerts(params?: {
 }): Promise<ClientAlertsResponse> {
   const searchParams = new URLSearchParams()
   if (params?.severity) searchParams.set("severity", params.severity)
-  if (params?.limit) searchParams.set("limit", String(params.limit))
-  if (params?.offset) searchParams.set("offset", String(params.offset))
+  if (params?.limit !== undefined) searchParams.set("limit", String(params.limit))
+  if (params?.offset !== undefined) searchParams.set("offset", String(params.offset))
   const qs = searchParams.toString()
   return clientApiClient<ClientAlertsResponse>(
     `/api/client/alerts${qs ? `?${qs}` : ""}`
