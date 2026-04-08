@@ -59,6 +59,7 @@ async def update_profile(
 
     await session.flush()
     await session.refresh(client_user)
+    await session.commit()
 
     client = client_user.client
     return ProfileResponse(
@@ -104,6 +105,7 @@ async def update_notifications(
 
     await session.flush()
     await session.refresh(client)
+    await session.commit()
 
     return NotificationPreferencesResponse(
         email_notifications_enabled=client.email_notifications_enabled,
