@@ -31,7 +31,7 @@ export function LoginForm() {
     setIsSubmitting(true);
     try {
       await login({ email, password });
-      navigate("/", { replace: true });
+      navigate("/admin/dashboard", { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) {
