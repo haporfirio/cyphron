@@ -32,7 +32,7 @@ function regenerateApiKey(clientId: number): Promise<{ api_key: string }> {
   });
 }
 
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectionProps) {
   const [showKey, setShowKey] = useState(false);
@@ -73,10 +73,10 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
   return (
     <div className="border-t border-[rgba(140,160,220,0.07)] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
-        Ingestão de Logs
+        Ingestao de Logs
       </h3>
       <p className="mt-1 text-sm text-[#8fa3b8]">
-        Configure o envio automático de logs para este cliente.
+        Configure o envio automatico de logs para este cliente.
       </p>
 
       <div className="mt-4">

@@ -1,8 +1,9 @@
-"""Report API: CRUD, preview, and PDF export.
+"""Report API: CRUD, preview, PDF export, and email delivery.
 
 REPT-01: POST generates report with 30-day data
 REPT-02: PATCH updates sections and status
 REPT-03: GET /pdf returns downloadable PDF
+REPT-04: POST /{report_id}/send-email sends report via email
 """
 
 import io
@@ -36,6 +37,7 @@ router = APIRouter(prefix="/api/reports", tags=["reports"])
 class ReportCreateRequest(BaseModel):
     client_id: int
     ai_prefill: bool = False
+    send_email: bool = False
 
 
 class SectionUpdate(BaseModel):
@@ -75,6 +77,49 @@ async def create_report(
     await session.commit()
 
     await record_audit(session=session, user_id=current_user.id, action="create", resource_type="report", resource_id=report.id, ip_address=request.client.host if request.client else "unknown", details={"client_id": data.client_id})
+
+    # Send email if requested (per D-13: operator controls email on manual generation)
+    if data.send_email:
+        try:
+            from app.utils.email import send_report_email
+            from app.config import settings
+
+            # Generate PDF for attachment
+            data_service = ReportDataService(session)
+            report_data = await data_service.collect_report_data(
+                report.client_id, report.period_start, report.period_end
+            )
+            pdf_svc = PdfService()
+            pdf_bytes = await pdf_svc.html_to_pdf_async(pdf_svc.render_html(report, report_data))
+
+            # Build recipient list (per D-12: operator always + client if enabled)
+            recipients = []
+            operator_email = settings.OPERATOR_EMAIL or settings.SMTP_FROM
+            if operator_email:
+                recipients.append(operator_email)
+
+            client = report.client
+            if client and getattr(client, "email", None) and getattr(client, "email_report_enabled", False):
+                recipients.append(client.email)
+
+            if recipients:
+                client_name = client.name if client else "Cliente"
+                period = report.period_end.strftime("%b/%Y") if report.period_end else "N/A"
+                filename_client = client_name.lower().replace(" ", "-")
+                filename_period = report.period_end.strftime("%Y-%m") if report.period_end else "report"
+                pdf_filename = f"relatorio-{filename_client}-{filename_period}.pdf"
+
+                await send_report_email(
+                    recipients=recipients,
+                    client_name=client_name,
+                    period=period,
+                    score=report.security_score or 0,
+                    pdf_bytes=pdf_bytes,
+                    pdf_filename=pdf_filename,
+                )
+        except Exception:
+            # Email failure must not block report creation (RESEARCH Pitfall 5)
+            logger.warning("Failed to send report email", exc_info=True)
 
     return {
         "id": report.id,
@@ -275,3 +320,69 @@ async def export_pdf(
     )
 
 
+@router.post("/{report_id}/send-email")
+@limiter.limit("10/minute")
+async def send_report_email_endpoint(
+    request: Request,
+    report_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Send report email for an already-generated report."""
+    repo = ReportRepository(session)
+    report = await repo.get_by_id(report_id)
+    if report is None:
+        raise HTTPException(status_code=404, detail="Report not found")
+
+    from app.utils.email import send_report_email
+    from app.config import settings
+
+    # Generate PDF
+    data_service = ReportDataService(session)
+    report_data = await data_service.collect_report_data(
+        report.client_id, report.period_start, report.period_end
+    )
+    pdf_svc = PdfService()
+    pdf_bytes = await pdf_svc.html_to_pdf_async(pdf_svc.render_html(report, report_data))
+
+    # Build recipients (per D-12)
+    recipients = []
+    operator_email = settings.OPERATOR_EMAIL or settings.SMTP_FROM
+    if operator_email:
+        recipients.append(operator_email)
+
+    client = report.client
+    if client and getattr(client, "email", None) and getattr(client, "email_report_enabled", False):
+        recipients.append(client.email)
+
+    if not recipients:
+        raise HTTPException(
+            status_code=422,
+            detail="No recipients configured. Set OPERATOR_EMAIL or SMTP_FROM."
+        )
+
+    client_name = client.name if client else "Cliente"
+    period = report.period_end.strftime("%b/%Y") if report.period_end else "N/A"
+    filename_client = client_name.lower().replace(" ", "-")
+    filename_period = report.period_end.strftime("%Y-%m") if report.period_end else "report"
+    pdf_filename = f"relatorio-{filename_client}-{filename_period}.pdf"
+
+    success = await send_report_email(
+        recipients=recipients,
+        client_name=client_name,
+        period=period,
+        score=report.security_score or 0,
+        pdf_bytes=pdf_bytes,
+        pdf_filename=pdf_filename,
+    )
+
+    logger.info(
+        "Report email %s for report_id=%d, recipients=%s",
+        "sent" if success else "failed",
+        report_id, recipients,
+    )
+
+    if not success:
+        raise HTTPException(status_code=502, detail="Email delivery failed. Check SMTP configuration.")
+
+    return {"status": "sent", "recipients": recipients}

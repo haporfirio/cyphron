@@ -29,9 +29,6 @@ class AlertResponse(BaseModel):
     created_at: datetime.datetime
     read_at: datetime.datetime | None = None
     resolved_at: datetime.datetime | None = None
-    notification_sent: bool = False
-    client_has_email: bool = False
-    client_email: str | None = None
 
     model_config = {"from_attributes": True}
 

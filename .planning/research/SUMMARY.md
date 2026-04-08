@@ -1,316 +1,229 @@
 # Project Research Summary
 
-**Project:** Cyphron v3.0 SaaS Multi-Tenant Self-Service
-**Domain:** Cybersecurity monitoring SaaS for Brazilian PMEs — single-tenant internal tool to multi-tenant self-service platform
-**Researched:** 2026-04-01
+**Project:** Cyphron v2.0 — Client-Ready Security Monitoring Platform
+**Domain:** Managed security monitoring SaaS for Brazilian SMEs (PMEs)
+**Researched:** 2026-03-25
 **Confidence:** HIGH
-
----
 
 ## Executive Summary
 
-Cyphron is converting a mature, working single-operator cybersecurity monitoring platform into a multi-tenant SaaS where Brazilian PMEs sign up, configure their own monitoring, and access security dashboards without Henrique's manual intervention. The research is unusually concrete because 95% of the stack is already built and validated — the transformation is additive and architectural, not a greenfield build. The existing FastAPI + SQLAlchemy async + Supabase PostgreSQL + React 19 + Celery stack requires only two new backend libraries (Stripe v15, supabase-py v2.28.3) and five frontend libraries. The single most important insight from the research is that the existing `client_id` FK already present on all 19 data tables IS the tenant scope — the foundation is already in place.
+Cyphron v2.0 is the hardening and productization of a functioning v1.0 security monitoring MVP. The research consensus is clear: the v1.0 codebase is technically sound but not client-safe. It contains several critical vulnerabilities introduced during rapid prototyping — a default SECRET_KEY that can be discovered, plaintext storage of client API keys and Cloudflare tokens, no session invalidation on password reset, and Docker Compose exposing Postgres and Redis ports publicly. These must be resolved before any real client data enters the system. The recommended sequencing is: security hardening first, infrastructure migration second, client-facing deliverables third, and operational flows fourth. No new infrastructure can be trusted until the security foundation is solid.
 
-The recommended approach follows a strict dependency order: data model and RLS isolation first, authentication migration second, then client-facing features, and billing last. Every deviation from this order creates security vulnerabilities or architectural dead-ends. The critical architectural decisions are: shared-schema multi-tenancy with PostgreSQL RLS (not schema-per-tenant, which fights Supabase's design), dual-auth kept pragmatically separate (operator cookie sessions + Supabase Auth JWT for clients), and Stripe Checkout + Customer Portal to eliminate billing UI build. The LGPD compliance angle and plain-Portuguese AI analysis are confirmed differentiators with no equivalent in the Brazilian market.
+The infrastructure transition is configuration-driven rather than architectural. Supabase replaces local Docker Postgres with zero code rewrites — the change is engine configuration only. The recommended approach is the Supabase direct connection (port 5432, session mode) rather than the transaction pooler, which sidesteps the most dangerous pitfall of the migration: asyncpg prepared statement errors with Supavisor. Cloudflare Tunnel eliminates the need for a reverse proxy and opens no inbound ports on the VPS. Cloudflare Access adds a zero-trust identity gate at the network edge, but the backend must also validate the injected JWT header independently — trusting only the edge is a false sense of security explicitly documented by Cloudflare.
 
-The primary risks are not technical complexity but security correctness. The codebase was built in 5 days as a single-operator tool, meaning every existing API endpoint currently leaks cross-tenant data by design — there was no reason for tenant isolation when only one operator existed. Before a single external client is onboarded, every endpoint must enforce tenant scoping, RLS policies must be tested with cross-tenant penetration tests, and Celery tasks must be refactored from the "iterate all clients" pattern to the "dispatcher + per-tenant task" pattern. Skipping or rushing the isolation phase creates LGPD liability and is non-recoverable once client data is in the system.
-
----
+The client-facing deliverables (PDF reports, email alerts, automated scheduling) build on existing capabilities that already work. The PDF stack (WeasyPrint + Matplotlib + Jinja2) is proven; what changes is the template design and branding. The email stack (fastapi-mail) already handles password reset; extending it to alert notifications and report delivery is additive. The LGPD compliance framing in reports is the primary differentiator that justifies the R$600/month price point — a technical monitoring report reframed as legal evidence of security governance. Features to explicitly avoid in v2.0: client portal, white-label theming, RBAC, real-time WebSockets, and billing integration. These add complexity without serving the 1-5 client scale.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The stack requires minimal additions. Two backend dependencies (Stripe, supabase-py) and five frontend dependencies (@supabase/supabase-js, @stripe/stripe-js, react-hook-form, @hookform/resolvers, zod) cover all v3.0 needs. Everything else is already installed and working. Multi-tenancy, RBAC, and RLS context propagation are implemented with zero new libraries — using PostgreSQL native features and Python stdlib.
+The existing v1.0 stack (FastAPI, SQLAlchemy, Celery, React 19, Vite 8, shadcn/ui, WeasyPrint, OpenRouter) is validated and unchanged. V2.0 adds only three new Python packages, one Docker service, and configuration changes.
 
-**Core technologies for v3.0 additions:**
+**New dependencies:**
+- `PyJWT[crypto]>=2.12.1` — JWT encoding/decoding, replacing abandoned `python-jose` (last release 2021). Also required for Cloudflare Access RS256 token validation. Drop-in API replacement for HS256 usage.
+- `Secweb>=1.30.10` — 16 security headers (CSP, HSTS, X-Frame-Options, etc.) in one ASGI middleware call. Zero external dependencies.
+- `structlog>=25.5.0` — Structured JSON audit logging with bound context (user_id, client_id, IP, action). Required for LGPD Art. 50 accountability.
+- `cloudflared` (Docker image) — Cloudflare Tunnel service, no Python dependency. Outbound-only connection, no open ports.
 
-- **PostgreSQL RLS via SQLAlchemy events** — tenant isolation at database level, ~40 lines of code, no library needed. Uses existing migration 010 as foundation. Enforces isolation even when application code has bugs.
-- **Supabase Auth (supabase-py >=2.28.3 + @supabase/supabase-js ^2.49)** — client self-service signup, email verification, password reset, JWT with custom claims (tenant_id, role). Already using Supabase for DB — Auth is free and eliminates weeks of custom auth work.
-- **Stripe (>=15.0.0 + @stripe/stripe-js ^7.0)** — subscription billing with PIX support for Brazilian PMEs, Stripe-hosted Checkout + Customer Portal eliminates custom billing UI. Webhook-driven subscription lifecycle.
-- **react-hook-form ^7.56 + zod ^3.25** — uncontrolled forms with type-safe validation for signup, onboarding wizard, and settings pages.
-- **Python enum + FastAPI Depends** — RBAC with 3 roles (admin, owner, member) using no external service. External RBAC services are overkill for this scale.
+**Removals:**
+- `python-jose[cryptography]` — replaced by PyJWT.
+- Local `postgres` Docker service — replaced by Supabase.
 
-**Critical version note:** stripe v15.0.0 changed `decimal_string` fields from `str` to `Decimal` — use `from decimal import Decimal` wherever price fields are read or written.
+**Configuration-only changes:**
+- Supabase: direct connection (port 5432) with `pool_recycle=300` and `pool_pre_ping=True` for WAN stability. No `NullPool` or prepared statement disabling needed when using session mode.
+- Alembic: already uses `NullPool`, works against Supabase unchanged.
+- Resend as SMTP provider (100 emails/day free tier, simple SMTP relay, compatible with existing `fastapi-mail` config).
 
-See full details: `.planning/research/STACK.md`
-
----
+See `.planning/research/STACK.md` for version compatibility matrix, migration checklist, and alternatives considered.
 
 ### Expected Features
 
-The feature research is grounded in competitor analysis (UNXPOSE, SecurityScorecard, ConnectWise) and Brazilian PME market context. UNXPOSE is the closest competitor — Cyphron differentiates on LGPD-specific compliance evidence, plain-Portuguese AI analysis, and a simpler UX for non-technical business owners.
+**Must have (table stakes) — v2.0 blockers:**
+- Security headers (CSP, HSTS, X-Frame-Options) — any client security audit would find their absence
+- Rate limiting on all auth endpoints — brute force protection is basic hygiene; `slowapi` already installed
+- Input validation hardening — audit all Pydantic models for length limits and regex patterns
+- Audit logging with structlog — LGPD Art. 50 accountability requirement; who did what, when
+- SECRET_KEY fail-fast — app must refuse to start if SECRET_KEY matches the known default string
+- Credential encryption at rest — client API keys and Cloudflare tokens currently stored in plaintext
+- Session invalidation on password reset — current implementation leaves stolen sessions valid
+- Supabase migration — local Postgres in Docker is unacceptable for client data
+- Cloudflare Tunnel — dashboard must not be publicly accessible; zero-trust is baseline for a security product
+- Professional branded PDF report — R$600/month service requires polished deliverables
+- Email alert notifications to clients — clients cannot depend solely on operator Telegram
 
-**Must have (v3.0 MVP — table stakes):**
+**Should have (differentiators):**
+- LGPD compliance section in PDF — maps monitoring to Art. 46/50; turns report into legal evidence
+- AI-powered recommendations in alert emails — pipe existing AI summaries into email templates
+- Security score trend chart in monthly report — proves improvement over time
+- Client onboarding validation wizard — prevents broken monitoring configurations from launching
+- Automated monthly report generation and delivery via Celery Beat
 
-- **Multi-tenant data isolation** — non-negotiable for a security product; every query must be scoped to the authenticated tenant
-- **Self-service signup with email verification** — PMEs will not call to create accounts
-- **Onboarding wizard** — 5-step guided flow; without it, new users have an empty dashboard and drop off immediately
-- **Client dashboard** — security score, active alerts, monitoring status, latest AI summary; not a copy of the operator dashboard
-- **AI summaries in plain Portuguese** — "O que aconteceu, o que fazer" format; reuses existing ai_summary_service with a new prompt template
-- **Report access** — list and download generated PDFs; reports already exist, surface them with RLS filtering
-- **Account settings** — profile, password, notification preferences
-- **Plan/tier data model** — even if only 1 plan at launch; the schema must exist for future billing without refactoring
-- **Admin panel (platform metrics only)** — Henrique sees MRR, active tenants, plan distribution; NEVER sees client security data
+**Defer to v3.0:**
+- Client login portal — multi-tenant complexity not warranted at 1-5 clients
+- White-label theming — only matters with reseller partners
+- RBAC — single operator; no roles to manage
+- Real-time WebSocket alerts — Telegram + email is sufficient
+- Billing/invoicing integration — use external invoicing tool
+- i18n — all clients are Brazilian PMEs
 
-**Should have (v3.x — add after first 5-10 clients validate demand):**
-
-- **Remediation suggestions per finding** — AI-generated fix instructions per CVE/alert; high perceived value, reuses existing AI engine
-- **LGPD compliance dashboard** — interactive mapping of monitoring activities to LGPD articles; unique differentiator with no Brazilian equivalent under R$50K/year
-- **AI Security Advisor** — monthly prioritized advice view
-- **Domain verification (DNS TXT)** — prevent unauthorized monitoring signups
-- **Automated billing (Stripe)** — defer until ~30 active clients where manual billing is unsustainable
-
-**Defer to v4.0+:**
-
-- Real-time WebSocket dashboard — PMEs check weekly, not live; polling with React Query every 60s is sufficient
-- White-label / reseller portal — separate product, not a feature
-- Multi-user per organization — design schema now, implement when clients request it
-- i18n (English) — only when US expansion is an active milestone
-- Mobile app — responsive PWA is sufficient
-
-See full details: `.planning/research/FEATURES.md`
-
----
+See `.planning/research/FEATURES.md` for full feature dependency graph and anti-feature rationale.
 
 ### Architecture Approach
 
-The architecture strategy is "minimal structural change to achieve maximum tenant isolation." The key insight is that `client_id` on all 19 data tables already IS the tenant scope — existing foreign key relationships map directly to the multi-tenant model. The `Client` model doubles as the `Tenant` entity by adding plan/billing fields. No schema-per-tenant, no separate databases — shared schema with PostgreSQL RLS is the correct choice for 1-50 tenants on Supabase.
-
-The target architecture adds three route groups on the same FastAPI backend (public, /app/client, /admin) with separate auth dependencies and a tenant middleware that sets `app.current_tenant_id` on the database session before any query runs. The single React SPA uses lazy-loaded route groups for clean code splitting.
+The v2.0 architecture adds a hardened middleware stack and replaces local infrastructure with managed cloud services, while keeping all existing component boundaries intact. The VPS runs Docker Compose with no inbound ports — all traffic flows through Cloudflare Tunnel outbound. Authentication is three-layered: Cloudflare Access at the edge, CF Access JWT validation middleware at the origin, and cookie session auth at the application level. Each layer is independently sufficient to block unauthorized access.
 
 **Major components:**
+1. `cloudflared` container — establishes encrypted QUIC tunnel to Cloudflare edge; replaces need for reverse proxy
+2. FastAPI middleware stack — 5-layer stack in execution order: SecurityHeaders, AuditLog, CloudflareAccessMiddleware, CORS, RateLimiter
+3. Supabase PostgreSQL — replaces local Docker Postgres; direct connection (port 5432) with `pool_recycle=300`
+4. Celery Worker — adds email sending tasks alongside existing monitor tasks
+5. Celery Beat — adds scheduled monthly report generation and email delivery
+6. EmailService — new service layer composing Jinja2 email templates; always called via Celery, never in request cycle
+7. AuditLog model — new database table for LGPD-compliant audit trail of all mutating operations
 
-1. **PostgreSQL RLS + Tenant Middleware** — sets `SET LOCAL app.current_tenant_id` on every client request via SQLAlchemy `after_begin` event; all client queries automatically filtered by RLS policies without application-level WHERE clauses
-2. **Dual-Auth Dependency Chain** — `get_current_client_user` (validates JWT, sets tenant context) and `get_current_admin` (validates admin role, bypasses RLS) as parallel FastAPI dependency paths from the same User model
-3. **Celery Dispatcher Pattern** — scheduler dispatches per-tenant tasks with explicit `client_id` argument; workers filter by `subscription_status` so only paying/trialing tenants consume monitoring resources
-4. **Stripe Webhook Handler** — `/api/webhooks/stripe` with signature verification; returns 200 immediately, enqueues Celery task for processing; Stripe is the source of truth for all billing state
-5. **Single SPA with Route-Based Code Splitting** — three lazy-loaded route groups (public, /app, /admin) in one React app; avoids managing three separate frontend deployments
-6. **New Route Modules** — `api/signup.py` (public), `api/billing.py`, `api/onboarding.py`, `api/admin/tenants.py`, `api/admin/metrics.py`, `api/webhooks/stripe.py`
+**Key pattern — async email via task queue:** API routes never send email directly. They dispatch `send_alert_email.delay(alert_id)`. This keeps API response times fast and email failures isolated from the main flow.
 
-**Models requiring modification:**
+**Key pattern — environment-driven switching:** `CloudflareAccessMiddleware` skips validation when `CF_ACCESS_TEAM_DOMAIN` is empty, enabling local dev without Cloudflare. Same codebase runs in dev (Docker Postgres, no tunnel) and production (Supabase, Cloudflare Tunnel).
 
-- `User` — add `role` (admin | client) and nullable `tenant_id` FK
-- `Client` — add `plan`, `stripe_customer_id`, `stripe_subscription_id`, `subscription_status`, `max_domains`, `onboarding_completed`
-- `OperatorSettings` — rename to `TenantSettings`, ensure `client_id` FK is present
-
-See full details: `.planning/research/ARCHITECTURE.md`
-
----
+See `.planning/research/ARCHITECTURE.md` for complete middleware ordering, Docker Compose configuration, and network topology diagram.
 
 ### Critical Pitfalls
 
-The pitfall research is code-verified against the actual Cyphron codebase — specific file and line references are included, not generic SaaS advice. The top risks all trace back to the same root cause: the codebase was correctly built for single-operator use and has no tenant isolation anywhere.
+1. **Default SECRET_KEY in production** — `config.py` ships with a known default string. If `.env` is missing, the app starts with a known secret enabling session token forgery. Prevention: startup check that calls `sys.exit(1)` if `SECRET_KEY` matches the default. Recovery cost: HIGH.
 
-1. **IDOR — every endpoint leaks cross-tenant data** — `get_current_user` in deps.py validates authentication but NEVER checks whether the user owns the requested `client_id`. Any authenticated user can query any tenant's CVEs, attack logs, security scores, and AI summaries by changing the ID in the URL. Must be fixed before any external user has an account. Fix: replace `client_id` path parameters with tenant-scoped lookups derived from JWT; add RLS as database-level safety net; write cross-tenant penetration tests for every endpoint.
+2. **Cloudflare Tunnel without backend JWT validation** — Cloudflare Access only authenticates at the edge. Anyone who discovers the origin IP via Shodan, DNS history, or certificate transparency logs can bypass Cloudflare entirely. Prevention: `CloudflareAccessMiddleware` validates `CF-Access-JWT-Assertion` on every non-exempt request. Use Docker `expose:` not `ports:` in production compose.
 
-2. **Celery tasks contaminating tenant context** — all background tasks call `client_repo.find_all()` with no tenant scoping and no context cleanup between worker thread executions. In multi-tenant, this produces cross-tenant contamination in reports, alerts, and AI summaries. Fix: dispatcher + per-tenant task pattern; pass `organization_id` as explicit task argument; add `@tenant_task` decorator with `set_tenant/clear_tenant` context manager.
+3. **Supabase port confusion (session vs transaction mode)** — Use port 5432 (session/direct connection), which is compatible with asyncpg prepared statements and the existing QueuePool — no code changes needed. Port 6543 (transaction pooler) requires NullPool and disabled statement cache and is the pitfall to avoid. These are not contradictory; they are two different connection modes.
 
-3. **Dual auth creating security gaps** — custom cookie sessions (operator) and Supabase Auth JWT (clients) co-existing with the same `postgres` DB role means a misrouted request gets god-mode DB access that bypasses all RLS. Fix: strict dependency chain with no overlap; `postgres` role only for admin/Celery, never for client paths.
+4. **Celery sync workers forget Supabase too** — `database_sync.py` derives its URL via string replacement from `DATABASE_URL`. After migrating, the sync engine must also get `pool_recycle=300` and `pool_pre_ping=True` for WAN stability. Frequently overlooked; causes Celery task failures post-migration.
 
-4. **Admin panel seeing client security data** — simplest admin implementation is "bypass all restrictions." This violates the design principle (Professor Rafael Santos recommendation) and creates LGPD Art. 46 liability. Fix: admin endpoints expose only aggregate/billing data; RLS explicit DENY on security tables for admin role; admin frontend has no routes to security-data components.
+5. **Plaintext client credentials in database** — `client.api_key` and `client.cloudflare_token` stored as readable strings. A single database breach exposes all client infrastructure access. Prevention: encrypt with `cryptography.fernet`, store key in env var. Must happen before any client data enters the system.
 
-5. **RLS policy performance cliff** — missing indexes on `client_id` columns referenced in RLS policies cause 10-100x query degradation in production on `access_logs` and `monitor_results` (high-volume tables). Fix: B-tree and compound indexes must be created in the SAME migration that adds RLS policies; use `CREATE INDEX CONCURRENTLY`.
+6. **WeasyPrint + web fonts = missing fonts in PDF** — WeasyPrint does not load CDN fonts during PDF generation. Bundle fonts as local WOFF2 files. Use explicit `break-after: page` between sections to prevent tables and charts splitting across pages.
 
-6. **Vibecoded input validation gaps** — 24.9K LOC built in 5 days. Log ingest, AI prompts, report rendering, and endpoint URL storage are attack surfaces once untrusted users control input. Fix: OWASP ZAP scan before any client access; strict Pydantic validators; URL validation rejecting private IP ranges (SSRF prevention); per-tenant prompt isolation.
+7. **Email deliverability from Hetzner VPS** — Direct SMTP from a VPS IP is near-guaranteed spam in 2026. Use Resend as SMTP relay. Configure SPF, DKIM, and DMARC DNS records before sending the first client email.
 
-See full details: `.planning/research/PITFALLS.md`
-
----
+See `.planning/research/PITFALLS.md` for complete pitfall list, "Looks Done But Isn't" checklist, and recovery strategies.
 
 ## Implications for Roadmap
 
-Based on combined research, the phase structure is dictated by hard dependencies. Security isolation cannot be layered on top of existing features — it must come first.
+Based on research, the feature dependency graph from FEATURES.md and the pitfall-to-phase mapping from PITFALLS.md both converge on the same four-phase structure. This structure is not arbitrary — security hardening cannot happen after infrastructure because you cannot secure what is already exposed, and client deliverables cannot be delivered before there is a secure channel to deliver them through.
 
-### Phase 1: Security Hardening + Input Validation
+### Phase 1: Security Hardening
 
-**Rationale:** The codebase is flagged in PROJECT.md itself as requiring hardening before real user data. In single-operator mode, lax validation is low risk. Once external users sign up, every unvalidated input is a cross-tenant attack vector. This phase has no architectural dependencies and can run immediately.
+**Rationale:** The critical pitfalls in the existing codebase (default SECRET_KEY, plaintext credentials, session hijacking) exist regardless of where the database lives. Fix these before migrating to Supabase puts real client data at risk. This phase has no external dependencies — it is entirely internal codebase changes.
 
-**Delivers:** Defensively coded baseline safe to extend with multi-tenant features. OWASP ZAP clean, Pydantic strict validators on all schemas, URL validation for SSRF prevention, CSP headers, rate limiting per endpoint.
+**Delivers:** A codebase that is safe to put behind a real URL with real client data.
 
-**Addresses:** Pitfall 5 (vibecoded validation gaps), early IDOR prevention patterns.
+**Addresses from FEATURES.md:** Security headers (Secweb), rate limiting on all auth endpoints, input validation audit, audit logging (structlog), SECRET_KEY fail-fast, credential encryption at rest, session invalidation on password reset, PyJWT migration.
 
-**Research flag:** Standard — OWASP Top 10 and Pydantic validation are completely documented.
+**Avoids from PITFALLS.md:** Default SECRET_KEY (Pitfall 3), plaintext credentials, session hijacking after password reset (Pitfall 10), no CSRF protection, timing attack on API key comparison, no audit logging.
 
----
+**Research flag:** Well-documented patterns — skip research-phase. All libraries verified, all code changes identified by file and line in PITFALLS.md. Plan `setup_status` field on Client model now even though the onboarding wizard is Phase 4.
 
-### Phase 2: Data Model Migration (Multi-Tenant Foundation)
+### Phase 2: Infrastructure Migration
 
-**Rationale:** Everything else depends on this. RLS policies, authentication, Celery refactoring, and all client-facing features require tenant scope on all tables. This is the highest-risk phase in terms of irreversibility — doing it correctly sets up all subsequent phases with minimal rework.
+**Rationale:** Once the codebase is secure, move to managed infrastructure. Supabase provides automatic backups. Cloudflare Tunnel removes all inbound ports. These must be done together — migrating to Supabase without the tunnel still leaves the dashboard publicly reachable.
 
-**Delivers:** All 19 data tables with RLS policies and compound indexes; `User` model with `role` + `tenant_id`; `Client` model with billing fields; `TenantSettings` rename; Alembic incremental migrations tested on production DB copy.
+**Delivers:** Production infrastructure with no inbound ports, managed database with backups, and zero-trust access control.
 
-**Addresses:** Pitfall 2 (client vs tenant terminology), Pitfall 6 (RLS index performance), Pitfall 10 (migration downtime), Pitfall 13 (test fixtures).
+**Uses from STACK.md:** Supabase direct connection (port 5432), cloudflared Docker service, PyJWT for CF Access RS256 validation, Redis-backed slowapi rate limiting.
 
-**Uses:** PostgreSQL RLS, SQLAlchemy `after_begin` event, Alembic with `CREATE INDEX CONCURRENTLY`.
+**Implements from ARCHITECTURE.md:** Production Docker Compose (no `ports:` mappings), CloudflareAccessMiddleware, CF-Connecting-IP aware rate limiting key function, pool_recycle on both async and sync engines.
 
-**Research flag:** HIGH caution on migration execution — requires dry run on production DB copy measuring lock duration on `access_logs` and `monitor_results` before scheduling maintenance window.
+**Avoids from PITFALLS.md:** asyncpg prepared statement errors (use port 5432 not 6543), Celery sync worker migration (Pitfall 2), Alembic migration workflow (Pitfall 5: pg_dump + alembic stamp head), cloudflared Docker networking (service names not localhost, Pitfall 9), CF Access JWT validation bypass (Pitfall 4), Docker port exposure.
 
----
+**Research flag:** Supabase migration has edge cases. Execute migration checklist from STACK.md step by step and verify with `alembic check` and Supabase connection count dashboard. Resolve the log ingest Access policy exception (Service Token vs path bypass) before building the middleware skip-list.
 
-### Phase 3: Authentication Migration
+### Phase 3: Professional Client Deliverables
 
-**Rationale:** Depends on Phase 2 (needs `tenant_id` on User). Blocks all client-facing features. Dual-auth architecture (operator cookie sessions + Supabase Auth JWT for clients) is established in research — implement clean separation, not a hybrid.
+**Rationale:** With secure and stable infrastructure, build the deliverables that justify the service fee. PDF redesign and email delivery are independent of each other but both depend on a trusted email domain (DNS records set up in Phase 2) and a stable database to query.
 
-**Delivers:** `get_current_client_user` dependency with JWT validation + tenant context setting; `get_current_admin` dependency; Supabase custom access token hook injecting `tenant_id` and `role` into JWTs; clean client signup flow; `TenantProvider` React context with full cache invalidation on session change.
+**Delivers:** Branded PDF reports with LGPD compliance section, transactional email templates for alert notifications and report delivery, automated monthly report scheduling via Celery Beat.
 
-**Addresses:** Pitfall 4 (dual auth security gaps), Pitfall 8 (frontend state contamination).
+**Features from FEATURES.md:** PDF redesign with Cyphron branding, LGPD compliance section (Art. 46/50), cover page, security score trend chart, email alert notification templates, report delivery via email, automated Celery Beat scheduling.
 
-**Uses:** supabase-py >=2.28.3, PyJWT (already installed), @supabase/supabase-js.
+**Avoids from PITFALLS.md:** WeasyPrint font bundling (Pitfall 6), page break strategy, email deliverability (Pitfall 7: Resend + SPF/DKIM/DMARC), sending from subdomain to protect main domain reputation.
 
-**Research flag:** Standard for Supabase Auth patterns. Verify custom access token hook configuration in Supabase dashboard matches backend JWT verification logic before testing.
+**Research flag:** PDF template redesign has well-documented WeasyPrint constraints — skip research-phase. Email DNS setup (SPF/DKIM/DMARC) is standard but requires Resend dashboard configuration before any test sends.
 
----
+### Phase 4: Client Operations
 
-### Phase 4: Celery Background Task Refactoring
+**Rationale:** Closes the gap between a working system and a maintainable operation. The onboarding wizard prevents broken monitoring configurations. Alert email notifications to clients complete the communication loop. E2E testing with real data validates everything end-to-end.
 
-**Rationale:** Depends on Phase 2 (needs `subscription_status` on Client). Must complete before any tenant activates — unrefactored tasks cause immediate cross-tenant contamination. Can be parallelized with Phase 3.
+**Delivers:** Multi-step client onboarding wizard with per-step validation, alert email notifications dispatched to clients, "what to expect" post-onboarding guidance.
 
-**Delivers:** All monitoring tasks refactored to dispatcher + per-tenant task pattern; `subscription_status` filter on `check_all_*` tasks; `@tenant_task` decorator with context cleanup; per-tenant task audit logging; email routing validated to recipient's organization.
+**Features from FEATURES.md:** Client onboarding checklist with step validation (endpoint reachable? Cloudflare token valid? WAF blocking monitor?), alert email notifications to clients, E2E test with real client data.
 
-**Addresses:** Pitfall 3 (Celery tenant context contamination), Pitfall 11 (email routing confusion).
+**Avoids from PITFALLS.md:** Onboarding without pre-flight validation (Pitfall 8), auto-dispatching all scans before onboarding completes, alert emails with only technical data (include plain-language summary and recommended action per UX pitfalls section).
 
-**Uses:** Existing Celery + Redis — no new dependencies.
-
-**Research flag:** Standard — dispatcher pattern is well-documented.
-
----
-
-### Phase 5: Self-Service Signup + Onboarding Wizard
-
-**Rationale:** Depends on Phase 3 (auth). This is the moment the product becomes SaaS. Onboarding wizard is the critical conversion step between "has an account" and "has a working monitoring setup."
-
-**Delivers:** Public signup page + email verification; 5-step onboarding wizard (company info, primary domain, endpoints, optional Cloudflare token, confirmation); domain reachability validation; monitoring auto-provisioning; Stripe customer record creation (no charge yet).
-
-**Addresses:** Pitfall 14 (onboarding UX assuming technical users); Feature: self-service signup, domain verification.
-
-**Uses:** @supabase/supabase-js, react-hook-form + zod, existing monitoring provisioning services.
-
-**Research flag:** NEEDS UX testing with non-technical PME users before building. The onboarding wizard is the highest user-abandonment risk in the product.
-
----
-
-### Phase 6: Client Dashboard
-
-**Rationale:** Depends on Phase 4 (Celery must produce tenant-scoped data) and Phase 5 (users need accounts). This is the core product experience.
-
-**Delivers:** Security score (big number + trend chart); active alerts feed; monitoring status cards; latest AI summary in plain Portuguese; report list with PDF download; account settings.
-
-**Addresses:** All P1 client-facing features from FEATURES.md; Pitfall 8 (frontend state contamination).
-
-**Uses:** TanStack Query with tenant-scoped cache keys, Recharts (already installed), shadcn/ui, React Router nested routes with ClientShell layout.
-
-**Research flag:** Standard — uses established React patterns and existing backend services.
-
----
-
-### Phase 7: Admin Panel
-
-**Rationale:** Can be parallelized with Phase 6. Platform metrics visibility for Henrique. Deliberately designed to show platform data ONLY — no client security data access (LGPD liability, Professor Rafael Santos recommendation from PROJECT.md).
-
-**Delivers:** Platform metrics dashboard (active tenants, MRR estimate, plan distribution, recent signups); tenant management CRUD (plan overrides, activation/deactivation); zero routes to client security data; audit logging on all admin actions.
-
-**Addresses:** Pitfall 9 (admin panel architecture anti-pattern), P1 admin features.
-
-**Uses:** /api/admin/* route group with `get_current_admin` dependency; database views exposing only aggregate/billing columns.
-
-**Research flag:** Standard. Main risk is accidental inclusion of security data routes — requires explicit test that admin JWT returns 403 on all security endpoints.
-
----
-
-### Phase 8: Billing Integration (Stripe)
-
-**Rationale:** Last phase because it depends on a stable multi-tenant system. Defer until ~30 active clients where manual billing is unsustainable. The Client model already has billing fields from Phase 2 — only the integration is deferred.
-
-**Delivers:** Stripe Checkout session for plan subscription; Stripe Customer Portal for self-service plan management; webhook handler for subscription lifecycle (created, updated, deleted, invoice.paid, invoice.payment_failed); PIX and credit card payment methods; plan-based feature gating enforcement.
-
-**Addresses:** Pitfall 7 (billing integration complexity), P3 features from FEATURES.md.
-
-**Uses:** stripe >=15.0.0, @stripe/stripe-js ^7.0, Celery for async webhook processing.
-
-**Research flag:** Needs Stripe CLI testing for all webhook scenarios. PIX Automatico recurring subscription support requires verification in Stripe Brazil account configuration before promising to clients.
-
----
+**Research flag:** Onboarding wizard is application-specific UI flow — no external research needed. Follow multi-step validation approach from Pitfall 8 in PITFALLS.md.
 
 ### Phase Ordering Rationale
 
-The order is driven by three dependency chains:
-
-- **Security before features:** IDOR vulnerabilities that leak cross-tenant data must be eliminated before any external user has access. Phase 1 runs first, no exceptions.
-- **Schema before everything:** Multi-tenant schema (Phase 2) is the dependency root for auth migration, Celery refactoring, and every feature phase. Nothing else can be built correctly without it.
-- **Billing last:** Stripe integration has the most edge cases and is not needed for the first ~30 clients. The billing schema fields exist from Phase 2; the integration itself is deferred to avoid blocking the SaaS launch.
-
-Phases 3 and 4 can be parallelized. Phases 6 and 7 can be parallelized. Phase 8 has no time pressure.
-
----
+- Phase 1 before Phase 2: Migrating client data to a managed database before fixing exploitable vulnerabilities in the application layer is backwards. Secure the code before exposing it to the internet.
+- Phase 2 before Phase 3: Email deliverability requires DNS records tied to the production domain, which requires the tunnel to be operating. PDF reports are only useful if there is a secure channel to deliver them through.
+- Phase 3 before Phase 4: Onboarding welcome emails depend on email templates built in Phase 3. Client alert notifications require the email infrastructure to be operational.
+- Client model additions (`client_email`, `email_alerts_enabled`, `email_report_enabled`, `setup_status`) should be planned as Phase 2 Alembic migrations even though the features that use them are built in Phases 3 and 4.
 
 ### Research Flags
 
-**Phases needing additional validation before implementation:**
+**Needs deeper research or validation during planning:**
+- Phase 2: Confirm Supabase session pooler endpoint (port 5432) resolves to IPv4 for Hetzner VPS without needing the paid IPv4 add-on.
+- Phase 2: Resolve log ingest Access policy exception (Service Token vs path bypass) before implementing CloudflareAccessMiddleware skip-list.
 
-- **Phase 2 (Migration):** Dry-run the Alembic migration sequence on a production DB copy. Measure lock duration on `access_logs` and `monitor_results` before choosing migration strategy and scheduling maintenance window.
-- **Phase 5 (Onboarding Wizard):** UX testing with non-technical Portuguese-speaking business owners before building. The specific language, step count, and what to auto-discover vs. ask are UX questions that cannot be resolved by engineers alone.
-- **Phase 8 (Billing):** Verify PIX Automatico recurring subscription support in the Stripe Brazil account. Simulate all webhook scenarios with Stripe CLI before going live.
-
-**Phases with well-documented patterns (additional research not needed):**
-
-- **Phase 1 (Hardening):** OWASP Top 10 and Pydantic validation are completely documented.
-- **Phase 3 (Auth):** Supabase Auth + custom access token hook documented with code examples in official Supabase docs.
-- **Phase 4 (Celery):** Dispatcher + per-tenant task is a standard, well-documented pattern.
-- **Phase 6 (Dashboard):** Uses existing components and established React patterns.
-- **Phase 7 (Admin):** Standard RBAC separation with explicit deny patterns.
-
----
+**Standard patterns — skip research-phase:**
+- Phase 1: All libraries verified, all code fixes identified by file and line.
+- Phase 3 (PDF): WeasyPrint constraints fully documented; font bundling and page break strategy are known.
+- Phase 3 (Email): Resend SMTP relay is commodity integration; fastapi-mail already proven in codebase.
+- Phase 4: Application-specific wizard UI; no external API research needed.
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Existing stack verified and working. Two new packages (stripe, supabase-py) verified on PyPI with exact versions. React 19 compatibility confirmed for all new frontend packages. |
-| Features | HIGH | Grounded in competitor analysis and existing codebase capabilities. MVP definition is conservative — all P1 features reuse existing infrastructure with new presentation layers. |
-| Architecture | HIGH | Patterns verified against existing codebase. `client_id` on all 19 tables confirmed. Dual-auth and RLS patterns are well-documented and code examples provided. |
-| Pitfalls | HIGH | Code-verified with specific file and line references to actual vulnerabilities in the current codebase. Not generic SaaS advice. |
+| Stack | HIGH | All libraries verified on PyPI with exact versions. Supabase connection config verified against official docs and multiple GitHub issues. Cloudflare Tunnel verified against official Docker Hub and developer tutorials. |
+| Features | HIGH | Feature set grounded in existing v1.0 codebase analysis. Anti-features are well-reasoned business decisions, not guesses. LGPD article mapping verified against the law text. |
+| Architecture | HIGH | Based on direct codebase inspection (all named source files) and Cloudflare/Supabase official documentation. Middleware ordering verified against FastAPI/Starlette LIFO behavior. |
+| Pitfalls | HIGH | 5 of the 10 critical/moderate pitfalls identified via direct code inspection of named files and line numbers. Supabase pitfalls verified against multiple community reports and official guidance. |
 
-**Overall confidence: HIGH**
+**Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **Stripe Brazil account configuration:** PIX Automatico support for recurring subscriptions requires a verified Brazilian Stripe account. Confirm this is in place before Phase 8 is scheduled.
-- **Supabase custom access token hook:** Requires manual configuration in the Supabase dashboard — not code-deployable. Confirm dashboard access is available before Phase 3 implementation starts.
-- **Non-technical user UX validation:** The onboarding wizard UX cannot be fully designed by engineers. At least one session with a non-technical PME business owner before Phase 5 development starts.
-- **Production database table sizes:** `access_logs` and `monitor_results` may have significant row counts that affect migration strategy. Measure actual sizes before Phase 2 migration planning.
-- **Alembic revision numbering:** Current sequential IDs (010, 011...) will conflict if multiple contributors work on migrations. Switch to UUID-based revision IDs in Phase 2 setup.
-
----
+- **Supabase direct vs session pooler terminology:** ARCHITECTURE.md recommends direct connection (port 5432) and says existing `database.py` needs no code changes. STACK.md documents the NullPool pattern for transaction mode (port 6543) as a safeguard reference. During Phase 2, confirm which URL format is used and test under Celery load before promoting to production.
+- **Cloudflare Access log ingest exception:** The `/api/logs/ingest` endpoint uses API key auth. The Access policy must either bypass this path or use a Service Token. This decision affects client onboarding instructions. Resolve before building the CF Access middleware skip-list.
+- **Client model email + status fields:** `client_email`, `email_alerts_enabled`, `email_report_enabled`, and `setup_status` are needed in later phases but cheapest to add as Alembic migrations during Phase 2. Flag as Phase 2 migration tasks.
 
 ## Sources
 
 ### Primary (HIGH confidence)
 
-- Supabase Auth architecture and Custom Access Token Hook — official Supabase documentation
-- Supabase Row Level Security — official Supabase/PostgreSQL documentation
-- stripe-python v15.0.0 — PyPI + official Stripe documentation
-- supabase-py v2.28.3 — PyPI verified
-- Stripe PIX support via EBANX — Stripe Brazil official resources
-- Stripe Customer Portal — official Stripe documentation
-- SecurityScorecard, ConnectWise — competitor feature analysis from official product pages
-- LGPD compliance requirements — SecurePrivacy/official LGPD text
-- react-hook-form ^7.56 — official docs, React 19 support confirmed
-- SaaS onboarding best practices — multiple sources agreeing on 3-7 steps, 5-15 min optimal
+- Supabase Connection Docs — connection modes, ports, SSL requirements
+- Supabase Connection Management Docs — Supavisor transaction vs session mode
+- Cloudflare Access + FastAPI Tutorial — official JWT validation guide
+- Cloudflare JWT Validation Docs — JWKS endpoint, key rotation every 6 weeks
+- Cloudflare Tunnel Docker Hub — official cloudflared image
+- PyJWT 2.12.1 PyPI — latest version, Python >=3.9
+- Secweb 1.30.10 PyPI — ASGI security headers middleware
+- structlog 25.5.0 Docs — structured logging, bound loggers
+- WeasyPrint Documentation — CSS rendering engine capabilities and limitations
+- Direct code inspection: `auth.py`, `config.py`, `clients.py`, `deps.py`, `database.py`, `database_sync.py`, `celery_app.py`, `auth_service.py`, `security.py`, `log_ingest.py`, `pdf_service.py`, `main.py`, `docker-compose.yml`
 
 ### Secondary (MEDIUM confidence)
 
-- UNXPOSE — feature analysis from marketing page only, no hands-on testing
-- Tenant isolation with PostgreSQL RLS + SQLAlchemy — community sources verified against Crunchy Data and AWS patterns
-- FastAPI + Supabase Auth JWT verification — community tutorial pattern
-- Brazil cybersecurity market report — MarketsandMarkets, $3.7B market size in 2026
-- SaaS billing platform timing (~30 clients threshold) — industry estimates from multiple sources
+- Supabase FastAPI Connection Scaling Guide (community) — NullPool pattern validation
+- Supabase Pooling + asyncpg Community Analysis — prepared statement incompatibility detail
+- Cloudflare Bypass via Exposed Origin IP (security research, Nov 2025) — origin IP leak vectors
+- WeasyPrint PDF Performance Guide (community) — page break strategy
+- Transactional Email Best Practices 2026 (Mailtrap) — SPF/DKIM/DMARC setup
 
-### Tertiary (LOW confidence)
+### Tertiary (informational)
 
-- Custom monitoring intervals per tenant — implementation complexity estimate based on Celery patterns; actual effort not verified against Cyphron's specific Celery Beat configuration
+- Supabase asyncpg Issues #39227, #35684, #36618 — community-reported prepared statement failures
+- GitHub FastAPI Discussion #11345 — python-jose abandonment discussion
+- CVE-2025-68481 — FastAPI Users OAuth vulnerability (relevant security advisory context)
 
 ---
-
-*Research completed: 2026-04-01*
+*Research completed: 2026-03-25*
 *Ready for roadmap: yes*

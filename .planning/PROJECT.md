@@ -8,18 +8,15 @@ Servico de monitoramento continuo de seguranca web, operado por Henrique (especi
 
 Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
 
-## Current Milestone: v3.0 SaaS Self-Service
+## Current Milestone: v2.0 Cyphron Client-Ready
 
-**Goal:** Transformar o Cyphron de ferramenta interna (operador ve tudo) para plataforma SaaS multi-tenant onde cada empresa acessa seu proprio dashboard com analises de IA e sugestoes de remediacao, sem intermediario tecnico.
+**Goal:** Preparar o Cyphron para operar com o primeiro cliente real, com seguranca, infraestrutura profissional e fluxo operacional completo.
 
 **Target features:**
-- Multi-tenancy com isolamento de dados (cada empresa ve so os proprios dados)
-- Cadastro self-service (signup, escolha de plano, onboarding automatizado)
-- Dashboard do cliente com resumos AI "mastigados" e sugestoes de remediacao
-- Sistema de planos/billing (basico self-service / enterprise com onboarding)
-- Painel admin para Henrique (metricas da plataforma, gestao de planos, SEM acesso a dados de seguranca dos clientes)
-- Site marketing + app no mesmo dominio (cyphron.com.br → /login → /dashboard)
-- UX simples focada em PMEs sem time tecnico
+- Hardening de seguranca (auditoria de endpoints, JWT robusto, headers HTTP, rate limiting, isolamento de dados, logs de auditoria)
+- Infraestrutura de acesso (Cloudflare Tunnel + Access zero-trust, migracao Supabase, deploy VPS Hetzner)
+- Relatorio profissional (redesign PDF com marca Cyphron, secao LGPD, envio automatico por email)
+- Operacao com cliente (fluxo de onboarding, notificacao de alertas ao cliente por email, teste E2E com dados reais)
 
 ## Requirements
 
@@ -42,19 +39,15 @@ Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e g
 - ✓ Envio de relatorio por email com template HTML profissional e PDF anexado — Phase 7
 - ✓ Geracao automatica mensal de relatorios via Celery Beat (1o dia do mes, 08:00 UTC) — Phase 7
 
-- ✓ Multi-tenancy com isolamento RLS em 16 tabelas + ClientUser bridge model — Phase 9
-- ✓ Autenticacao dual separada: operador (cookie) vs cliente (Supabase JWT) — Phase 9
-- ✓ Signup self-service de cliente com criacao atomica Client+ClientUser — Phase 9
-- ✓ Frontend de auth do cliente (login/signup/reset) com Supabase Auth — Phase 9
-- ✓ Celery tenant hardening com assert client_id em todos monitors — Phase 9
-
 ### Active
 
 See: .planning/REQUIREMENTS.md (v2.0 requirements with REQ-IDs)
 
 ### Out of Scope
 
-- White-label para consultores — Fase futura do negocio
+- SaaS multi-tenant (cliente com login proprio) — Fase 2 do negocio, apos validar com clientes diretos
+- Portal read-only para cliente — Fase 2 do negocio
+- White-label para consultores — Fase 2 do negocio
 - Site institucional — codebase separada, nao faz parte deste milestone
 - Tiers de preco (basico/business/enterprise) — apos 3-5 clientes ativos
 - App mobile — web dashboard responsivo suficiente para operador solo
@@ -89,10 +82,7 @@ See: .planning/REQUIREMENTS.md (v2.0 requirements with REQ-IDs)
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Ferramenta interna (nao SaaS) | Validar conceito com poucos clientes antes de multi-tenancy | ✓ Good — foco correto para MVP, agora evoluindo para SaaS |
-| SaaS self-service multi-tenant | Professor Rafael Santos (FIAP) validou; elimina risco juridico de acessar dados de terceiros, escala melhor, PMEs preferem autonomia | — Pending |
-| UX simples para PMEs | Rafael recomendou; diferencial e IA mastigada sem time tecnico | — Pending |
-| Site + app mesmo dominio | Padrao SaaS: marketing → signup → dashboard no mesmo dominio | — Pending |
+| Ferramenta interna (nao SaaS) | Validar conceito com poucos clientes antes de multi-tenancy | ✓ Good — foco correto para MVP |
 | Todos os 4 monitoramentos no MVP | Cliente precisa perceber valor completo para justificar MRR | ✓ Good — 47 requisitos entregues |
 | Relatorios semi-automaticos | Balanceia automacao com qualidade — operador faz curadoria final | ✓ Good — AI prefill + edicao manual |
 | Dashboard + Telegram para alertas | Simplicidade no MVP | ✓ Good — Telegram implementado |
@@ -122,4 +112,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-06 after Phase 9 (multi-tenant-foundation) completion*
+*Last updated: 2026-03-25 after v2.0 milestone start*

@@ -4,7 +4,6 @@
 
 - ✅ **v1.0 MVP** -- Phases 1-4 (shipped 2026-03-24) -- [archive](milestones/v1.0-ROADMAP.md)
 - 🚧 **v2.0 Client-Ready** -- Phases 5-8 (in progress)
-- 📋 **v3.0 SaaS Self-Service** -- Phases 9-13 (planned)
 
 ## Phases
 
@@ -18,119 +17,86 @@
 
 </details>
 
-<details>
-<summary>🚧 v2.0 Client-Ready (Phases 5-8) -- IN PROGRESS</summary>
+### v2.0 Client-Ready
 
-- [x] Phase 5: Security Hardening (4/4 plans) -- Codebase seguro para dados reais
-- [x] Phase 6: Infrastructure (3/3 plans) -- Supabase, Cloudflare Tunnel, zero-trust
-- [ ] Phase 7: Reports (1/3 plans) -- PDF branding, LGPD, email delivery
-- [x] Phase 8: Client Operations (4/4 plans) -- Onboarding wizard, alert emails, E2E
-
-</details>
-
-### 📋 v3.0 SaaS Self-Service
-
-**Milestone Goal:** Transformar Cyphron de ferramenta interna para plataforma SaaS multi-tenant onde cada empresa PME acessa seu proprio dashboard com analises de seguranca da IA, sem intermediario tecnico.
-
-- [ ] **Phase 9: Multi-Tenant Foundation** - Isolamento de dados com RLS, autenticacao self-service com Supabase Auth, e separacao de roles admin/cliente
-- [x] **Phase 10: Client Dashboard & AI** - Dashboard do cliente com score, alertas, resumos AI em portugues, sugestoes de remediacao, LGPD compliance e configuracoes de conta (completed 2026-04-08)
-- [ ] **Phase 11: Signup & Onboarding** - Landing page institucional, fluxo invite-only (convite + ativacao + tour guiado), validacao de dominio
-- [ ] **Phase 12: Admin Panel & Billing** - Painel admin com metricas da plataforma, gestao de planos, integracao Stripe com PIX e feature gating
-- [ ] **Phase 13: Security Audit & Launch** - Auditoria de seguranca abrangente, validacao RLS cross-tenant, WAF producao, rate limiting final
+- [ ] **Phase 5: Security Hardening** - Codebase seguro para receber dados reais de clientes
+- [ ] **Phase 6: Infrastructure** - Infraestrutura de producao com zero-trust e banco gerenciado
+- [ ] **Phase 7: Reports** - Relatorios profissionais com marca Cyphron, LGPD e envio por email
+- [ ] **Phase 8: Client Operations** - Fluxo operacional completo: onboarding, alertas e teste E2E
 
 ## Phase Details
 
-### Phase 9: Multi-Tenant Foundation
-**Goal**: Cada query no banco e automaticamente restrita ao tenant autenticado, com isolamento garantido por RLS no PostgreSQL e autenticacao self-service separada do admin
-**Depends on**: Phase 8 (v2.0 complete)
-**Requirements**: TENANT-01, TENANT-02, TENANT-03, TENANT-04, AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05
+### Phase 5: Security Hardening
+**Goal**: A aplicacao e segura o suficiente para processar dados reais de clientes sem risco de exposicao de credenciais, sessoes ou informacoes internas
+**Depends on**: Phase 4 (v1.0 complete)
+**Requirements**: HARD-01, HARD-02, HARD-03, HARD-04, HARD-05, HARD-06, HARD-07, HARD-08, HARD-09, HARD-10
 **Success Criteria** (what must be TRUE):
-  1. Um usuario autenticado como cliente consegue consultar apenas seus proprios dados de monitoramento -- tentativa de acessar dados de outro tenant retorna 403 ou lista vazia
-  2. Usuario pode criar conta com email/senha via signup publico e recebe email de verificacao antes de acessar o dashboard
-  3. Usuario pode redefinir senha esquecida via link de email e a sessao persiste apos refresh do browser
-  4. Tasks do Celery processam monitoramento de cada tenant isoladamente -- relatorio/alerta de um tenant nunca contem dados de outro
-  5. Operador admin e usuario cliente usam fluxos de autenticacao separados com roles distintos no mesmo sistema
-**Plans**: 4 plans
+  1. Operador acessa o dashboard e recebe headers de seguranca (CSP, HSTS, X-Frame-Options, X-Content-Type-Options) em todas as respostas HTTP
+  2. Tentativas de login em excesso (>10/min do mesmo IP) sao bloqueadas com HTTP 429, e endpoints sensiveis da API tambem sao protegidos por rate limiting
+  3. Toda acao mutavel do operador (criar cliente, editar configuracao, resolver alerta) gera log de auditoria consultavel com usuario, IP, acao e timestamp
+  4. Credenciais de clientes (API keys, Cloudflare tokens) sao criptografadas at-rest no banco -- consultar o banco diretamente mostra valores cifrados, nao texto plano
+  5. A aplicacao recusa iniciar se SECRET_KEY for o valor default, erros em producao nao expoe stack traces, JWT usa PyJWT, e reset de senha invalida sessoes ativas
+**Plans:** 4 plans
 
 Plans:
-- [x] 09-01-PLAN.md -- Data layer: ClientUser model, RLS policies (16 tables), composite indexes
-- [x] 09-02-PLAN.md -- Backend auth: Supabase config, JWT deps, CF Access exemption, signup endpoint
-- [x] 09-03-PLAN.md -- Frontend auth: Supabase client, auth store/hook, login/signup/reset pages
-- [x] 09-04-PLAN.md -- Celery hardening: assert guards, per-client try/except, dual auth tests
+- [x] 05-01-PLAN.md -- Config validation, security headers, PyJWT migration, error handler
+- [x] 05-02-PLAN.md -- Rate limiting expansion and Pydantic input validation hardening
+- [x] 05-03-PLAN.md -- Fernet credential encryption with hash-based lookup and session invalidation
+- [x] 05-04-PLAN.md -- Audit logging for all mutating operations with Celery cleanup
 
-**Note**: SEC-01 applies -- security review of all new code in this phase (OWASP top 10, IDOR, injection)
-
-### Phase 10: Client Dashboard & AI
-**Goal**: Cliente PME acessa dashboard proprio com visao completa de sua postura de seguranca, resumos AI em portugues nao-tecnico com sugestoes de remediacao, conformidade LGPD interativa e gerenciamento de conta
-**Depends on**: Phase 9
-**Requirements**: DASH-01, DASH-02, DASH-03, DASH-04, DASH-05, DASH-06, REMED-01, REMED-02, REMED-03, LGPD-01, LGPD-02, AUTH-06, AUTH-07, AUTH-08
+### Phase 6: Infrastructure
+**Goal**: Cyphron roda em infraestrutura de producao com banco gerenciado (Supabase), acesso zero-trust (Cloudflare Tunnel + Access) e nenhuma porta inbound exposta
+**Depends on**: Phase 5
+**Requirements**: INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-05, INFRA-06, INFRA-07, INFRA-08
 **Success Criteria** (what must be TRUE):
-  1. Cliente pode ver seu score de seguranca (0-100) com grafico de tendencia e cards de status dos 4 monitoramentos (uptime, SSL, dominio, DNSBL) em um dashboard unificado
-  2. Cliente pode ver alertas ativos com severidade, ler o ultimo resumo AI em portugues nao-tecnico ("O que aconteceu" + "O que fazer"), e acessar sugestoes de remediacao por finding
-  3. Cliente pode acessar lista de relatorios PDF gerados com download, e relatorios mensais aparecem automaticamente no dashboard
-  4. Cliente pode ver dashboard LGPD interativo mapeando monitoramentos ativos aos artigos da LGPD (46, 48, 37, 50) com status de conformidade em tempo real
-  5. Cliente pode editar perfil (nome, email), alterar senha e configurar preferencias de notificacao (alertas por email, limites de severidade)
-**Plans**: 5 plans
+  1. Operador acessa o dashboard exclusivamente via Cloudflare Access (email OTP) -- nao existe URL publica direta para o backend
+  2. Dados persistem no Supabase com backups automaticos -- Docker Compose de producao nao roda container Postgres local e nao expoe portas de Postgres, Redis ou backend
+  3. Celery workers (async e sync) executam tasks de monitoramento conectados ao Supabase sem erros de conexao WAN (pool_recycle + pool_pre_ping configurados)
+  4. Backend valida JWT do Cloudflare Access server-side em todas as requests, e rate limiting usa CF-Connecting-IP como chave (nao IP interno do Docker)
+  5. Modelo Client possui campos email, email_alerts_enabled, email_report_enabled e setup_status para suportar fases seguintes
+**Plans:** 3 plans
 
 Plans:
-- [x] 10-01-PLAN.md -- Backend data layer: indicator service extraction, schemas, score trend, notification migration
-- [x] 10-02-PLAN.md -- Backend client API: dashboard, alerts, reports, LGPD, AI summaries, settings endpoints
-- [x] 10-03-PLAN.md -- Frontend core: API client module, types, sidebar update (D-01), Overview dynamic conversion
-- [x] 10-04-PLAN.md -- Frontend pages: AlertsPage (inline remediation), ReportsPage (PDF download), LGPDPage (article cards)
-- [x] 10-05-PLAN.md -- Frontend pages: AISummariesPage (tabs), SettingsPage (profile/password/notifications), route wiring
+- [x] 06-01-PLAN.md -- Database pool tuning, rate limiter CF-Connecting-IP, Alembic entrypoint
+- [x] 06-02-PLAN.md -- Docker Compose prod rewrite, CF Tunnel/Access JWT middleware, nginx prod config
+- [x] 06-03-PLAN.md -- Client model extension and contact_email->email rename across all layers
 
-**UI hint**: yes
-**Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio
-
-### Phase 11: Signup & Onboarding
-**Goal**: Operador pode convidar clientes via painel admin com link de ativacao, cliente ativa conta e ve tour guiado no primeiro acesso, landing page institucional serve como vitrine publica do produto
-**Depends on**: Phase 9 (auth system), Phase 10 (dashboard exists to land on)
-**Requirements**: ONBRD-01, ONBRD-02, ONBRD-03, ONBRD-04, ONBRD-05, ONBRD-06
+### Phase 7: Reports
+**Goal**: Relatorios PDF profissionais com marca Cyphron e secao LGPD sao gerados e enviados automaticamente por email com templates HTML polidos
+**Depends on**: Phase 6
+**Requirements**: RPT-01, RPT-02, RPT-03, RPT-04, RPT-05, RPT-06
 **Success Criteria** (what must be TRUE):
-  1. Visitante pode ver landing page institucional com features, como funciona, FAQ e CTA "Solicitar Demonstracao"
-  2. Operador pode convidar cliente via painel admin (email + empresa), cliente recebe email branded com link de ativacao
-  3. Cliente pode ativar conta via link (define senha + nome), e apos ativacao ve tour guiado de 4 passos no dashboard
-  4. Dominio e validado por alcancabilidade (DNS + HTTP) quando operador adiciona no painel
-**Plans**: 3 plans
+  1. Relatorio PDF gerado tem cover page com marca Cyphron, layout profissional polido e secao de conformidade LGPD mapeando capacidades para artigos especificos (46, 48, 37, 50)
+  2. Relatorio PDF inclui grafico de tendencia do security score ao longo do tempo mostrando evolucao mensal
+  3. Apos geracao do relatorio, operador e/ou cliente recebem email automatico com o PDF anexado, usando template HTML profissional com marca Cyphron
+  4. Celery Beat gera relatorio mensal automaticamente na data configurada sem intervencao do operador
+**Plans:** 3 plans
 
 Plans:
-- [ ] 11-01-PLAN.md -- Backend: invitation model, endpoints (create/activate), email template, domain validation, tests
-- [ ] 11-02-PLAN.md -- Frontend: landing page rewrite (7 components, institutional, no signup/pricing)
-- [ ] 11-03-PLAN.md -- Frontend: ActivatePage, GuidedTour, InviteDialog, route wiring, human verification
+- [x] 07-01-PLAN.md -- PDF branding (rhino logo cover), LGPD compliance section, score trend chart
+- [ ] 07-02-PLAN.md -- Email delivery with HTML template and API send_email option
+- [ ] 07-03-PLAN.md -- Celery Beat monthly report generation and email automation
 
-**UI hint**: yes
-**Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio. Modelo mudou de self-service para invite-only (ver 11-CONTEXT.md). ONBRD-02 e ONBRD-05 deferidos.
-
-### Phase 12: Admin Panel & Billing
-**Goal**: Henrique gerencia a plataforma via painel admin com metricas de negocio (SEM acesso a dados de seguranca de clientes), e clientes podem assinar e pagar via Stripe com suporte a PIX
-**Depends on**: Phase 9 (tenant model), Phase 10 (client features exist)
-**Requirements**: ADMIN-01, ADMIN-02, ADMIN-03, ADMIN-04, BILL-01, BILL-02, BILL-03, BILL-04, BILL-05
+### Phase 8: Client Operations
+**Goal**: Operador pode cadastrar um cliente real via wizard guiado, cliente recebe alertas por email com recomendacao AI, e o fluxo completo funciona end-to-end
+**Depends on**: Phase 7
+**Requirements**: OPS-01, OPS-02, OPS-03, OPS-04, OPS-05
 **Success Criteria** (what must be TRUE):
-  1. Admin pode ver metricas da plataforma (total clientes, MRR estimado, distribuicao de planos, signups recentes) e saude do sistema (tasks Celery, status de monitoramento)
-  2. Admin pode gerenciar planos/tiers e ver overview de clientes (nome, plano, status) sem NUNCA acessar dados de seguranca dos clientes -- endpoints de seguranca retornam 403 para role admin
-  3. Plano do cliente determina limites de acesso a features (dominios, endpoints, frequencia) e cliente pode ver seu plano atual e uso
-  4. Cliente pode assinar e pagar via Stripe Checkout com suporte a PIX, e lifecycle de subscription e gerenciado via webhooks (created, updated, deleted, invoice.paid, payment_failed)
-**Plans**: TBD
-**UI hint**: yes
-**Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio. Research flags verification of PIX Automatico support in Stripe Brazil account before billing implementation.
+  1. Operador adiciona novo cliente via wizard multi-step que valida endpoint acessivel, token Cloudflare valido e WAF nao bloqueando IP do monitor em cada etapa
+  2. Quando alerta critico e gerado, cliente recebe email automatico com explicacao em linguagem clara e recomendacao de acao gerada por IA
+  3. Fluxo completo testado end-to-end com dados reais: onboarding de cliente -> monitoramento ativo -> alerta gerado -> email enviado -> relatorio mensal entregue
+**Plans:** 4 plans
 
-### Phase 13: Security Audit & Launch
-**Goal**: Plataforma passa por auditoria de seguranca abrangente validando que todos os mecanismos de isolamento, autenticacao e protecao funcionam corretamente sob ataque simulado
-**Depends on**: Phase 12 (all features complete)
-**Requirements**: SEC-01, SEC-02, SEC-03, SEC-04
-**Success Criteria** (what must be TRUE):
-  1. Auditoria valida que RLS impede acesso cross-tenant em 100% dos endpoints -- teste de penetracao simulado com usuario A tentando acessar dados do usuario B falha em todos os cenarios
-  2. Cloudflare WAF e Access policies estao configurados para producao -- requisicoes diretas ao backend (bypass Cloudflare) sao rejeitadas
-  3. Todos os endpoints client-facing possuem rate limiting configurado e testado -- burst de requests retorna 429 antes de degradar o servico
-  4. Revisao de seguranca cumulativa do codigo de todas as fases v3.0 contra OWASP top 10 esta completa com zero findings criticos abertos
-**Plans**: TBD
-**Note**: SEC-01 culminates here. This phase validates that per-phase security reviews from Phases 9-12 were effective.
+Plans:
+- [x] 08-01-PLAN.md -- Wizard validation endpoints, ClientCreate extension, setup_status badge
+- [x] 08-02-PLAN.md -- Alert email service with AI reformulation, Jinja2 template, dispatch hook
+- [x] 08-03-PLAN.md -- Onboarding wizard UI (3-step with per-step validation)
+- [x] 08-04-PLAN.md -- E2E pytest suite covering full client lifecycle
 
 ## Progress
 
 **Execution Order:**
-Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
-(Phases 11 and 12 may partially overlap after Phase 10 completes)
+Phases execute in numeric order: 5 -> 6 -> 7 -> 8
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -142,8 +108,3 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 6. Infrastructure | v2.0 | 3/3 | Complete | 2026-03-27 |
 | 7. Reports | v2.0 | 1/3 | In progress | - |
 | 8. Client Operations | v2.0 | 4/4 | Complete | 2026-03-28 |
-| 9. Multi-Tenant Foundation | v3.0 | 4/4 | Complete | - |
-| 10. Client Dashboard & AI | v3.0 | 5/5 | Complete   | 2026-04-08 |
-| 11. Signup & Onboarding | v3.0 | 0/3 | Planned | - |
-| 12. Admin Panel & Billing | v3.0 | 0/? | Not started | - |
-| 13. Security Audit & Launch | v3.0 | 0/? | Not started | - |

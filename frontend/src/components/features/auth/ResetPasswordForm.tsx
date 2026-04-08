@@ -22,7 +22,7 @@ export function ResetPasswordForm() {
   useEffect(() => {
     if (!isSuccess) return;
     const timer = setTimeout(() => {
-      navigate("/admin/login", { replace: true });
+      navigate("/login", { replace: true });
     }, 2000);
     return () => clearTimeout(timer);
   }, [isSuccess, navigate]);
@@ -32,15 +32,15 @@ export function ResetPasswordForm() {
     setError("");
 
     if (!newPassword || newPassword.length < 8) {
-      setError("Senha deve ter no mínimo 8 caracteres.");
+      setError("Senha deve ter no minimo 8 caracteres.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("As senhas não conferem.");
+      setError("As senhas nao conferem.");
       return;
     }
     if (!token) {
-      setError("Token de redefinição inválido.");
+      setError("Token de redefinicao invalido.");
       return;
     }
 
@@ -49,7 +49,7 @@ export function ResetPasswordForm() {
       await authApi.resetPassword(token, newPassword);
       setIsSuccess(true);
     } catch {
-      setError("Token inválido ou expirado. Solicite um novo link.");
+      setError("Token invalido ou expirado. Solicite um novo link.");
     } finally {
       setIsSubmitting(false);
     }
@@ -121,7 +121,7 @@ export function ResetPasswordForm() {
       </Button>
 
       <Link
-        to="/admin/login"
+        to="/login"
         className="text-sm text-accent hover:underline text-center"
       >
         Voltar para o login

@@ -1,471 +1,362 @@
-# Stack Research: v3.0 SaaS Multi-Tenant Self-Service
+# Stack Research: v2.0 Cyphron Client-Ready
 
-**Domain:** SaaS multi-tenant self-service (security monitoring platform)
-**Researched:** 2026-04-01
-**Confidence:** HIGH (existing stack established, additions verified against PyPI and official docs)
+**Domain:** Security monitoring platform -- stack additions for client-ready hardening, Supabase migration, Cloudflare Tunnel/Access, professional PDF reports, and email notifications
+**Researched:** 2026-03-25
+**Confidence:** HIGH (verified against official docs, PyPI, and Supabase documentation)
 
-**Scope:** This document covers ONLY new libraries/changes needed for v3.0 multi-tenancy, self-service auth, billing, client dashboard, and admin panel. The existing stack (FastAPI, SQLAlchemy async, Celery, React 19, Vite 8, shadcn/ui, Supabase PostgreSQL) is validated. v2.0 hardening additions (PyJWT, Secweb, structlog, Cloudflare Tunnel) are assumed to be in place.
-
----
-
-## Existing Stack (DO NOT RE-ADD)
-
-Already installed and working -- no changes needed:
-
-| Library | Version | Used For | Status |
-|---------|---------|----------|--------|
-| FastAPI | >=0.115.12 | API framework | Working |
-| SQLAlchemy async | >=2.0.40 | ORM + async DB access | Working |
-| Alembic | >=1.15.2 | Database migrations | Working |
-| asyncpg | >=0.30.0 | PostgreSQL async driver | Working |
-| Celery + Redis | >=5.5.3 | Background tasks, scheduling | Working |
-| Pydantic | >=2.11.3 | Validation, schemas | Working |
-| PyJWT | >=2.12.1 | JWT token handling (operator auth, CF Access) | Working |
-| pwdlib[bcrypt] | >=0.2.1 | Password hashing | Working |
-| slowapi | >=0.1.9 | Rate limiting | Working |
-| fastapi-mail | >=1.4.2 | Transactional email | Working |
-| httpx | >=0.28.1 | Async HTTP client | Working |
-| React | ^19.2.4 | Frontend framework | Working |
-| React Router | ^7.13.1 | Client-side routing | Working |
-| TanStack Query | ^5.91.2 | Server state management | Working |
-| Zustand | ^5.0.12 | Client state management | Working |
-| shadcn/ui + Radix | ^4.1.0 / ^1.4.3 | UI components | Working |
-| Tailwind CSS | ^4.2.2 | Styling | Working |
-| Recharts | ^3.8.0 | Charts/graphs | Working |
-| Vite | ^8.0.1 | Build tool | Working |
+**Scope:** This document covers ONLY new libraries/changes needed for v2.0. The existing stack (FastAPI, SQLAlchemy, Celery, React 19, Vite 8, shadcn/ui, WeasyPrint, OpenRouter) is validated and unchanged.
 
 ---
 
-## New Dependencies for v3.0
+## Already In Place (DO NOT ADD)
 
-### 1. Multi-Tenancy: PostgreSQL RLS via SQLAlchemy Events (NO new library)
+These libraries are already in `requirements.txt` and actively used -- no changes needed:
 
-**No package to install.** Multi-tenancy is implemented using PostgreSQL's native Row-Level Security with SQLAlchemy's built-in event system.
+| Library | Current Version | Used For | Status |
+|---------|----------------|----------|--------|
+| `slowapi` | >=0.1.9 | Rate limiting (limiter.py) | Working, applied to app.state |
+| `fastapi-mail` | >=1.4.2 | Email sending (utils/email.py) | Working, sends password reset |
+| `python-jose[cryptography]` | >=3.4.0 | JWT for password reset | Working, but REPLACE (see below) |
+| `weasyprint` | >=68.0 | PDF generation | Working |
+| `matplotlib` | >=3.10.0 | Chart SVGs | Working |
+| `jinja2` | (transitive) | HTML templates for PDF | Working via pdf_service.py |
+| `httpx` | >=0.28.1 | Async HTTP client | Working |
 
-| What | How | Why |
-|------|-----|-----|
-| `tenant_id` column on data tables | Alembic migration | Every row belongs to a tenant (client organization) |
-| RLS policies | Alembic migration (SQL) | Database-level isolation -- a missed WHERE clause cannot leak data |
-| `SET LOCAL app.current_tenant` | SQLAlchemy `after_begin` event | Sets tenant context per-transaction, automatically applied by RLS |
-| `contextvars.ContextVar` | Python stdlib | Thread-safe tenant context propagation from FastAPI dependency to SQLAlchemy event |
+---
 
-**Why NOT a library (sqlalchemy-tenants, etc.):** The pattern is ~40 lines of code. Adding a dependency for this introduces a coupling point on a young, low-adoption library. The pattern is well-documented by Crunchy Data, AWS, and Supabase.
+## New Dependencies to Add
 
-**Why NOT application-level filtering (`WHERE tenant_id = :id`):** One missed filter = cross-tenant data leak. RLS enforces at the database layer. Even if application code has a bug, the database blocks unauthorized access. For a security product, this is non-negotiable.
+### 1. Supabase Migration (Database Layer Changes)
 
-**Why NOT schema-per-tenant:** One PostgreSQL schema per tenant means managing N schemas for N tenants, complex migrations, connection pooling headaches. For 1-50 tenants, shared-schema with RLS is the standard approach.
+No new library installs needed. The existing `asyncpg` + `psycopg` + `SQLAlchemy` stack works with Supabase. The change is **configuration-only**.
 
-**Implementation: database.py modification**
+| Change | What | Why |
+|--------|------|-----|
+| `database.py` engine config | Add `NullPool` + disable statement cache | Supavisor transaction mode (port 6543) breaks asyncpg prepared statements |
+| `database_sync.py` engine config | Add `NullPool` + disable statement cache | Same issue for Celery sync connections via psycopg |
+| `config.py` env vars | Add `SUPABASE_DB_URL` / separate transaction vs session URLs | Different ports for API (6543) vs migrations (5432) |
+| `alembic/env.py` | Use session-mode URL (port 5432) | Alembic needs stateful connection; transaction mode breaks DDL |
+
+**Critical Configuration Pattern for Supabase + asyncpg:**
 
 ```python
-from contextvars import ContextVar
-from sqlalchemy import event, text
+# database.py -- API connections via Transaction Mode (port 6543)
+from sqlalchemy.pool import NullPool
 
-_current_tenant: ContextVar[int | None] = ContextVar("current_tenant", default=None)
-
-@event.listens_for(AsyncSessionLocal, "after_begin")
-def set_tenant_on_session(session, transaction, connection):
-    tenant_id = _current_tenant.get(None)
-    if tenant_id is not None:
-        connection.execute(text("SET LOCAL app.current_tenant = :tid"), {"tid": str(tenant_id)})
+engine = create_async_engine(
+    settings.DATABASE_URL,  # postgresql+asyncpg://...supabase.co:6543/postgres
+    poolclass=NullPool,  # Let Supavisor manage pooling
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+        "ssl": "require",  # Supabase requires SSL
+    },
+)
 ```
-
-**RLS policy (Alembic migration):**
-
-```sql
--- On each tenant-scoped table (clients, domains, endpoints, alerts, etc.)
-ALTER TABLE clients ENABLE ROW LEVEL SECURITY;
-ALTER TABLE clients FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON clients
-    USING (id = current_setting('app.current_tenant', true)::integer);
-
--- For child tables (domains, endpoints, alerts, monitor_results, etc.)
-CREATE POLICY tenant_isolation ON domains
-    USING (client_id = current_setting('app.current_tenant', true)::integer);
-```
-
-**Note:** Migration 010 already enables RLS on all tables with `FORCE ROW LEVEL SECURITY` but has no policies. v3.0 adds the actual policies with tenant_id filtering.
-
-**Confidence:** HIGH -- native PostgreSQL feature, migration 010 already prepared, pattern verified by multiple authoritative sources.
-
----
-
-### 2. Client Self-Service Auth: Supabase Auth
-
-| Library | Version | Purpose | Why Recommended |
-|---------|---------|---------|-----------------|
-| `supabase` (Python SDK) | >=2.28.3 | Server-side Supabase Auth admin operations | Create auth users, set app_metadata (tenant_id, role), manage accounts. Free with existing Supabase project. |
-| `@supabase/supabase-js` | ^2.49 | Frontend auth SDK | Pre-built signup/login flows, session management, automatic token refresh. Pairs with PyJWT backend verification. |
-
-**Critical architecture decision: DUAL AUTH SYSTEM**
-
-| Aspect | Operator Auth (existing) | Client Auth (new) |
-|--------|--------------------------|-------------------|
-| Who | Henrique (admin) | PME clients (self-service) |
-| Method | Cookie-based sessions | Supabase Auth JWT |
-| Storage | `sessions` table in DB | Supabase Auth (managed) |
-| Password | pwdlib/bcrypt, `users` table | Supabase Auth (managed) |
-| Verification | `get_current_user()` dependency | New `get_current_client()` dependency |
-| Signup | Manual (no public signup) | Self-service via Supabase Auth |
-| Features needed | Login, logout, password change | Signup, email verification, OAuth, password reset, magic links |
-
-**Why keep existing operator auth instead of migrating everything to Supabase Auth:**
-1. Operator auth is internal, proven, and simple. Rewriting it gains nothing and risks regression.
-2. Operator and client are fundamentally different roles with different access patterns. Mixing them in one auth system creates complexity.
-3. Supabase Auth excels at self-service (signup, email verification, OAuth) -- exactly what clients need but operators do not.
-
-**Why Supabase Auth for clients instead of building custom signup:**
-1. Already using Supabase for DB -- Auth is free, no additional cost.
-2. Email verification, password reset, magic links, and OAuth are built-in. Building these from scratch is weeks of work.
-3. JWT with custom claims (`tenant_id`, `role`) feeds directly into RLS policies via `app_metadata`.
-4. Frontend SDK handles token refresh, session persistence, and auth state automatically.
-
-**Backend JWT verification (uses existing PyJWT, no new library):**
 
 ```python
-# New dependency: get_current_client()
-import jwt
-from app.config import settings
-
-async def get_current_client(request: Request) -> ClientContext:
-    auth_header = request.headers.get("Authorization", "")
-    if not auth_header.startswith("Bearer "):
-        raise HTTPException(status_code=401, detail="Not authenticated")
-
-    token = auth_header.split(" ", 1)[1]
-    try:
-        payload = jwt.decode(
-            token,
-            settings.SUPABASE_JWT_SECRET,
-            algorithms=["HS256"],
-            audience="authenticated",
-        )
-    except jwt.InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token")
-
-    tenant_id = payload.get("app_metadata", {}).get("tenant_id")
-    role = payload.get("app_metadata", {}).get("role", "member")
-
-    # Set tenant context for RLS
-    _current_tenant.set(tenant_id)
-
-    return ClientContext(
-        supabase_user_id=payload["sub"],
-        tenant_id=tenant_id,
-        role=UserRole(role),
-        email=payload.get("email"),
-    )
+# alembic/env.py -- Migrations via Session Mode (port 5432)
+# Use MIGRATION_DATABASE_URL env var pointing to port 5432
+connectable = create_async_engine(
+    settings.MIGRATION_DATABASE_URL,  # postgresql+asyncpg://...supabase.co:5432/postgres
+    poolclass=NullPool,
+    connect_args={
+        "ssl": "require",
+    },
+)
 ```
 
-**Supabase Auth Hook for custom claims (configured in Supabase dashboard):**
+**Supabase Connection Ports:**
 
-The `custom_access_token` hook injects `tenant_id` and `role` into every JWT:
+| Port | Mode | Use Case | Prepared Statements |
+|------|------|----------|-------------------|
+| 5432 | Session (Supavisor) | Alembic migrations, admin scripts | Supported |
+| 6543 | Transaction (Supavisor) | API traffic, Celery workers | NOT supported -- must disable cache |
 
-```sql
--- Supabase Auth Hook (PostgreSQL function)
-CREATE OR REPLACE FUNCTION public.custom_access_token_hook(event jsonb)
-RETURNS jsonb LANGUAGE plpgsql AS $$
-DECLARE
-    claims jsonb;
-    tenant_record RECORD;
-BEGIN
-    claims := event->'claims';
+**IPv4 Consideration:** Supabase direct connections default to IPv6. If Hetzner VPS doesn't have IPv6, use Supavisor ports (5432/6543) which support both IPv4 and IPv6. Hetzner VPS does support IPv6 by default, so this should not be an issue.
 
-    SELECT t.id, tm.role INTO tenant_record
-    FROM tenant_members tm
-    JOIN tenants t ON t.id = tm.tenant_id
-    WHERE tm.auth_user_id = (event->>'user_id')::uuid
-    LIMIT 1;
-
-    IF tenant_record IS NOT NULL THEN
-        claims := jsonb_set(claims, '{app_metadata,tenant_id}', to_jsonb(tenant_record.id));
-        claims := jsonb_set(claims, '{app_metadata,role}', to_jsonb(tenant_record.role));
-    END IF;
-
-    event := jsonb_set(event, '{claims}', claims);
-    RETURN event;
-END;
-$$;
-```
-
-**Confidence:** HIGH -- Supabase Auth is mature, supabase-py v2.28.3 verified on PyPI, PyJWT already installed, custom access token hooks are documented officially.
+**Confidence:** HIGH -- verified via Supabase official docs, multiple GitHub issues (#39227, #35684, #36618), and SQLAlchemy issue #6467.
 
 ---
 
-### 3. Billing: Stripe Subscriptions
+### 2. Security Hardening
 
-| Library | Version | Purpose | Why Recommended |
-|---------|---------|---------|-----------------|
-| `stripe` (Python SDK) | >=15.0.0 | Subscription billing, payment processing, webhooks | Industry standard SaaS billing. Supports BRL, PIX (via EBANX), Boleto, credit cards. Customer Portal eliminates billing UI work. |
-| `@stripe/stripe-js` | ^7.0 | Frontend Checkout/Portal redirects | Lightweight -- only redirects to Stripe-hosted pages. No payment form UI to build or maintain. |
-
-**Why Stripe:**
-1. **PIX support for Brazil** -- Stripe supports PIX via EBANX partnership since 2025. PIX Automatico enables recurring subscription payments. This is critical for Brazilian PMEs.
-2. **Customer Portal** -- Stripe provides a fully hosted portal where clients manage subscriptions, update payment methods, download invoices. Zero billing UI to build.
-3. **Webhook-driven** -- fits FastAPI perfectly. Stripe sends events (`invoice.paid`, `customer.subscription.updated`, etc.), backend updates subscription status. Idempotent by design.
-4. **Checkout Sessions** -- Stripe-hosted checkout page. No PCI compliance burden. Client clicks "Assinar" -> redirects to Stripe -> pays -> webhook confirms -> access granted.
-5. **Future scalability** -- PROJECT.md notes potential US market expansion. Stripe supports this natively without platform migration.
-
-**Why NOT Brazilian-only gateways (Asaas, Vindi, AbacatePay, Pagar.me):**
-- Asaas and Vindi lack a self-service Customer Portal -- you would need to build subscription management UI.
-- AbacatePay has a Python SDK but is very young, limited subscription lifecycle features, and uncertain longevity.
-- Pagar.me has better subscription support but still requires more custom UI than Stripe.
-- None offer the international payment flexibility for potential US expansion.
-- Stripe's transaction fee (3.49% + R$0.39 for PIX, ~4.99% for cards) on R$600/month plans is ~R$21-30/month -- acceptable for the operational simplicity gained.
-
-**Integration architecture:**
-
-```
-Client clicks "Assinar Plano" on frontend
-    -> Frontend calls POST /api/billing/checkout
-    -> Backend creates stripe.checkout.Session(mode="subscription")
-    -> Frontend redirects to Stripe-hosted checkout
-    -> Client pays (PIX, card, boleto)
-    -> Stripe sends webhook to POST /api/webhooks/stripe
-    -> Backend verifies signature, updates tenant subscription status
-    -> Client gains access to dashboard
-```
-
-**Webhook events to handle:**
-
-| Event | Action |
-|-------|--------|
-| `checkout.session.completed` | Create tenant, link Stripe customer_id |
-| `customer.subscription.created` | Activate tenant subscription |
-| `customer.subscription.updated` | Update plan tier |
-| `customer.subscription.deleted` | Deactivate tenant (grace period) |
-| `invoice.paid` | Confirm payment, extend access |
-| `invoice.payment_failed` | Flag tenant, send warning |
-
-**Data model additions:**
-
-```python
-class Tenant(Base):
-    __tablename__ = "tenants"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(255))
-    stripe_customer_id: Mapped[str | None] = mapped_column(String(255), unique=True)
-    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255))
-    plan: Mapped[str] = mapped_column(String(50), default="trial")  # trial, basic, enterprise
-    subscription_status: Mapped[str] = mapped_column(String(50), default="trialing")
-    trial_ends_at: Mapped[datetime | None]
-    # ...
-```
-
-**v15.0.0 breaking change note:** All `decimal_string` fields changed from `str` to `Decimal`. Use `from decimal import Decimal` when reading/writing price-related fields.
-
-**Confidence:** HIGH -- Stripe v15.0.0 verified on PyPI, PIX support verified via Stripe docs, Customer Portal well-documented.
-
----
-
-### 4. Role-Based Access Control: Custom FastAPI Dependencies (NO new library)
-
-**No package to install.** RBAC is implemented with Python enums and FastAPI's dependency injection.
-
-| What | How | Why |
-|------|-----|-----|
-| Role definitions | `enum.Enum` (stdlib) | Type-safe, simple: `ADMIN`, `OWNER`, `MEMBER` |
-| Permission enforcement | `Depends()` chains | `get_current_client -> require_role(Role.OWNER)` |
-| Route grouping | FastAPI `APIRouter(dependencies=[...])` | Apply auth + role check to entire router |
-
-**Why NOT external RBAC services (Auth0 FGA, Permit.io, WorkOS):**
-- 3 roles total. External services are designed for 10+ roles with complex hierarchies.
-- Adds external API call on every request (latency).
-- Budget constraint -- these are paid services.
-- The complexity does not justify the cost at 1-5 tenants.
-
-**Role model:**
-
-```python
-from enum import Enum
-
-class UserRole(str, Enum):
-    ADMIN = "admin"      # Henrique -- platform metrics, plan management
-    OWNER = "owner"      # PME owner who created the tenant
-    MEMBER = "member"    # Additional users added to tenant
-
-# Permission dependency
-def require_role(*roles: UserRole):
-    async def checker(client: ClientContext = Depends(get_current_client)):
-        if client.role not in roles:
-            raise HTTPException(status_code=403, detail="Insufficient permissions")
-        return client
-    return checker
-
-# Usage on routes
-@router.get("/settings", dependencies=[Depends(require_role(UserRole.OWNER))])
-async def tenant_settings(): ...
-```
-
-**Route segmentation in App.tsx (frontend):**
-
-```
-/login                    -> Public (Supabase Auth)
-/signup                   -> Public (Supabase Auth)
-/dashboard/*              -> Client routes (JWT auth, any role)
-/dashboard/settings       -> Client routes (owner only)
-/admin/*                  -> Admin routes (cookie auth, Henrique only)
-```
-
-**Confidence:** HIGH -- standard FastAPI pattern, no dependencies needed.
-
----
-
-### 5. Frontend: New Libraries for Self-Service Features
-
-| Library | Version | Purpose | Why Recommended |
-|---------|---------|---------|-----------------|
-| `@supabase/supabase-js` | ^2.49 | Client auth (signup, login, session, token refresh) | Official Supabase frontend SDK. Handles email verification flow, password reset, OAuth, automatic token refresh. |
-| `@stripe/stripe-js` | ^7.0 | Stripe Checkout and Customer Portal redirects | Lightweight. Only used for `loadStripe()` -> `redirectToCheckout()`. No payment form UI to build. |
-| `react-hook-form` | ^7.56 | Form management | Uncontrolled forms with validation. Essential for signup, onboarding, tenant settings, domain CRUD. Performance advantage over controlled forms. |
-| `@hookform/resolvers` | ^5.0 | Zod resolver for react-hook-form | Connects zod schemas to form validation. |
-| `zod` | ^3.25 | Runtime schema validation | Type-safe validation that mirrors backend Pydantic schemas. Used in forms and API response validation. |
-
-**Why these and not alternatives:**
-
-| Recommended | Alternative | Why Not Alternative |
-|-------------|-------------|---------------------|
-| `react-hook-form` | Formik | Formik uses controlled inputs (re-renders on every keystroke). react-hook-form uses uncontrolled inputs (better performance). react-hook-form has larger community in 2026. |
-| `zod` | yup, joi | zod is TypeScript-first, smaller bundle, better inference. yup is runtime-only. zod pairs naturally with TypeScript and Pydantic. |
-| `@supabase/supabase-js` | Custom fetch + token management | Supabase SDK handles token refresh, session persistence, auth state listeners. Building this from scratch is error-prone. |
-| `@stripe/stripe-js` | Direct Stripe API calls | Stripe.js is required for PCI compliance when redirecting to Checkout. |
-
-**What NOT to add on frontend:**
-
-| Avoid | Why | Already Covered By |
-|-------|-----|-------------------|
-| Additional state management (Redux, Jotai, MobX) | Zustand + TanStack Query cover all needs | Zustand (client state) + TanStack Query (server state) |
-| UI component library (MUI, Ant Design, Mantine) | Would conflict with shadcn/ui | shadcn/ui + Radix (already installed) |
-| Router replacement (TanStack Router) | React Router v7 is established, supports role-based layouts | React Router ^7.13.1 |
-| CSS framework change | Tailwind v4 is established | Tailwind CSS ^4.2.2 |
-| Chart library change | Recharts is working | Recharts ^3.8.0 |
-| i18n library | Not needed yet. All PT-BR. Add only when US expansion is actual. | Hardcoded PT-BR strings |
-
-**Confidence:** HIGH -- all libraries verified compatible with React 19, standard ecosystem choices.
-
----
-
-### 6. Backend: New Libraries Summary
+#### 2a. Replace python-jose with PyJWT
 
 | Library | Version | Purpose | Why |
 |---------|---------|---------|-----|
-| `stripe` | >=15.0.0 | Subscriptions, billing, webhooks | Industry standard, PIX support, Customer Portal |
-| `supabase` | >=2.28.3 | Auth admin operations only | Create users, set app_metadata (tenant_id, role). NOT for DB queries. |
+| `PyJWT[crypto]` | >=2.12.1 | JWT encoding/decoding | python-jose is abandoned (last release 2021, last commit ~2023). PyJWT is actively maintained (latest 2.12.1, March 2026). Drop-in replacement for HS256 usage in auth_service.py. Also required for Cloudflare Access JWT validation (RS256). |
 
-**What NOT to add on backend:**
+**Migration:** `from jose import jwt` becomes `import jwt` (PyJWT). The `jwt.encode()` and `jwt.decode()` APIs are nearly identical for HS256. For Cloudflare Access RS256 validation, PyJWT's `jwt.decode(token, key, algorithms=["RS256"], audience=...)` works directly.
 
-| Avoid | Why | Use Instead |
-|-------|-----|-------------|
-| `supabase` for database queries | Adds REST API layer on top of SQLAlchemy. Double abstraction, loses async benefits, breaks RLS context. | SQLAlchemy async (already in stack) |
-| `fastapi-users` | Opinionated user model, conflicts with dual-auth architecture, would need heavy customization | Custom `get_current_client()` + `get_current_operator()` dependencies |
-| `authlib` / `python-jose` | PyJWT already installed, handles all JWT needs. python-jose is abandoned. | PyJWT >=2.12.1 (in requirements) |
-| `casbin` / `permit-python` | Overkill for 3-role RBAC. External dependency on every request. | Python enum + FastAPI Depends |
-| New task queue (Dramatiq, Huey, ARQ) | Celery + Redis established and working. No reason to switch. | Celery (already in stack) |
-| ORM replacement (Tortoise, Prisma Python) | SQLAlchemy async is mature, well-integrated. Migration would be massive. | SQLAlchemy >=2.0.40 |
+**Remove:** `python-jose[cryptography]` from requirements.txt after migration.
 
-**Confidence:** HIGH -- minimal additions, maximum reuse of existing stack.
+**Confidence:** HIGH -- PyJWT 2.12.1 verified on PyPI, Cloudflare's official FastAPI tutorial uses PyJWT.
+
+#### 2b. Security Headers Middleware
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `Secweb` | >=1.30.10 | Security headers (CSP, HSTS, X-Frame, etc.) | 16 security headers in one call. Zero external dependencies. ASGI middleware (no ContextVar issues). Works with FastAPI out of the box. One line: `SecWeb(app=app)`. |
+
+**Integration:**
+
+```python
+# main.py
+from Secweb import SecWeb
+
+app = FastAPI(title="Cyphron API")
+SecWeb(app=app, Option={
+    "hsts": {"max-age": 31536000, "includeSubDomains": True},
+    "csp": {
+        "default-src": ["'self'"],
+        "script-src": ["'self'"],
+        "style-src": ["'self'", "'unsafe-inline'"],  # WeasyPrint needs this
+        "img-src": ["'self'", "data:"],
+    },
+    "referrer": ["strict-origin-when-cross-origin"],
+})
+```
+
+**Headers covered:** CSP, HSTS, X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy, Cross-Origin-Embedder-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy, X-DNS-Prefetch-Control, X-Download-Options, X-Permitted-Cross-Domain-Policies, Origin-Agent-Cluster, Clear-Site-Data, Cache-Control.
+
+**Alternative considered:** `secure.py` -- simpler API but less middleware, fewer headers. Secweb is more comprehensive and purpose-built for FastAPI/Starlette.
+
+**Confidence:** HIGH -- Secweb 1.30.10 verified on PyPI (Jan 2026), follows MDN/OWASP recommendations.
+
+#### 2c. Structured Audit Logging
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `structlog` | >=25.5.0 | Structured JSON logging | Bound loggers carry context (user_id, client_id, action) across calls. Processor pipeline transforms log entries. JSON output for machine parsing. Console renderer for dev. Production-standard in Python ecosystem. |
+
+**Integration approach:** Replace `logging.getLogger(__name__)` calls with structlog bound loggers. Use a middleware to bind request context (user_id, IP, request_id) automatically.
+
+```python
+# Audit logging pattern
+import structlog
+logger = structlog.get_logger()
+
+# In endpoint or service
+logger.info("client.created", client_id=client.id, user_id=user.id, action="create")
+logger.warning("auth.failed_login", email=email, ip=request.client.host)
+logger.info("report.exported", report_id=report.id, format="pdf", client_id=client.id)
+```
+
+**Why NOT just stdlib logging:** stdlib `logging` outputs unstructured text. For audit trails you need queryable fields (who, what, when, from where). structlog's JSON output integrates with any log aggregator (Loki, Elasticsearch, Datadog).
+
+**Why NOT `fastapi-structlog` or `structlog-config`:** These are convenience wrappers. Use structlog directly -- it's simpler, more flexible, and you avoid wrapper-specific bugs. Configure once in `main.py`.
+
+**Confidence:** HIGH -- structlog 25.5.0 verified via docs site, widely adopted, maintained by Hynek Schlawack.
+
+#### 2d. Rate Limiting (Already Present -- Enhance)
+
+`slowapi` is already installed and configured. For v2.0, the work is applying `@limiter.limit()` decorators to all sensitive endpoints (auth, log_ingest, report export). No new library needed.
 
 ---
 
-## Complete Installation Commands
+### 3. Cloudflare Tunnel + Access
 
-### Backend (requirements.txt additions)
+#### 3a. Cloudflare Tunnel (Docker Compose)
+
+No Python library needed. Add a `cloudflared` service to `docker-compose.yml`:
+
+```yaml
+cloudflared:
+  image: cloudflare/cloudflared:latest
+  command: tunnel run
+  environment:
+    TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+  depends_on:
+    - backend
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "cloudflared", "tunnel", "ready"]
+    interval: 30s
+    timeout: 10s
+    retries: 3
+```
+
+**How it works:** cloudflared makes an outbound connection to Cloudflare's edge. Cloudflare routes `cyphron.yourdomain.com` traffic through the tunnel to the backend container. No ports exposed, no SSL to manage, no reverse proxy needed.
+
+**Tunnel configuration:** Done via Cloudflare Zero Trust dashboard (not config files). The `TUNNEL_TOKEN` is generated when creating the tunnel in the dashboard.
+
+**Confidence:** HIGH -- cloudflared Docker image is official from Cloudflare, well-documented.
+
+#### 3b. Cloudflare Access JWT Validation
+
+| Library | Version | Purpose | Why |
+|---------|---------|---------|-----|
+| `PyJWT[crypto]` | >=2.12.1 | Validate CF Access JWT (RS256) | Same library as 2a above. Cloudflare's official FastAPI tutorial uses PyJWT for Access token validation. Fetches JWKS from `https://<team>.cloudflareaccess.com/cdn-cgi/access/certs`. |
+
+**No additional library needed** -- PyJWT (already added in 2a) handles RS256 validation with JWKS. The `httpx` client (already installed) fetches the public keys.
+
+**Implementation pattern (from Cloudflare official docs):**
+
+```python
+import jwt
+import httpx
+
+CF_TEAM_DOMAIN = "https://cyphron.cloudflareaccess.com"
+CF_CERTS_URL = f"{CF_TEAM_DOMAIN}/cdn-cgi/access/certs"
+CF_POLICY_AUD = "your-application-audience-tag"
+
+async def get_cf_public_keys():
+    async with httpx.AsyncClient() as client:
+        resp = await client.get(CF_CERTS_URL)
+        jwks = resp.json()
+    return {
+        key["kid"]: jwt.algorithms.RSAAlgorithm.from_jwk(key)
+        for key in jwks["keys"]
+    }
+
+async def verify_cf_token(token: str):
+    keys = await get_cf_public_keys()  # Cache this!
+    header = jwt.get_unverified_header(token)
+    key = keys[header["kid"]]
+    return jwt.decode(token, key, algorithms=["RS256"], audience=CF_POLICY_AUD)
+```
+
+**Alternative considered:** `fastapi-cloudflare-access-jwt` (v0.1.1) -- tiny package that wraps exactly this pattern. Requires Python >=3.12. However, it's a micro-package (0.1.1, single maintainer, Dec 2024 release). Better to implement the ~20 lines yourself using PyJWT + httpx, both of which are already dependencies.
+
+**Important:** Cache the JWKS keys with a TTL (e.g., 1 hour). Cloudflare rotates signing keys every 6 weeks. Match `kid` from JWT header to the correct key -- never fetch a single "current" key.
+
+**Confidence:** HIGH -- Cloudflare official tutorial at `developers.cloudflare.com/cloudflare-one/tutorials/fastapi/`.
+
+---
+
+### 4. Email Notifications (Transactional Emails)
+
+`fastapi-mail` is already installed and working for password reset emails. For v2.0, extend its usage to:
+
+1. **Alert notifications to clients** -- New email templates with alert details and recommendations
+2. **Report delivery** -- Attach PDF to email, send to client
+3. **Onboarding welcome email** -- Initial client setup confirmation
+
+**No new library needed.** `fastapi-mail` supports:
+- HTML templates via Jinja2 (already using inline HTML)
+- File attachments (for PDF reports)
+- Multiple recipients
+- Async sending
+
+**Enhancement:** Move from inline HTML strings to Jinja2 template files for email bodies. Create `backend/app/templates/email/` directory with reusable email templates (base layout, alert notification, report delivery, welcome).
+
+**SMTP Provider recommendation for production:**
+
+| Provider | Free Tier | Why |
+|----------|-----------|-----|
+| **Resend** | 100 emails/day (3,000/month) | Modern API, great deliverability, simple SMTP relay. Best for 1-5 clients generating ~50-100 emails/month. |
+| Amazon SES | 62,000/month (if from EC2) | Cheapest at scale, but complex setup (domain verification, DKIM, bounce handling). Overkill for 1-5 clients. |
+| Brevo (ex-Sendinblue) | 300 emails/day | Good free tier, includes SMTP relay. Backup option. |
+
+**Recommendation:** Use Resend. Set `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=465` (SSL), `SMTP_USER=resend`, `SMTP_PASSWORD=re_xxxx` in env vars. Already compatible with `fastapi-mail` SMTP config.
+
+**Confidence:** HIGH -- fastapi-mail already proven in codebase, Resend SMTP docs verified.
+
+---
+
+### 5. PDF Report Improvements
+
+**No new libraries needed.** The existing WeasyPrint + Jinja2 + Matplotlib stack is sufficient for professional PDF reports.
+
+**What changes:**
+- **New Jinja2 templates** -- Redesign `backend/app/templates/report/base.html` and `styles.css` with Cyphron branding (Orbit Navy #0A1024 + Electric Blue #0066FF)
+- **CSS print optimization** -- Use `@page` rules, `break-after: page`, explicit page breaks for predictable layout
+- **LGPD compliance section** -- New template section mapping monitored items to LGPD articles (Art. 46, 50)
+- **Cover page** -- Professional cover with client logo, period, Cyphron branding
+- **Table of contents** -- CSS `target-counter()` for automatic page numbers
+
+**Performance tip:** WeasyPrint is CPU-bound. The codebase already calls it via `asyncio.to_thread()` (noted in pdf_service.py comments). For professional PDFs with charts, ensure Matplotlib SVGs are inlined (already done via chart_service.py).
+
+**Optional enhancement (LOW priority):**
+
+| Library | Version | Purpose | When |
+|---------|---------|---------|------|
+| `cairosvg` | >=2.7.0 | SVG to PNG conversion | Only if WeasyPrint has issues rendering complex SVGs. Unlikely needed since current SVG approach works. |
+
+**Confidence:** HIGH -- WeasyPrint CSS capabilities verified, current implementation is solid foundation.
+
+---
+
+## Complete New Dependencies Summary
+
+### requirements.txt additions
 
 ```
-# v3.0 SaaS additions
-stripe>=15.0.0
-supabase>=2.28.3
+# v2.0 additions
+PyJWT[crypto]>=2.12.1
+Secweb>=1.30.10
+structlog>=25.5.0
 ```
 
-### Frontend (npm install)
+### requirements.txt removals
 
-```bash
-# Auth
-npm install @supabase/supabase-js
+```
+# Remove (replaced by PyJWT)
+python-jose[cryptography]>=3.4.0
+```
 
-# Billing
-npm install @stripe/stripe-js
+### docker-compose.yml additions
 
-# Forms + Validation
-npm install react-hook-form @hookform/resolvers zod
+```yaml
+# Add cloudflared service
+cloudflared:
+  image: cloudflare/cloudflared:latest
+  command: tunnel run
+  environment:
+    TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+  depends_on:
+    - backend
+  restart: unless-stopped
+```
+
+### config.py new env vars
+
+```python
+# Supabase
+MIGRATION_DATABASE_URL: str = ""  # Session mode (port 5432) for Alembic
+
+# Cloudflare Access
+CF_TEAM_DOMAIN: str = ""  # e.g., https://cyphron.cloudflareaccess.com
+CF_POLICY_AUD: str = ""   # Application audience tag
+
+# Email (already exist, just document for production)
+# SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM
 ```
 
 ---
 
-## New Environment Variables
+## Alternatives Considered
 
-### Backend (.env additions)
-
-```env
-# Supabase Auth (new for v3.0)
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=eyJ...
-SUPABASE_SERVICE_ROLE_KEY=eyJ...  # Admin-only, never expose to frontend
-SUPABASE_JWT_SECRET=your-jwt-secret  # From Supabase dashboard > Settings > API > JWT Secret
-
-# Stripe (new for v3.0)
-STRIPE_SECRET_KEY=sk_live_...
-STRIPE_PUBLISHABLE_KEY=pk_live_...
-STRIPE_WEBHOOK_SECRET=whsec_...
-STRIPE_PRICE_ID_BASIC=price_...       # R$600/month plan
-STRIPE_PRICE_ID_ENTERPRISE=price_...  # Custom enterprise plan
-```
-
-### Frontend (.env additions)
-
-```env
-# Supabase Auth (new for v3.0)
-VITE_SUPABASE_URL=https://your-project.supabase.co
-VITE_SUPABASE_ANON_KEY=eyJ...
-
-# Stripe (new for v3.0)
-VITE_STRIPE_PUBLISHABLE_KEY=pk_live_...
-```
+| Category | Recommended | Alternative | Why Not |
+|----------|-------------|-------------|---------|
+| JWT library | PyJWT | python-jose | python-jose abandoned since 2021; PyJWT actively maintained |
+| JWT library | PyJWT | Authlib | Heavier, JOSE/OAuth2 features we don't need |
+| Security headers | Secweb | secure.py | Fewer headers, less FastAPI-specific |
+| Security headers | Secweb | Custom middleware | Reinventing the wheel; Secweb covers 16 headers |
+| Structured logging | structlog | loguru | loguru is simpler but lacks processor pipeline for audit context |
+| Structured logging | structlog | python-json-logger | Less flexible, no bound loggers |
+| CF Access validation | PyJWT (DIY) | fastapi-cloudflare-access-jwt | Micro-package (v0.1.1), single maintainer; 20 lines of code not worth a dependency |
+| Email provider | Resend SMTP | Amazon SES | Complex setup for 1-5 clients |
+| Email library | fastapi-mail (existing) | aiosmtplib direct | fastapi-mail wraps aiosmtplib with Jinja2 integration |
+| PDF | WeasyPrint (existing) | Puppeteer/Playwright | Requires Node.js; heavier runtime |
+| Connection pooler | Supavisor (managed) | PgBouncer self-hosted | Supabase includes Supavisor; no need to manage PgBouncer |
 
 ---
 
-## New Data Models (Schema Additions)
+## What NOT to Add
 
-### Tenant Model (replaces current `Client` as org-level entity)
-
-The current `Client` model represents a monitored client. For multi-tenancy, introduce a `Tenant` model that represents the organization (PME company) that owns the subscription and has users.
-
-```python
-class Tenant(TimestampMixin, Base):
-    __tablename__ = "tenants"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(255))            # Company name
-    slug: Mapped[str] = mapped_column(String(100), unique=True)  # URL-friendly identifier
-    stripe_customer_id: Mapped[str | None] = mapped_column(String(255), unique=True)
-    stripe_subscription_id: Mapped[str | None] = mapped_column(String(255))
-    plan: Mapped[str] = mapped_column(String(50), default="trial")
-    subscription_status: Mapped[str] = mapped_column(String(50), default="trialing")
-    trial_ends_at: Mapped[datetime | None]
-    max_domains: Mapped[int] = mapped_column(default=3)       # Plan-based limit
-```
-
-### TenantMember Model (links Supabase Auth users to tenants)
-
-```python
-class TenantMember(TimestampMixin, Base):
-    __tablename__ = "tenant_members"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id", ondelete="CASCADE"))
-    auth_user_id: Mapped[str] = mapped_column(String(36), unique=True)  # Supabase Auth UUID
-    email: Mapped[str] = mapped_column(String(255))
-    role: Mapped[str] = mapped_column(String(20), default="owner")  # owner, member
-```
-
-### Existing Client model modification
-
-Add `tenant_id` column to `clients` table to link monitored clients to their tenant:
-
-```python
-# Add to Client model
-tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id", ondelete="CASCADE"))
-```
-
-**Confidence:** HIGH -- follows standard multi-tenant SaaS patterns.
+| Avoid | Why | Already Covered By |
+|-------|-----|-------------------|
+| `supabase-py` (Supabase Python SDK) | We use SQLAlchemy, not Supabase client. The SDK is for Supabase's REST API (PostgREST), which we don't need. | SQLAlchemy + asyncpg |
+| `pgbouncer` container | Supabase already provides Supavisor as managed connection pooler | Supavisor (ports 5432/6543) |
+| `python-jose` | Abandoned, security risk | PyJWT |
+| `starlette-csrf` | Cyphron uses cookie-based sessions with SameSite; CSRF protection is via SameSite + CORS | CORS middleware + SameSite cookies |
+| `celery-redbeat` | Alternative Redis-backed scheduler | Celery Beat (already works) |
+| `flower` | Nice-to-have but not in v2.0 scope | Manual Celery log inspection |
+| `sentry-sdk` | Good for production but not v2.0 scope | structlog for now; add Sentry in v2.1 |
+| `nginx` / reverse proxy | Cloudflare Tunnel eliminates the need | cloudflared container |
+| Additional charting libraries | Matplotlib SVGs already work for PDF charts | matplotlib + chart_service.py |
 
 ---
 
@@ -473,78 +364,48 @@ tenant_id: Mapped[int] = mapped_column(ForeignKey("tenants.id", ondelete="CASCAD
 
 | Package A | Compatible With | Notes |
 |-----------|-----------------|-------|
-| `stripe>=15.0.0` | Python >=3.9 | **Breaking:** `decimal_string` fields changed from `str` to `Decimal`. Use `from decimal import Decimal`. |
-| `supabase>=2.28.3` | Python >=3.9 | Async client: `from supabase import acreate_client`. Use async for FastAPI. |
-| `PyJWT>=2.12.1` | Supabase JWT | Verify with `algorithms=["HS256"]`, `audience="authenticated"`. Use SUPABASE_JWT_SECRET. |
-| `@supabase/supabase-js ^2.49` | React 19 | Works with React 19. `createClient()` with project URL and anon key. |
-| `@stripe/stripe-js ^7.0` | React 19 | Lightweight -- only for `redirectToCheckout()` and portal redirects. |
-| `react-hook-form ^7.56` | React 19 | Full React 19 support since v7.54. |
-| `zod ^3.25` | `@hookform/resolvers ^5.0` | Pair for type-safe form validation. |
-| React Router ^7.13.1 | Role-based layouts | Nested `<Route element={<Layout />}>` with `<Outlet />`. Already using this pattern in `App.tsx`. |
-| SQLAlchemy `after_begin` event | asyncpg, Supabase | Works with async sessions. `SET LOCAL` scoped to transaction. |
-| PostgreSQL RLS | Supabase PostgreSQL | Native feature, `current_setting()` reads `SET LOCAL` values. |
+| PyJWT[crypto]>=2.12.1 | Python >=3.9 | Uses `cryptography` backend for RS256 |
+| Secweb>=1.30.10 | FastAPI (any), Starlette (any) | ASGI middleware, no version lock |
+| structlog>=25.5.0 | Python >=3.8, stdlib logging | Wraps stdlib; no conflicts |
+| asyncpg>=0.30.0 | Supavisor transaction mode | Requires `statement_cache_size=0` |
+| psycopg>=3.3.3 | Supavisor session/transaction mode | Sync driver for Celery; works with both |
+| cloudflared (Docker) | Docker Compose v2+ | Standalone container, no Python dep |
+| Alembic>=1.15.2 | Supabase session mode (port 5432) | Must use session-mode URL for DDL |
 
 ---
 
-## Stack Patterns by Variant
+## Migration Checklist (Supabase)
 
-### Client-facing routes (self-service dashboard)
-
-```
-Auth:    Supabase Auth JWT -> PyJWT verification -> get_current_client() -> sets _current_tenant ContextVar
-Data:    SQLAlchemy queries with RLS tenant isolation via SET LOCAL
-Billing: Stripe Checkout + Customer Portal (Stripe-hosted)
-State:   TanStack Query (server state) + Zustand (UI state)
-Forms:   react-hook-form + zod
-```
-
-### Operator/admin routes (Henrique's platform panel)
-
-```
-Auth:    Cookie-based session -> get_current_operator() (existing)
-Data:    SQLAlchemy queries WITHOUT tenant filter -- admin sees platform metrics only
-State:   TanStack Query + Zustand (same as client)
-Note:    Admin panel shows aggregate metrics (MRR, active tenants, churn), NOT client security data
-```
-
-### Webhook routes (Stripe)
-
-```
-Auth:    Stripe webhook signature verification (stripe.Webhook.construct_event)
-Data:    Direct DB update to tenant subscription status
-Async:   Optionally queue Celery task for heavy processing (emails, access changes)
-```
-
-### Public routes (marketing/signup)
-
-```
-Auth:    None (public pages)
-Auth:    Supabase Auth (signup/login forms)
-Data:    None (static content + auth SDK calls)
-```
+1. Create Supabase project (free tier: 500MB, 2 projects)
+2. Note connection strings: Transaction (6543) and Session (5432)
+3. Update `DATABASE_URL` to Supabase transaction-mode string
+4. Add `MIGRATION_DATABASE_URL` with session-mode string
+5. Update `database.py`: add `NullPool`, disable statement cache, add SSL
+6. Update `database_sync.py`: same changes for psycopg sync engine
+7. Update `alembic/env.py`: use `MIGRATION_DATABASE_URL`
+8. Run `alembic upgrade head` against Supabase (session mode)
+9. Verify Celery workers connect successfully (transaction mode)
+10. Remove `postgres` service from docker-compose.yml
 
 ---
 
 ## Sources
 
-- [supabase-py on PyPI](https://pypi.org/project/supabase/) -- v2.28.3, March 2026 (HIGH confidence)
-- [Supabase Auth Architecture](https://supabase.com/docs/guides/auth/architecture) -- JWT-based, GoTrue fork (HIGH confidence)
-- [Supabase Custom Claims RBAC](https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac) -- tenant_id in JWT via Auth Hooks (HIGH confidence)
-- [Supabase Custom Access Token Hook](https://supabase.com/docs/guides/auth/auth-hooks/custom-access-token-hook) -- inject tenant_id into JWT (HIGH confidence)
-- [Supabase RLS documentation](https://supabase.com/docs/guides/database/postgres/row-level-security) -- native PostgreSQL feature (HIGH confidence)
-- [stripe-python on PyPI](https://pypi.org/project/stripe/) -- v15.0.0, March 2026 (HIGH confidence)
-- [Stripe PIX support](https://stripe.com/en-br/resources/more/pix-replacing-cards-cash-brazil) -- via EBANX, PIX Automatico for subscriptions (HIGH confidence)
-- [Stripe Customer Portal docs](https://docs.stripe.com/customer-management) -- self-service subscription management (HIGH confidence)
-- [Stripe Subscription Webhooks](https://docs.stripe.com/billing/subscriptions/webhooks) -- event-driven subscription lifecycle (HIGH confidence)
-- [Stripe Checkout integration](https://docs.stripe.com/billing/subscriptions/build-subscriptions) -- subscription checkout flow (HIGH confidence)
-- [PyJWT on PyPI](https://pypi.org/project/PyJWT/) -- v2.12.1, already in requirements.txt (HIGH confidence)
-- [Tenant Isolation with PG RLS and SQLAlchemy](https://personal-web-9c834.web.app/blog/pg-tenant-isolation/) -- set_config + before_cursor_execute pattern (MEDIUM confidence, verified by Crunchy Data, AWS)
-- [SQLAlchemy RLS Guide (AtlasGo)](https://atlasgo.io/guides/orms/sqlalchemy/row-level-security) -- RLS with SQLAlchemy ORM (MEDIUM confidence)
-- [FastAPI + Supabase Auth](https://dev.to/j0/integrating-fastapi-with-supabase-auth-780) -- JWT verification pattern (MEDIUM confidence)
-- [FastAPI RBAC patterns](https://app-generator.dev/docs/technologies/fastapi/rbac.html) -- dependency-based permission enforcement (MEDIUM confidence)
-- [React Router v7 Protected Routes](https://blog.logrocket.com/authentication-react-router-v7/) -- role-based layouts with Outlet (MEDIUM confidence)
-- [react-hook-form docs](https://react-hook-form.com/) -- React 19 support confirmed (HIGH confidence)
+- [Supabase Connection Docs](https://supabase.com/docs/guides/database/connecting-to-postgres) -- Connection modes, ports, SSL requirements (HIGH confidence)
+- [Supabase Connection Management](https://supabase.com/docs/guides/database/connection-management) -- Supavisor transaction vs session mode (HIGH confidence)
+- [Supavisor + asyncpg Issue #287](https://github.com/supabase/supavisor/issues/287) -- Prepared statement incompatibility (HIGH confidence)
+- [Supabase Issue #39227](https://github.com/supabase/supabase/issues/39227) -- asyncpg burst request failures with poolers (HIGH confidence)
+- [SQLAlchemy Issue #6467](https://github.com/sqlalchemy/sqlalchemy/issues/6467) -- statement_cache_size configuration for pgbouncer (HIGH confidence)
+- [Supabase Session Mode Deprecation](https://github.com/orgs/supabase/discussions/32755) -- Port 6543 is transaction-only since Feb 2025 (HIGH confidence)
+- [Cloudflare Tunnel Docker](https://hub.docker.com/r/cloudflare/cloudflared) -- Official Docker image (HIGH confidence)
+- [Cloudflare Access + FastAPI Tutorial](https://developers.cloudflare.com/cloudflare-one/tutorials/fastapi/) -- Official JWT validation guide (HIGH confidence)
+- [Cloudflare JWT Validation Docs](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/authorization-cookie/validating-json/) -- JWKS endpoint, key rotation (HIGH confidence)
+- [PyJWT 2.12.1 on PyPI](https://pypi.org/project/PyJWT/) -- Latest version, Python >=3.9 (HIGH confidence)
+- [Secweb 1.30.10 on PyPI](https://pypi.org/project/Secweb/) -- Latest version, 16 security headers (HIGH confidence)
+- [structlog 25.5.0 Docs](https://www.structlog.org/en/stable/getting-started.html) -- Latest version (HIGH confidence)
+- [FastAPI Discussion #11345](https://github.com/fastapi/fastapi/discussions/11345) -- python-jose abandonment discussion (HIGH confidence)
+- [Supabase FastAPI Connection Guide](https://medium.com/@papansarkar101/supabase-connection-scaling-the-essential-guide-for-fastapi-developers-2dc5c428b638) -- NullPool pattern (MEDIUM confidence)
 
 ---
-*Stack research for: Cyphron v3.0 SaaS Multi-Tenant Self-Service*
-*Researched: 2026-04-01*
+*Stack research for: Cyphron v2.0 Client-Ready*
+*Researched: 2026-03-25*

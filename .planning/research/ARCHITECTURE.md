@@ -1,736 +1,992 @@
-# Architecture Research: Multi-Tenant SaaS Transformation
+# Architecture Research: v2.0 Integration Points
 
-**Domain:** SaaS multi-tenant cybersecurity monitoring platform
-**Researched:** 2026-04-01
-**Confidence:** HIGH (patterns well-established, verified against multiple sources and existing codebase)
+**Domain:** Security Monitoring Platform -- v2.0 Feature Integration
+**Researched:** 2026-03-25
+**Confidence:** HIGH (existing codebase analyzed, Supabase/Cloudflare docs verified via web search)
 
-## Multi-Tenancy Strategy Decision
-
-### Recommendation: Shared Database with `tenant_id` Column + PostgreSQL RLS
-
-**Why this over schema-per-tenant or DB-per-tenant:**
-
-| Criteria | Shared DB + tenant_id | Schema-per-tenant | DB-per-tenant |
-|----------|----------------------|-------------------|---------------|
-| Complexity | LOW -- add column, write policies | MEDIUM -- schema routing, migrations per schema | HIGH -- connection management, cross-tenant queries impossible |
-| Cyphron fit (1-50 tenants) | Ideal | Overkill | Absurd |
-| Alembic migrations | Single migration run | Must iterate schemas | Must iterate databases |
-| Celery workers | No changes to connection logic | Schema-switching per task | Connection-switching per task |
-| Supabase compatibility | Native -- RLS is Supabase's core pattern | Possible but fights Supabase conventions | Not supported on Supabase |
-| Cross-tenant admin queries | Simple `WHERE` clause without tenant filter | `UNION ALL` across schemas | Not feasible |
-| Cost | Zero additional infra | Zero additional infra but operational overhead | N databases = N costs |
-
-**Decision rationale:** Cyphron already uses Supabase (which is built around RLS), already has `client_id` on every data table (which maps directly to `tenant_id`), and already has an RLS migration (010). Schema-per-tenant fights Supabase's design and adds migration complexity for zero benefit at this scale. DB-per-tenant is not supported by Supabase at all.
-
-The existing `client_id` FK on data tables IS the tenant_id. The current `Client` model becomes the tenant entity.
-
-## System Overview
-
-### Current Architecture (Single-Operator)
+## System Overview: v2.0 Target Architecture
 
 ```
-                           Cloudflare Tunnel
-                                  |
-                    +-------------+-------------+
-                    |                           |
-              React SPA                   FastAPI API
-           (operator only)            (cookie-based auth)
-              Port 5173                   Port 8080
-                    |                       |
-                    +---------+-------------+
-                              |
-                    +---------+----------+
-                    |   Supabase PG      |
-                    |   (no RLS active)  |
-                    |   All data visible |
-                    +--------------------+
-                              |
-                    +---------+----------+
-                    | Celery Worker/Beat |
-                    | (direct DB access) |
-                    +--------------------+
-                              |
-                         Redis Broker
-```
-
-### Target Architecture (Multi-Tenant SaaS)
-
-```
-+-----------------------------------------------------------------------+
-|                        Cloudflare (DNS + Tunnel)                       |
-|                         cyphron.com.br/*                               |
-+---+-------------------+-------------------+---------------------------+
-    |                   |                   |
-    v                   v                   v
-+--------+      +-----------+      +----------------+
-| React  |      | React     |      | React          |
-| Public |      | Client    |      | Admin          |
-| (mktg) |      | Dashboard |      | Dashboard      |
-| /      |      | /app/*    |      | /admin/*       |
-+--------+      +-----------+      +----------------+
-    |                   |                   |
-    +-------------------+-------------------+
-                        |
-                        v
-            +-----------------------+
-            |      FastAPI API      |
-            |   (single backend)    |
-            +-----------+-----------+
-            | Auth      | Tenant    |
-            | Layer     | Middleware|
-            | (2 modes) | (RLS)    |
-            +-----------+-----------+
-            | Public    | Client   | Admin  |
-            | Routes    | Routes   | Routes |
-            | /api/pub  | /api/v1  | /api/a |
-            +-----------+----------+--------+
-                        |
-          +-------------+-------------+
-          |                           |
-+---------+----------+    +-----------+---------+
-|   Supabase PG      |    | Celery Worker/Beat |
-|   RLS ENABLED      |    | (tenant_id in task |
-|   tenant policies  |    |  args, no RLS)     |
-+--------------------+    +--------------------+
-                                    |
-                               Redis Broker
-                                    |
-                          Stripe Webhooks (billing)
+                              INTERNET
+                                 |
+                    ┌────────────▼────────────┐
+                    │   CLOUDFLARE NETWORK     │
+                    │  ┌───────────────────┐   │
+                    │  │ Cloudflare Access  │   │  <-- Zero-trust gate
+                    │  │ (JWT validation)   │   │      (operator email allow-list)
+                    │  └────────┬──────────┘   │
+                    │  ┌────────▼──────────┐   │
+                    │  │ Cloudflare Tunnel  │   │  <-- Encrypted QUIC tunnel
+                    │  │ (edge → origin)    │   │      (no inbound ports open)
+                    │  └────────┬──────────┘   │
+                    └───────────┼──────────────┘
+                                │ encrypted
+┌───────────────────────────────▼─────────────────────────────────┐
+│                     HETZNER VPS (Docker Compose)                 │
+│                                                                  │
+│  ┌──────────────┐     ┌──────────────────────────────────────┐  │
+│  │ cloudflared  │────▶│          FastAPI (Uvicorn)            │  │
+│  │ (container)  │     │  ┌────────────────────────────────┐  │  │
+│  └──────────────┘     │  │     Middleware Stack            │  │  │
+│                       │  │  1. SecurityHeadersMiddleware   │  │  │
+│                       │  │  2. CORSMiddleware              │  │  │
+│                       │  │  3. AuditLogMiddleware          │  │  │
+│                       │  │  4. CloudflareAccessMiddleware  │  │  │
+│                       │  │  5. RateLimiter (slowapi)       │  │  │
+│                       │  └────────────────────────────────┘  │  │
+│                       │  ┌───────┐ ┌───────┐ ┌───────────┐  │  │
+│                       │  │ Auth  │ │Clients│ │ Alerts    │  │  │
+│                       │  │Router │ │Router │ │ Router    │  │  │
+│                       │  └───────┘ └───────┘ └───────────┘  │  │
+│                       │  ┌───────┐ ┌───────┐ ┌───────────┐  │  │
+│                       │  │Dashb. │ │Reports│ │ Settings  │  │  │
+│                       │  │Router │ │Router │ │ Router    │  │  │
+│                       │  └───────┘ └───────┘ └───────────┘  │  │
+│                       │  ┌───────┐ ┌───────┐ ┌───────────┐  │  │
+│                       │  │Scores │ │LogIng.│ │ Monitors  │  │  │
+│                       │  │Router │ │Router │ │ Router    │  │  │
+│                       │  └───────┘ └───────┘ └───────────┘  │  │
+│                       └──────────────┬───────────────────────┘  │
+│                                      │                          │
+│              ┌───────────────────────┼───────────────────┐      │
+│              ▼                       ▼                   ▼      │
+│  ┌───────────────┐    ┌──────────────────┐  ┌────────────────┐ │
+│  │     Redis     │    │ Celery Worker    │  │  Celery Beat   │ │
+│  │  (broker +    │    │ (monitors +      │  │  (scheduler)   │ │
+│  │   cache +     │    │  email tasks)    │  │                │ │
+│  │  rate limits) │    │                  │  │                │ │
+│  └───────────────┘    └──────────────────┘  └────────────────┘ │
+│                                                                  │
+└────────────────────────────┬─────────────────────────────────────┘
+                             │ outbound only (port 5432 direct)
+                             ▼
+                 ┌───────────────────────┐
+                 │    SUPABASE CLOUD     │
+                 │  ┌─────────────────┐  │
+                 │  │  PostgreSQL 15  │  │  <-- Managed DB
+                 │  │  (direct conn)  │  │      (backups, monitoring)
+                 │  └─────────────────┘  │
+                 └───────────────────────┘
 ```
 
 ### Component Responsibilities
 
-| Component | Responsibility | Integration Points |
-|-----------|---------------|-------------------|
-| **React Public** | Marketing pages, signup form, pricing | Calls `/api/pub/signup`, `/api/pub/plans` |
-| **React Client Dashboard** | Tenant self-service: view scores, alerts, reports, AI summaries | Calls `/api/v1/*` with session cookie |
-| **React Admin Dashboard** | Platform owner: tenant management, plan management, platform metrics | Calls `/api/admin/*` with admin session cookie |
-| **FastAPI Auth Layer** | Two auth modes: client auth (tenant users) + admin auth (platform owner) | Issues JWTs/cookies, validates sessions |
-| **Tenant Middleware** | Sets `app.current_tenant_id` on DB session for RLS enforcement | Runs after auth, before route handler |
-| **Public Routes** | Signup, plan listing, password reset | No auth required |
-| **Client Routes** | All data endpoints scoped to tenant | Requires client auth + tenant context |
-| **Admin Routes** | Platform metrics, tenant CRUD, plan management | Requires admin auth, bypasses RLS |
-| **Celery Workers** | Scheduled monitoring, report generation | Receives `client_id` in task args, queries without RLS |
-| **Supabase PG + RLS** | Data storage with row-level security policies | All client-facing queries filtered by RLS |
-| **Stripe** | Subscription billing, plan enforcement | Webhooks update tenant plan status |
+| Component | Responsibility | New in v2.0? |
+|-----------|----------------|--------------|
+| **cloudflared** | Establishes encrypted tunnel from Cloudflare edge to local Uvicorn | NEW container |
+| **Cloudflare Access** | Zero-trust auth gate, issues JWT for verified operators | NEW (Cloudflare dashboard config) |
+| **SecurityHeadersMiddleware** | CSP, HSTS, X-Frame-Options, X-Content-Type-Options | NEW middleware |
+| **AuditLogMiddleware** | Logs all mutating requests (POST/PUT/DELETE) with user, IP, action | NEW middleware |
+| **CloudflareAccessMiddleware** | Validates CF-Access-JWT-Assertion header on all requests | NEW middleware |
+| **FastAPI + Uvicorn** | API server, same as v1.0 but with hardened middleware stack | MODIFIED |
+| **Redis** | Celery broker + dedup cache + rate limit storage (slowapi) | MODIFIED (adds rate limit backend) |
+| **Celery Worker** | Monitor tasks + NEW email sending tasks | MODIFIED (adds email tasks) |
+| **Celery Beat** | Scheduler, adds scheduled report email delivery | MODIFIED (adds email schedule) |
+| **Supabase PostgreSQL** | Replaces local Docker Postgres with managed cloud DB | REPLACES local Postgres |
+| **Email Service** | New service layer for client notifications and report delivery | NEW service |
 
-## Existing Code Integration Analysis
+---
 
-### Key Insight: `client_id` Already Exists Everywhere
+## 1. Supabase Migration
 
-The current schema uses `client_id` as FK on ALL data tables. In the SaaS model, the `Client` table becomes the `Tenant` table. The existing `client_id` IS the `tenant_id`.
+### Connection Architecture
 
-**Tables with `client_id` (become tenant-scoped via RLS):**
+**Recommendation: Use direct connection (port 5432), not Supavisor pooler.**
 
-| Table | Has `client_id` | RLS Action |
-|-------|----------------|------------|
-| `clients` | IS the tenant (`id`) | Policy: `id = current_setting('app.current_tenant_id')::int` |
-| `domains` | Yes | Policy: `client_id = current_setting(...)` |
-| `endpoints` | Yes | Policy: `client_id = current_setting(...)` |
-| `alerts` | Yes | Policy: `client_id = current_setting(...)` |
-| `monitor_results` | Yes | Policy: `client_id = current_setting(...)` |
-| `monitor_configs` | Yes | Policy: `client_id = current_setting(...)` |
-| `access_logs` | Yes | Policy: `client_id = current_setting(...)` |
-| `log_detections` | Yes | Policy: `client_id = current_setting(...)` |
-| `technologies` | Yes | Policy: `client_id = current_setting(...)` |
-| `cve_findings` | Yes | Policy: `client_id = current_setting(...)` |
-| `cloudflare_snapshots` | Yes | Policy: `client_id = current_setting(...)` |
-| `ai_summaries` | Yes | Policy: `client_id = current_setting(...)` |
-| `reports` | Yes | Policy: `client_id = current_setting(...)` |
-| `security_scores` | Yes | Policy: `client_id = current_setting(...)` |
-| `email_logs` | Yes | Policy: `client_id = current_setting(...)` |
+Rationale: The VPS is a long-lived server with persistent connections. Direct connections have lower latency (no pooler hop) and full asyncpg compatibility (prepared statements work). With 1-5 clients and a single operator, connection count will never exceed Supabase's direct connection limit (60 on Free, 200 on Pro).
 
-**Tables WITHOUT `client_id` (platform-level, different RLS strategy):**
+### Connection String Changes
 
-| Table | Current Purpose | SaaS Role | RLS Strategy |
-|-------|----------------|-----------|-------------|
-| `users` | Operator login only | Expands: tenant users + admin users | Policy on `tenant_id` (new column) or separate `tenant_users` table |
-| `sessions` | Operator sessions | Expands: all user sessions | Policy on user's tenant_id via JOIN |
-| `operator_settings` | Operator preferences | Becomes per-tenant settings | Add `client_id`, rename to `tenant_settings` |
-| `audit_logs` | Platform audit trail | Keep platform-wide, admin-only | No RLS (admin access only) |
-
-### Models That Need Modification
-
-**1. `User` model -- Major change**
-
-Current: Single `users` table with `email`, `name`, `password_hash`, `is_active`.
-
-Target: Must support two user types (tenant user and platform admin) and associate tenant users with a tenant.
-
-```python
-# Option A (recommended): Add role + tenant_id to User
-class User(TimestampMixin, Base):
-    __tablename__ = "users"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
-    name: Mapped[str] = mapped_column(String(255))
-    password_hash: Mapped[str] = mapped_column(String(255))
-    is_active: Mapped[bool] = mapped_column(default=True)
-    role: Mapped[str] = mapped_column(String(20), default="client")  # "admin" | "client"
-    tenant_id: Mapped[int | None] = mapped_column(
-        ForeignKey("clients.id", ondelete="CASCADE"), nullable=True, index=True
-    )  # NULL for admin users, set for tenant users
+**Current** (local Docker Postgres):
+```
+DATABASE_URL=postgresql+asyncpg://cyphron:cyphron_dev@postgres:5432/cyphron
 ```
 
-Why Option A over separate tables: The existing auth flow (session cookie, `get_current_user` dependency) keeps working with minimal changes. Adding `role` and `tenant_id` to the existing `User` is simpler than managing two user tables with two auth flows.
-
-**2. `Client` model -- Moderate change**
-
-Add tenant-specific fields:
-
-```python
-# New fields on Client (tenant entity)
-plan: Mapped[str] = mapped_column(String(50), default="free")  # "free" | "basic" | "pro"
-stripe_customer_id: Mapped[str | None] = mapped_column(String(255), nullable=True, unique=True)
-stripe_subscription_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
-subscription_status: Mapped[str] = mapped_column(String(20), default="trialing")
-max_domains: Mapped[int] = mapped_column(default=1)
-max_endpoints: Mapped[int] = mapped_column(default=3)
-onboarding_completed: Mapped[bool] = mapped_column(default=False)
+**v2.0** (Supabase direct):
+```
+DATABASE_URL=postgresql+asyncpg://postgres.[project-ref]:[password]@aws-0-[region].pooler.supabase.com:5432/postgres
 ```
 
-**3. `OperatorSettings` model -- Rename + scope**
+Note: Even though the hostname says "pooler", port 5432 routes to Session Mode which behaves as a direct connection. For true direct connection (bypassing Supavisor entirely), use:
+```
+DATABASE_URL=postgresql+asyncpg://postgres:[password]@db.[project-ref].supabase.co:5432/postgres
+```
 
-Current: Global settings for the single operator.
-Target: Per-tenant settings (notification preferences, timezone, etc.).
-Action: Rename to `TenantSettings`, ensure `client_id` FK exists (already has it).
+**IPv4 requirement:** Hetzner VPS likely needs IPv4. Supabase charges ~$4/month for dedicated IPv4 add-on. The session pooler endpoint resolves to IPv4 by default, so using the pooler endpoint on port 5432 (session mode) avoids needing the add-on.
 
-### Routes That Need Modification
-
-**Existing routes -- integration impact analysis:**
-
-| Route Module | Current | SaaS Change | Effort |
-|-------------|---------|-------------|--------|
-| `api/auth.py` | Operator-only login | Add signup, distinguish client vs admin login, add tenant context | HIGH |
-| `api/deps.py` | `get_current_user` returns User | Add `get_current_tenant`, `require_admin`, `require_client` dependencies | MEDIUM |
-| `api/dashboard.py` | Shows ALL clients | Client: show only own data. Admin: platform metrics | HIGH |
-| `api/clients.py` | CRUD all clients | Client: read-only own tenant. Admin: CRUD tenants | MEDIUM |
-| `api/alerts.py` | All alerts | Client: own alerts only (RLS handles). Admin: platform alerts | LOW (RLS does the work) |
-| `api/reports.py` | All reports | Client: own reports (RLS). Admin: none (no security data access) | LOW |
-| `api/monitors.py` | Trigger monitors | Admin/system only -- clients cannot trigger manually | LOW |
-| `api/scores.py` | All scores | Client: own scores (RLS handles) | LOW |
-| `api/settings.py` | Operator settings | Per-tenant settings | MEDIUM |
-| `api/log_ingest.py` | Ingest logs by API key | Unchanged -- already scoped by client API key | NONE |
-
-### New Route Modules Needed
-
-| Module | Purpose | Auth |
-|--------|---------|------|
-| `api/signup.py` | Self-service registration, email verification | Public |
-| `api/billing.py` | Plan selection, Stripe checkout session, portal link | Client auth |
-| `api/onboarding.py` | Guided setup after signup (add domain, configure) | Client auth |
-| `api/admin/tenants.py` | Tenant CRUD, plan overrides, status management | Admin auth |
-| `api/admin/metrics.py` | Platform metrics (MRR, active tenants, churn) | Admin auth |
-| `api/admin/plans.py` | Plan definitions, feature limits | Admin auth |
-| `api/webhooks/stripe.py` | Stripe webhook handler (no auth, signature verification) | Stripe signature |
-
-## Architectural Patterns
-
-### Pattern 1: Dual-Auth Dependency Chain
-
-**What:** Two parallel auth paths (client and admin) sharing the same `User` model, resolved via FastAPI dependencies.
-
-**When to use:** Every protected route.
-
-**Trade-offs:** Simpler than separate user tables, but requires discipline to use the correct dependency on each route.
+### database.py Changes
 
 ```python
-# backend/app/api/deps.py -- extended
+# CURRENT - works as-is with Supabase direct connection
+engine = create_async_engine(
+    settings.DATABASE_URL,
+    pool_size=5,        # Application-side pool (keep for direct conn)
+    max_overflow=10,
+    pool_pre_ping=True, # Important: detects stale connections over WAN
+)
+```
 
-async def get_current_user(request: Request, session: AsyncSession = Depends(get_db)) -> User:
-    """Base auth: validates session cookie, returns User."""
-    token = request.cookies.get("session_token")
-    if not token:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-    # ... existing validation logic ...
-    return user
+No code changes needed for `database.py` when using direct connection. The existing `pool_pre_ping=True` is actually more important with Supabase (WAN connections can drop). Consider adding `pool_recycle=300` (5 min) to prevent stale connections over the internet.
 
-async def get_current_client_user(user: User = Depends(get_current_user)) -> User:
-    """Client auth: ensures user is a tenant user with tenant_id."""
-    if user.role != "client" or user.tenant_id is None:
-        raise HTTPException(status_code=403, detail="Client access required")
-    return user
+If using Supavisor transaction mode (port 6543) instead -- NOT recommended but documented:
+```python
+from sqlalchemy.pool import NullPool
 
-async def get_current_admin(user: User = Depends(get_current_user)) -> User:
-    """Admin auth: ensures user is platform admin."""
-    if user.role != "admin":
-        raise HTTPException(status_code=403, detail="Admin access required")
-    return user
+engine = create_async_engine(
+    settings.DATABASE_URL,  # port 6543 URL
+    poolclass=NullPool,     # Let Supavisor handle pooling
+    connect_args={
+        "statement_cache_size": 0,
+        "prepared_statement_cache_size": 0,
+    },
+)
+```
 
-async def get_tenant_session(
-    user: User = Depends(get_current_client_user),
-    session: AsyncSession = Depends(get_db),
-) -> AsyncSession:
-    """Sets RLS context on the database session for tenant isolation."""
-    await session.execute(
-        text("SELECT set_config('app.current_tenant_id', :tid, true)"),
-        {"tid": str(user.tenant_id)}
+### database_sync.py Changes (Celery)
+
+The sync engine for Celery tasks needs the same URL transformation. Current code:
+```python
+SYNC_DATABASE_URL = settings.DATABASE_URL.replace("+asyncpg", "+psycopg")
+```
+
+This works with Supabase -- the `+psycopg` driver (psycopg3) supports direct connections without issues. No code change needed beyond updating the `DATABASE_URL` env var.
+
+**Add `pool_recycle` for WAN stability:**
+```python
+sync_engine = create_engine(
+    SYNC_DATABASE_URL,
+    pool_size=5,
+    max_overflow=10,
+    pool_pre_ping=True,
+    pool_recycle=300,  # NEW: recycle connections every 5 min
+)
+```
+
+### Alembic Migrations
+
+The existing `alembic/env.py` already uses `NullPool` for migrations (good). Migrations will work against Supabase by simply changing the `DATABASE_URL` env var.
+
+**Migration workflow:**
+1. Develop locally with Docker Postgres (keep `docker-compose.yml` Postgres for dev)
+2. Run `alembic upgrade head` against Supabase URL for deployment
+3. Alembic tracks migration state in `alembic_version` table in Supabase
+
+**Important:** Do NOT use Supabase's built-in migration system (SQL files via CLI). Alembic already owns the schema. Mixing two migration systems creates conflicts. Stick with Alembic only.
+
+### What Changes in docker-compose.yml
+
+```yaml
+# REMOVE for production (keep for local dev):
+# postgres:
+#   image: postgres:16
+#   ...
+
+# KEEP:
+redis:
+  image: redis:7-alpine
+  # No longer needs external port mapping in production
+  expose:
+    - "6379"
+  restart: unless-stopped
+```
+
+### Data Migration Strategy
+
+1. Create Supabase project (same region as Hetzner -- eu-central-1 Frankfurt)
+2. Run `alembic upgrade head` against Supabase to create schema
+3. Use `pg_dump` from local Postgres + `psql` to Supabase for data (if any test data worth keeping)
+4. Update `.env` with new `DATABASE_URL`
+5. Verify all 12 Celery tasks connect and execute
+
+---
+
+## 2. Cloudflare Tunnel Integration
+
+### Docker Compose Addition
+
+```yaml
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - backend
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      # ... other env vars
+    expose:
+      - "8000"  # Internal only, no ports: mapping
+    depends_on:
+      - redis
+    restart: unless-stopped
+```
+
+### Traffic Flow
+
+```
+Internet → Cloudflare Edge → Access JWT check → Tunnel (QUIC) →
+  cloudflared container → http://backend:8000 → Uvicorn/FastAPI
+```
+
+**Key points:**
+- `cloudflared` routes to `http://backend:8000` via Docker internal network
+- No `ports:` mapping needed on any service -- nothing is exposed to the internet
+- The tunnel config (created in Cloudflare Dashboard) maps `cyphron.yourdomain.com` to `http://backend:8000`
+- SSL termination happens at Cloudflare edge, traffic inside Docker is plain HTTP (acceptable since it never leaves the host)
+
+### Tunnel Configuration (Cloudflare Dashboard)
+
+Two ingress rules needed:
+1. `cyphron.yourdomain.com` → `http://backend:8000` (API + frontend)
+2. `cyphron.yourdomain.com/api/logs/*` → `http://backend:8000` (log ingest, may have separate Access policy)
+
+### Frontend Serving
+
+For production, build the React app and serve it from FastAPI (or add an nginx container). Simplest approach:
+
+```yaml
+  frontend:
+    build: ./frontend
+    # nginx serving built React SPA
+    expose:
+      - "80"
+```
+
+Then cloudflared routes `cyphron.yourdomain.com` to `http://frontend:80` and `cyphron.yourdomain.com/api/*` to `http://backend:8000`. Alternatively, serve the static build from FastAPI using `StaticFiles` mount.
+
+---
+
+## 3. Cloudflare Access JWT Validation
+
+### How It Layers with Existing Auth
+
+The system has TWO authentication layers:
+
+```
+Layer 1: Cloudflare Access (network level)
+  - Validates operator email via identity provider (e.g., email OTP, Google)
+  - Injects CF-Access-JWT-Assertion header
+  - Blocks ALL unauthenticated requests before they reach the server
+  - Exception: /api/logs/ingest (API key auth, may bypass Access or use Service Token)
+
+Layer 2: Existing Cookie Auth (application level)
+  - session_token cookie, validated against Session table
+  - Stays as-is -- provides application-level identity
+  - Double-layer is intentional: Access = who can reach the server, Cookie = who is logged in
+```
+
+### Middleware Implementation
+
+```python
+# backend/app/middleware/cloudflare_access.py
+
+import httpx
+import jwt
+from fastapi import Request
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import JSONResponse
+from app.config import settings
+
+class CloudflareAccessMiddleware(BaseHTTPMiddleware):
+    """Validates Cloudflare Access JWT on every request.
+
+    Skips validation for:
+    - /api/logs/ingest (uses API key auth + CF Service Token)
+    - Health check endpoint (/)
+    """
+
+    SKIP_PATHS = {"/", "/api/logs/ingest"}
+
+    def __init__(self, app):
+        super().__init__(app)
+        self._keys = None
+
+    async def dispatch(self, request: Request, call_next):
+        if request.url.path in self.SKIP_PATHS:
+            return await call_next(request)
+
+        if not settings.CF_ACCESS_TEAM_DOMAIN:
+            # Access not configured (dev mode)
+            return await call_next(request)
+
+        token = request.headers.get("CF-Access-JWT-Assertion")
+        if not token:
+            return JSONResponse(status_code=403, content={"detail": "Access denied"})
+
+        if not await self._validate_token(token):
+            return JSONResponse(status_code=403, content={"detail": "Invalid access token"})
+
+        return await call_next(request)
+
+    async def _validate_token(self, token: str) -> bool:
+        keys = await self._get_public_keys()
+        for key in keys:
+            try:
+                jwt.decode(
+                    token,
+                    key=key,
+                    audience=settings.CF_ACCESS_AUD,
+                    algorithms=["RS256"],
+                )
+                return True
+            except jwt.InvalidTokenError:
+                continue
+        return False
+
+    async def _get_public_keys(self):
+        if self._keys is None:
+            certs_url = f"https://{settings.CF_ACCESS_TEAM_DOMAIN}/cdn-cgi/access/certs"
+            async with httpx.AsyncClient() as client:
+                resp = await client.get(certs_url)
+                self._keys = resp.json().get("public_certs", [])
+                # Convert to RSA keys for PyJWT...
+        return self._keys
+```
+
+### Config Additions
+
+```python
+# config.py - new settings
+CF_ACCESS_TEAM_DOMAIN: str = ""   # e.g., "myteam.cloudflareaccess.com"
+CF_ACCESS_AUD: str = ""           # Application Audience (AUD) Tag
+```
+
+### Log Ingest Special Case
+
+The `/api/logs/ingest` endpoint uses API key auth (X-Api-Key header), not cookie auth. Client servers send logs here programmatically. Two options:
+
+1. **Cloudflare Service Token:** Create a Service Token in Access, client uses CF-Access-Client-Id + CF-Access-Client-Secret headers. Access validates at the edge.
+2. **Bypass Access for this path:** Create a separate Access policy that allows the log ingest path without user auth, relying solely on the existing API key validation.
+
+**Recommendation:** Use Service Token approach. It adds an Access-level gate while keeping the existing API key validation as a second factor.
+
+---
+
+## 4. Hardening Middleware Stack
+
+### Middleware Ordering (Critical)
+
+FastAPI middleware executes in LIFO order (last added = first to execute on request). The correct order in `main.py`:
+
+```python
+# main.py - middleware registration order
+# (Listed top-to-bottom = execution order on REQUEST)
+
+# 5. Rate limiter (innermost - applied per-route via decorator)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+# 4. CORS (needs to run before auth for preflight)
+app.add_middleware(CORSMiddleware, ...)
+
+# 3. Cloudflare Access validation (rejects unauthorized)
+app.add_middleware(CloudflareAccessMiddleware)
+
+# 2. Audit logging (logs all requests with auth context)
+app.add_middleware(AuditLogMiddleware)
+
+# 1. Security headers (outermost - applied to ALL responses)
+app.add_middleware(SecurityHeadersMiddleware)
+```
+
+**Execution on request:** SecurityHeaders -> AuditLog -> CF Access -> CORS -> Route Handler
+**Execution on response:** Route Handler -> CORS -> CF Access -> AuditLog -> SecurityHeaders
+
+### Security Headers Middleware
+
+```python
+# backend/app/middleware/security_headers.py
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    # Pre-computed constant headers (zero per-request overhead)
+    HEADERS = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "X-XSS-Protection": "0",  # Disabled per modern best practice
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+        "Content-Security-Policy": (
+            "default-src 'self'; "
+            "script-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "  # shadcn needs inline styles
+            "img-src 'self' data:; "
+            "font-src 'self'; "
+            "connect-src 'self'; "
+            "frame-ancestors 'none'"
+        ),
+    }
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+        for key, value in self.HEADERS.items():
+            response.headers[key] = value
+        return response
+```
+
+### Audit Log Middleware
+
+```python
+# backend/app/middleware/audit_log.py
+
+class AuditLogMiddleware(BaseHTTPMiddleware):
+    """Logs all mutating requests for security audit trail.
+
+    Stored in a new audit_log table, NOT in application logs.
+    """
+    MUTATING_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+    async def dispatch(self, request, call_next):
+        response = await call_next(request)
+
+        if request.method in self.MUTATING_METHODS:
+            await self._log_action(request, response)
+
+        return response
+
+    async def _log_action(self, request, response):
+        # Extract user from cookie (if authenticated)
+        # Store: timestamp, user_id, method, path, status_code, ip_address
+        ...
+```
+
+**New model required:** `AuditLog` table with columns: id, timestamp, user_id (nullable), method, path, status_code, ip_address, user_agent, request_body_hash (for non-GET).
+
+### Rate Limiting Enhancement
+
+Current: `limiter = Limiter(key_func=get_remote_address)` -- in-memory storage.
+
+**v2.0:** Use Redis backend for persistence across restarts and distributed safety:
+
+```python
+# backend/app/limiter.py
+from slowapi import Limiter
+from slowapi.util import get_remote_address
+from app.config import settings
+
+limiter = Limiter(
+    key_func=get_remote_address,
+    storage_uri=settings.REDIS_URL,  # NEW: Redis-backed
+    default_limits=["200/minute"],    # NEW: global default
+)
+```
+
+**Per-endpoint limits to add:**
+| Endpoint | Limit | Rationale |
+|----------|-------|-----------|
+| POST /api/auth/login | 5/minute | Brute force prevention |
+| POST /api/auth/forgot-password | 3/minute | Abuse prevention |
+| POST /api/logs/ingest | 100/minute | Already exists, keep |
+| GET /api/dashboard/* | 60/minute | Prevent scraping |
+| POST /api/reports/*/pdf | 10/minute | CPU-intensive |
+
+### IP Address Behind Cloudflare Tunnel
+
+**Critical:** When behind Cloudflare Tunnel, `request.client.host` will be the cloudflared container IP, NOT the real client IP. The real IP is in the `CF-Connecting-IP` header.
+
+```python
+# Updated key function for slowapi
+def get_real_ip(request: Request) -> str:
+    """Extract real client IP from Cloudflare headers, fall back to remote address."""
+    return (
+        request.headers.get("CF-Connecting-IP")
+        or request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        or request.client.host
     )
-    return session
+
+limiter = Limiter(key_func=get_real_ip, storage_uri=settings.REDIS_URL)
 ```
 
-### Pattern 2: RLS Policy Layer (Defense in Depth)
+---
 
-**What:** PostgreSQL Row-Level Security policies that enforce tenant isolation at the database level, independent of application code.
+## 5. Email Service Architecture
 
-**When to use:** All tables with `client_id`.
-
-**Trade-offs:** Adds a safety net (even buggy code cannot leak data), but requires `SET LOCAL` on every transaction and careful handling in Celery workers (which bypass RLS).
-
-```sql
--- Alembic migration: RLS policies for tenant isolation
--- Policy pattern for all client_id tables:
-
-CREATE POLICY tenant_isolation_select ON monitor_results
-    FOR SELECT
-    USING (client_id = current_setting('app.current_tenant_id', true)::int);
-
-CREATE POLICY tenant_isolation_insert ON monitor_results
-    FOR INSERT
-    WITH CHECK (client_id = current_setting('app.current_tenant_id', true)::int);
-
-CREATE POLICY tenant_isolation_update ON monitor_results
-    FOR UPDATE
-    USING (client_id = current_setting('app.current_tenant_id', true)::int);
-
-CREATE POLICY tenant_isolation_delete ON monitor_results
-    FOR DELETE
-    USING (client_id = current_setting('app.current_tenant_id', true)::int);
-
--- For the clients table itself:
-CREATE POLICY tenant_self ON clients
-    FOR SELECT
-    USING (id = current_setting('app.current_tenant_id', true)::int);
-```
-
-**Critical detail:** The `true` parameter in `current_setting('app.current_tenant_id', true)` returns NULL instead of erroring when the setting is not set. This means admin/Celery connections (which do not set the tenant context) will get zero rows, not errors. Admin routes must use a separate DB role or bypass RLS explicitly.
-
-### Pattern 3: Celery Tenant Context via Task Arguments
-
-**What:** Celery workers run outside the HTTP request cycle and cannot use middleware. Tenant context is passed explicitly in task arguments.
-
-**When to use:** All scheduled monitoring tasks.
-
-**Trade-offs:** No RLS in workers (they use the `postgres` role which bypasses RLS). Tenant isolation is enforced by the explicit `client_id` in queries, which is the current pattern and continues to work.
-
-```python
-# Current pattern (already works for multi-tenant):
-@celery_app.task
-def check_client_endpoints(client_id: int):
-    """Already receives client_id as argument -- no change needed."""
-    # Queries already filter by client_id
-    results = session.execute(
-        select(Endpoint).where(Endpoint.client_id == client_id)
-    )
-
-# Scheduled "check all" tasks iterate clients:
-@celery_app.task
-def check_all_endpoints():
-    """Iterates all active clients -- add plan-based filtering."""
-    clients = session.execute(
-        select(Client).where(
-            Client.subscription_status.in_(["active", "trialing"])
-        )
-    )
-    for client in clients:
-        check_client_endpoints.delay(client.id)
-```
-
-**Key change:** Add `subscription_status` filter to `check_all_*` tasks so only paying/trialing tenants get monitored.
-
-### Pattern 4: Single SPA with Route-Based Code Splitting
-
-**What:** Single React app with three route groups (public, client dashboard, admin panel) loaded via lazy imports.
-
-**When to use:** Instead of three separate React apps.
-
-**Trade-offs:** Simpler deployment and shared component library vs. slightly larger initial bundle (mitigated by code splitting).
-
-```typescript
-// App.tsx -- extended with route groups
-const ClientDashboard = lazy(() => import("@/pages/client/ClientDashboard"));
-const AdminPanel = lazy(() => import("@/pages/admin/AdminPanel"));
-
-function App() {
-  return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/signup" element={<SignupPage />} />
-
-      {/* Client dashboard (tenant users) */}
-      <Route path="/app" element={<ClientShell />}>
-        <Route index element={<ClientDashboard />} />
-        <Route path="alerts" element={<ClientAlerts />} />
-        <Route path="reports" element={<ClientReports />} />
-        <Route path="settings" element={<ClientSettings />} />
-        <Route path="billing" element={<ClientBilling />} />
-      </Route>
-
-      {/* Admin panel (platform owner) */}
-      <Route path="/admin" element={<AdminShell />}>
-        <Route index element={<AdminDashboard />} />
-        <Route path="tenants" element={<AdminTenants />} />
-        <Route path="plans" element={<AdminPlans />} />
-        <Route path="metrics" element={<AdminMetrics />} />
-      </Route>
-    </Routes>
-  );
-}
-```
-
-## Data Flow
-
-### Client Authentication Flow
-
-```
-[Signup Form] --> POST /api/pub/signup
-    --> Create Client (tenant) record
-    --> Create User record (role=client, tenant_id=client.id)
-    --> Create Stripe Customer
-    --> Send verification email
-    --> Return success
-
-[Login Form] --> POST /api/auth/login
-    --> Validate credentials
-    --> Check user.is_active and tenant subscription_status
-    --> Create Session record
-    --> Set session_token cookie
-    --> Return user + tenant info (plan, role)
-
-[Client API Request] --> GET /api/v1/alerts
-    --> Middleware: extract session_token cookie
-    --> Dependency: get_current_user --> User (role=client, tenant_id=5)
-    --> Dependency: get_tenant_session --> SET app.current_tenant_id = 5
-    --> Handler: SELECT * FROM alerts (no WHERE needed -- RLS filters)
-    --> Response: only tenant 5 alerts
-```
-
-### Admin Authentication Flow
-
-```
-[Admin Login] --> POST /api/auth/login
-    --> Same auth flow, but user.role = "admin"
-    --> No tenant context set (admin sees platform data)
-
-[Admin API Request] --> GET /api/admin/tenants
-    --> Dependency: get_current_admin --> User (role=admin)
-    --> Handler: uses separate DB session WITHOUT RLS context
-    --> SELECT clients.*, count(domains.id) ... (cross-tenant aggregation)
-    --> Response: all tenant summaries (no security data, just metadata)
-```
-
-### Monitoring Data Flow (Celery -- unchanged)
-
-```
-[Celery Beat] --> schedule: check_all_endpoints every 3 min
-    --> Task: iterate clients WHERE subscription_status IN ('active', 'trialing')
-    --> For each client: check_client_endpoints.delay(client_id=N)
-    --> Worker: query endpoints WHERE client_id = N
-    --> Worker: perform HTTP checks
-    --> Worker: INSERT monitor_results with client_id = N
-    --> (No RLS involved -- worker uses postgres role)
-```
-
-### Billing Flow
-
-```
-[Client Dashboard] --> Click "Upgrade Plan"
-    --> POST /api/billing/checkout-session { plan: "pro" }
-    --> Backend creates Stripe Checkout Session
-    --> Redirect to Stripe-hosted checkout page
-    --> Stripe processes payment
-
-[Stripe Webhook] --> POST /api/webhooks/stripe
-    --> Verify Stripe signature
-    --> Event: checkout.session.completed
-    --> Update Client: plan="pro", subscription_status="active"
-    --> Update Client: max_domains=10, max_endpoints=30
-    --> Log in audit_logs
-
-[Stripe Webhook] --> Event: invoice.payment_failed
-    --> Update Client: subscription_status="past_due"
-    --> Send alert email to tenant user
-
-[Stripe Webhook] --> Event: customer.subscription.deleted
-    --> Update Client: subscription_status="cancelled"
-    --> Monitoring tasks skip this tenant
-```
-
-## Recommended Project Structure Changes
-
-### Backend (new/modified files)
+### New Components
 
 ```
 backend/app/
-+-- api/
-|   +-- auth.py              # MODIFY: add signup, dual-role login
-|   +-- deps.py              # MODIFY: add get_current_client_user, get_current_admin,
-|   |                        #         get_tenant_session
-|   +-- clients.py           # MODIFY: scope to tenant for client role
-|   +-- dashboard.py         # MODIFY: client dashboard vs admin dashboard
-|   +-- alerts.py            # MINOR: RLS handles scoping automatically
-|   +-- reports.py           # MINOR: RLS handles scoping
-|   +-- scores.py            # MINOR: RLS handles scoping
-|   +-- settings.py          # MODIFY: per-tenant settings
-|   +-- signup.py            # NEW: self-service registration
-|   +-- billing.py           # NEW: Stripe checkout, portal, plan info
-|   +-- onboarding.py        # NEW: guided first-time setup
-|   +-- admin/               # NEW: admin route group
-|   |   +-- __init__.py
-|   |   +-- tenants.py       # Tenant CRUD, status management
-|   |   +-- metrics.py       # Platform MRR, churn, active tenants
-|   |   +-- plans.py         # Plan definitions, feature limits
-|   +-- webhooks/            # NEW: external service webhooks
-|       +-- __init__.py
-|       +-- stripe.py        # Stripe event handler
-+-- middleware/
-|   +-- cf_access.py         # MODIFY: exempt public routes
-|   +-- security_headers.py  # NO CHANGE
-|   +-- tenant_context.py    # NEW: sets RLS context per request
-+-- models/
-|   +-- user.py              # MODIFY: add role, tenant_id
-|   +-- client.py            # MODIFY: add plan, stripe fields
-|   +-- plan.py              # NEW: plan definitions with feature limits
-|   +-- ...                  # Other models: NO CHANGE (already have client_id)
-+-- services/
-|   +-- auth_service.py      # MODIFY: signup flow, role-aware login
-|   +-- billing_service.py   # NEW: Stripe integration
-|   +-- onboarding_service.py # NEW: setup wizard logic
-|   +-- plan_service.py      # NEW: plan enforcement (limit checks)
-|   +-- ...                  # Other services: MINOR (add plan limit checks)
-+-- schemas/
-    +-- auth.py              # MODIFY: add SignupRequest, role in responses
-    +-- billing.py           # NEW: plan, checkout schemas
-    +-- admin.py             # NEW: admin-specific response schemas
-    +-- ...                  # Other schemas: MINOR adjustments
+├── services/
+│   └── email_service.py      # NEW - email composition + sending
+├── templates/
+│   ├── report/                # EXISTING - PDF templates
+│   └── email/                 # NEW - email HTML templates
+│       ├── base.html          # Base email layout (Cyphron branding)
+│       ├── alert_notification.html
+│       ├── report_delivery.html
+│       └── welcome.html       # Onboarding welcome
+├── monitors/
+│   └── email_tasks.py         # NEW - Celery tasks for email
+└── config.py                  # MODIFIED - add SMTP settings (already has stubs)
 ```
 
-### Frontend (new/modified)
-
-```
-frontend/src/
-+-- pages/
-|   +-- public/              # NEW: marketing/auth pages
-|   |   +-- LandingPage.tsx
-|   |   +-- PricingPage.tsx
-|   |   +-- SignupPage.tsx
-|   |   +-- LoginPage.tsx    # MOVE from root, add role detection
-|   +-- client/              # NEW: tenant dashboard
-|   |   +-- ClientDashboard.tsx   # Simplified version of current dashboard
-|   |   +-- ClientAlerts.tsx      # Read-only alerts view
-|   |   +-- ClientReports.tsx     # Download reports, view scores
-|   |   +-- ClientSettings.tsx    # Notification preferences
-|   |   +-- ClientBilling.tsx     # Plan management, invoices
-|   |   +-- ClientOnboarding.tsx  # First-time setup wizard
-|   +-- admin/               # NEW: platform admin
-|   |   +-- AdminDashboard.tsx    # MRR, active tenants, churn
-|   |   +-- AdminTenants.tsx      # Tenant list, status management
-|   |   +-- AdminPlans.tsx        # Plan editor
-|   |   +-- AdminMetrics.tsx      # Platform health metrics
-|   +-- [existing pages]     # DEPRECATE or repurpose
-+-- components/
-|   +-- layout/
-|   |   +-- AppShell.tsx     # KEEP for operator (backward compat)
-|   |   +-- ClientShell.tsx  # NEW: client dashboard layout
-|   |   +-- AdminShell.tsx   # NEW: admin panel layout
-|   +-- features/            # MODIFY: extract reusable components
-+-- stores/
-|   +-- authStore.ts         # MODIFY: add role, tenantId, plan
-|   +-- tenantStore.ts       # NEW: tenant-specific state
-+-- api/
-    +-- auth.ts              # MODIFY: add signup
-    +-- billing.ts           # NEW: Stripe/plan endpoints
-    +-- admin.ts             # NEW: admin API calls
-    +-- ...                  # MODIFY: adjust base URLs for v1 prefix
-```
-
-## Auth Strategy: Keep Custom Auth, Not Supabase Auth
-
-**Decision: Continue with the existing custom cookie-based auth system.**
-
-Reasons:
-1. **Already built and working** -- session table, password hashing, cookie management all exist
-2. **Supabase Auth fights FastAPI patterns** -- requires REST API calls instead of dependency injection, adds boilerplate for JWT verification on every request
-3. **Full control over signup flow** -- custom onboarding, plan selection during signup, email verification logic
-4. **Cloudflare Access already handles perimeter** -- CF Access JWT + custom session cookie = two auth layers
-5. **RLS without Supabase Auth** -- use `SET LOCAL app.current_tenant_id` in the DB session (standard PostgreSQL pattern), not Supabase's `auth.uid()` function
-
-The only change: expand `User` model with `role` and `tenant_id`, and update `get_current_user` to return the full user context.
-
-## RLS Implementation Strategy
-
-### Two DB Roles
-
-```sql
--- Role 1: Application role (used by FastAPI for client requests)
--- RLS IS enforced -- must SET app.current_tenant_id before queries
-CREATE ROLE cyphron_app LOGIN PASSWORD '...';
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO cyphron_app;
-
--- Role 2: Service role (used by Celery workers and admin routes)
--- RLS is BYPASSED -- queries all data freely
--- This is the existing postgres/service_role from Supabase
-```
-
-### Connection Strategy
+### Email Service Layer
 
 ```python
-# For client-facing routes: use cyphron_app role connection
-# The tenant middleware sets the RLS context
-app_engine = create_async_engine(settings.DATABASE_URL_APP)  # cyphron_app role
+# backend/app/services/email_service.py
 
-# For admin routes and Celery: use service role connection (existing)
-service_engine = create_async_engine(settings.DATABASE_URL)  # postgres/service_role
+class EmailService:
+    """Composes and sends emails using Jinja2 templates.
 
-async def get_tenant_db(user: User = Depends(get_current_client_user)):
-    """DB session with RLS enforcement for client routes."""
-    async with AsyncSessionLocal(bind=app_engine) as session:
-        await session.execute(
-            text("SELECT set_config('app.current_tenant_id', :tid, true)"),
-            {"tid": str(user.tenant_id)}
-        )
-        yield session
+    NOT called directly from API routes. Instead:
+    - Celery tasks call this for async sending
+    - API routes dispatch Celery tasks
+    """
 
-async def get_admin_db():
-    """DB session WITHOUT RLS for admin routes and internal services."""
-    async with AsyncSessionLocal(bind=service_engine) as session:
-        yield session
+    def __init__(self):
+        self.env = Environment(loader=FileSystemLoader(_EMAIL_TEMPLATE_DIR))
+        self.mail_config = _get_mail_config()
+
+    async def send_alert_notification(
+        self, client_email: str, alert: Alert, client_name: str
+    ) -> bool:
+        """Send alert notification to client with clear, non-technical language."""
+        ...
+
+    async def send_report(
+        self, client_email: str, report: Report, pdf_bytes: bytes
+    ) -> bool:
+        """Send monthly report PDF as attachment."""
+        ...
+
+    async def send_welcome(
+        self, client_email: str, client_name: str, setup_info: dict
+    ) -> bool:
+        """Send onboarding welcome with setup instructions."""
+        ...
 ```
 
-**Simpler alternative (recommended for v3.0 launch):** Use a single DB connection (existing `postgres` role which bypasses RLS) and enforce tenant scoping purely at the application layer via the `get_current_client_user` dependency. Add RLS as a defense-in-depth layer later. This avoids managing two DB roles at launch.
+### Celery Integration
 
-Rationale: The current codebase already filters by `client_id` everywhere. Adding RLS on top is defense-in-depth, not the primary isolation mechanism. Ship with app-layer enforcement first, add DB-role-based RLS enforcement in a hardening phase.
+```python
+# backend/app/monitors/email_tasks.py
+
+@celery_app.task(name="app.monitors.email_tasks.send_alert_email")
+def send_alert_email(alert_id: int, client_id: int):
+    """Send alert notification email. Called by alert_service after alert creation."""
+    with get_sync_db() as db:
+        # Fetch alert + client
+        # Use EmailService to compose and send
+        ...
+
+@celery_app.task(name="app.monitors.email_tasks.send_report_email")
+def send_report_email(report_id: int, client_id: int):
+    """Send report PDF via email. Can be triggered manually or by schedule."""
+    ...
+```
+
+**Integration point with existing alert flow:**
+In `services/monitor_service.py`, after `create_or_escalate_alert()`, dispatch email task:
+```python
+# In create_or_escalate_alert, after Telegram notification:
+if client.email and client.email_notifications_enabled:
+    from app.monitors.email_tasks import send_alert_email
+    send_alert_email.delay(alert.id, client.id)
+```
+
+### Client Model Addition
+
+The `Client` model needs new fields for email notifications:
+```python
+# New fields on Client model
+client_email: str | None       # Contact email for notifications
+email_alerts_enabled: bool     # Toggle for alert emails
+email_report_enabled: bool     # Toggle for report delivery
+```
+
+### SMTP Configuration
+
+The config.py already has SMTP stubs (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`). The `utils/email.py` already has `_get_mail_config()` using `fastapi-mail`. Reuse this foundation.
+
+---
+
+## 6. Deploy Architecture
+
+### Production docker-compose.yml
+
+```yaml
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "ready"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  backend:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+    environment:
+      DATABASE_URL: ${DATABASE_URL}          # Supabase direct conn
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY}
+      CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN}
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      NVD_API_KEY: ${NVD_API_KEY}
+      GEOIP_DB_PATH: ${GEOIP_DB_PATH}
+      FRONTEND_URL: https://cyphron.yourdomain.com
+    expose:
+      - "8000"
+    depends_on:
+      - redis
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  redis:
+    image: redis:7-alpine
+    expose:
+      - "6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    command: redis-server --appendonly yes  # Persistence for rate limits
+
+  celery-worker:
+    build: ./backend
+    command: celery -A app.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      # ... same env vars as backend
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  celery-beat:
+    build: ./backend
+    command: celery -A app.celery_app beat --loglevel=info
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+volumes:
+  redis-data:
+```
+
+**Key differences from v1.0:**
+- No `postgres` service (replaced by Supabase)
+- Added `cloudflared` service
+- No `ports:` on any service (nothing exposed)
+- Redis has persistence (`appendonly yes`) for rate limit state
+- Backend has healthcheck for cloudflared dependency
+- 2 Uvicorn workers (Hetzner VPS has at least 2 cores)
+
+### Network Topology
+
+```
+┌──────────────────────────────────────────────────────┐
+│  Hetzner VPS (2 vCPU, 4GB RAM, Helsinki/Falkenstein) │
+│  Firewall: ALL inbound BLOCKED                        │
+│  Only outbound allowed (for tunnel + Supabase)        │
+│                                                        │
+│  Docker internal network (bridge):                     │
+│    cloudflared ──→ backend:8000                        │
+│    backend     ──→ redis:6379                          │
+│    celery-*    ──→ redis:6379                          │
+│                                                        │
+│  Outbound connections:                                 │
+│    cloudflared ──→ Cloudflare Edge (QUIC)              │
+│    backend     ──→ Supabase (port 5432, TLS)           │
+│    celery-*    ──→ Supabase (port 5432, TLS)           │
+│    celery-*    ──→ External APIs (NVD, Cloudflare, etc)│
+│    backend     ──→ SMTP server (port 587, TLS)         │
+└──────────────────────────────────────────────────────┘
+```
+
+---
+
+## 7. New Project Structure (Changes Only)
+
+```
+backend/app/
+├── middleware/              # NEW directory
+│   ├── __init__.py
+│   ├── security_headers.py # CSP, HSTS, X-Frame-Options
+│   ├── audit_log.py        # Audit trail for mutating requests
+│   └── cloudflare_access.py# CF Access JWT validation
+├── services/
+│   ├── email_service.py    # NEW - email composition
+│   └── ...                 # existing services unchanged
+├── monitors/
+│   ├── email_tasks.py      # NEW - Celery email tasks
+│   └── ...                 # existing monitors unchanged
+├── templates/
+│   ├── report/             # EXISTING - PDF templates
+│   └── email/              # NEW - email HTML templates
+├── models/
+│   ├── audit_log.py        # NEW - audit trail model
+│   └── ...                 # Client model modified (email fields)
+├── config.py               # MODIFIED - CF Access settings, pool_recycle
+├── database.py             # MODIFIED - pool_recycle for WAN
+├── database_sync.py        # MODIFIED - pool_recycle for WAN
+├── limiter.py              # MODIFIED - Redis backend, real IP function
+└── main.py                 # MODIFIED - middleware stack ordering
+```
+
+---
+
+## Architectural Patterns
+
+### Pattern 1: Defense in Depth (Layered Auth)
+
+**What:** Multiple independent authentication layers, each sufficient to block unauthorized access.
+**When to use:** When protecting sensitive data (client security information).
+**Trade-offs:** Slightly more complex setup, but any single layer failure still leaves protection.
+
+```
+Cloudflare Access (Layer 1) → blocks at the edge
+  ↓ only verified operators pass
+CF Access JWT Middleware (Layer 2) → validates JWT server-side
+  ↓ prevents tunnel bypass
+Cookie Session Auth (Layer 3) → application identity
+  ↓ provides user context for audit logging
+```
+
+### Pattern 2: Async Email via Task Queue
+
+**What:** Never send emails in the request/response cycle. Always dispatch to Celery.
+**When to use:** All email sending.
+**Trade-offs:** Slight delay (seconds) but API responses stay fast and email failures do not break the main flow.
+
+```
+API Route → create alert → dispatch send_alert_email.delay(alert_id)
+                              ↓ (Celery picks up)
+                        EmailService.send_alert_notification()
+                              ↓ (SMTP)
+                        Client receives email
+```
+
+### Pattern 3: Environment-Driven Architecture Switching
+
+**What:** Same codebase, different infrastructure behavior based on env vars.
+**When to use:** Supporting both local dev (Docker Postgres, no Cloudflare) and production (Supabase, Cloudflare Tunnel).
+
+```python
+# CloudflareAccessMiddleware skips validation when CF_ACCESS_TEAM_DOMAIN is empty
+# database.py uses whatever DATABASE_URL is set (local or Supabase)
+# email_service skips sending when SMTP_HOST is empty (existing pattern)
+```
+
+---
+
+## Data Flow Changes
+
+### Alert Notification Flow (v2.0)
+
+```
+Celery Monitor Task
+    ↓ detects anomaly
+MonitorService.create_or_escalate_alert()
+    ↓ creates/updates Alert record
+    ├──→ TelegramService.send_alert_to_operators()  [existing]
+    └──→ send_alert_email.delay(alert_id)            [NEW]
+              ↓ (Celery worker picks up)
+         EmailService.send_alert_notification()
+              ↓
+         Client receives email with:
+         - Clear non-technical description
+         - Recommended action
+         - Link to dashboard (if client portal exists, future)
+```
+
+### Report Delivery Flow (v2.0)
+
+```
+Operator creates report (existing flow)
+    ↓ clicks "Send to Client"
+API: POST /api/reports/{id}/send
+    ↓ dispatches Celery task
+send_report_email.delay(report_id)
+    ↓ (Celery worker)
+    ├──→ PdfService.generate_pdf()   [existing]
+    └──→ EmailService.send_report()   [NEW, attaches PDF]
+              ↓
+         Client receives PDF report via email
+```
+
+### Request Flow (v2.0 hardened)
+
+```
+Client Browser
+    ↓ HTTPS
+Cloudflare Edge (DDoS, WAF, caching)
+    ↓ Access JWT check
+Cloudflare Tunnel (QUIC encrypted)
+    ↓
+cloudflared container
+    ↓ HTTP (internal Docker network)
+FastAPI Middleware Stack:
+    1. SecurityHeadersMiddleware → adds security headers to response
+    2. AuditLogMiddleware → logs mutating requests
+    3. CloudflareAccessMiddleware → validates CF-Access-JWT-Assertion
+    4. CORSMiddleware → handles preflight
+    5. Route handler → cookie auth via get_current_user dependency
+    ↓
+Response with security headers
+```
+
+---
+
+## Anti-Patterns
+
+### Anti-Pattern 1: Mixing Migration Systems
+
+**What people do:** Use Supabase CLI migrations alongside Alembic.
+**Why it is wrong:** Two systems tracking schema state independently. They will conflict, leading to failed migrations or missing changes.
+**Do this instead:** Use Alembic exclusively. Supabase is just a PostgreSQL host. Ignore Supabase's migration features.
+
+### Anti-Pattern 2: Sending Emails Synchronously in API Handlers
+
+**What people do:** Call SMTP directly in the request handler and wait for delivery.
+**Why it is wrong:** SMTP connections can take 2-10 seconds. API response blocks. If SMTP server is down, the request fails even though the business action (creating an alert) succeeded.
+**Do this instead:** Always use `task.delay()` to dispatch email to Celery. The API route returns immediately.
+
+### Anti-Pattern 3: Trusting request.client.host Behind Proxy
+
+**What people do:** Use `get_remote_address` for rate limiting behind Cloudflare Tunnel.
+**Why it is wrong:** The IP will always be the cloudflared container's Docker IP (e.g., 172.18.0.x). Rate limiting becomes per-container, not per-client. One abusive user is indistinguishable from legitimate traffic.
+**Do this instead:** Read `CF-Connecting-IP` header. Cloudflare guarantees this is the real client IP.
+
+### Anti-Pattern 4: Using Supavisor Transaction Mode with asyncpg
+
+**What people do:** Connect asyncpg to Supabase port 6543 (transaction pooler) without disabling prepared statement cache.
+**Why it is wrong:** asyncpg uses prepared statements by default. Transaction mode shares connections between requests, so prepared statements created by one request may not exist when another request tries to use them. Results in "prepared statement does not exist" errors under load.
+**Do this instead:** Use direct connection (port 5432) for long-lived VPS servers. If pooler is needed, use session mode.
+
+---
 
 ## Scaling Considerations
 
 | Scale | Architecture Adjustments |
 |-------|--------------------------|
-| 1-10 tenants (launch) | Single FastAPI process, single Celery worker, current Supabase plan. No changes needed. |
-| 10-50 tenants | Increase Celery concurrency (`--concurrency=4`). Add connection pooling via PgBouncer (Supabase provides this). Monitor query performance on tenant-heavy tables. |
-| 50-200 tenants | Partition `monitor_results` by `client_id` (most data-heavy table). Consider Supabase Pro plan for more connections. Add Redis caching for dashboard data. |
-| 200+ tenants | Consider Celery queue-per-plan (priority monitoring for enterprise tenants). Read replicas for dashboard queries. This scale likely requires dedicated infra review. |
+| 1-5 clients (current) | Single VPS, direct Supabase connection, 1 Celery worker with 4 concurrency |
+| 5-15 clients | Same architecture, increase Celery concurrency to 8, add `pool_recycle` monitoring, consider Supabase Pro plan |
+| 15-50 clients | Add second Celery worker container, consider switching to Supavisor session mode for connection management, add Redis Sentinel or use managed Redis |
+| 50+ clients | SaaS pivot (v3.0). Multi-tenant with RLS. Multiple VPS or Kubernetes. This is out of scope for current milestone. |
 
-### First Bottleneck: `monitor_results` Table
+### First Bottleneck: Celery Worker Throughput
 
-This table grows fastest (uptime checks every 3 minutes per endpoint). At 50 tenants with 5 endpoints each = 250 endpoints x 480 checks/day = 120,000 rows/day. The existing `purge_old_monitor_results` task handles retention, but indexing on `(client_id, monitor_type, checked_at)` becomes critical.
+With 12 scheduled tasks and 1-5 clients, the single worker with 4 concurrency is sufficient. At ~10 clients, uptime checks (every 3 min x 10 clients x N endpoints) may queue up. Solution: increase concurrency or add a second worker container.
 
-### Second Bottleneck: Celery Worker Throughput
+### Second Bottleneck: Database Connections
 
-At 50+ tenants, the 3-minute uptime cycle may not complete before the next cycle starts. Solution: increase worker concurrency and use Celery's `chord` for parallel per-tenant checks.
+At ~15 clients, connection count grows: 2 Uvicorn workers (5 pool each = 10) + Celery (5 pool = 5) + Beat (1) = ~16 connections. Supabase Free allows 60, Pro allows 200. Not a concern until much later.
 
-## Anti-Patterns
-
-### Anti-Pattern 1: Trusting Frontend for Tenant Isolation
-
-**What people do:** Filter data by tenant_id in the frontend JavaScript, or pass tenant_id from the frontend as a query parameter.
-**Why it's wrong:** Any authenticated user can change the tenant_id in their browser and access other tenants' data.
-**Do this instead:** Always derive tenant_id from the authenticated user's `user.tenant_id` server-side. Never accept tenant_id from request parameters for data scoping.
-
-### Anti-Pattern 2: Separate Database per Tenant on Supabase
-
-**What people do:** Create a new Supabase project per tenant for "maximum isolation."
-**Why it's wrong:** Supabase charges per project, Alembic migrations must run N times, cross-tenant admin queries are impossible, connection management becomes a nightmare.
-**Do this instead:** Use shared database with RLS. Supabase is designed for this pattern.
-
-### Anti-Pattern 3: Using Supabase Auth When You Already Have Custom Auth
-
-**What people do:** Rip out working custom auth and replace with Supabase Auth for "integration."
-**Why it's wrong:** Supabase Auth's `auth.uid()` RLS pattern requires all auth to go through Supabase, which conflicts with FastAPI's dependency injection. The migration effort is high and the benefit is marginal when you already have session management working.
-**Do this instead:** Keep custom auth. Use PostgreSQL session variables (`SET LOCAL app.current_tenant_id`) for RLS context instead of `auth.uid()`.
-
-### Anti-Pattern 4: Admin Accessing Tenant Security Data
-
-**What people do:** Give the admin panel access to view clients' security findings, vulnerabilities, and reports.
-**Why it's wrong:** The PROJECT.md explicitly states "SEM acesso a dados de seguranca dos clientes." This is also a LGPD liability -- the platform owner should not need to see client security data.
-**Do this instead:** Admin panel shows only metadata: tenant name, plan, subscription status, MRR contribution, domain count. Never security scores, alerts, or report contents.
-
-### Anti-Pattern 5: Forgetting Tenant Context in New Queries
-
-**What people do:** Write a new query without the `client_id` filter because "RLS will handle it."
-**Why it's wrong:** RLS is defense-in-depth, not the primary filter. If RLS is misconfigured or the session variable is not set (common in tests), all data leaks.
-**Do this instead:** Always filter by `client_id` explicitly in queries AND rely on RLS as a safety net. Belt and suspenders.
+---
 
 ## Integration Points
 
 ### External Services
 
-| Service | Integration Pattern | Notes |
-|---------|---------------------|-------|
-| **Stripe** | Webhook + API calls via `stripe` Python library | Use webhook for all state changes (never trust client-side confirmation). Verify webhook signatures. Store `stripe_customer_id` and `stripe_subscription_id` on Client. |
-| **Supabase** | Direct PostgreSQL connection via SQLAlchemy async | Continue existing pattern. Add RLS policies via Alembic. No Supabase client library needed. |
-| **Cloudflare Tunnel** | Zero-trust perimeter | Must configure to allow public routes (`/`, `/login`, `/signup`, `/api/pub/*`, `/api/webhooks/*`) without CF Access auth. Client and admin routes stay behind CF Access OR use custom auth only. |
-| **OpenRouter (AI)** | Existing integration | No tenant-specific changes. AI summaries already scoped by `client_id`. Add plan-based rate limits (basic: 1 summary/day, pro: 5/day). |
-| **Telegram** | Existing bot integration | Per-tenant notification channel. Store Telegram chat ID on tenant settings. |
-| **SMTP (Email)** | Existing email service | Add transactional emails: signup verification, password reset, billing alerts. Already have email templates. |
+| Service | Integration Pattern | v2.0 Changes |
+|---------|---------------------|--------------|
+| Supabase | SQLAlchemy async engine, direct conn port 5432 | NEW: replaces local Postgres |
+| Cloudflare Tunnel | Docker container, routes to backend:8000 | NEW: replaces direct port exposure |
+| Cloudflare Access | JWT validation middleware | NEW: network-level auth |
+| SMTP Provider | fastapi-mail via Celery tasks | NEW: client notifications |
+| Cloudflare API | Existing httpx calls from monitors | No change |
+| NVD API | Existing httpx calls from CVE scanner | No change |
+| OpenRouter | Existing OpenAI SDK calls from AI summary | No change |
+| Telegram | Existing httpx calls from telegram_service | No change |
 
-### Internal Boundaries
+### Internal Boundaries (New)
 
 | Boundary | Communication | Notes |
 |----------|---------------|-------|
-| Public Routes <-> Auth Service | Direct function call | Signup creates User+Client in single transaction |
-| Client Routes <-> DB | Tenant-scoped session | `get_tenant_session` dependency injects scoped session |
-| Admin Routes <-> DB | Unscoped session | `get_admin_db` for cross-tenant queries |
-| API Routes <-> Celery | Redis message broker | Pass `client_id` in task args (existing pattern) |
-| Billing Service <-> Stripe | HTTP (stripe library) | Stripe library handles retries. Webhook is the source of truth for subscription state. |
-| Billing Webhook <-> DB | Direct write | Update Client plan/status. No tenant context needed (webhook identifies by stripe_customer_id). |
+| cloudflared to backend | HTTP via Docker network | cloudflared proxies all traffic |
+| AuditLogMiddleware to DB | Async write via repository | New AuditLog model |
+| AlertService to EmailTasks | Celery task dispatch (.delay) | Loose coupling, fire-and-forget |
+| ReportRouter to EmailTasks | Celery task dispatch (.delay) | Triggered by operator action |
 
-## Build Order (Dependency-Aware)
+---
 
-The following order respects technical dependencies:
+## Build Order (Dependency-Driven)
+
+Based on component dependencies, the recommended implementation order:
 
 ```
-Phase 1: Foundation (must come first -- everything depends on this)
-  1. Add role + tenant_id to User model (Alembic migration)
-  2. Add plan + stripe fields to Client model (Alembic migration)
-  3. Implement dual-auth dependencies (get_current_client_user, get_current_admin)
-  4. Create tenant context middleware (set_config for RLS)
-  5. Write RLS policies (Alembic migration -- extend existing 010)
+Phase 1: Hardening (no external dependencies, hardens existing code)
+  ├── SecurityHeadersMiddleware
+  ├── AuditLogMiddleware + AuditLog model + migration
+  ├── Rate limiter Redis backend + real IP extraction
+  ├── JWT/session review (expiration, revocation)
+  ├── Input validation audit across all endpoints
+  └── Secret management (.env audit)
 
-Phase 2: Client Auth (depends on Phase 1)
-  6. Signup endpoint + email verification
-  7. Login updates (role-aware, tenant context)
-  8. Password reset for client users
+Phase 2: Infrastructure (Supabase + Cloudflare)
+  ├── Supabase project creation + migration
+  ├── database.py + database_sync.py WAN adjustments
+  ├── Test all 12 Celery tasks against Supabase
+  ├── Cloudflare Tunnel setup + cloudflared container
+  ├── CloudflareAccessMiddleware
+  ├── Production docker-compose.yml
+  └── Deploy to Hetzner VPS
 
-Phase 3: Client Dashboard (depends on Phase 2)
-  9. Client dashboard (simplified -- own data only)
-  10. Client alerts view
-  11. Client reports view
-  12. Client settings (notification preferences)
+Phase 3: Professional Reports (builds on deployed infra)
+  ├── PDF template redesign
+  ├── LGPD compliance section
+  ├── Email service + templates
+  └── Report email delivery (Celery task)
 
-Phase 4: Admin Panel (depends on Phase 1, parallel with Phase 3)
-  13. Admin dashboard (MRR, tenant count, churn)
-  14. Admin tenant management (list, activate, deactivate)
-  15. Admin plan management
-
-Phase 5: Billing (depends on Phase 1 + Phase 2)
-  16. Stripe integration (checkout session, customer portal)
-  17. Webhook handler (subscription lifecycle events)
-  18. Plan enforcement in monitoring tasks
-
-Phase 6: Onboarding (depends on Phase 2 + Phase 3)
-  19. Onboarding wizard (add domain, endpoints, guided setup)
-  20. Welcome email sequence
+Phase 4: Client Operations (builds on email service)
+  ├── Client model email fields + migration
+  ├── Alert email notifications (Celery task)
+  ├── Onboarding flow (checklist + welcome email)
+  └── E2E test with real client data
 ```
+
+**Rationale:** Hardening must come first because deploying insecure code to production is worse than not deploying. Supabase + Cloudflare come second because they establish the production platform. Reports and email build on the deployed infrastructure. Client operations come last because they integrate all previous phases.
+
+---
 
 ## Sources
 
-- [FastAPI Multi-Tenant Architecture Patterns (Apr 2025)](https://medium.com/@koushiksathish3/multi-tenant-architecture-with-fastapi-design-patterns-and-pitfalls-aa3f9e75bf8c)
-- [FastAPI + SQLAlchemy + PostgreSQL RLS Multi-Tenancy](https://adityamattos.com/multi-tenancy-in-python-fastapi-and-sqlalchemy-using-postgres-row-level-security)
-- [Multi-Tenant Design with FastAPI (Mar 2026)](https://blog.greeden.me/en/2026/03/10/introduction-to-multi-tenant-design-with-fastapi-practical-patterns-for-tenant-isolation-authorization-database-strategy-and-audit-logs/)
-- [Supabase Row Level Security Docs](https://supabase.com/docs/guides/database/postgres/row-level-security)
-- [Supabase RLS Best Practices for Multi-Tenant Apps](https://makerkit.dev/blog/tutorials/supabase-rls-best-practices)
-- [Supabase Custom Claims and RBAC](https://supabase.com/docs/guides/database/postgres/custom-claims-and-role-based-access-control-rbac)
-- [Multi-Tenant RLS on Supabase (AntStack)](https://www.antstack.com/blog/multi-tenant-applications-with-rls-on-supabase-postgress/)
-- [Multi-Tenant DB Architecture Patterns (Bytebase)](https://www.bytebase.com/blog/multi-tenant-database-architecture-patterns-explained/)
-- [Designing Postgres for Multi-Tenancy (Crunchy Data)](https://www.crunchydata.com/blog/designing-your-postgres-database-for-multi-tenancy)
-- [RLS Security Caveats -- CVE-2024-10976 / CVE-2025-8713](https://medium.com/@instatunnel/multi-tenant-leakage-when-row-level-security-fails-in-saas-da25f40c788c)
-- [FastAPI Stripe Integration Guide (2025)](https://www.fast-saas.com/blog/fastapi-stripe-integration/)
-- [Stripe SaaS Subscription Docs](https://docs.stripe.com/get-started/use-cases/saas-subscriptions)
-- [Stripe Webhook Subscription Events](https://docs.stripe.com/billing/subscriptions/webhooks)
-- [Top Auth Solutions for FastAPI (2026)](https://workos.com/blog/top-authentication-solutions-fastapi-2026)
+- [Supabase: Connect to your database](https://supabase.com/docs/guides/database/connecting-to-postgres) -- connection modes, ports, pooler config
+- [Supabase: Using SQLAlchemy with Supabase](https://supabase.com/docs/guides/troubleshooting/using-sqlalchemy-with-supabase-FUqebT) -- NullPool, prepared statement cache
+- [Supabase: Supavisor FAQ](https://supabase.com/docs/guides/troubleshooting/supavisor-faq-YyP5tI) -- when to use pooler vs direct
+- [Supabase: IPv4 Address](https://supabase.com/docs/guides/platform/ipv4-address) -- IPv4 add-on for VPS
+- [Cloudflare: Validate Access token with FastAPI](https://developers.cloudflare.com/cloudflare-one/tutorials/fastapi/) -- official JWT validation tutorial
+- [Cloudflare Tunnel Docker Compose](https://docker.recipes/devops/cloudflared-tunnel) -- container config patterns
+- [Cloudflare Tunnel Health Checks](https://jacobhands.com/blog/cloudflare-tunnel-health-checks-using-docker-compose/) -- healthcheck config
+- [Secure Hetzner Docker via Cloudflare Zero Trust](https://www.stefanko.ch/posts/zero-entry-docker/) -- full Hetzner + Tunnel architecture
+- [Secweb: Security Middlewares for FastAPI](https://github.com/tmotagam/Secweb) -- CSP, HSTS middleware patterns
+- [SlowAPI: Rate Limiter for FastAPI](https://github.com/laurentS/slowapi) -- Redis backend, per-endpoint limits
+- [fastapi-mail](https://sabuhish.github.io/fastapi-mail/) -- Jinja2 templates, async sending
+- [fastapi-cloudflare-access-jwt](https://pypi.org/project/fastapi-cloudflare-access-jwt/) -- dedicated package for CF Access validation
 
 ---
-*Architecture research for: Cyphron SaaS Multi-Tenant Transformation*
-*Researched: 2026-04-01*
+*Architecture research for: Cyphron v2.0 Client-Ready*
+*Researched: 2026-03-25*

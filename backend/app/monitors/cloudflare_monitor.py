@@ -27,13 +27,9 @@ def pull_all_cloudflare_data():
     with get_sync_db() as db:
         clients = get_all_clients_with_relations(db)
         for client in clients:
-            try:
-                if not client.cloudflare_token or not client.cloudflare_zone_id:
-                    continue  # D-16: skip clients without CF
-                _pull_client_cf_data(db, client)
-            except Exception as e:
-                logger.error("Monitor cloudflare failed for client %d: %s", client.id, e)
-                continue
+            if not client.cloudflare_token or not client.cloudflare_zone_id:
+                continue  # D-16: skip clients without CF
+            _pull_client_cf_data(db, client)
 
 
 def _pull_client_cf_data(db, client):
