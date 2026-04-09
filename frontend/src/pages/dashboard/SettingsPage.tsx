@@ -5,6 +5,8 @@ import {
   updateClientProfile,
   getClientNotifications,
   updateClientNotifications,
+  getBillingInfo,
+  createPortalSession,
 } from "@/api/client-dashboard"
 import { supabase } from "@/lib/supabase"
 import {
@@ -26,7 +28,7 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
-import { User, Lock, Bell, Loader2 } from "lucide-react"
+import { User, Lock, Bell, CreditCard, Loader2 } from "lucide-react"
 
 /* ---------- Section 1: Perfil (AUTH-06) ---------- */
 
@@ -350,6 +352,81 @@ function NotificationsSection() {
   )
 }
 
+/* ---------- Section 4: Meu Plano (BILL-03, D-13) ---------- */
+
+function BillingSection() {
+  const { data: billing, isLoading } = useQuery({
+    queryKey: ["client-billing"],
+    queryFn: getBillingInfo,
+    staleTime: 10 * 60 * 1000, // 10 min
+  })
+
+  const [portalLoading, setPortalLoading] = useState(false)
+
+  async function openPortal() {
+    setPortalLoading(true)
+    try {
+      const res = await createPortalSession()
+      window.location.href = res.portal_url
+    } catch {
+      toast.error("Erro ao comunicar com o Stripe. Tente novamente em alguns instantes.")
+    } finally {
+      setPortalLoading(false)
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <Card className="bg-[#0D1117] border-white/5">
+        <CardContent className="py-8 flex items-center justify-center">
+          <Loader2 className="size-5 animate-spin text-gray-400" />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  // Don't show billing section if no subscription yet (D-14)
+  if (!billing || billing.status === "none") {
+    return null
+  }
+
+  return (
+    <Card className="bg-[#0D1117] border-white/5">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-white">
+          <CreditCard className="size-5 text-[#00C853]" />
+          Meu Plano
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex justify-between">
+          <span className="text-gray-400">Plano</span>
+          <span className="text-white font-medium">{billing.plan_name}</span>
+        </div>
+        {billing.next_billing_date && (
+          <div className="flex justify-between">
+            <span className="text-gray-400">Proxima cobranca</span>
+            <span className="text-white">{billing.next_billing_date}</span>
+          </div>
+        )}
+        <div className="flex justify-between">
+          <span className="text-gray-400">Status</span>
+          <span className="text-white">{billing.status === "active" ? "Ativo" : billing.status === "past_due" ? "Inadimplente" : billing.status}</span>
+        </div>
+        <Button
+          onClick={openPortal}
+          variant="outline"
+          className="w-full"
+          disabled={portalLoading}
+        >
+          {portalLoading && <Loader2 className="size-4 mr-2 animate-spin" />}
+          Gerenciar Pagamento
+        </Button>
+      </CardContent>
+    </Card>
+  )
+}
+
 /* ---------- Main page component ---------- */
 
 export function ClientSettingsPage() {
@@ -370,6 +447,8 @@ export function ClientSettingsPage() {
         <PasswordSection />
         <Separator className="bg-white/5" />
         <NotificationsSection />
+        <Separator className="bg-white/5" />
+        <BillingSection />
       </div>
     </div>
   )

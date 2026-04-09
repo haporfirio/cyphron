@@ -13,6 +13,7 @@ import type {
   MonthlyAdvisorResponse,
   ProfileResponse,
   NotificationPreferencesResponse,
+  BillingInfo,
 } from "@/types"
 
 // --- Dashboard Overview ---
@@ -108,4 +109,13 @@ export function updateClientNotifications(data: {
     method: "PUT",
     body: JSON.stringify(data),
   })
+}
+
+// --- Billing (Phase 12, BILL-03) ---
+export function getBillingInfo(): Promise<BillingInfo> {
+  return clientApiClient<BillingInfo>("/api/client/billing/info")
+}
+
+export function createPortalSession(): Promise<{ portal_url: string }> {
+  return clientApiClient<{ portal_url: string }>("/api/client/billing/portal-session", { method: "POST" })
 }
