@@ -110,7 +110,16 @@ Plans:
   2. Admin pode gerenciar planos/tiers e ver overview de clientes (nome, plano, status) sem NUNCA acessar dados de seguranca dos clientes -- endpoints de seguranca retornam 403 para role admin
   3. Plano do cliente determina limites de acesso a features (dominios, endpoints, frequencia) e cliente pode ver seu plano atual e uso
   4. Cliente pode assinar e pagar via Stripe Checkout com suporte a PIX, e lifecycle de subscription e gerenciado via webhooks (created, updated, deleted, invoice.paid, payment_failed)
-**Plans**: TBD
+**Plans**: 6 plans
+
+Plans:
+- [ ] 12-01-PLAN.md -- Data layer: Plan, Subscription, StripeEvent models, migration, repos, schemas, Stripe SDK
+- [ ] 12-02-PLAN.md -- Admin backend: metrics, clients, plans, system-health endpoints + plan service
+- [ ] 12-03-PLAN.md -- Billing backend: Stripe Checkout, Portal, webhook handler, feature gate
+- [ ] 12-04-PLAN.md -- Admin frontend: AdminLayout, MetricCard, AdminMetrics page, AdminClients page
+- [ ] 12-05-PLAN.md -- Admin frontend: AdminPlans page (PlanDialog CRUD), AdminSystemHealth page
+- [ ] 12-06-PLAN.md -- Client billing UI: BillingSection in Settings, SubscriptionInactive page, subscription gate
+
 **UI hint**: yes
 **Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio. Research flags verification of PIX Automatico support in Stripe Brazil account before billing implementation.
 
@@ -145,5 +154,5 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 9. Multi-Tenant Foundation | v3.0 | 4/4 | Complete | - |
 | 10. Client Dashboard & AI | v3.0 | 5/5 | Complete   | 2026-04-08 |
 | 11. Signup & Onboarding | v3.0 | 0/3 | Planned | - |
-| 12. Admin Panel & Billing | v3.0 | 0/? | Not started | - |
+| 12. Admin Panel & Billing | v3.0 | 0/6 | Planned | - |
 | 13. Security Audit & Launch | v3.0 | 0/? | Not started | - |
