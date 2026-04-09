@@ -197,6 +197,56 @@ async def send_report_email(
         return False
 
 
+async def send_checkout_email(
+    email: str, client_name: str, checkout_url: str
+) -> bool:
+    """Send Stripe Checkout link to client via email.
+
+    Per D-08: operator sends checkout link after client activation.
+    Returns True on success, False on failure (never raises).
+    """
+    if not _smtp_configured():
+        logger.warning(
+            "SMTP not configured. Checkout link for %s: %s",
+            email,
+            checkout_url,
+        )
+        return False
+
+    try:
+        html_body = f"""
+        <html>
+        <body style="font-family: Arial, sans-serif; background-color: #0A1024; color: #e2e8f0; padding: 20px;">
+            <div style="max-width: 600px; margin: 0 auto; background-color: #111827; border-radius: 8px; padding: 32px;">
+                <h2 style="color: #0066FF;">Cyphron - Ative sua Assinatura</h2>
+                <p>Ola, {client_name}!</p>
+                <p>Seu monitoramento de seguranca esta configurado e pronto. Para ativar sua assinatura e garantir protecao continua, clique no botao abaixo:</p>
+                <a href="{checkout_url}"
+                   style="display: inline-block; background-color: #0066FF; color: white;
+                          padding: 14px 28px; border-radius: 6px; text-decoration: none;
+                          margin: 16px 0; font-weight: bold;">
+                    Ativar Assinatura
+                </a>
+                <p style="color: #94a3b8; font-size: 14px;">
+                    Este link e unico e seguro. Voce sera redirecionado para o ambiente de pagamento da Stripe.
+                </p>
+                <p style="color: #94a3b8; font-size: 13px; margin-top: 24px;">
+                    Duvidas? Responda este email ou entre em contato com seu consultor.
+                </p>
+            </div>
+        </body>
+        </html>
+        """
+        await asyncio.to_thread(
+            _send_smtp, email, "Cyphron - Ative sua Assinatura", html_body
+        )
+        logger.info("Checkout email sent to %s", email)
+        return True
+    except Exception as e:
+        logger.error("Failed to send checkout email to %s: %s", email, e)
+        return False
+
+
 async def send_monthly_status(recipient_email: str) -> None:
     """Send the generic monthly monitoring-active status email."""
     if not _smtp_configured():
