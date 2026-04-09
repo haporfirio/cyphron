@@ -24,6 +24,10 @@ from app.api.reports import router as reports_router
 from app.api.scores import router as scores_router
 from app.api.client_api import router as client_api_router
 from app.api.admin_invitations import router as admin_invitations_router
+from app.api.admin_metrics import router as admin_metrics_router
+from app.api.admin_plans import router as admin_plans_router
+from app.api.admin_clients import router as admin_clients_router
+from app.api.admin_system import router as admin_system_router
 
 async def generic_exception_handler(request: Request, exc: Exception):
     """Return generic 500 in production; log full traceback server-side (HARD-10)."""
@@ -86,6 +90,10 @@ app.include_router(reports_router)
 app.include_router(scores_router)
 app.include_router(client_api_router)
 app.include_router(admin_invitations_router)
+app.include_router(admin_metrics_router)
+app.include_router(admin_plans_router)
+app.include_router(admin_clients_router)
+app.include_router(admin_system_router)
 
 
 @app.get("/")
