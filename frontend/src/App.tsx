@@ -27,6 +27,7 @@ import { AlertsPage } from "@/pages/AlertsPage";
 import { AlertDetailPage } from "@/pages/AlertDetailPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { ReportsPage } from "@/pages/ReportsPage";
+import { SubscriptionInactivePage } from "@/pages/SubscriptionInactive";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 function App() {
@@ -49,6 +50,9 @@ function App() {
 
       {/* Landing page */}
       <Route index element={<LandingPage />} />
+
+      {/* Subscription inactive -- standalone page, no sidebar */}
+      <Route path="/dashboard/assinatura-inativa" element={<SubscriptionInactivePage />} />
 
       {/* Client dashboard -- sidebar layout, protected by Supabase auth */}
       <Route path="/dashboard" element={<ClientProtectedRoute><DashboardLayout /></ClientProtectedRoute>}>

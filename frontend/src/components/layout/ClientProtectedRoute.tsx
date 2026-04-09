@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useClientAuth } from "@/hooks/useClientAuth";
 import { useClientAuthStore } from "@/stores/clientAuthStore";
+import { getBillingInfo } from "@/api/client-dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface ClientProtectedRouteProps {
@@ -12,6 +14,14 @@ export function ClientProtectedRoute({ children }: ClientProtectedRouteProps) {
   useClientAuth();
 
   const { isAuthenticated, isLoading } = useClientAuthStore();
+
+  const { data: billing } = useQuery({
+    queryKey: ["client-billing-gate"],
+    queryFn: getBillingInfo,
+    enabled: isAuthenticated,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
 
   if (isLoading) {
     return (
@@ -27,6 +37,16 @@ export function ClientProtectedRoute({ children }: ClientProtectedRouteProps) {
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
+  }
+
+  // D-12: Check subscription status -- redirect if inactive past grace
+  // "none" means no subscription yet -- allow access (D-14)
+  if (billing && billing.status !== "none") {
+    const isInactive = billing.status === "canceled" || billing.status === "unpaid";
+    // Trust the backend's status determination which considers grace_expires_at
+    if (isInactive) {
+      return <Navigate to="/dashboard/assinatura-inativa" replace />;
+    }
   }
 
   return <>{children}</>;
