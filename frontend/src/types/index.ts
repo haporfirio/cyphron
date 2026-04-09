@@ -338,3 +338,66 @@ export interface ReportUpdateRequest {
   sections?: ReportSectionUpdate[];
   status?: ReportStatus;
 }
+
+// Admin Panel (Phase 12)
+export interface AdminMetricsResponse {
+  total_clients: number;
+  mrr_cents: number;
+  mrr_display: string;
+  plan_distribution: { plan_name: string; count: number }[];
+  recent_signups_30d: number;
+  active_plans_count: number;
+  recent_clients: {
+    id: number;
+    name: string;
+    email: string;
+    created_at: string;
+    setup_status: string;
+  }[];
+}
+
+export interface AdminClientRow {
+  id: number;
+  name: string;
+  email: string;
+  plan_name: string | null;
+  subscription_status: string | null;
+  created_at: string;
+  setup_status: string;
+}
+
+export interface PlanData {
+  id: number;
+  name: string;
+  slug: string;
+  stripe_price_id: string | null;
+  setup_fee_cents: number;
+  monthly_price_cents: number;
+  max_domains: number;
+  max_endpoints: number;
+  monitor_interval_minutes: number;
+  features: Record<string, unknown> | null;
+  is_active: boolean;
+  display_order: number;
+  created_at: string;
+}
+
+export interface SystemHealthResponse {
+  celery: {
+    workers: string[];
+    worker_count: number;
+    active_tasks: number;
+    registered_tasks: string[];
+    error?: string;
+  };
+  redis: { connected: boolean };
+  beat_schedule: string[];
+}
+
+export interface BillingInfo {
+  plan_name: string;
+  plan_slug: string;
+  status: string;
+  next_billing_date: string | null;
+  stripe_customer_id: string;
+}
