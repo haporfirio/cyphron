@@ -43,7 +43,7 @@ Declared values (must be multiples of 4):
 | 2xl | 48px | Page-level vertical padding |
 | 3xl | 64px | Not used in this phase |
 
-Exceptions: Touch target for "Enviar Link de Pagamento" button is minimum 44px height for mobile compatibility. Sidebar nav items use 10px vertical padding (py-2.5) per existing DashboardLayout pattern.
+Exceptions: Touch target for "Enviar Link de Pagamento" button is minimum 44px height for mobile compatibility. Sidebar nav items inherit `py-2.5` (10px) from the existing DashboardLayout implementation -- this value is NOT managed by this design contract and exists solely for parity with the inherited codebase pattern.
 
 ---
 
@@ -52,12 +52,14 @@ Exceptions: Touch target for "Enviar Link de Pagamento" button is minimum 44px h
 | Role | Size | Weight | Line Height | Font Family |
 |------|------|--------|-------------|-------------|
 | Body | 14px | 400 (regular) | 1.5 | Inter (--font-sans) |
-| Label | 12px | 600 (semibold) | 1.4 | Inter (--font-sans) |
+| Label | 12px | 700 (bold) | 1.4 | Inter (--font-sans) |
 | Heading (page) | 24px | 700 (bold) | 1.2 | Outfit (--font-heading) |
 | Display (metric) | 32px | 700 (bold) | 1.1 | Outfit (--font-heading) |
 
+**Weight contract: 2 weights only -- 400 (regular) and 700 (bold).** No other weights are permitted in this phase.
+
 Notes:
-- Label style also used for table column headers, stat card labels, and badge text
+- Label style also used for table column headers, stat card labels, and badge text. At 12px bold, it is visually distinct from 14px regular Body text without requiring a third weight.
 - Display style used exclusively for big metric numbers in admin dashboard (total clients, MRR)
 - All text uses `-webkit-font-smoothing: antialiased` per existing globals.css base layer
 
@@ -177,7 +179,7 @@ The admin panel uses a **sidebar layout** (same pattern as DashboardLayout) rath
 - Background: #030712 (bg-[#030712])
 - Border right: border-white/5
 - Logo area: h-16, px-6, border-b border-white/5 (Cyphron logo + "Admin" badge)
-- Nav items: px-3 py-2.5 rounded-lg, same active/inactive pattern as DashboardLayout
+- Nav items: px-3 py-2.5 rounded-lg, same active/inactive pattern as DashboardLayout (py-2.5 is inherited -- see Spacing Scale exceptions)
 - Footer: operator name + email + logout button
 
 **Navigation items:**
@@ -196,6 +198,8 @@ The admin panel uses a **sidebar layout** (same pattern as DashboardLayout) rath
 - min-height: 100vh
 
 ### Admin Metrics Page (ADMIN-01)
+
+**Focal point:** The primary visual anchor on /admin/metricas is the metric value numbers inside MetricCard components (rendered at 32px Display weight 700 in Outfit). These numbers (Total Clientes, MRR Estimado, Novos 30d, Planos Ativos) are the first thing the operator's eye should land on when the page loads. The 4-column metric grid sits at the top of the content area with no preceding elements to ensure immediate visibility.
 
 ```
 [Page Title: "Metricas da Plataforma"]  [Refresh button]
@@ -227,8 +231,8 @@ The admin panel uses a **sidebar layout** (same pattern as DashboardLayout) rath
 - Border radius: rounded-xl (12px)
 - Padding: p-5
 - Icon: size-4, color text-secondary (#94A3B8)
-- Label: 12px uppercase semibold tracking-wider text-secondary
-- Value: 32px bold heading font text-primary
+- Label: 12px uppercase bold tracking-wider text-secondary
+- Value: 32px bold heading font text-primary (this is the focal point element)
 
 **Charts:**
 - Use Recharts (already installed)
@@ -253,7 +257,7 @@ The admin panel uses a **sidebar layout** (same pattern as DashboardLayout) rath
 
 **Table specs:**
 - Full width, bg-[#0D1117] card wrapper
-- Header row: text-xs uppercase semibold text-secondary, border-b border-white/5
+- Header row: text-xs uppercase bold text-secondary, border-b border-white/5
 - Body row: py-3 px-4, border-b border-white/5, hover bg-[#0f172a]
 - "Status" column: SubscriptionBadge component
 - "Acoes" column: "Enviar Link de Pagamento" button (compact, variant outline)
@@ -294,7 +298,7 @@ The admin panel uses a **sidebar layout** (same pattern as DashboardLayout) rath
 - Background: #0D1117
 - Border: border-white/5, hover border-[#00C853]/20
 - Padding: p-6
-- Title: 20px semibold heading font
+- Title: 20px bold heading font
 - Price: 24px bold heading font, text-primary
 - Limits: 14px body, text-secondary
 - Buttons: "Editar" (variant outline), "Desativar" (variant destructive outline)
