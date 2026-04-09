@@ -124,7 +124,7 @@ Plans:
 **Note**: SEC-01 applies. Frontend: structure/wireframes by Claude, visual design by user via Google AI Studio. Research flags verification of PIX Automatico support in Stripe Brazil account before billing implementation.
 
 ### Phase 13: Security Audit & Launch
-**Goal**: Plataforma passa por auditoria de seguranca abrangente validando que todos os mecanismos de isolamento, autenticacao e protecao funcionam corretamente sob ataque simulado
+**Goal**: Plataforma passa por auditoria de seguranca abrangente validando que todos os mecanismos de isolamento, autenticacao e protecao funcionam corretamente, com QA funcional completo e limpeza de codigo
 **Depends on**: Phase 12 (all features complete)
 **Requirements**: SEC-01, SEC-02, SEC-03, SEC-04
 **Success Criteria** (what must be TRUE):
@@ -132,7 +132,14 @@ Plans:
   2. Cloudflare WAF e Access policies estao configurados para producao -- requisicoes diretas ao backend (bypass Cloudflare) sao rejeitadas
   3. Todos os endpoints client-facing possuem rate limiting configurado e testado -- burst de requests retorna 429 antes de degradar o servico
   4. Revisao de seguranca cumulativa do codigo de todas as fases v3.0 contra OWASP top 10 esta completa com zero findings criticos abertos
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 13-01-PLAN.md -- Security fixes: rate limiting em 14+ endpoints, RLS migration para subscriptions
+- [ ] 13-02-PLAN.md -- Code cleanup: remover dead code, console.log, estabilizar landing page
+- [ ] 13-03-PLAN.md -- Security audit: test_security_audit.py OWASP, migration chain, RLS coverage
+- [ ] 13-04-PLAN.md -- QA functional: smoke tests de rotas, verificacao humana E2E
+
 **Note**: SEC-01 culminates here. This phase validates that per-phase security reviews from Phases 9-12 were effective.
 
 ## Progress
@@ -155,4 +162,4 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 10. Client Dashboard & AI | v3.0 | 5/5 | Complete   | 2026-04-08 |
 | 11. Signup & Onboarding | v3.0 | 0/3 | Planned | - |
 | 12. Admin Panel & Billing | v3.0 | 5/6 | In Progress|  |
-| 13. Security Audit & Launch | v3.0 | 0/? | Not started | - |
+| 13. Security Audit & Launch | v3.0 | 0/4 | Planned | - |
