@@ -28,6 +28,8 @@ from app.api.admin_metrics import router as admin_metrics_router
 from app.api.admin_plans import router as admin_plans_router
 from app.api.admin_clients import router as admin_clients_router
 from app.api.admin_system import router as admin_system_router
+from app.api.client_billing import router as client_billing_router
+from app.api.stripe_webhooks import router as stripe_webhooks_router
 
 async def generic_exception_handler(request: Request, exc: Exception):
     """Return generic 500 in production; log full traceback server-side (HARD-10)."""
@@ -94,6 +96,8 @@ app.include_router(admin_metrics_router)
 app.include_router(admin_plans_router)
 app.include_router(admin_clients_router)
 app.include_router(admin_system_router)
+app.include_router(client_billing_router)
+app.include_router(stripe_webhooks_router)
 
 
 @app.get("/")

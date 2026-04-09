@@ -87,18 +87,13 @@ async def send_checkout_link(
 ):
     """Send Stripe Checkout link to a client (D-08).
 
-    Placeholder: billing_service.send_checkout_link will be implemented in Plan 03.
+    Creates a Checkout session and sends the link via email.
     """
-    # Verify client exists
-    result = await session.execute(
-        select(Client).where(Client.id == client_id)
-    )
-    client = result.scalar_one_or_none()
-    if client is None:
-        raise HTTPException(status_code=404, detail="Cliente nao encontrado")
+    from app.services.billing_service import BillingService
 
-    # Placeholder -- Plan 03 will implement billing_service.send_checkout_link
-    raise HTTPException(
-        status_code=501,
-        detail="Billing service not yet available",
-    )
+    billing = BillingService(session)
+    try:
+        result = await billing.send_checkout_link(client_id)
+        return result
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
