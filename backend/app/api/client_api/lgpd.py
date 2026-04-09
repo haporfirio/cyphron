@@ -115,7 +115,7 @@ async def lgpd_compliance(
         "ssl": compute_ssl_indicator(ssl_result)["status"],
         "domain": compute_domain_indicator(domain_result)["status"],
         "blacklist": compute_blacklist_indicator(blacklist_result)["status"],
-        "score": "ok" if score and score.overall_score >= 50 else ("pending" if not score else "warn"),
+        "score": "ok" if score and score.total >= 50 else ("pending" if not score else "warn"),
         "ai_summary": "ok",  # AI summaries are informational, always "ok" if system runs
         "reports": "ok" if len(reports) > 0 else "pending",
     }

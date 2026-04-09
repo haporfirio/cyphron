@@ -1,7 +1,7 @@
 """AI summary monitor: daily consolidated summaries and on-demand alert summaries.
 
-AISM-01: On-demand anomaly summary via OpenRouter LLM.
-AISM-02: Daily consolidated summary via OpenRouter LLM at 06:00 UTC.
+AISM-01: On-demand anomaly summary via Gemini API.
+AISM-02: Daily consolidated summary via Gemini API at 06:00 UTC.
 D-18/D-19: AI summary generation tasks.
 """
 import logging

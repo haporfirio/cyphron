@@ -79,6 +79,7 @@ async def get_current_client_user(
             settings.SUPABASE_JWT_SECRET,
             algorithms=["HS256"],
             audience="authenticated",
+            leeway=30,
         )
     except pyjwt.PyJWTError:
         # Try ES256 with JWKS (newer Supabase projects)
@@ -90,6 +91,7 @@ async def get_current_client_user(
                     key,
                     algorithms=["ES256"],
                     audience="authenticated",
+                    leeway=30,
                 )
                 break
             except pyjwt.PyJWTError:

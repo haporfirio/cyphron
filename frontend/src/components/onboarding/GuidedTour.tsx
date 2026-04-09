@@ -59,6 +59,16 @@ export function GuidedTour({ run, onFinish }: GuidedTourProps) {
         overlay: {
           backgroundColor: "rgba(0,0,0,0.7)",
         },
+        beacon: {
+          display: "inline-block",
+        },
+        beaconInner: {
+          backgroundColor: "#00C853",
+        },
+        beaconOuter: {
+          borderColor: "#00C853",
+          backgroundColor: "rgba(0,200,83,0.15)",
+        },
       }}
       callback={handleCallback}
     />

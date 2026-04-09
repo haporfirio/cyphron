@@ -37,12 +37,12 @@ async def client_reports(
     report_list = [
         ClientReportData(
             id=r.id,
-            title=r.title,
-            report_type=r.report_type if hasattr(r, "report_type") else "monthly",
+            title=f"Relatorio Mensal - {r.period_end.strftime('%B/%Y') if r.period_end else 'N/A'}",
+            report_type="monthly",
             status=r.status,
             score_breakdown=r.score_breakdown,
             created_at=r.created_at,
-            is_auto_generated=r.report_type == "auto_monthly" if hasattr(r, "report_type") else False,
+            is_auto_generated=True,
         )
         for r in reports
     ]

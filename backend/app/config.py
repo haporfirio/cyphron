@@ -20,12 +20,8 @@ class Settings(BaseSettings):
     TELEGRAM_BOT_TOKEN: str = ""
     NVD_API_KEY: str = ""
     GEOIP_DB_PATH: str = "data/GeoLite2-Country.mmdb"
-    OPENROUTER_API_KEY: str = ""
-    AI_MODEL: str = "meta-llama/llama-3.3-70b-instruct"
-    AI_MAX_TOKENS_ON_DEMAND: int = 500
-    AI_MAX_TOKENS_DAILY: int = 1500
-    OPENROUTER_HTTP_REFERER: str = "https://cyphron.com"
-    OPENROUTER_X_TITLE: str = "Cyphron Security"
+    GEMINI_API_KEY: str = ""
+    AI_MODEL: str = "gemini-3.1-flash-lite-preview"
     LOG_RETENTION_DAYS: int = 90
     RATE_SPIKE_MULTIPLIER: float = 3.0
     RATE_SPIKE_WINDOW_MINUTES: int = 5
@@ -34,7 +30,7 @@ class Settings(BaseSettings):
     BASELINE_LEARNING_DAYS: int = 7
 
     # Alert email AI reformulation (D-06, D-14)
-    AI_ALERT_EMAIL_MODEL: str = "meta-llama/llama-3.1-8b-instruct"
+    AI_ALERT_EMAIL_MODEL: str = "gemini-3.1-flash-lite-preview"
     AI_ALERT_EMAIL_MAX_TOKENS: int = 400
     ALERT_EMAIL_WINDOW_SECONDS: int = 900  # 15 minutes per D-06
 

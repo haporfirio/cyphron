@@ -1,6 +1,5 @@
 import { Routes, Route, Navigate } from "react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { AppShell } from "@/components/layout/AppShell";
 import { LoginPage } from "@/pages/LoginPage";
 import { ForgotPasswordPage } from "@/pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage";
@@ -21,12 +20,7 @@ import { ClientReportsPage } from "@/pages/dashboard/ReportsPage";
 import { LGPDPage } from "@/pages/dashboard/LGPDPage";
 import { AISummariesPage } from "@/pages/dashboard/AISummariesPage";
 import { ClientSettingsPage } from "@/pages/dashboard/SettingsPage";
-import { DashboardPage } from "@/pages/DashboardPage";
-import { ClientsPage } from "@/pages/ClientsPage";
-import { AlertsPage } from "@/pages/AlertsPage";
-import { AlertDetailPage } from "@/pages/AlertDetailPage";
 import { SettingsPage } from "@/pages/SettingsPage";
-import { ReportsPage } from "@/pages/ReportsPage";
 import { SubscriptionInactivePage } from "@/pages/SubscriptionInactive";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
@@ -71,17 +65,17 @@ function App() {
         <Route path="clientes" element={<AdminClients />} />
         <Route path="planos" element={<AdminPlans />} />
         <Route path="sistema" element={<AdminSystemHealth />} />
+        <Route path="configuracoes" element={<SettingsPage />} />
+        {/* Catch-all: redirect unknown /admin/* paths to metricas */}
+        <Route path="*" element={<Navigate to="/admin/metricas" replace />} />
       </Route>
 
-      {/* Operator protected routes -- wrapped in AppShell */}
-      <Route element={<AppShell />}>
-        <Route path="/admin/dashboard" element={<DashboardPage />} />
-        <Route path="/clientes" element={<ClientsPage />} />
-        <Route path="/alertas" element={<AlertsPage />} />
-        <Route path="/alertas/:id" element={<AlertDetailPage />} />
-        <Route path="/relatorios" element={<ReportsPage />} />
-        <Route path="/configuracoes" element={<SettingsPage />} />
-      </Route>
+      {/* Legacy redirects -- send old bookmarks to new admin panel */}
+      <Route path="/admin/dashboard" element={<Navigate to="/admin/metricas" replace />} />
+      <Route path="/clientes" element={<Navigate to="/admin/clientes" replace />} />
+      <Route path="/alertas" element={<Navigate to="/admin/metricas" replace />} />
+      <Route path="/relatorios" element={<Navigate to="/admin/metricas" replace />} />
+      <Route path="/configuracoes" element={<Navigate to="/admin/configuracoes" replace />} />
     </Routes>
     </>
   );

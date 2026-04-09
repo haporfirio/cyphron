@@ -78,26 +78,26 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
         )}
       </div>
 
-      {/* Content */}
-      {happened && action ? (
-        <div className="space-y-4">
-          {/* O que aconteceu */}
-          <div>
-            <p className="text-sm text-gray-300 leading-relaxed">{happened}</p>
-          </div>
-
-          {/* O que fazer */}
-          <div className="border-l-2 border-[#00C853] pl-4">
-            <p className="text-sm text-gray-300 leading-relaxed">{action}</p>
-          </div>
-        </div>
-      ) : (
-        <div className="border-l-2 border-[#00C853] pl-4">
-          <p className="text-sm text-gray-300 leading-relaxed">
-            {summary.content}
-          </p>
-        </div>
-      )}
+      {/* Content -- split into labeled sections */}
+      <div className="text-sm text-gray-300 leading-relaxed space-y-3">
+        {summary.content
+          .split(/(?=Vis[aã]o Geral:|Eventos Cr[ií]ticos:|Tend[eê]ncias:|Recomenda[cç][oõ]es:|O que fazer|O que aconteceu)/)
+          .filter(Boolean)
+          .map((section, i) => {
+            const match = section.match(/^([^:]+:)\s*/)
+            if (match) {
+              return (
+                <div key={i}>
+                  <p className="text-xs font-semibold text-[#00C853] uppercase tracking-wide mb-1">
+                    {match[1]}
+                  </p>
+                  <p>{section.slice(match[0].length)}</p>
+                </div>
+              )
+            }
+            return <p key={i}>{section}</p>
+          })}
+      </div>
     </div>
   )
 }

@@ -1,5 +1,7 @@
 """Repository for security score queries (async for API routes)."""
 
+import datetime
+
 from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +21,19 @@ class ScoreRepository:
             .limit(1)
         )
         return result.scalar_one_or_none()
+
+    async def get_trend(self, client_id: int, days: int = 30) -> list[SecurityScore]:
+        """Get score history for the last N days, ordered oldest first."""
+        cutoff = datetime.datetime.utcnow() - datetime.timedelta(days=days)
+        result = await self.session.execute(
+            select(SecurityScore)
+            .where(
+                SecurityScore.client_id == client_id,
+                SecurityScore.calculated_at >= cutoff,
+            )
+            .order_by(SecurityScore.calculated_at)
+        )
+        return list(result.scalars().all())
 
     async def create(self, score: SecurityScore) -> SecurityScore:
         """Add a new security score, flush and refresh, return it."""

@@ -7,6 +7,7 @@ import {
   Users,
   CreditCard,
   Activity,
+  Settings,
   LogOut,
 } from "lucide-react";
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
@@ -16,6 +17,7 @@ const navItems = [
   { to: "/admin/clientes", label: "Clientes", icon: Users },
   { to: "/admin/planos", label: "Planos", icon: CreditCard },
   { to: "/admin/sistema", label: "Sistema", icon: Activity },
+  { to: "/admin/configuracoes", label: "Configuracoes", icon: Settings },
 ];
 
 export function AdminLayout() {

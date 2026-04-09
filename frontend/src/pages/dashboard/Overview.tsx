@@ -11,7 +11,7 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale/pt-BR";
 import {
   BrainCircuit,
@@ -185,8 +185,7 @@ function AISummaryCard({
   content: string;
   generatedAt: string;
 }) {
-  const timeAgo = formatDistanceToNow(new Date(generatedAt), {
-    addSuffix: true,
+  const dateFormatted = format(new Date(generatedAt), "dd/MM/yyyy 'às' HH:mm", {
     locale: ptBR,
   });
 
@@ -200,10 +199,23 @@ function AISummaryCard({
           <h2 className="text-lg font-semibold text-white">
             Resumo di&aacute;rio da IA
           </h2>
-          <p className="text-xs text-gray-500">Gerado {timeAgo}</p>
+          <p className="text-xs text-gray-500">{dateFormatted}</p>
         </div>
       </div>
-      <p className="text-sm text-gray-400 leading-relaxed">{content}</p>
+      <div className="text-sm text-gray-400 leading-relaxed space-y-3 overflow-y-auto max-h-[320px] pr-1">
+        {content.split(/(?=Vis[aã]o Geral:|Eventos Cr[ií]ticos:|Tend[eê]ncias:|Recomenda[cç][oõ]es:)/).filter(Boolean).map((section, i) => {
+          const match = section.match(/^([^:]+:)\s*/);
+          if (match) {
+            return (
+              <div key={i}>
+                <p className="text-xs font-semibold text-[#00C853] uppercase tracking-wide mb-1">{match[1]}</p>
+                <p>{section.slice(match[0].length)}</p>
+              </div>
+            );
+          }
+          return <p key={i}>{section}</p>;
+        })}
+      </div>
     </div>
   );
 }

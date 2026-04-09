@@ -31,7 +31,7 @@ export function LoginForm() {
     setIsSubmitting(true);
     try {
       await login({ email, password });
-      navigate("/admin/dashboard", { replace: true });
+      navigate("/admin/metricas", { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 401) {

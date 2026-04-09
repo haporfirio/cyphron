@@ -13,7 +13,7 @@ import logging
 import threading
 from datetime import datetime, timedelta, timezone
 
-from openai import OpenAI
+from google import genai
 from sqlalchemy import select, and_
 
 from app.celery_app import celery_app
@@ -47,18 +47,18 @@ def _get_alert_type_label(alert_type: str) -> str:
     return ALERT_TYPE_LABELS.get(alert_type, "Alerta de seguranca")
 
 
-def _get_openrouter_client() -> OpenAI | None:
-    """Create OpenRouter client for email AI reformulation."""
-    if not settings.OPENROUTER_API_KEY:
+_gemini_client: genai.Client | None = None
+
+
+def _get_gemini_client() -> genai.Client | None:
+    """Create Gemini client for email AI reformulation."""
+    global _gemini_client
+    if _gemini_client is not None:
+        return _gemini_client
+    if not settings.GEMINI_API_KEY:
         return None
-    return OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=settings.OPENROUTER_API_KEY,
-        default_headers={
-            "HTTP-Referer": settings.OPENROUTER_HTTP_REFERER,
-            "X-Title": settings.OPENROUTER_X_TITLE,
-        },
-    )
+    _gemini_client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    return _gemini_client
 
 
 def _reformulate_recommendations(alerts: list, client_name: str) -> str:
@@ -71,20 +71,16 @@ def _reformulate_recommendations(alerts: list, client_name: str) -> str:
     if not actions:
         return ""
 
-    client = _get_openrouter_client()
-    if not client:
+    gemini = _get_gemini_client()
+    if not gemini:
         # Fallback: join raw recommendations
         return " ".join(actions)
 
-    # D-13: Dedicated system prompt for formal Portuguese
-    system_prompt = (
+    # D-13: Dedicated prompt for formal Portuguese
+    prompt = (
         "Voce e um especialista em ciberseguranca que se comunica com gestores "
         "de PMEs brasileiros. Sempre responda em portugues formal e acessivel, "
-        "sem jargao tecnico, de forma concisa."
-    )
-
-    # D-12: Use existing recommended_actions as input
-    user_prompt = (
+        "sem jargao tecnico, de forma concisa.\n\n"
         f"O cliente {client_name} recebeu os seguintes alertas de seguranca:\n\n"
         + "\n".join(f"- {a}" for a in actions)
         + "\n\nReformule essas recomendacoes em um unico paragrafo formal e acessivel "
@@ -92,15 +88,11 @@ def _reformulate_recommendations(alerts: list, client_name: str) -> str:
     )
 
     try:
-        response = client.chat.completions.create(
-            model=settings.AI_ALERT_EMAIL_MODEL,  # meta-llama/llama-3.1-8b-instruct
-            max_tokens=settings.AI_ALERT_EMAIL_MAX_TOKENS,  # 400
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
+        response = gemini.models.generate_content(
+            model=settings.AI_ALERT_EMAIL_MODEL,
+            contents=prompt,
         )
-        result = response.choices[0].message.content
+        result = response.text
         return result or " ".join(actions)
     except Exception as e:
         logger.warning("AI reformulation failed for client %s: %s", client_name, e)

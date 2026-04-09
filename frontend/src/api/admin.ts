@@ -10,8 +10,9 @@ export function getAdminMetrics(): Promise<AdminMetricsResponse> {
   return apiClient<AdminMetricsResponse>("/api/admin/metrics");
 }
 
-export function getAdminClients(): Promise<AdminClientRow[]> {
-  return apiClient<AdminClientRow[]>("/api/admin/clients");
+export async function getAdminClients(): Promise<AdminClientRow[]> {
+  const res = await apiClient<{ clients: AdminClientRow[] }>("/api/admin/clients");
+  return res.clients;
 }
 
 export function sendCheckoutLink(
