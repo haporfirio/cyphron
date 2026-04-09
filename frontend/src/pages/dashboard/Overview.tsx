@@ -60,7 +60,7 @@ const SEVERITY_MAP: Record<
   critical: { text: "Cr\u00edtico", className: "bg-red-500/20 text-red-400" },
   high: { text: "Alto", className: "bg-orange-500/20 text-orange-400" },
   medium: { text: "M\u00e9dio", className: "bg-[#F59E0B]/20 text-[#F59E0B]" },
-  low: { text: "Baixo", className: "bg-blue-500/20 text-blue-400" },
+  low: { text: "Baixo", className: "bg-emerald-500/20 text-emerald-400" },
   info: { text: "Info", className: "bg-gray-500/20 text-gray-400" },
 };
 
@@ -144,8 +144,8 @@ function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
         <AreaChart data={data}>
           <defs>
             <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0066FF" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="#0066FF" stopOpacity={0} />
+              <stop offset="0%" stopColor="#00C853" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#00C853" stopOpacity={0} />
             </linearGradient>
           </defs>
           <XAxis
@@ -155,7 +155,7 @@ function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
           <YAxis domain={[0, 100]} hide />
           <Tooltip
             contentStyle={{
-              backgroundColor: "#0B1221",
+              backgroundColor: "#0D1117",
               border: "1px solid rgba(255,255,255,0.1)",
               borderRadius: "8px",
               color: "#fff",
@@ -167,7 +167,7 @@ function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
           <Area
             type="monotone"
             dataKey="score"
-            stroke="#0066FF"
+            stroke="#00C853"
             strokeWidth={2}
             fill="url(#scoreGradient)"
           />
@@ -191,10 +191,10 @@ function AISummaryCard({
   });
 
   return (
-    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col h-full">
+    <div className="bg-gradient-to-br from-[#0D1117] to-[#080C14] border border-[#00C853]/20 rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
-        <div className="size-10 rounded-xl bg-[#0066FF]/10 flex items-center justify-center">
-          <BrainCircuit className="size-5 text-[#0066FF]" />
+        <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
+          <BrainCircuit className="size-5 text-[#00C853]" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -210,10 +210,10 @@ function AISummaryCard({
 
 function AISummaryEmpty() {
   return (
-    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col h-full">
+    <div className="bg-gradient-to-br from-[#0D1117] to-[#080C14] border border-[#00C853]/20 rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
-        <div className="size-10 rounded-xl bg-[#0066FF]/10 flex items-center justify-center">
-          <BrainCircuit className="size-5 text-[#0066FF]" />
+        <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
+          <BrainCircuit className="size-5 text-[#00C853]" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -231,7 +231,7 @@ function AISummaryEmpty() {
 
 function AISummarySkeleton() {
   return (
-    <div className="bg-gradient-to-br from-[#0B1221] to-[#0A1024] border border-[#0066FF]/20 rounded-2xl p-6 flex flex-col h-full">
+    <div className="bg-gradient-to-br from-[#0D1117] to-[#080C14] border border-[#00C853]/20 rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
         <Skeleton className="size-10 rounded-xl" />
         <div>
@@ -259,7 +259,7 @@ function MonitorCard({
   const statusInfo = STATUS_MAP[indicator.status] || STATUS_MAP.pending;
 
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors">
       <div className="flex items-center justify-between mb-3">
         <Icon className="size-5 text-gray-400" />
         <span
@@ -281,7 +281,7 @@ function MonitorCard({
 
 function MonitorCardSkeleton() {
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-5">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-5">
       <div className="flex items-center justify-between mb-3">
         <Skeleton className="size-5 rounded" />
         <Skeleton className="h-5 w-12 rounded-full" />
@@ -308,7 +308,7 @@ function SeverityBadge({ severity }: { severity: string }) {
 function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
   if (alerts.length === 0) {
     return (
-      <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-8 text-center">
+      <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-8 text-center">
         <p className="text-sm font-medium text-white mb-1">
           Nenhum alerta ativo
         </p>
@@ -320,7 +320,7 @@ function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
   }
 
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl overflow-hidden">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl overflow-hidden">
       <div className="px-6 py-4 border-b border-white/5">
         <h2 className="text-base font-semibold text-white">
           Alertas Recentes
@@ -362,7 +362,7 @@ function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
 
 function AlertsTableSkeleton() {
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl overflow-hidden">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl overflow-hidden">
       <div className="px-6 py-4 border-b border-white/5">
         <Skeleton className="h-5 w-32" />
       </div>
@@ -389,7 +389,7 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       </p>
       <button
         onClick={onRetry}
-        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0066FF] text-white text-sm font-medium hover:bg-[#0055DD] transition-colors"
+        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#00C853] text-white text-sm font-medium hover:bg-[#0055DD] transition-colors"
       >
         <RefreshCw className="size-4" />
         Tentar novamente
@@ -410,7 +410,7 @@ function OverviewSkeleton() {
 
       {/* Score + AI Summary */}
       <div className="grid grid-cols-3 gap-6">
-        <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6">
+        <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
           <ScoreGaugeSkeleton />
         </div>
         <div className="col-span-2">
@@ -446,7 +446,7 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
 
       {/* Score + AI Summary */}
       <div className="grid grid-cols-3 gap-6">
-        <div data-tour="score" className="bg-[#0B1221] border border-white/5 rounded-2xl p-6">
+        <div data-tour="score" className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
           {score ? (
             <>
               <ScoreGauge

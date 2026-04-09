@@ -53,13 +53,13 @@
 
     /* CYPHRON - NOVA PALETA DE CORES (Deep Dark & Neon) */
     --color-bg-primary: #030712;
-    --color-bg-card: #0B1221;
+    --color-bg-card: #0D1117;
     --color-bg-surface: #0f172a;
     --color-bg-hover: #111B2F;
 
     --color-border: #1E293B;
     --color-border-hover: #334155;
-    --color-border-focus: #3B82F6;
+    --color-border-focus: #00C853;
     --color-border-subtle: rgba(140, 160, 220, 0.07);
     --color-border-subtle-hover: rgba(140, 160, 220, 0.13);
 
@@ -75,8 +75,8 @@
     --color-status-crit: #EF4444;
     --color-status-pending: #475569;
 
-    --color-accent: #3B82F6;
-    --color-unread-dot: #3B82F6;
+    --color-accent: #00C853;
+    --color-unread-dot: #00C853;
     --color-destructive: #EF4444;
 
     /* Severity System (Backgrounds com opacidade) */
@@ -261,7 +261,7 @@
 }
 
 .logo-container:hover .logo-icon {
-    filter: drop-shadow(0 0 8px rgba(77, 112, 255, 0.4));
+    filter: drop-shadow(0 0 8px rgba(0, 255, 178, 0.4));
 }
 
 /* ─── Client cards ─── */
@@ -310,7 +310,7 @@
 }
 
 .edit-icon:hover {
-    color: #4d70ff;
+    color: #00C853;
 }
 
 .delete-icon:hover {

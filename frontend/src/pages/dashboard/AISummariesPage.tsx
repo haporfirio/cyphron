@@ -51,12 +51,12 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
   const { happened, action } = splitContent(summary.content)
 
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
-          <div className="size-9 rounded-xl bg-[#0066FF]/10 flex items-center justify-center">
-            <BrainCircuit className="size-4 text-[#0066FF]" />
+          <div className="size-9 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
+            <BrainCircuit className="size-4 text-[#00C853]" />
           </div>
           <div>
             <p className="text-sm font-semibold text-white">{dateFormatted}</p>
@@ -71,7 +71,7 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
         {summary.model_used && (
           <Badge
             variant="outline"
-            className="bg-[#0066FF]/10 text-[#0066FF] border-[#0066FF]/20 text-[10px]"
+            className="bg-[#00C853]/10 text-[#00C853] border-[#00C853]/20 text-[10px]"
           >
             IA
           </Badge>
@@ -87,12 +87,12 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
           </div>
 
           {/* O que fazer */}
-          <div className="border-l-2 border-[#0066FF] pl-4">
+          <div className="border-l-2 border-[#00C853] pl-4">
             <p className="text-sm text-gray-300 leading-relaxed">{action}</p>
           </div>
         </div>
       ) : (
-        <div className="border-l-2 border-[#0066FF] pl-4">
+        <div className="border-l-2 border-[#00C853] pl-4">
           <p className="text-sm text-gray-300 leading-relaxed">
             {summary.content}
           </p>
@@ -118,7 +118,7 @@ function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
     .filter(Boolean)
 
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
       {/* Header */}
       <div className="flex items-center gap-3 mb-4">
         <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
@@ -139,7 +139,7 @@ function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
           const severity = detectSeverity(line)
           return (
             <div key={idx} className="flex items-start gap-3">
-              <span className="shrink-0 size-6 rounded-full bg-[#0066FF]/10 flex items-center justify-center text-xs font-medium text-[#0066FF]">
+              <span className="shrink-0 size-6 rounded-full bg-[#00C853]/10 flex items-center justify-center text-xs font-medium text-[#00C853]">
                 {idx + 1}
               </span>
               <div className="flex-1 min-w-0">
@@ -191,7 +191,7 @@ function detectSeverity(
 
 function SummaryCardSkeleton() {
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-2xl p-6">
+    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
       <div className="flex items-center gap-3 mb-4">
         <Skeleton className="size-9 rounded-xl" />
         <div>
@@ -212,8 +212,8 @@ function SummaryCardSkeleton() {
 function EmptyState({ tab }: { tab: "daily" | "monthly" }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="size-14 rounded-2xl bg-[#0066FF]/10 flex items-center justify-center mb-4">
-        <Sparkles className="size-7 text-[#0066FF]" />
+      <div className="size-14 rounded-2xl bg-[#00C853]/10 flex items-center justify-center mb-4">
+        <Sparkles className="size-7 text-[#00C853]" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
         Nenhum resumo disponivel
@@ -257,17 +257,17 @@ export function AISummariesPage() {
 
       {/* Tabs */}
       <Tabs defaultValue="daily">
-        <TabsList className="bg-[#0B1221] border border-white/5 mb-6">
+        <TabsList className="bg-[#0D1117] border border-white/5 mb-6">
           <TabsTrigger
             value="daily"
-            className="data-active:bg-[#0066FF]/10 data-active:text-[#0066FF]"
+            className="data-active:bg-[#00C853]/10 data-active:text-[#00C853]"
           >
             <BrainCircuit className="size-4 mr-1.5" />
             Diarios
           </TabsTrigger>
           <TabsTrigger
             value="monthly"
-            className="data-active:bg-[#0066FF]/10 data-active:text-[#0066FF]"
+            className="data-active:bg-[#00C853]/10 data-active:text-[#00C853]"
           >
             <CalendarDays className="size-4 mr-1.5" />
             Advisor Mensal

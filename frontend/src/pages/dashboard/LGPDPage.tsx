@@ -95,7 +95,7 @@ function getProgressColor(percentage: number): string {
 
 function LGPDArticleCard({ article }: { article: LGPDArticleStatus }) {
   return (
-    <Card className="bg-[#0B1221] border-white/5 hover:border-white/10 transition-colors p-5 flex flex-col">
+    <Card className="bg-[#0D1117] border-white/5 hover:border-white/10 transition-colors p-5 flex flex-col">
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
         <div>
@@ -150,7 +150,7 @@ function LGPDArticleCard({ article }: { article: LGPDArticleStatus }) {
 
 function CardSkeleton() {
   return (
-    <Card className="bg-[#0B1221] border-white/5 p-5">
+    <Card className="bg-[#0D1117] border-white/5 p-5">
       <div className="flex items-start justify-between mb-3">
         <div className="space-y-2">
           <Skeleton className="h-5 w-16" />

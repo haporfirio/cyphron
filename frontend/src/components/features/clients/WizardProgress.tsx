@@ -23,9 +23,9 @@ export function WizardProgress({ currentStep }: WizardProgressProps) {
               <div
                 className={`flex items-center justify-center w-9 h-9 rounded-full text-sm font-medium transition-colors ${
                   isCompleted
-                    ? "bg-[#0066FF] text-white"
+                    ? "bg-[#00C853] text-white"
                     : isCurrent
-                      ? "border-2 border-[#0066FF] text-[#0066FF] bg-transparent"
+                      ? "border-2 border-[#00C853] text-[#00C853] bg-transparent"
                       : "border-2 border-[#2a3a52] text-[#6a8099] bg-transparent"
                 }`}
               >
@@ -33,7 +33,7 @@ export function WizardProgress({ currentStep }: WizardProgressProps) {
               </div>
               <span
                 className={`mt-2 text-xs ${
-                  isCurrent ? "text-[#0066FF] font-medium" : "text-[#6a8099]"
+                  isCurrent ? "text-[#00C853] font-medium" : "text-[#6a8099]"
                 }`}
               >
                 {step.label}
@@ -43,7 +43,7 @@ export function WizardProgress({ currentStep }: WizardProgressProps) {
             {index < STEPS.length - 1 && (
               <div
                 className={`w-16 h-0.5 mx-2 mb-5 ${
-                  step.number < currentStep ? "bg-[#0066FF]" : "bg-[#2a3a52]"
+                  step.number < currentStep ? "bg-[#00C853]" : "bg-[#2a3a52]"
                 }`}
               />
             )}

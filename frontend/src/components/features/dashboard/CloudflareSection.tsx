@@ -54,7 +54,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
     <div className="rounded-lg border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-4">
       {/* Top row */}
       <div className="mb-3 flex items-center gap-2">
-        <Cloud className="size-4 text-[#3b82f6]" />
+        <Cloud className="size-4 text-[#00C853]" />
         <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Cloudflare
         </span>

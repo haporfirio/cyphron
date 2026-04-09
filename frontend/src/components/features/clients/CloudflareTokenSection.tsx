@@ -113,7 +113,7 @@ export function CloudflareTokenSection({
               <p className="text-sm text-[#E24B4A]">{validationError}</p>
             )}
             <Button
-              className="w-fit bg-[#0066FF] text-white hover:bg-[#0066FF]/90"
+              className="w-fit bg-[#00C853] text-white hover:bg-[#00C853]/90"
               onClick={() => validateMutation.mutate()}
               disabled={!tokenInput.trim() || validateMutation.isPending}
             >

@@ -13,7 +13,7 @@ export function LoginPage() {
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4">
       {/* Background */}
-      <div className="absolute inset-0 bg-[#0A1024]" />
+      <div className="absolute inset-0 bg-[#080C14]" />
       <div
         className="absolute inset-0"
         style={{

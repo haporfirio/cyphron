@@ -153,7 +153,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
             <Button
               onClick={handleSave}
               disabled={mutation.isPending}
-              className="w-full bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
+              className="w-full bg-[#00C853] text-white hover:bg-[#00C853]/90"
             >
               {mutation.isPending ? "Salvando..." : "Salvar Configuracoes"}
             </Button>

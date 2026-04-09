@@ -4,7 +4,7 @@ const CIRCUMFERENCE = 119.4; // 2 * Math.PI * 19
 
 function getScoreColor(total: number): string {
   if (total >= 90) return "#22c55e";
-  if (total >= 70) return "#0066FF";
+  if (total >= 70) return "#00C853";
   if (total >= 50) return "#f59e0b";
   return "#ef4444";
 }

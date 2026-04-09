@@ -15,7 +15,7 @@ export function ClientProtectedRoute({ children }: ClientProtectedRouteProps) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#0A1024]">
+      <div className="min-h-screen flex items-center justify-center bg-[#080C14]">
         <div className="flex flex-col items-center gap-4 w-full max-w-[400px] px-4">
           <Skeleton className="h-8 w-32 bg-white/5" />
           <Skeleton className="h-4 w-48 bg-white/5" />

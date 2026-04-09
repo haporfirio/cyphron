@@ -17,7 +17,7 @@
       <tbody>
         {% for cve in report_data.cves.findings %}
           <tr>
-            <td class="mono" style="color: #0066FF; font-weight: 600;">{{ cve.cve_id }}</td>
+            <td class="mono" style="color: #00C853; font-weight: 600;">{{ cve.cve_id }}</td>
             <td>{{ cve.technology }}</td>
             <td class="mono">{{ cve.cvss_score if cve.cvss_score else '--' }}</td>
             <td class="{% if cve.severity == 'CRITICAL' %}status-crit{% elif cve.severity == 'HIGH' %}status-warn{% elif cve.severity == 'MEDIUM' %}status-ok{% else %}muted{% endif %}">

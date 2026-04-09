@@ -265,7 +265,7 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
           <Button
             onClick={handleAdvance}
             disabled={isValidating || isSubmitting}
-            className="bg-[#0066FF] text-white hover:bg-[#0066FF]/90 px-6"
+            className="bg-[#00C853] text-white hover:bg-[#00C853]/90 px-6"
           >
             {isValidating || isSubmitting ? (
               <Loader2 className="w-4 h-4 mr-2 animate-spin" />

@@ -5,17 +5,17 @@ const features = [
   {
     icon: Shield,
     title: "Monitoramento 24/7 com IA",
-    body: "Uptime, certificados SSL, blacklists e dominios monitorados em tempo real. A IA detecta anomalias antes que virem problemas.",
+    body: "Uptime, certificados SSL, blacklists e domínios monitorados em tempo real. A IA detecta anomalias antes que virem problemas.",
   },
   {
     icon: FileText,
-    title: "Relatorios que Qualquer Um Entende",
-    body: "Relatorios mensais em PDF com linguagem simples. Sem jargao tecnico. Seu time entende na primeira leitura.",
+    title: "Relatórios que Qualquer Um Entende",
+    body: "Relatórios mensais em PDF com linguagem simples. Sem jargão técnico. Seu time entende na primeira leitura.",
   },
   {
     icon: ShieldCheck,
     title: "Conformidade LGPD Automatizada",
-    body: "Dashboard interativo mapeando seus monitoramentos aos artigos da LGPD. Conformidade comprovada sem esforco manual.",
+    body: "Dashboard interativo mapeando seus monitoramentos aos artigos da LGPD. Conformidade comprovada sem esforço manual.",
   },
 ];
 
@@ -36,10 +36,10 @@ export function Features3Pillars() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-[#0B1221] border border-white/10 rounded-xl p-8 hover:border-white/[0.13] transition-colors"
+                className="bg-[#0D1117] border border-white/10 rounded-xl p-8 hover:border-white/[0.13] transition-colors"
               >
-                <div className="w-12 h-12 rounded-lg bg-[#0066FF]/10 flex items-center justify-center mb-4">
-                  <Icon className="w-6 h-6 text-[#0066FF]" />
+                <div className="w-12 h-12 rounded-lg bg-[#00C853]/10 flex items-center justify-center mb-4">
+                  <Icon className="w-6 h-6 text-[#00C853]" />
                 </div>
                 <h3 className="text-lg font-bold text-[#F8FAFC] mb-2">
                   {feature.title}

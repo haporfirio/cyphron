@@ -42,13 +42,13 @@ export function Navbar() {
     cn(
       "relative px-3 py-1.5 text-sm font-medium transition-colors duration-150",
       isActive
-        ? "text-white after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-[#4d70ff]"
+        ? "text-white after:absolute after:bottom-0 after:left-3 after:right-3 after:h-[2px] after:bg-[#00C853]"
         : "text-[#8fa3b8] hover:text-white",
     );
 
   return (
     <nav
-      className="fixed top-0 left-0 right-0 z-50 bg-[#0c1228]/90 border-b border-[rgba(140,160,220,0.07)]"
+      className="fixed top-0 left-0 right-0 z-50 bg-[#080C14]/90 border-b border-[rgba(140,160,220,0.07)]"
       style={{ height: "48px", backdropFilter: "blur(24px)", WebkitBackdropFilter: "blur(24px)" }}
     >
       <div className="mx-auto max-w-[1200px] h-full flex items-center justify-between px-8">

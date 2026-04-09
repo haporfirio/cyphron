@@ -46,7 +46,7 @@ export function ClientSignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A1024] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#080C14] px-4">
       <Card className="w-full max-w-[420px] bg-[#0c1228] border-[rgba(140,160,220,0.12)]">
         <CardHeader className="text-center pb-2">
           <CardTitle className="text-xl font-semibold text-white">
@@ -70,7 +70,7 @@ export function ClientSignupPage() {
                 onChange={(e) => setName(e.target.value)}
                 required
                 autoComplete="name"
-                className="bg-[#0A1024] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#0066FF]"
+                className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#00C853]"
               />
             </div>
 
@@ -86,7 +86,7 @@ export function ClientSignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
-                className="bg-[#0A1024] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#0066FF]"
+                className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#00C853]"
               />
             </div>
 
@@ -101,7 +101,7 @@ export function ClientSignupPage() {
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
                 required
-                className="bg-[#0A1024] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#0066FF]"
+                className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#00C853]"
               />
             </div>
 
@@ -117,7 +117,7 @@ export function ClientSignupPage() {
                 required
                 minLength={8}
                 autoComplete="new-password"
-                className="bg-[#0A1024] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#0066FF]"
+                className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#00C853]"
               />
               <p className="text-xs text-[#4a5568]">Minimo 8 caracteres</p>
             </div>
@@ -127,7 +127,7 @@ export function ClientSignupPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-[#0066FF] text-white hover:bg-[#0066FF]/90 h-10 text-sm font-medium"
+              className="w-full bg-[#00C853] text-white hover:bg-[#00C853]/90 h-10 text-sm font-medium"
             >
               {isSubmitting ? (
                 <>
@@ -141,7 +141,7 @@ export function ClientSignupPage() {
 
             <p className="text-sm text-[#8fa3b8] text-center mt-2">
               Ja tem conta?{" "}
-              <Link to="/login" className="text-[#0066FF] hover:underline">
+              <Link to="/login" className="text-[#00C853] hover:underline">
                 Entrar
               </Link>
             </p>

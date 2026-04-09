@@ -83,7 +83,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
         {!apiKey ? (
           <Button
             type="button"
-            className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
+            className="bg-[#00C853] text-white hover:bg-[#00C853]/90"
             onClick={() => generateMutation.mutate()}
             disabled={generateMutation.isPending}
           >
@@ -111,7 +111,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
                 variant="outline"
                 size="sm"
                 onClick={handleCopy}
-                className="border-[#4d70ff] text-[#4d70ff] hover:bg-[#4d70ff]/10"
+                className="border-[#00C853] text-[#00C853] hover:bg-[#00C853]/10"
               >
                 <Copy className="size-4" />
                 <span className="ml-1">Copiar</span>

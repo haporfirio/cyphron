@@ -30,11 +30,11 @@ function ReportRow({ report }: { report: ClientReportData }) {
   }
 
   return (
-    <Card className="bg-[#0B1221] border-white/5 hover:border-white/10 transition-colors p-5">
+    <Card className="bg-[#0D1117] border-white/5 hover:border-white/10 transition-colors p-5">
       <div className="flex items-center gap-4">
         {/* Icon */}
-        <div className="size-10 rounded-xl bg-[#0066FF]/10 flex items-center justify-center shrink-0">
-          <FileText className="size-5 text-[#0066FF]" />
+        <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center shrink-0">
+          <FileText className="size-5 text-[#00C853]" />
         </div>
 
         {/* Content */}
@@ -46,7 +46,7 @@ function ReportRow({ report }: { report: ClientReportData }) {
             {report.is_auto_generated && (
               <Badge
                 variant="outline"
-                className="bg-[#0066FF]/10 text-[#0066FF] border-[#0066FF]/20 text-[10px] shrink-0"
+                className="bg-[#00C853]/10 text-[#00C853] border-[#00C853]/20 text-[10px] shrink-0"
               >
                 Automatico
               </Badge>
@@ -84,7 +84,7 @@ function ReportRow({ report }: { report: ClientReportData }) {
 
 function ReportSkeleton() {
   return (
-    <Card className="bg-[#0B1221] border-white/5 p-5">
+    <Card className="bg-[#0D1117] border-white/5 p-5">
       <div className="flex items-center gap-4">
         <Skeleton className="size-10 rounded-xl" />
         <div className="flex-1 space-y-2">
@@ -102,8 +102,8 @@ function ReportSkeleton() {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="size-14 rounded-2xl bg-[#0066FF]/10 flex items-center justify-center mb-4">
-        <FileSearch className="size-7 text-[#0066FF]" />
+      <div className="size-14 rounded-2xl bg-[#00C853]/10 flex items-center justify-center mb-4">
+        <FileSearch className="size-7 text-[#00C853]" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
         Nenhum relatorio disponivel

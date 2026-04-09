@@ -19,7 +19,7 @@ export function Footer() {
             </span>
           </div>
           <p className="text-sm text-[#94A3B8]">
-            Monitoramento continuo de seguranca para empresas.
+            Monitoramento contínuo de segurança para empresas.
           </p>
         </div>
 
@@ -63,7 +63,7 @@ export function Footer() {
                 href="#"
                 className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
               >
-                Sobre nos
+                Sobre nós
               </a>
             </li>
             <li>
@@ -96,7 +96,7 @@ export function Footer() {
                 href="#"
                 className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
               >
-                Politica de Privacidade
+                Política de Privacidade
               </a>
             </li>
           </ul>

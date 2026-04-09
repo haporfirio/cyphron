@@ -5,10 +5,11 @@ import { HowItWorksSteps } from "@/components/landing/HowItWorksSteps";
 import { FAQAccordion } from "@/components/landing/FAQAccordion";
 import { CTAFinal } from "@/components/landing/CTAFinal";
 import { Footer } from "@/components/landing/Footer";
+import AnimatedLandingLayout from "@/components/landing/AnimatedLandingLayout";
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#0A1024]">
+    <AnimatedLandingLayout>
       <Navbar />
       <main>
         <Hero />
@@ -24,6 +25,6 @@ export function LandingPage() {
         <CTAFinal />
       </main>
       <Footer />
-    </div>
+    </AnimatedLandingLayout>
   );
 }

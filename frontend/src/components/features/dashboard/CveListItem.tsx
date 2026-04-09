@@ -80,7 +80,7 @@ export function CveListItem({ finding }: CveListItemProps) {
         target="_blank"
         rel="noopener noreferrer"
         className="shrink-0 transition-colors duration-150"
-        style={{ color: "#4d70ff", opacity: 0.5 }}
+        style={{ color: "#00C853", opacity: 0.5 }}
         onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1'; }}
         onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.5'; }}
         aria-label={`Ver ${finding.cve_id} no NVD`}

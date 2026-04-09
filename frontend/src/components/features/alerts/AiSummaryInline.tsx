@@ -102,7 +102,7 @@ export function AiSummaryInline({
         </div>
       ) : (
         <Button
-          className="bg-[#4d70ff] text-white hover:bg-[#4d70ff]/90"
+          className="bg-[#00C853] text-white hover:bg-[#00C853]/90"
           size="sm"
           onClick={() => generateMutation.mutate()}
         >

@@ -32,7 +32,7 @@ export function ClientResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A1024] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#080C14] px-4">
       <Card className="w-full max-w-[420px] bg-[#0c1228] border-[rgba(140,160,220,0.12)]">
         <CardHeader className="text-center pb-2">
           <CardTitle className="text-xl font-semibold text-white">
@@ -50,7 +50,7 @@ export function ClientResetPasswordPage() {
               </p>
               <Link
                 to="/login"
-                className="text-sm text-[#0066FF] hover:underline"
+                className="text-sm text-[#00C853] hover:underline"
               >
                 Voltar para o login
               </Link>
@@ -69,14 +69,14 @@ export function ClientResetPasswordPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="bg-[#0A1024] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#0066FF]"
+                  className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#00C853]"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full bg-[#0066FF] text-white hover:bg-[#0066FF]/90 h-10 text-sm font-medium"
+                className="w-full bg-[#00C853] text-white hover:bg-[#00C853]/90 h-10 text-sm font-medium"
               >
                 {isSubmitting ? (
                   <>
@@ -90,7 +90,7 @@ export function ClientResetPasswordPage() {
 
               <Link
                 to="/login"
-                className="text-sm text-[#0066FF] hover:underline text-center"
+                className="text-sm text-[#00C853] hover:underline text-center"
               >
                 Voltar para o login
               </Link>

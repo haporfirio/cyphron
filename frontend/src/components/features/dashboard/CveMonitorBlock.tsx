@@ -90,7 +90,7 @@ export function CveMonitorBlock({ cveData, clientId }: CveMonitorBlockProps) {
       size="sm"
       onClick={handleForceScan}
       disabled={scanDisabled}
-      className="bg-[#4d70ff] text-white hover:bg-[#3a5ae0]"
+      className="bg-[#00C853] text-white hover:bg-[#00A844]"
     >
       {isScanning ? (
         <>

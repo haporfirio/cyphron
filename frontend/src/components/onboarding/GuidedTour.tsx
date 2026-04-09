@@ -50,7 +50,7 @@ export function GuidedTour({ run, onFinish }: GuidedTourProps) {
       }}
       styles={{
         options: {
-          primaryColor: "#0066FF",
+          primaryColor: "#00C853",
           zIndex: 10000,
         },
         tooltip: {

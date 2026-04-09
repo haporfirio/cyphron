@@ -10,27 +10,27 @@ const faqs = [
   {
     question: "O que exatamente o Cyphron monitora?",
     answer:
-      "O Cyphron monitora uptime, certificados SSL, registros DNS, presenca em blacklists e a postura de seguranca geral dos seus dominios e endpoints -- tudo de forma continua, 24 horas por dia.",
+      "O Cyphron monitora uptime, certificados SSL, registros DNS, presença em blacklists e a postura de segurança geral dos seus domínios e endpoints — tudo de forma contínua, 24 horas por dia.",
   },
   {
-    question: "Preciso de conhecimento tecnico para usar?",
+    question: "Preciso de conhecimento técnico para usar?",
     answer:
-      "Nao. A plataforma foi desenhada para ser usada por qualquer pessoa. Os relatorios sao gerados em linguagem simples pela IA, e o painel mostra um score visual de 0 a 100 que resume a situacao da sua empresa.",
+      "Não. A plataforma foi desenhada para ser usada por qualquer pessoa. Os relatórios são gerados em linguagem simples pela IA, e o painel mostra um score visual de 0 a 100 que resume a situação da sua empresa.",
   },
   {
-    question: "Como funciona o relatorio em PDF?",
+    question: "Como funciona o relatório em PDF?",
     answer:
-      "Todo mes, o Cyphron gera automaticamente um relatorio completo em PDF com a analise de seguranca do periodo. O texto e escrito pela IA em linguagem acessivel -- sem jargao tecnico.",
+      "Todo mês, o Cyphron gera automaticamente um relatório completo em PDF com a análise de segurança do período. O texto é escrito pela IA em linguagem acessível — sem jargão técnico.",
   },
   {
-    question: "Meus dados estao seguros? E a LGPD?",
+    question: "Meus dados estão seguros? E a LGPD?",
     answer:
-      "Sim. Utilizamos criptografia, isolamento de dados por tenant e seguimos as melhores praticas de seguranca. O Cyphron foi projetado desde o inicio com conformidade a LGPD.",
+      "Sim. Utilizamos criptografia, isolamento de dados por tenant e seguimos as melhores práticas de segurança. O Cyphron foi projetado desde o início com conformidade à LGPD.",
   },
   {
-    question: "Como funciona a contratacao?",
+    question: "Como funciona a contratação?",
     answer:
-      "Voce entra em contato com nosso consultor, que configura todo o ambiente de monitoramento para sua empresa. Quando estiver pronto, voce recebe um convite por email para acessar seu painel personalizado.",
+      "Você entra em contato com nosso consultor, que configura todo o ambiente de monitoramento para sua empresa. Quando estiver pronto, você recebe um convite por e-mail para acessar seu painel personalizado.",
   },
 ];
 
@@ -52,7 +52,7 @@ export function FAQAccordion() {
               <AccordionItem
                 key={index}
                 value={`faq-${index}`}
-                className="bg-[#0B1221] border border-white/10 rounded-xl mb-3 px-6 not-last:border-b-0"
+                className="bg-[#0D1117] border border-white/10 rounded-xl mb-3 px-6 not-last:border-b-0"
               >
                 <AccordionTrigger className="text-base font-bold text-[#F8FAFC] hover:no-underline py-4">
                   {faq.question}

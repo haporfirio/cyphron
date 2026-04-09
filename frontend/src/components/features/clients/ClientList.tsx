@@ -4,20 +4,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { ClientListItem } from "@/types";
 
 const AVATAR_GRADIENTS: Record<string, string> = {
-  I: "linear-gradient(135deg, #4d70ff, #2840cc)",
+  I: "linear-gradient(135deg, #00C853, #008F3A)",
   L: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
   Z: "linear-gradient(135deg, #1dc87a, #0d9856)",
   A: "linear-gradient(135deg, #f5a31a, #c47d0a)",
   B: "linear-gradient(135deg, #f03c3c, #b91c1c)",
   C: "linear-gradient(135deg, #06b6d4, #0e7490)",
-  D: "linear-gradient(135deg, #8b5cf6, #4d70ff)",
-  E: "linear-gradient(135deg, #1dc87a, #4d70ff)",
+  D: "linear-gradient(135deg, #8b5cf6, #00C853)",
+  E: "linear-gradient(135deg, #1dc87a, #00C853)",
   F: "linear-gradient(135deg, #f5a31a, #f03c3c)",
 };
 
 function getAvatarGradient(name: string): string {
   const initial = name.charAt(0).toUpperCase();
-  return AVATAR_GRADIENTS[initial] ?? "linear-gradient(135deg, #4d70ff, #2840cc)";
+  return AVATAR_GRADIENTS[initial] ?? "linear-gradient(135deg, #00C853, #008F3A)";
 }
 
 const STATUS_STYLES: Record<string, { label: string; className: string }> = {

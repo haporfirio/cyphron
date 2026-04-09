@@ -63,7 +63,7 @@ function SeverityBadge({ severity }: { severity: string }) {
 function AlertRow({ alert }: { alert: ClientAlertData }) {
   return (
     <Collapsible>
-      <div className="bg-[#0B1221] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors">
+      <div className="bg-[#0D1117] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors">
         <div className="flex items-center gap-4">
           {/* Severity badge */}
           <SeverityBadge severity={alert.severity} />
@@ -85,7 +85,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#0066FF] hover:bg-[#0066FF]/5 transition-colors group"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors group"
             >
               <HelpCircle className="size-3.5" />
               <span>O que fazer?</span>
@@ -96,7 +96,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
 
         {/* Remediation content */}
         <CollapsibleContent>
-          <div className="mt-3 bg-[#0066FF]/5 rounded-lg p-4">
+          <div className="mt-3 bg-[#00C853]/5 rounded-lg p-4">
             <p className="text-sm text-gray-300 leading-relaxed">
               {alert.recommended_action ??
                 "Nenhuma sugestao de remediacao disponivel para este alerta."}
@@ -112,7 +112,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
 
 function AlertSkeleton() {
   return (
-    <div className="bg-[#0B1221] border border-white/5 rounded-xl p-4">
+    <div className="bg-[#0D1117] border border-white/5 rounded-xl p-4">
       <div className="flex items-center gap-4">
         <Skeleton className="h-5 w-16 rounded" />
         <div className="flex-1 space-y-2">
@@ -179,7 +179,7 @@ export function AlertsPage() {
 
         {/* Severity filter */}
         <Select value={severityFilter} onValueChange={setSeverityFilter}>
-          <SelectTrigger className="w-[160px] bg-[#0B1221] border-white/10 text-gray-300">
+          <SelectTrigger className="w-[160px] bg-[#0D1117] border-white/10 text-gray-300">
             <SelectValue placeholder="Filtrar severidade" />
           </SelectTrigger>
           <SelectContent>

@@ -4,17 +4,17 @@ const steps = [
   {
     label: "Passo 01",
     title: "Contrate",
-    body: "Fale com nosso consultor, escolha o plano ideal e deixe a configuracao por nossa conta.",
+    body: "Fale com nosso consultor, escolha o plano ideal e deixe a configuração por nossa conta.",
   },
   {
     label: "Passo 02",
     title: "Monitore",
-    body: "Nossa IA comeca a monitorar seus dominios e endpoints 24/7. Voce acompanha tudo pelo painel.",
+    body: "Nossa IA começa a monitorar seus domínios e endpoints 24/7. Você acompanha tudo pelo painel.",
   },
   {
     label: "Passo 03",
     title: "Proteja",
-    body: "Receba alertas inteligentes e relatorios mensais em PDF que qualquer pessoa da sua equipe entende.",
+    body: "Receba alertas inteligentes e relatórios mensais em PDF que qualquer pessoa da sua equipe entende.",
   },
 ];
 
@@ -33,9 +33,9 @@ export function HowItWorksSteps() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.12 }}
-              className="bg-[#0B1221] border border-white/10 rounded-xl p-8"
+              className="bg-[#0D1117] border border-white/10 rounded-xl p-8"
             >
-              <p className="text-sm font-bold uppercase tracking-wide text-[#0066FF] mb-4">
+              <p className="text-sm font-bold uppercase tracking-wide text-[#00C853] mb-4">
                 {step.label}
               </p>
               <h3 className="text-lg font-bold text-[#F8FAFC] mb-2">

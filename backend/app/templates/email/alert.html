@@ -4,16 +4,16 @@
 <body style="font-family: 'Inter', Arial, sans-serif; background: #f8fafc; margin: 0; padding: 20px;">
   <div style="max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0;">
     <!-- Header with Cyphron brand (identical to report.html) -->
-    <div style="background: #0A1024; padding: 24px; text-align: center;">
-      <p style="color: #0066FF; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; margin: 0;">CYPHRON</p>
+    <div style="background: #080C14; padding: 24px; text-align: center;">
+      <p style="color: #00C853; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; margin: 0;">CYPHRON</p>
       <p style="color: #64748b; font-size: 12px; margin: 4px 0 0;">Monitoramento Continuo de Seguranca</p>
     </div>
 
     <!-- Body -->
     <div style="padding: 32px;">
-      <p style="color: #0A1024; font-size: 15px; margin: 0 0 16px;">Prezado(a),</p>
+      <p style="color: #080C14; font-size: 15px; margin: 0 0 16px;">Prezado(a),</p>
 
-      <p style="color: #0A1024; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
+      <p style="color: #080C14; font-size: 15px; line-height: 1.6; margin: 0 0 16px;">
         Nosso sistema de monitoramento detectou <strong>{{ body.alert_count }}</strong>
         alerta(s) critico(s) no ambiente de <strong>{{ body.client_name }}</strong>.
       </p>
@@ -24,7 +24,7 @@
         {% for alert in body.alerts %}
         <div style="margin: 0 0 10px; padding: 0 0 10px; {% if not loop.last %}border-bottom: 1px solid #fecaca;{% endif %}">
           <p style="color: #991b1b; font-size: 14px; font-weight: 500; margin: 0 0 4px;">{{ alert.type_label }}</p>
-          <p style="color: #0A1024; font-size: 13px; line-height: 1.5; margin: 0;">{{ alert.description }}</p>
+          <p style="color: #080C14; font-size: 13px; line-height: 1.5; margin: 0;">{{ alert.description }}</p>
         </div>
         {% endfor %}
       </div>
@@ -33,7 +33,7 @@
       {% if body.recommendation %}
       <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 6px; padding: 16px; margin: 0 0 24px;">
         <p style="color: #0c4a6e; font-size: 14px; font-weight: 600; margin: 0 0 8px;">Recomendacao:</p>
-        <p style="color: #0A1024; font-size: 14px; line-height: 1.6; margin: 0;">{{ body.recommendation }}</p>
+        <p style="color: #080C14; font-size: 14px; line-height: 1.6; margin: 0;">{{ body.recommendation }}</p>
       </div>
       {% endif %}
 

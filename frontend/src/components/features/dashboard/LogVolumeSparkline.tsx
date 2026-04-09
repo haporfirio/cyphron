@@ -34,10 +34,10 @@ export function LogVolumeSparkline({ data }: LogVolumeSparklineProps) {
           <Line
             type="monotone"
             dataKey="count"
-            stroke="#4d70ff"
+            stroke="#00C853"
             strokeWidth={1.5}
             dot={false}
-            activeDot={{ r: 3, fill: "#4d70ff" }}
+            activeDot={{ r: 3, fill: "#00C853" }}
           />
         </LineChart>
       </ResponsiveContainer>

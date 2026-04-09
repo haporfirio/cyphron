@@ -28,9 +28,9 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
   // Empty state
   if (!summary) {
     return (
-      <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#4d70ff] bg-[#0c1228] p-4">
+      <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#00C853] bg-[#0c1228] p-4">
         <div className="mb-2 flex items-center gap-2">
-          <Sparkles className="size-4 text-[#3b82f6]" />
+          <Sparkles className="size-4 text-[#00C853]" />
           <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
             Resumo AI
           </span>
@@ -44,7 +44,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
             size="sm"
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="bg-[#4d70ff] text-white hover:bg-[#3a5ae0]"
+            className="bg-[#00C853] text-white hover:bg-[#00A844]"
           >
             {isGenerating ? (
               <>
@@ -63,10 +63,10 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
   const generatedDate = new Date(summary.generated_at + "Z").toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   return (
-    <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#4d70ff] bg-[#0c1228] p-4">
+    <div className="rounded-lg border border-[rgba(140,160,220,0.07)] border-l-[3px] border-l-[#00C853] bg-[#0c1228] p-4">
       {/* Top row */}
       <div className="mb-3 flex items-center gap-2">
-        <Sparkles className="size-4 text-[#3b82f6]" />
+        <Sparkles className="size-4 text-[#00C853]" />
         <span className="text-xs font-normal uppercase tracking-[0.05em] text-[#8fa3b8]">
           Resumo AI
         </span>
@@ -88,7 +88,7 @@ export function AiSummaryCard({ summary, clientId }: AiSummaryCardProps) {
         size="sm"
         onClick={handleGenerate}
         disabled={isGenerating}
-        className="bg-[#4d70ff] text-white hover:bg-[#3a5ae0]"
+        className="bg-[#00C853] text-white hover:bg-[#00A844]"
       >
         {isGenerating ? (
           <>

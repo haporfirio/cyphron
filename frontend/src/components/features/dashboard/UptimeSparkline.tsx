@@ -36,10 +36,10 @@ export function UptimeSparkline({ data }: UptimeSparklineProps) {
           <Line
             type="monotone"
             dataKey="ms"
-            stroke="#4d70ff"
+            stroke="#00C853"
             strokeWidth={1.5}
-            dot={showDots ? { r: 2, fill: "#4d70ff" } : false}
-            activeDot={{ r: 3, fill: "#4d70ff" }}
+            dot={showDots ? { r: 2, fill: "#00C853" } : false}
+            activeDot={{ r: 3, fill: "#00C853" }}
           />
         </LineChart>
       </ResponsiveContainer>

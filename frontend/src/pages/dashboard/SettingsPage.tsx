@@ -71,7 +71,7 @@ function ProfileSection() {
 
   if (isLoading) {
     return (
-      <Card className="bg-[#0B1221] border-white/5">
+      <Card className="bg-[#0D1117] border-white/5">
         <CardContent className="py-8 flex items-center justify-center">
           <Loader2 className="size-5 animate-spin text-gray-400" />
         </CardContent>
@@ -80,10 +80,10 @@ function ProfileSection() {
   }
 
   return (
-    <Card className="bg-[#0B1221] border-white/5">
+    <Card className="bg-[#0D1117] border-white/5">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <User className="size-5 text-[#0066FF]" />
+          <User className="size-5 text-[#00C853]" />
           Perfil
         </CardTitle>
       </CardHeader>
@@ -96,7 +96,7 @@ function ProfileSection() {
             id="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="bg-[#0A1024] border-white/10 text-white"
+            className="bg-[#080C14] border-white/10 text-white"
             placeholder="Seu nome"
           />
         </div>
@@ -110,7 +110,7 @@ function ProfileSection() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="bg-[#0A1024] border-white/10 text-white"
+            className="bg-[#080C14] border-white/10 text-white"
             placeholder="seu@email.com"
           />
           <p className="text-xs text-gray-500">
@@ -122,7 +122,7 @@ function ProfileSection() {
         <Button
           onClick={handleSave}
           disabled={!hasChanges || profileMutation.isPending}
-          className="bg-[#0066FF] hover:bg-[#0055DD] text-white"
+          className="bg-[#00C853] hover:bg-[#0055DD] text-white"
         >
           {profileMutation.isPending && (
             <Loader2 className="size-4 mr-2 animate-spin" />
@@ -178,10 +178,10 @@ function PasswordSection() {
     !passwordLoading
 
   return (
-    <Card className="bg-[#0B1221] border-white/5">
+    <Card className="bg-[#0D1117] border-white/5">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <Lock className="size-5 text-[#0066FF]" />
+          <Lock className="size-5 text-[#00C853]" />
           Senha
         </CardTitle>
       </CardHeader>
@@ -195,7 +195,7 @@ function PasswordSection() {
             type="password"
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
-            className="bg-[#0A1024] border-white/10 text-white"
+            className="bg-[#080C14] border-white/10 text-white"
             placeholder="Digite a senha atual"
           />
         </div>
@@ -209,7 +209,7 @@ function PasswordSection() {
             type="password"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="bg-[#0A1024] border-white/10 text-white"
+            className="bg-[#080C14] border-white/10 text-white"
             placeholder="Minimo 8 caracteres"
           />
         </div>
@@ -223,7 +223,7 @@ function PasswordSection() {
             type="password"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
-            className="bg-[#0A1024] border-white/10 text-white"
+            className="bg-[#080C14] border-white/10 text-white"
             placeholder="Repita a nova senha"
           />
         </div>
@@ -231,7 +231,7 @@ function PasswordSection() {
         <Button
           onClick={handlePasswordChange}
           disabled={!canSubmit}
-          className="bg-[#0066FF] hover:bg-[#0055DD] text-white"
+          className="bg-[#00C853] hover:bg-[#0055DD] text-white"
         >
           {passwordLoading && (
             <Loader2 className="size-4 mr-2 animate-spin" />
@@ -287,7 +287,7 @@ function NotificationsSection() {
 
   if (isLoading) {
     return (
-      <Card className="bg-[#0B1221] border-white/5">
+      <Card className="bg-[#0D1117] border-white/5">
         <CardContent className="py-8 flex items-center justify-center">
           <Loader2 className="size-5 animate-spin text-gray-400" />
         </CardContent>
@@ -296,10 +296,10 @@ function NotificationsSection() {
   }
 
   return (
-    <Card className="bg-[#0B1221] border-white/5">
+    <Card className="bg-[#0D1117] border-white/5">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <Bell className="size-5 text-[#0066FF]" />
+          <Bell className="size-5 text-[#00C853]" />
           Notificacoes
         </CardTitle>
       </CardHeader>
@@ -323,7 +323,7 @@ function NotificationsSection() {
             value={severityThreshold}
             onValueChange={setSeverityThreshold}
           >
-            <SelectTrigger className="bg-[#0A1024] border-white/10 text-gray-300">
+            <SelectTrigger className="bg-[#080C14] border-white/10 text-gray-300">
               <SelectValue placeholder="Selecione a severidade" />
             </SelectTrigger>
             <SelectContent>
@@ -338,7 +338,7 @@ function NotificationsSection() {
         <Button
           onClick={handleSave}
           disabled={!hasChanges || notifMutation.isPending}
-          className="bg-[#0066FF] hover:bg-[#0055DD] text-white"
+          className="bg-[#00C853] hover:bg-[#0055DD] text-white"
         >
           {notifMutation.isPending && (
             <Loader2 className="size-4 mr-2 animate-spin" />
