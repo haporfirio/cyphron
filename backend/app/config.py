@@ -48,6 +48,12 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_KEY: str = ""
     SUPABASE_JWT_SECRET: str = ""
 
+    # Stripe (Phase 12: billing)
+    STRIPE_SECRET_KEY: str = ""
+    STRIPE_PUBLISHABLE_KEY: str = ""
+    STRIPE_WEBHOOK_SECRET: str = ""
+    STRIPE_PIX_ENABLED: bool = False  # D-09: enable when Pix Automatico verified
+
     model_config = {"env_file": ".env"}
 
 
@@ -88,6 +94,20 @@ def _validate_production_config():
                 "FATAL: CF_TEAM_DOMAIN is not set. "
                 "Find it in Cloudflare Zero Trust Dashboard -> Settings -> Team domain "
                 "(e.g. https://yourteam.cloudflareaccess.com).",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.STRIPE_SECRET_KEY:
+            print(
+                "FATAL: STRIPE_SECRET_KEY is not set. "
+                "Get it from Stripe Dashboard -> Developers -> API keys.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        if not settings.STRIPE_WEBHOOK_SECRET:
+            print(
+                "FATAL: STRIPE_WEBHOOK_SECRET is not set. "
+                "Get it from Stripe Dashboard -> Developers -> Webhooks -> signing secret.",
                 file=sys.stderr,
             )
             sys.exit(1)
