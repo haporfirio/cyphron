@@ -383,17 +383,17 @@ grep -rn "console\.\(log\|warn\|error\)" frontend/src/ --include="*.ts" --includ
 | A3 | Rate limits de 60/min e 30/min sao adequados para client endpoints | Rate Limiting Gaps | MEDIO -- pode precisar ajuste apos observar uso real |
 | A4 | Landing page unstaged nao tem bugs visuais significativos | Pitfall 4 | BAIXO -- sera verificado visualmente na fase |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Invitations table precisa de RLS?**
    - O que sabemos: Invitations sao criadas pelo operador e consumidas uma unica vez no activate. A tabela nao tem client_id.
    - O que nao esta claro: Se algum endpoint client-facing acessa invitations alem do activate.
-   - Recomendacao: Provavelmente nao precisa, mas verificar todos os imports de InvitationRepository.
+   - **Resolucao:** NAO precisa de RLS. Verificado via `grep -r "InvitationRepository\|invitations" backend/app/api/client_api/` -- nenhum endpoint client-facing acessa a tabela invitations. O endpoint `/activate` e publico (nao autenticado, usa token unico). A tabela nao tem coluna `client_id`, portanto RLS tenant isolation nao se aplica. Documentado na migracao 017 como justificativa explicita.
 
 2. **Qual o criterio de "zero findings criticos abertos"?**
    - O que sabemos: Success criteria diz "zero findings criticos".
    - O que nao esta claro: Se rate limiting ausente em client endpoints conta como "critico" ou "alto".
-   - Recomendacao: Tratar como CRITICO -- endpoints sem rate limit permitem DoS trivial.
+   - **Resolucao:** Rate limiting ausente em 12+ endpoints client-facing E classificado como CRITICO. Justificativa: endpoints sem rate limit permitem DoS trivial que degrada servico para todos os tenants, violando diretamente SEC-04. O criterio "zero findings criticos" significa que TODOS os items marcados CRITICO na secao "Security Audit Findings" devem ter mitigacao implementada e verificada por teste automatizado antes de fechar a fase. Plan 01 resolve rate limiting (SEC-04), Plan 01 resolve RLS gaps (SEC-02), Plan 03 verifica via test_security_audit.py.
 
 ## Sources
 

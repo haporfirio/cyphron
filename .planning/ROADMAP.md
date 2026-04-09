@@ -132,13 +132,14 @@ Plans:
   2. Cloudflare WAF e Access policies estao configurados para producao -- requisicoes diretas ao backend (bypass Cloudflare) sao rejeitadas
   3. Todos os endpoints client-facing possuem rate limiting configurado e testado -- burst de requests retorna 429 antes de degradar o servico
   4. Revisao de seguranca cumulativa do codigo de todas as fases v3.0 contra OWASP top 10 esta completa com zero findings criticos abertos
-**Plans**: 4 plans
+**Plans**: 5 plans
 
 Plans:
 - [ ] 13-01-PLAN.md -- Security fixes: rate limiting em 14+ endpoints, RLS migration para subscriptions
 - [ ] 13-02-PLAN.md -- Code cleanup: remover dead code, console.log, estabilizar landing page
-- [ ] 13-03-PLAN.md -- Security audit: test_security_audit.py OWASP, migration chain, RLS coverage
+- [ ] 13-03-PLAN.md -- Security audit: test_security_audit.py OWASP, pentest cross-tenant, migration chain, RLS coverage
 - [ ] 13-04-PLAN.md -- QA functional: smoke tests de rotas, verificacao humana E2E
+- [ ] 13-05-PLAN.md -- Celery QA + docs: verificacao 15 beat tasks, README com setup/credenciais/endpoints
 
 **Note**: SEC-01 culminates here. This phase validates that per-phase security reviews from Phases 9-12 were effective.
 
@@ -162,4 +163,4 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 10. Client Dashboard & AI | v3.0 | 5/5 | Complete   | 2026-04-08 |
 | 11. Signup & Onboarding | v3.0 | 0/3 | Planned | - |
 | 12. Admin Panel & Billing | v3.0 | 5/6 | In Progress|  |
-| 13. Security Audit & Launch | v3.0 | 0/4 | Planned | - |
+| 13. Security Audit & Launch | v3.0 | 0/5 | Planned | - |
