@@ -57,9 +57,9 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 ### Painel Admin
 
 - [ ] **ADMIN-01**: Admin pode ver metricas da plataforma (total clientes, MRR estimado, distribuicao de planos, signups recentes)
-- [ ] **ADMIN-02**: Admin pode gerenciar planos/tiers (criar, editar, desativar)
+- [x] **ADMIN-02**: Admin pode gerenciar planos/tiers (criar, editar, desativar)
 - [ ] **ADMIN-03**: Admin pode ver overview de clientes (nome, plano, status) SEM acessar dados de seguranca
-- [ ] **ADMIN-04**: Admin pode ver saude do sistema (tasks Celery, status de monitoramento)
+- [x] **ADMIN-04**: Admin pode ver saude do sistema (tasks Celery, status de monitoramento)
 
 ### Billing & Planos
 
@@ -137,9 +137,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ONBRD-05 | Phase 11 | Pending |
 | ONBRD-06 | Phase 11 | Pending |
 | ADMIN-01 | Phase 12 | Pending |
-| ADMIN-02 | Phase 12 | Pending |
+| ADMIN-02 | Phase 12 | Complete |
 | ADMIN-03 | Phase 12 | Pending |
-| ADMIN-04 | Phase 12 | Pending |
+| ADMIN-04 | Phase 12 | Complete |
 | BILL-01 | Phase 12 | Pending |
 | BILL-02 | Phase 12 | Pending |
 | BILL-03 | Phase 12 | Pending |
