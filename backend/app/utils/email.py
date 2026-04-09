@@ -125,6 +125,78 @@ async def send_invitation_email(
         return False
 
 
+async def send_report_email(
+    recipients: list[str],
+    client_name: str,
+    period: str,
+    score: float,
+    pdf_bytes: bytes,
+    pdf_filename: str,
+) -> bool:
+    """Send report email with PDF attachment to one or more recipients.
+
+    Returns True on success, False on failure (never raises).
+    """
+    if not _smtp_configured():
+        logger.warning(
+            "SMTP not configured. Skipping report email for %s (%s)",
+            client_name,
+            period,
+        )
+        return False
+
+    try:
+        html_body = _render_template(
+            "report.html",
+            body={
+                "client_name": client_name,
+                "period": period,
+                "score": score,
+            },
+        )
+
+        def _send_with_attachment() -> None:
+            for recipient in recipients:
+                msg = MIMEMultipart("mixed")
+                msg["Subject"] = f"Cyphron — Relatório de Segurança — {client_name}"
+                msg["From"] = settings.SMTP_FROM or settings.SMTP_USER
+                msg["To"] = recipient
+
+                from email.mime.base import MIMEBase
+                from email import encoders
+
+                html_part = MIMEText(html_body, "html")
+                msg.attach(html_part)
+
+                attachment = MIMEBase("application", "pdf")
+                attachment.set_payload(pdf_bytes)
+                encoders.encode_base64(attachment)
+                attachment.add_header(
+                    "Content-Disposition",
+                    f'attachment; filename="{pdf_filename}"',
+                )
+                msg.attach(attachment)
+
+                if settings.SMTP_PORT == 465:
+                    with smtplib.SMTP_SSL(settings.SMTP_HOST, settings.SMTP_PORT) as s:
+                        s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+                        s.send_message(msg)
+                else:
+                    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT) as s:
+                        s.starttls()
+                        s.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
+                        s.send_message(msg)
+
+        await asyncio.to_thread(_send_with_attachment)
+        logger.info(
+            "Report email sent to %s for %s (%s)", recipients, client_name, period
+        )
+        return True
+    except Exception as e:
+        logger.error("Failed to send report email: %s", e)
+        return False
+
+
 async def send_monthly_status(recipient_email: str) -> None:
     """Send the generic monthly monitoring-active status email."""
     if not _smtp_configured():
