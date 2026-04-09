@@ -13,6 +13,8 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { AdminLayout } from "@/layouts/AdminLayout";
 import { AdminMetrics } from "@/pages/admin/AdminMetrics";
 import { AdminClients } from "@/pages/admin/AdminClients";
+import { AdminPlans } from "@/pages/admin/AdminPlans";
+import { AdminSystemHealth } from "@/pages/admin/AdminSystemHealth";
 import { Overview } from "@/pages/dashboard/Overview";
 import { AlertsPage as ClientAlertsPage } from "@/pages/dashboard/AlertsPage";
 import { ClientReportsPage } from "@/pages/dashboard/ReportsPage";
@@ -60,8 +62,11 @@ function App() {
 
       {/* Admin panel -- sidebar layout per D-01 */}
       <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+        <Route index element={<Navigate to="/admin/metricas" replace />} />
         <Route path="metricas" element={<AdminMetrics />} />
         <Route path="clientes" element={<AdminClients />} />
+        <Route path="planos" element={<AdminPlans />} />
+        <Route path="sistema" element={<AdminSystemHealth />} />
       </Route>
 
       {/* Operator protected routes -- wrapped in AppShell */}
