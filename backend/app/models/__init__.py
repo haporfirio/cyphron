@@ -18,6 +18,9 @@ from .audit_log import AuditLog
 from .email_log import EmailLog, EmailType, EmailStatus  # noqa: F401
 from .client_user import ClientUser, ClientUserRole
 from .invitation import Invitation
+from .plan import Plan
+from .subscription import Subscription
+from .stripe_event import StripeEvent
 
 __all__ = [
     "Base",
@@ -48,4 +51,7 @@ __all__ = [
     "ClientUser",
     "ClientUserRole",
     "Invitation",
+    "Plan",
+    "Subscription",
+    "StripeEvent",
 ]
