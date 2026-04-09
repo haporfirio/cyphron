@@ -10,6 +10,9 @@ import { ActivatePage } from "@/pages/client/ActivatePage";
 import { LandingPage } from "@/pages/LandingPage";
 import { ClientProtectedRoute } from "@/components/layout/ClientProtectedRoute";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
+import { AdminLayout } from "@/layouts/AdminLayout";
+import { AdminMetrics } from "@/pages/admin/AdminMetrics";
+import { AdminClients } from "@/pages/admin/AdminClients";
 import { Overview } from "@/pages/dashboard/Overview";
 import { AlertsPage as ClientAlertsPage } from "@/pages/dashboard/AlertsPage";
 import { ClientReportsPage } from "@/pages/dashboard/ReportsPage";
@@ -22,6 +25,7 @@ import { AlertsPage } from "@/pages/AlertsPage";
 import { AlertDetailPage } from "@/pages/AlertDetailPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { ReportsPage } from "@/pages/ReportsPage";
+import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 function App() {
   return (
@@ -52,6 +56,12 @@ function App() {
         <Route path="lgpd" element={<LGPDPage />} />
         <Route path="relatorios" element={<ClientReportsPage />} />
         <Route path="configuracoes" element={<ClientSettingsPage />} />
+      </Route>
+
+      {/* Admin panel -- sidebar layout per D-01 */}
+      <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
+        <Route path="metricas" element={<AdminMetrics />} />
+        <Route path="clientes" element={<AdminClients />} />
       </Route>
 
       {/* Operator protected routes -- wrapped in AppShell */}
