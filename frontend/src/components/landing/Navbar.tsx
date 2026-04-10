@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import logoIcon from "@/assets/cyphron_logo/icon-512.svg";
+import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
 const WHATSAPP_URL = "https://wa.me/5511999999999";
 

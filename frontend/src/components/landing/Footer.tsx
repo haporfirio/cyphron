@@ -1,4 +1,4 @@
-import logoIcon from "@/assets/cyphron_logo/icon-512.svg";
+import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
 const WHATSAPP_URL = "https://wa.me/5511999999999";
 
