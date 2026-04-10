@@ -10,7 +10,7 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 ### Multi-Tenancy & Isolamento
 
 - [ ] **TENANT-01**: Todas as tabelas do banco aplicam RLS que restringe acesso apenas ao tenant autenticado
-- [ ] **TENANT-02**: Todo endpoint da API valida que o recurso pertence ao tenant do usuario autenticado
+- [x] **TENANT-02**: Todo endpoint da API valida que o recurso pertence ao tenant do usuario autenticado
 - [ ] **TENANT-03**: Tasks do Celery processam dados com escopo por tenant sem contaminacao cruzada
 - [ ] **TENANT-04**: Migracoes adicionam indexes em tenant_id nas tabelas de alto volume (access_logs, monitor results)
 
@@ -27,8 +27,8 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 
 ### Dashboard do Cliente
 
-- [ ] **DASH-01**: Cliente pode ver seu score de seguranca (0-100) com grafico de tendencia
-- [ ] **DASH-02**: Cliente pode ver alertas ativos com indicadores de severidade
+- [x] **DASH-01**: Cliente pode ver seu score de seguranca (0-100) com grafico de tendencia
+- [x] **DASH-02**: Cliente pode ver alertas ativos com indicadores de severidade
 - [ ] **DASH-03**: Cliente pode ver cards de status de monitoramento (uptime, SSL, dominio, DNSBL)
 - [ ] **DASH-04**: Cliente pode ver o ultimo resumo AI em portugues nao-tecnico
 - [ ] **DASH-05**: Cliente pode acessar lista de relatorios PDF gerados com download
@@ -37,8 +37,12 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 ### AI & Remediacao
 
 - [ ] **REMED-01**: Resumos AI para clientes sao escritos em portugues nao-tecnico ("O que aconteceu" + "O que fazer")
-- [ ] **REMED-02**: Cliente pode ver sugestoes de remediacao por finding (CVE, alerta)
+- [x] **REMED-02**: Cliente pode ver sugestoes de remediacao por finding (CVE, alerta)
 - [ ] **REMED-03**: Cliente pode ver AI Security Advisor mensal com recomendacoes priorizadas
+
+### Vulnerability / CVE
+
+- [x] **VULN-01**: CVE findings visiveis no dashboard do cliente com collapse-by-technology e ordenacao por severity (critical > high > medium > low), filtros de severity e technology, link NVD por CVE. Endpoint `/api/client/cves` filtrado por JWT + RLS defense-in-depth.
 
 ### LGPD Compliance
 
@@ -60,6 +64,7 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 - [x] **ADMIN-02**: Admin pode gerenciar planos/tiers (criar, editar, desativar)
 - [ ] **ADMIN-03**: Admin pode ver overview de clientes (nome, plano, status) SEM acessar dados de seguranca
 - [x] **ADMIN-04**: Admin pode ver saude do sistema (tasks Celery, status de monitoramento)
+- [ ] **ADMIN-05**: Admin pode gerar relatorios manualmente via pagina `/admin/relatorios` que monta os componentes existentes (CreateReportDialog, ReportList, ReportEditor, DeleteReportDialog)
 
 ### Billing & Planos
 
@@ -71,10 +76,15 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 
 ### Seguranca
 
-- [ ] **SEC-01**: Cada fase inclui revisao de seguranca do codigo novo (OWASP top 10, IDOR, injection)
+- [x] **SEC-01**: Cada fase inclui revisao de seguranca do codigo novo (OWASP top 10, IDOR, injection)
 - [ ] **SEC-02**: Fase final inclui auditoria de seguranca abrangente (validacao RLS, headers, simulacao de pentest)
 - [ ] **SEC-03**: Cloudflare WAF e Access policies configurados para producao
 - [ ] **SEC-04**: Todos os endpoints client-facing possuem rate limiting
+
+### Data Integrity
+
+- [ ] **DATA-01**: Todos os endpoints API de UPDATE/DELETE devem chamar `session.commit()` (nao apenas `session.flush()`) — regressao da Fase 13 coberta por `test_session_flush_regression.py`
+- [ ] **DATA-02**: Seed scripts NAO criam fixtures de demo ("Demo Corp" etc) que poluem metricas de admin — regressao coberta por `test_seeds_no_demo_corp.py`
 
 ## v3.x Requirements
 
@@ -108,7 +118,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | Requirement | Phase | Status |
 |-------------|-------|--------|
 | TENANT-01 | Phase 9 | Pending |
-| TENANT-02 | Phase 9 | Pending |
+| TENANT-02 | Phase 9 | Complete |
 | TENANT-03 | Phase 9 | Pending |
 | TENANT-04 | Phase 9 | Pending |
 | AUTH-01 | Phase 9 | Pending |
@@ -119,14 +129,14 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-06 | Phase 10 | Pending |
 | AUTH-07 | Phase 10 | Pending |
 | AUTH-08 | Phase 10 | Pending |
-| DASH-01 | Phase 10 | Pending |
-| DASH-02 | Phase 10 | Pending |
+| DASH-01 | Phase 10 | Complete |
+| DASH-02 | Phase 10 | Complete |
 | DASH-03 | Phase 10 | Pending |
 | DASH-04 | Phase 10 | Pending |
 | DASH-05 | Phase 10 | Pending |
 | DASH-06 | Phase 10 | Pending |
 | REMED-01 | Phase 10 | Pending |
-| REMED-02 | Phase 10 | Pending |
+| REMED-02 | Phase 10 | Complete |
 | REMED-03 | Phase 10 | Pending |
 | LGPD-01 | Phase 10 | Pending |
 | LGPD-02 | Phase 10 | Pending |
@@ -145,15 +155,21 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BILL-03 | Phase 12 | Pending |
 | BILL-04 | Phase 12 | Pending |
 | BILL-05 | Phase 12 | Pending |
-| SEC-01 | Phase 13 (cross-cutting: applies to Phases 9-12) | Pending |
+| SEC-01 | Phase 13 (cross-cutting: applies to Phases 9-12) | Complete |
 | SEC-02 | Phase 13 | Pending |
 | SEC-03 | Phase 13 | Pending |
 | SEC-04 | Phase 13 | Pending |
+| VULN-01 | Phase 14 (14-01-PLAN) | Complete |
+| ADMIN-05 | Phase 14 (14-03-PLAN) | Pending |
+| DATA-01 | Phase 14 (14-05-PLAN) | Pending |
+| DATA-02 | Phase 14 (14-05-PLAN) | Pending |
 
 **Coverage:**
-- v3.0 requirements: 42 total
-- Mapped to phases: 42
+- v3.0 requirements: 46 total (42 original + VULN-01 + ADMIN-05 + DATA-01 + DATA-02 added in Phase 14)
+- Mapped to phases: 46
 - Unmapped: 0
+
+**Phase 14 also reinforces:** REMED-03 (14-02, Monthly Advisor funcional), ADMIN-03 (14-03, activate button), DASH-05 (14-03, AdminReports page), BILL-04/BILL-05 (14-04, Stripe E2E), ADMIN-01 (14-05, recent signups validation) — these were originally mapped to earlier phases but have gap closure in Phase 14.
 
 ---
 *Requirements defined: 2026-04-01*
