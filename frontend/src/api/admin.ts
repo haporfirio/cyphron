@@ -6,6 +6,27 @@ import type {
   SystemHealthResponse,
 } from "@/types";
 
+// Phase 14-03: D-13 — activate response carries warnings for scans whose
+// Celery dispatch failed. The backend never raises, so the operator UI can
+// show a "ativado com avisos" toast instead of blocking activation.
+export interface ActivateClientWarning {
+  scan: string;
+  reason: string;
+}
+
+export interface ActivateClientResponse {
+  setup_status: string;
+  scans_dispatched: string[];
+  warnings: ActivateClientWarning[];
+}
+
+export function activateClient(clientId: number): Promise<ActivateClientResponse> {
+  return apiClient<ActivateClientResponse>(
+    `/api/clients/${clientId}/activate`,
+    { method: "POST" },
+  );
+}
+
 export function getAdminMetrics(): Promise<AdminMetricsResponse> {
   return apiClient<AdminMetricsResponse>("/api/admin/metrics");
 }

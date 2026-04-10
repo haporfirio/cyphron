@@ -2,7 +2,10 @@
 
 Phase 1: CRUD for clients with domains and endpoints.
 Phase 3: API key management, Cloudflare token validation, expected countries.
+Phase 14: D-13 activate endpoint tolerates per-scan dispatch failures so
+operator UI is never blocked by a transient Celery broker issue.
 """
+import logging
 import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -25,9 +28,12 @@ from app.schemas.client import (
     EndpointValidateRequest,
     EndpointValidateResponse,
     ActivateResponse,
+    ActivateWarning,
 )
 from app.schemas.auth import MessageResponse
 from app.utils.audit import record_audit
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/clients", tags=["clients"])
 
@@ -63,14 +69,27 @@ async def create_client(
     client = await service.create_client(data)
     await record_audit(session=session, user_id=current_user.id, action="create", resource_type="client", resource_id=client.id, ip_address=request.client.host if request.client else "unknown", details={"name": data.name})
 
-    # Dispatch initial scans so new clients get data immediately
+    # Dispatch initial scans so new clients get data immediately.
+    # D-13: tolerates per-scan dispatch failures; return value ignored here
+    # because create_client response shape is locked to ClientResponse.
     _dispatch_initial_scans(client.id)
 
     return client
 
 
-def _dispatch_initial_scans(client_id: int):
-    """Fire-and-forget initial monitor scans for a newly created client."""
+def _dispatch_initial_scans(client_id: int) -> tuple[list[str], list[ActivateWarning]]:
+    """Fire-and-forget initial monitor scans for a newly created client.
+
+    D-13 (Phase 14): never raise on per-scan dispatch failure. If the Celery
+    broker is unreachable or a monitor task fails to enqueue, log the error
+    and append a generic warning so the operator UI can surface the partial
+    result without leaking internal exception strings (T-14-03-B).
+
+    Returns:
+        (scans_dispatched, warnings) where scans_dispatched lists scan names
+        that enqueued successfully and warnings lists ActivateWarning entries
+        for any scan whose .delay() raised.
+    """
     from app.monitors.uptime import check_client_endpoints
     from app.monitors.ssl_monitor import check_client_certificates
     from app.monitors.domain_monitor import check_client_domains
@@ -78,13 +97,35 @@ def _dispatch_initial_scans(client_id: int):
     from app.monitors.cve_scanner import scan_single_client
     from app.monitors.score_calculator import calculate_all_scores
 
-    check_client_endpoints.delay(client_id)
-    check_client_certificates.delay(client_id)
-    check_client_domains.delay(client_id)
-    check_client_ips.delay(client_id)
-    scan_single_client.delay(client_id)
-    # Score after other monitors (30s countdown to let checks finish first)
-    calculate_all_scores.apply_async(countdown=30)
+    dispatched: list[str] = []
+    warnings: list[ActivateWarning] = []
+
+    scan_plan: list[tuple[str, callable]] = [
+        ("uptime", lambda: check_client_endpoints.delay(client_id)),
+        ("ssl", lambda: check_client_certificates.delay(client_id)),
+        ("domain", lambda: check_client_domains.delay(client_id)),
+        ("blacklist", lambda: check_client_ips.delay(client_id)),
+        ("cve", lambda: scan_single_client.delay(client_id)),
+        ("score", lambda: calculate_all_scores.apply_async(countdown=30)),
+    ]
+
+    for scan_name, dispatch in scan_plan:
+        try:
+            dispatch()
+            dispatched.append(scan_name)
+        except Exception as exc:
+            # T-14-03-B: log full exception server-side, surface only generic
+            # "dispatch failed" string to operator.
+            logger.error(
+                "Failed to dispatch %s scan for client %s: %s",
+                scan_name,
+                client_id,
+                exc,
+                exc_info=True,
+            )
+            warnings.append(ActivateWarning(scan=scan_name, reason="dispatch failed"))
+
+    return dispatched, warnings
 
 
 @router.get("/", response_model=list[ClientListResponse])
@@ -226,7 +267,15 @@ async def activate_client(
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Activate a client after wizard completion (D-04). Changes setup_status pending -> active."""
+    """Activate a client after wizard completion (D-04 / D-11 / D-13).
+
+    Changes setup_status pending -> active and dispatches all initial scans
+    in a fire-and-forget fashion. Per Phase 14 D-13, individual scan dispatch
+    failures never block activation: the client is always flipped to active,
+    and any failed dispatches are surfaced to the operator via the
+    `warnings` field (generic "dispatch failed" string only; raw exception
+    strings are logged server-side per T-14-03-B).
+    """
     repo = ClientRepository(session)
     client = await repo.find_by_id(client_id)
     if client is None:
@@ -240,8 +289,12 @@ async def activate_client(
         resource_type="client", resource_id=client_id,
         ip_address=request.client.host if request.client else "unknown",
     )
-    _dispatch_initial_scans(client_id)
-    return ActivateResponse(setup_status="active")
+    dispatched, warnings = _dispatch_initial_scans(client_id)
+    return ActivateResponse(
+        setup_status="active",
+        scans_dispatched=dispatched,
+        warnings=warnings,
+    )
 
 
 # --- Phase 3: API Key Management ---

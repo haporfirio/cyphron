@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAdminClients } from "@/api/admin";
+import { getAdminClients, activateClient } from "@/api/admin";
 import { SubscriptionBadge } from "@/components/admin/SubscriptionBadge";
 import { SendCheckoutButton } from "@/components/admin/SendCheckoutButton";
 import { Button } from "@/components/ui/button";
@@ -12,8 +13,82 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { RefreshCw, AlertTriangle, Users } from "lucide-react";
+import {
+  RefreshCw,
+  AlertTriangle,
+  Users,
+  CheckCircle,
+  Clock,
+} from "lucide-react";
 import { format } from "date-fns";
+import { toast } from "sonner";
+
+function SetupStatusBadge({ status }: { status: string }) {
+  // Phase 14 D-12: operator must visually tell pending from active clients.
+  if (status === "pending") {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-[#F59E0B]/30 bg-[#F59E0B]/10 px-2 py-0.5 text-xs font-semibold text-[#F59E0B]">
+        <Clock className="size-3" />
+        Pendente
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#00C853]/30 bg-[#00C853]/10 px-2 py-0.5 text-xs font-semibold text-[#00C853]">
+      <CheckCircle className="size-3" />
+      Ativo
+    </span>
+  );
+}
+
+function ActivateClientButton({
+  clientId,
+  onActivated,
+}: {
+  clientId: number;
+  onActivated: () => void;
+}) {
+  // Phase 14 D-11/D-12/D-13: inline activate button for pending clients.
+  // Disables during in-flight request (mitigates T-14-03-C spam).
+  // Shows "ativado com avisos" toast when any scan dispatch failed but never
+  // leaks technical detail — reason strings come from the generic backend
+  // warning shape (T-14-03-B).
+  const [loading, setLoading] = useState(false);
+
+  async function handleClick() {
+    setLoading(true);
+    try {
+      const result = await activateClient(clientId);
+      if (result.warnings && result.warnings.length > 0) {
+        const scans = result.warnings.map((w) => w.scan).join(", ");
+        toast.warning(
+          `Ativado com avisos: ${scans} sera(ao) reagendado(s).`,
+        );
+      } else {
+        toast.success("Cliente ativado. Scans iniciais em execucao.");
+      }
+      onActivated();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Falha ao ativar cliente.";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={loading}
+      className="inline-flex items-center gap-1.5 rounded-md border border-[#00C853]/30 bg-[#00C853]/10 px-3 py-1.5 text-xs font-semibold text-[#00C853] transition-colors hover:bg-[#00C853] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <CheckCircle className="size-3.5" />
+      {loading ? "Ativando..." : "Ativar"}
+    </button>
+  );
+}
 
 export function AdminClients() {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -89,7 +164,10 @@ export function AdminClients() {
                   Plano
                 </TableHead>
                 <TableHead className="text-xs uppercase font-bold text-[#94A3B8]">
-                  Status
+                  Setup
+                </TableHead>
+                <TableHead className="text-xs uppercase font-bold text-[#94A3B8]">
+                  Assinatura
                 </TableHead>
                 <TableHead className="text-xs uppercase font-bold text-[#94A3B8]">
                   Desde
@@ -112,16 +190,27 @@ export function AdminClients() {
                     {client.plan_name || "Sem plano"}
                   </TableCell>
                   <TableCell>
+                    <SetupStatusBadge status={client.setup_status} />
+                  </TableCell>
+                  <TableCell>
                     <SubscriptionBadge status={client.subscription_status} />
                   </TableCell>
                   <TableCell className="text-[#94A3B8]">
                     {format(new Date(client.created_at), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell>
-                    <SendCheckoutButton
-                      clientId={client.id}
-                      clientEmail={client.email}
-                    />
+                    <div className="flex items-center gap-2">
+                      {client.setup_status === "pending" && (
+                        <ActivateClientButton
+                          clientId={client.id}
+                          onActivated={() => refetch()}
+                        />
+                      )}
+                      <SendCheckoutButton
+                        clientId={client.id}
+                        clientEmail={client.email}
+                      />
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}

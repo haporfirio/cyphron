@@ -87,5 +87,18 @@ class EndpointValidateResponse(BaseModel):
     error: str | None = None
 
 
+class ActivateWarning(BaseModel):
+    """D-13: per-scan dispatch warning.
+
+    Never leaks raw exception strings to the operator (T-14-03-B Information
+    Disclosure mitigation). `reason` is always the generic string "dispatch failed";
+    the raw exception is logged server-side only.
+    """
+    scan: str
+    reason: str = "dispatch failed"
+
+
 class ActivateResponse(BaseModel):
     setup_status: str
+    scans_dispatched: list[str] = []
+    warnings: list[ActivateWarning] = []
