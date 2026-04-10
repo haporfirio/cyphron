@@ -1,41 +1,34 @@
-import React, { Suspense } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import ScrollGradient from "./ScrollGradient";
-import PulseRings from "./PulseRings";
-
-const ParticleBackground = React.lazy(() => import("./ParticleBackground"));
+import { GradientMesh } from "./GradientMesh";
 
 interface AnimatedLandingLayoutProps {
   children: React.ReactNode;
 }
 
 const AnimatedLandingLayout = ({ children }: AnimatedLandingLayoutProps) => {
-  const { scrollYProgress } = useScroll();
-
-  const particleOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.25, 0.5, 0.85],
-    [1, 0.3, 0.5, 1]
-  );
-
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      <ScrollGradient scrollYProgress={scrollYProgress} />
-
-      <motion.div
+      {/* Static gradient base */}
+      <div
+        className="fixed inset-0 pointer-events-none z-0"
         style={{
-          position: "fixed",
-          inset: 0,
-          pointerEvents: "none",
-          opacity: particleOpacity,
+          background:
+            "radial-gradient(ellipse 120% 80% at 50% 0%, #0A0A0F 0%, #060608 40%, #030304 100%)",
         }}
-      >
-        <Suspense fallback={null}>
-          <ParticleBackground />
-        </Suspense>
-      </motion.div>
+        aria-hidden="true"
+      />
 
-      <PulseRings />
+      {/* Vignette for depth */}
+      <div
+        className="fixed inset-0 pointer-events-none z-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 70% 60% at 50% 40%, transparent 0%, rgba(0,0,0,0.4) 100%)",
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Gradient mesh — replaces particles */}
+      <GradientMesh />
 
       <div className="relative z-10">{children}</div>
     </div>
