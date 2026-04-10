@@ -146,3 +146,64 @@ class ProfileResponse(BaseModel):
     notification_severity_threshold: str
 
     model_config = ConfigDict(from_attributes=True)
+
+
+# ---------------------------------------------------------------------------
+# Phase 14 — Client CVE dashboard (D-01 to D-05)
+# ---------------------------------------------------------------------------
+
+
+class CveFindingData(BaseModel):
+    """CVE finding exposed to client dashboard.
+
+    NOTE (Phase 14 orchestrator amendment 1): the CveFinding model does not
+    persist `fixed_version` or `remediation` columns. They are synthesized in
+    the API layer (see `app/api/client_api/cves.py`):
+      - `fixed_version` is always None
+      - `remediation` is a template string built from technology_name + cve_id
+    This avoids a schema migration while still exposing actionable guidance.
+    """
+
+    id: int
+    cve_id: str
+    description: str
+    cvss_score: float | None
+    severity: str  # "CRITICAL" | "HIGH" | "MEDIUM" | "LOW"
+    published: str | None
+    nvd_url: str
+    technology_id: int
+    technology_name: str
+    fixed_version: str | None  # always None per amendment 1
+    remediation: str  # template string computed at API layer
+    found_at: datetime.datetime
+    last_checked: datetime.datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TechnologyCveGroup(BaseModel):
+    """CVE findings grouped by detected technology (per D-02)."""
+
+    technology_id: int
+    technology_name: str
+    critical_count: int
+    high_count: int
+    medium_count: int
+    low_count: int
+    findings: list[CveFindingData]
+
+
+class ClientCveResponse(BaseModel):
+    """Response for GET /api/client/cves.
+
+    Groups CVE findings by technology (per D-02), with per-severity counts.
+    Filters (severity, technology_id) are applied server-side BEFORE grouping.
+    The `indicator` field reuses the HealthIndicator schema populated from
+    `indicator_service.compute_cve_indicator`.
+    """
+
+    total: int
+    groups: list[TechnologyCveGroup]
+    indicator: HealthIndicator
+
+    model_config = ConfigDict(from_attributes=True)

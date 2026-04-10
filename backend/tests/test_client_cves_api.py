@@ -22,10 +22,16 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.api.deps import get_current_client_user, get_db_tenant
 from app.main import app
-from app.models import Client
+from app.models import Base, Client
 from app.models.client_user import ClientUser, ClientUserRole
 from app.models.cve_finding import CveFinding
 from app.models.technology import Technology
+
+
+async def _ensure_schema(engine):
+    """Create all tables in the test engine (SQLite in-memory, per-test)."""
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +159,7 @@ async def test_list_client_cves_requires_auth(async_client: AsyncClient):
 @pytest.mark.asyncio
 async def test_list_client_cves_filters_by_client_from_jwt(test_engine):
     """Client A's override sees only client A's CVEs."""
+    await _ensure_schema(test_engine)
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     # Seed two tenants with distinct CVEs
@@ -211,6 +218,7 @@ async def test_list_client_cves_filters_by_client_from_jwt(test_engine):
 
 @pytest.mark.asyncio
 async def test_list_client_cves_filter_by_severity(test_engine):
+    await _ensure_schema(test_engine)
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async with session_factory() as session:
@@ -242,6 +250,7 @@ async def test_list_client_cves_filter_by_severity(test_engine):
 
 @pytest.mark.asyncio
 async def test_list_client_cves_filter_by_technology_id(test_engine):
+    await _ensure_schema(test_engine)
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async with session_factory() as session:
@@ -283,6 +292,7 @@ async def test_list_client_cves_filter_by_technology_id(test_engine):
 
 @pytest.mark.asyncio
 async def test_list_client_cves_orders_by_severity_within_group(test_engine):
+    await _ensure_schema(test_engine)
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async with session_factory() as session:
@@ -321,6 +331,7 @@ async def test_list_client_cves_orders_by_severity_within_group(test_engine):
 
 @pytest.mark.asyncio
 async def test_list_client_cves_includes_remediation_template(test_engine):
+    await _ensure_schema(test_engine)
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async with session_factory() as session:
@@ -380,6 +391,7 @@ async def test_client_cves_rls_cross_tenant(test_engine):
     which RLS policies (migrations 010/012) use to filter at the DB layer.
     """
     # Step 1 — functional isolation
+    await _ensure_schema(test_engine)
     session_factory = async_sessionmaker(test_engine, class_=AsyncSession, expire_on_commit=False)
 
     async with session_factory() as session:

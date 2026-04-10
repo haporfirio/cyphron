@@ -10,6 +10,7 @@ from .auth import router as auth_router
 from .dashboard import router as dashboard_router
 from .alerts import router as alerts_router
 from .ai_summaries import router as ai_summaries_router
+from .cves import router as cves_router
 from .lgpd import router as lgpd_router
 from .reports import router as reports_router
 from .settings import router as settings_router
@@ -19,6 +20,7 @@ router.include_router(auth_router)
 router.include_router(dashboard_router)
 router.include_router(alerts_router)
 router.include_router(ai_summaries_router)
+router.include_router(cves_router)
 router.include_router(lgpd_router)
 router.include_router(reports_router)
 router.include_router(settings_router)
