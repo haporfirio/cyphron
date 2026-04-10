@@ -3,8 +3,10 @@
 AISM-01: On-demand anomaly summary via Gemini API.
 AISM-02: Daily consolidated summary via Gemini API at 06:00 UTC.
 D-18/D-19: AI summary generation tasks.
+Phase 14 D-06/D-07/D-09: Monthly security advisor (beat + manual trigger).
 """
 import logging
+import time
 from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import select
@@ -14,12 +16,16 @@ from app.config import settings
 from app.database_sync import get_sync_db
 from app.models.ai_summary import AiSummary
 from app.models.alert import Alert
+from app.models.client import Client
 from app.models.cloudflare_snapshot import CloudflareSnapshot
+from app.models.cve_finding import CveFinding
 from app.models.log_detection import LogDetection
+from app.models.security_score import SecurityScore
 from app.monitors.base import get_all_clients_with_relations
 from app.services.ai_summary_service import (
     generate_anomaly_summary,
     generate_daily_summary,
+    generate_monthly_advisor,
 )
 
 logger = logging.getLogger(__name__)
@@ -155,3 +161,130 @@ def generate_on_demand_summary(alert_id: int):
         )
         db.add(ai_summary)
         logger.info(f"On-demand AI summary generated for alert {alert_id}")
+
+
+@celery_app.task(name="app.monitors.ai_summary.generate_monthly_advisors")
+def generate_monthly_advisors():
+    """Beat task — generates Monthly Advisor for all clients (day 1, 07:00 UTC).
+
+    Phase 14 D-06/D-09. Rate-limited with a 2s pause between clients to respect
+    Gemini quota. Per-client failures are logged and swallowed so one bad
+    client cannot block the rest of the run.
+    """
+    logger.info("Monthly advisors run started")
+    with get_sync_db() as db:
+        clients = db.execute(select(Client)).scalars().all()
+        total = len(clients)
+        for idx, client in enumerate(clients):
+            try:
+                _generate_client_monthly_advisor(db, client)
+            except Exception as e:
+                logger.error(
+                    f"Monthly advisor failed for client {client.id} ({client.name}): {e}"
+                )
+                continue
+            finally:
+                if idx < total - 1:
+                    time.sleep(2)  # Gemini quota throttle between clients
+    logger.info(f"Monthly advisors run completed for {total} clients")
+
+
+@celery_app.task(name="app.monitors.ai_summary.generate_monthly_advisor_for_client")
+def generate_monthly_advisor_for_client(client_id: int):
+    """Single-client trigger for admin 'Gerar advisor' button (Phase 14 D-07).
+
+    Called via .delay() from POST /api/admin/clients/{id}/generate-advisor.
+    LGPD note: the admin endpoint dispatches this task but NEVER reads the
+    generated content — the advisor is written straight to AiSummary and is
+    only visible to the authenticated client on /dashboard/resumos-ai.
+    """
+    with get_sync_db() as db:
+        client = db.execute(
+            select(Client).where(Client.id == client_id)
+        ).scalar_one_or_none()
+        if not client:
+            logger.warning(
+                f"Monthly advisor trigger: client {client_id} not found"
+            )
+            return
+        try:
+            _generate_client_monthly_advisor(db, client)
+        except Exception as e:
+            logger.error(
+                f"Manual monthly advisor failed for client {client_id}: {e}"
+            )
+
+
+def _generate_client_monthly_advisor(db, client):
+    """Gather 30-day events, call Gemini with JSON schema, store as monthly_advisor.
+
+    Called by both the beat task (loop over all clients) and the manual
+    trigger. Writes an AiSummary row with summary_type='monthly_advisor'
+    and the JSON-serialized MonthlyAdvisorContent as content.
+    """
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    since = now - timedelta(days=30)
+
+    # Collect 30-day events (keep lean — Gemini token budget)
+    alerts = db.execute(
+        select(Alert)
+        .where(Alert.client_id == client.id, Alert.created_at >= since)
+        .limit(50)
+    ).scalars().all()
+
+    cves = db.execute(
+        select(CveFinding).where(CveFinding.client_id == client.id).limit(30)
+    ).scalars().all()
+
+    score_trend = db.execute(
+        select(SecurityScore)
+        .where(
+            SecurityScore.client_id == client.id,
+            SecurityScore.calculated_at >= since,
+        )
+        .order_by(SecurityScore.calculated_at)
+    ).scalars().all()
+
+    score_delta = 0
+    if len(score_trend) >= 2:
+        score_delta = score_trend[-1].total - score_trend[0].total
+
+    events_data = {
+        "alerts": [
+            {
+                "severity": a.severity.value if hasattr(a.severity, "value") else str(a.severity),
+                "title": a.title,
+                "description": a.description,
+                "created_at": str(a.created_at),
+            }
+            for a in alerts
+        ],
+        "cve_findings": [
+            {
+                "cve_id": c.cve_id,
+                "severity": c.cvss_severity,
+                "score": c.cvss_score,
+            }
+            for c in cves
+        ],
+        "score_trend": [
+            {"score": s.total, "at": str(s.calculated_at)} for s in score_trend
+        ],
+        "score_delta": score_delta,
+    }
+
+    advisor = generate_monthly_advisor(client.name, events_data)
+    if not advisor:
+        logger.warning(
+            f"Monthly advisor generation returned None for client {client.name}"
+        )
+        return
+
+    ai_summary = AiSummary(
+        client_id=client.id,
+        summary_type="monthly_advisor",
+        content=advisor.model_dump_json(),
+        model_used=settings.AI_MODEL,
+    )
+    db.add(ai_summary)
+    logger.info(f"Monthly advisor generated for client {client.name}")
