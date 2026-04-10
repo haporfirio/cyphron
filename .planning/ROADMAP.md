@@ -37,6 +37,7 @@
 - [ ] **Phase 11: Signup & Onboarding** - Landing page institucional, fluxo invite-only (convite + ativacao + tour guiado), validacao de dominio
 - [ ] **Phase 12: Admin Panel & Billing** - Painel admin com metricas da plataforma, gestao de planos, integracao Stripe com PIX e feature gating
 - [x] **Phase 13: Security Audit & Launch** - Auditoria de seguranca abrangente, validacao RLS cross-tenant, WAF producao, rate limiting final (completed 2026-04-10)
+- [ ] **Phase 14: Product Completeness & Polish** - CVE no dashboard do cliente, Monthly Advisor funcional, admin UI polish (relatorios + ativar cliente), Stripe config, consistencia de metricas
 
 ## Phase Details
 
@@ -164,3 +165,16 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 11. Signup & Onboarding | v3.0 | 0/3 | Planned | - |
 | 12. Admin Panel & Billing | v3.0 | 5/6 | In Progress|  |
 | 13. Security Audit & Launch | v3.0 | 5/5 | Complete    | 2026-04-10 |
+| 14. Product Completeness & Polish | v3.0 | 0/? | Planned | - |
+
+### Phase 14: Product Completeness & Polish
+
+**Goal:** Fechar os gaps de valor descobertos na verificacao humana da Fase 13 — CVE exposto no dashboard do cliente, Monthly Advisor funcional (nao mais stub), admin UI polish (pagina de relatorios + botao ativar cliente), Stripe config end-to-end, e auditoria de consistencia dos dados exibidos no dashboard
+**Requirements**: TBD (definir em /gsd-discuss-phase 14)
+**Depends on:** Phase 13
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-discuss-phase 14 then /gsd-plan-phase 14 to break down)
+
+See `.planning/phases/14-product-completeness/14-CONTEXT.md` for full scope discussion.

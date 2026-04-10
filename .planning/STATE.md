@@ -77,6 +77,11 @@ Recent decisions affecting current work:
 
 None yet.
 
+### Roadmap Evolution
+
+- 2026-04-10: Phase 14 added — Product Completeness & Polish (CVE dashboard, Monthly Advisor, admin UI polish, Stripe config, dashboard consistency). Context file at `.planning/phases/14-product-completeness/14-CONTEXT.md`. Origin: gaps descobertos na verificacao humana da Fase 13. Proximo passo: `/gsd-discuss-phase 14`.
+- Planejado: novo milestone pequeno para Production Deploy apos Fase 14 completar (backend + frontend + Supabase prod + Cloudflare Tunnel + CF Access).
+
 ### Blockers/Concerns
 
 - Supabase custom access token hook requires manual dashboard config before Phase 9 auth work
