@@ -9,13 +9,17 @@ import {
   Activity,
   Settings,
   LogOut,
+  FileText,
 } from "lucide-react";
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
+// Phase 14-03 D-15: added /admin/relatorios nav item to restore operator
+// access to the report generation flow (mounts orphan components).
 const navItems = [
   { to: "/admin/metricas", label: "Metricas", icon: BarChart3 },
   { to: "/admin/clientes", label: "Clientes", icon: Users },
   { to: "/admin/planos", label: "Planos", icon: CreditCard },
+  { to: "/admin/relatorios", label: "Relatorios", icon: FileText },
   { to: "/admin/sistema", label: "Sistema", icon: Activity },
   { to: "/admin/configuracoes", label: "Configuracoes", icon: Settings },
 ];

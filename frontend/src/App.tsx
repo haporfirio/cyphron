@@ -13,6 +13,7 @@ import { AdminLayout } from "@/layouts/AdminLayout";
 import { AdminMetrics } from "@/pages/admin/AdminMetrics";
 import { AdminClients } from "@/pages/admin/AdminClients";
 import { AdminPlans } from "@/pages/admin/AdminPlans";
+import { AdminReports } from "@/pages/admin/AdminReports";
 import { AdminSystemHealth } from "@/pages/admin/AdminSystemHealth";
 import { Overview } from "@/pages/dashboard/Overview";
 import { AlertsPage as ClientAlertsPage } from "@/pages/dashboard/AlertsPage";
@@ -66,6 +67,7 @@ function App() {
         <Route path="metricas" element={<AdminMetrics />} />
         <Route path="clientes" element={<AdminClients />} />
         <Route path="planos" element={<AdminPlans />} />
+        <Route path="relatorios" element={<AdminReports />} />
         <Route path="sistema" element={<AdminSystemHealth />} />
         <Route path="configuracoes" element={<SettingsPage />} />
         {/* Catch-all: redirect unknown /admin/* paths to metricas */}
