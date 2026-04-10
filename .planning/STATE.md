@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 14-03-PLAN.md
-last_updated: "2026-04-10T22:01:48.015Z"
+stopped_at: Completed 14-02-PLAN.md
+last_updated: "2026-04-10T22:33:25.330Z"
 last_activity: 2026-04-10
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 28
-  completed_plans: 24
-  percent: 86
+  completed_plans: 25
+  percent: 89
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-01)
 ## Current Position
 
 Phase: 14 (product-completeness) — EXECUTING
-Plan: 3 of 5
+Plan: 4 of 5
 Status: Ready to execute
 Last activity: 2026-04-10
 
@@ -59,6 +59,7 @@ Progress: [████████░░░░░░░░░░░░] ~40%
 | Phase 12 P05 | 4min | 2 tasks | 4 files |
 | Phase 14 P01 | 83min | 2 tasks | 15 files |
 | Phase 14-product-completeness P03 | 40min | 2 tasks | 9 files |
+| Phase 14-product-completeness P02 | 25min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -78,6 +79,9 @@ Recent decisions affecting current work:
 - [Phase 14]: 14-01 established triple tenant defense pattern for new client_api endpoints: JWT client_user.client_id + explicit WHERE + Depends(get_db_tenant) for Postgres RLS
 - [Phase 14-product-completeness]: 14-03 Scenario C: activate endpoint patched with per-scan try/except, returns (scans_dispatched, warnings); generic 'dispatch failed' reason only to avoid info disclosure
 - [Phase 14-product-completeness]: 14-03 AdminReports page orchestrates 4 orphan components with react-query; editor takes full-width when active; components untouched for future reuse
+- [Phase 14-product-completeness]: 14-02 pinned google-genai>=1.71.0 + MonthlyAdvisorContent Pydantic schema (extra=forbid, max 5 priorities, score_trajectory Literal enum) validates Gemini structured JSON output
+- [Phase 14-product-completeness]: 14-02 Monthly Advisor pipeline: beat task day 1 at 07:00 UTC + single-client manual trigger; admin endpoint returns ONLY {status, client_id} per LGPD Art. 46 (T-14-02-A mitigated by dispatch-only response + 2 regression tests)
+- [Phase 14-product-completeness]: 14-02 amendment 2 double edit in test_celery_beat_tasks.py (len 15->16 + EXPECTED_TASKS new tuple) landed in the SAME commit as the beat_schedule entry creation to keep CI green between commits
 
 ### Pending Todos
 
@@ -97,6 +101,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-10T22:01:36.601Z
-Stopped at: Completed 14-03-PLAN.md
+Last session: 2026-04-10T22:33:03.005Z
+Stopped at: Completed 14-02-PLAN.md
 Resume file: None

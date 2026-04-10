@@ -36,9 +36,9 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 
 ### AI & Remediacao
 
-- [ ] **REMED-01**: Resumos AI para clientes sao escritos em portugues nao-tecnico ("O que aconteceu" + "O que fazer")
+- [x] **REMED-01**: Resumos AI para clientes sao escritos em portugues nao-tecnico ("O que aconteceu" + "O que fazer")
 - [x] **REMED-02**: Cliente pode ver sugestoes de remediacao por finding (CVE, alerta)
-- [ ] **REMED-03**: Cliente pode ver AI Security Advisor mensal com recomendacoes priorizadas
+- [x] **REMED-03**: Cliente pode ver AI Security Advisor mensal com recomendacoes priorizadas
 
 ### Vulnerability / CVE
 
@@ -135,9 +135,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-04 | Phase 10 | Pending |
 | DASH-05 | Phase 10 | Complete |
 | DASH-06 | Phase 10 | Pending |
-| REMED-01 | Phase 10 | Pending |
+| REMED-01 | Phase 10 | Complete |
 | REMED-02 | Phase 10 | Complete |
-| REMED-03 | Phase 10 | Pending |
+| REMED-03 | Phase 10 | Complete |
 | LGPD-01 | Phase 10 | Pending |
 | LGPD-02 | Phase 10 | Pending |
 | ONBRD-01 | Phase 11 | Pending |
