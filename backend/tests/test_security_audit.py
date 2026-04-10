@@ -317,5 +317,77 @@ def test_csp_header_configured():
         "CSP frame-ancestors should be 'none'"
 
 
+# ---------------------------------------------------------------------------
+# SEC-02: Migration Chain & RLS Coverage
+# ---------------------------------------------------------------------------
+
+def test_migration_chain_is_complete():
+    """SEC-02: Migration chain from 001 to 017 has no gaps.
+
+    Verifies that every migration's down_revision points to an existing revision,
+    forming a complete linear chain with no orphaned or disconnected migrations.
+    """
+    migrations_dir = os.path.join(os.path.dirname(__file__), "..", "alembic", "versions")
+    revisions = {}
+    for filepath in sorted(glob.glob(os.path.join(migrations_dir, "*.py"))):
+        if "__pycache__" in filepath:
+            continue
+        content = open(filepath, encoding="utf-8").read()
+        rev_match = re.search(r'revision:\s*str\s*=\s*"(\d+)"', content)
+        down_match = re.search(r'down_revision.*?=\s*"(\d+)"', content)
+        if rev_match:
+            rev = rev_match.group(1)
+            down = down_match.group(1) if down_match else None
+            revisions[rev] = down
+
+    # Should have exactly 17 migrations
+    assert len(revisions) == 17, \
+        f"Expected 17 migrations, found {len(revisions)}: {sorted(revisions.keys())}"
+
+    # Verify chain: each revision's down_revision should exist (except 001)
+    for rev, down in revisions.items():
+        if rev == "001":
+            assert down is None, f"Migration 001 should have no down_revision, got {down}"
+        else:
+            assert down is not None, f"Migration {rev} has no down_revision"
+            assert down in revisions, \
+                f"Migration {rev} references non-existent down_revision {down}"
+
+    # Verify chain is linear (each revision except last is exactly one other's down_revision)
+    down_refs = [v for v in revisions.values() if v is not None]
+    assert len(down_refs) == len(set(down_refs)), \
+        "Migration chain has duplicate down_revisions (branching detected)"
+
+
+def test_rls_covers_all_tenant_tables():
+    """SEC-02: RLS must be enabled on all tables with client_id column.
+
+    Scans RLS migration files (010, 012, 017) to verify that every table
+    expected to have tenant data is covered by RLS policies.
+    """
+    # Tables that must have RLS (derived from models with client_id + Phase 9 additions)
+    tenant_tables_with_rls = [
+        "domains", "endpoints", "alerts", "monitor_results", "monitor_configs",
+        "access_logs", "log_detections", "technologies", "cve_findings",
+        "cloudflare_snapshots", "ai_summaries", "reports", "security_scores",
+        "email_logs", "clients", "client_users", "subscriptions",
+    ]
+    migrations_dir = os.path.join(os.path.dirname(__file__), "..", "alembic", "versions")
+    rls_files = [
+        "010_enable_rls_all_tables.py",
+        "012_rls_policies.py",
+        "017_rls_subscriptions.py",
+    ]
+    all_rls_content = ""
+    for f in rls_files:
+        filepath = os.path.join(migrations_dir, f)
+        if os.path.exists(filepath):
+            all_rls_content += open(filepath, encoding="utf-8").read()
+
+    for table in tenant_tables_with_rls:
+        assert table in all_rls_content, \
+            f"Table '{table}' with tenant data not covered by RLS migrations"
+
+
 # Need pytest for skip
 import pytest
