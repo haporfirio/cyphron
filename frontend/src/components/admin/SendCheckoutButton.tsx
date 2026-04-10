@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { sendCheckoutLink } from "@/api/admin";
+import { ApiError } from "@/lib/api-client";
 
 interface SendCheckoutButtonProps {
   clientId: number;
@@ -32,10 +33,12 @@ export function SendCheckoutButton({
       );
       setOpen(false);
     },
-    onError: () => {
-      toast.error(
-        "Nao foi possivel enviar o link. Verifique se o cliente tem email cadastrado.",
-      );
+    onError: (error) => {
+      const detail =
+        error instanceof ApiError && error.message
+          ? error.message
+          : "Nao foi possivel enviar o link de pagamento.";
+      toast.error(detail);
     },
   });
 
