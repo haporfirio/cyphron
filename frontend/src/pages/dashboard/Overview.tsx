@@ -43,6 +43,56 @@ const MONITOR_META: Record<
   blacklist: { icon: Shield, title: "DNSBL" },
 };
 
+/** Contextual subtitle for each monitor card -- disambiguates big number.
+ * Replaces the duplicated `indicator.label` subtitle with type-specific context
+ * (response time for uptime, issuer/registrar and expiry date for SSL/domain,
+ * lists-checked count for blacklist). */
+function getMonitorSubtitle(
+  key: string,
+  indicator: MonitorHealthIndicator,
+): string | null {
+  if (indicator.status === "pending") return null;
+  const details = (indicator.details ?? {}) as Record<string, unknown>;
+
+  if (key === "uptime") {
+    const ms = Number(details.avg_response_ms ?? 0);
+    if (!ms) return null;
+    return `Tempo m\u00e9dio ${Math.round(ms)}ms`;
+  }
+
+  if (key === "ssl" || key === "domain") {
+    const expiry = details.expiry_date as string | undefined;
+    const contextKey = key === "ssl" ? "issuer" : "registrar";
+    const context = details[contextKey] as string | undefined;
+    if (expiry) {
+      try {
+        const date = new Date(expiry);
+        const formatted = date.toLocaleDateString("pt-BR");
+        return context
+          ? `${context} \u00b7 Expira em ${formatted}`
+          : `Expira em ${formatted}`;
+      } catch {
+        /* fall through */
+      }
+    }
+    return context ?? null;
+  }
+
+  if (key === "blacklist") {
+    const listed = Number(details.listed_count ?? 0);
+    const checked = Number(details.lists_checked ?? 0);
+    if (listed > 0) {
+      return `${listed} listas apontando o dom\u00ednio`;
+    }
+    if (checked > 0) {
+      return `${checked} listas verificadas`;
+    }
+    return null;
+  }
+
+  return null;
+}
+
 const STATUS_MAP: Record<
   string,
   { text: string; className: string }
@@ -263,10 +313,12 @@ function MonitorCard({
   icon: Icon,
   title,
   indicator,
+  subtitle,
 }: {
   icon: React.ElementType;
   title: string;
   indicator: MonitorHealthIndicator;
+  subtitle?: string | null;
 }) {
   const statusInfo = STATUS_MAP[indicator.status] || STATUS_MAP.pending;
 
@@ -284,8 +336,8 @@ function MonitorCard({
         {indicator.value || indicator.label}
       </p>
       <p className="text-xs text-gray-500">{title}</p>
-      {indicator.value && (
-        <p className="text-xs text-gray-500 mt-0.5">{indicator.label}</p>
+      {subtitle && (
+        <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
       )}
     </div>
   );
@@ -497,6 +549,7 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
               icon={meta.icon}
               title={meta.title}
               indicator={indicator}
+              subtitle={getMonitorSubtitle(key, indicator)}
             />
           );
         })}
