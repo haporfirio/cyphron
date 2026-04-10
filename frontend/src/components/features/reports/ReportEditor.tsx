@@ -85,7 +85,7 @@ export function ReportEditor({ report, onBack }: ReportEditorProps) {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      console.error("Erro ao baixar PDF");
+      toast.error("Erro ao baixar PDF.");
     }
   }
 
