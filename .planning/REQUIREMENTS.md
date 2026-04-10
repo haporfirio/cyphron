@@ -60,7 +60,7 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 
 ### Painel Admin
 
-- [ ] **ADMIN-01**: Admin pode ver metricas da plataforma (total clientes, MRR estimado, distribuicao de planos, signups recentes)
+- [x] **ADMIN-01**: Admin pode ver metricas da plataforma (total clientes, MRR estimado, distribuicao de planos, signups recentes)
 - [x] **ADMIN-02**: Admin pode gerenciar planos/tiers (criar, editar, desativar)
 - [x] **ADMIN-03**: Admin pode ver overview de clientes (nome, plano, status) SEM acessar dados de seguranca
 - [x] **ADMIN-04**: Admin pode ver saude do sistema (tasks Celery, status de monitoramento)
@@ -83,8 +83,8 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 
 ### Data Integrity
 
-- [ ] **DATA-01**: Todos os endpoints API de UPDATE/DELETE devem chamar `session.commit()` (nao apenas `session.flush()`) — regressao da Fase 13 coberta por `test_session_flush_regression.py`
-- [ ] **DATA-02**: Seed scripts NAO criam fixtures de demo ("Demo Corp" etc) que poluem metricas de admin — regressao coberta por `test_seeds_no_demo_corp.py`
+- [x] **DATA-01**: Todos os endpoints API de UPDATE/DELETE devem chamar `session.commit()` (nao apenas `session.flush()`) — regressao da Fase 13 coberta por `test_session_flush_regression.py`
+- [x] **DATA-02**: Seed scripts NAO criam fixtures de demo ("Demo Corp" etc) que poluem metricas de admin — regressao coberta por `test_seeds_no_demo_corp.py`
 
 ## v3.x Requirements
 
@@ -146,7 +146,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ONBRD-04 | Phase 11 | Pending |
 | ONBRD-05 | Phase 11 | Pending |
 | ONBRD-06 | Phase 11 | Pending |
-| ADMIN-01 | Phase 12 | Pending |
+| ADMIN-01 | Phase 12 | Complete |
 | ADMIN-02 | Phase 12 | Complete |
 | ADMIN-03 | Phase 12 | Complete |
 | ADMIN-04 | Phase 12 | Complete |
@@ -161,8 +161,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-04 | Phase 13 | Pending |
 | VULN-01 | Phase 14 (14-01-PLAN) | Complete |
 | ADMIN-05 | Phase 14 (14-03-PLAN) | Complete |
-| DATA-01 | Phase 14 (14-05-PLAN) | Pending |
-| DATA-02 | Phase 14 (14-05-PLAN) | Pending |
+| DATA-01 | Phase 14 (14-05-PLAN) | Complete |
+| DATA-02 | Phase 14 (14-05-PLAN) | Complete |
 
 **Coverage:**
 - v3.0 requirements: 46 total (42 original + VULN-01 + ADMIN-05 + DATA-01 + DATA-02 added in Phase 14)

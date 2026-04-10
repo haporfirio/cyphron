@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 14-02-PLAN.md
-last_updated: "2026-04-10T22:33:25.330Z"
+stopped_at: Completed 14-05-PLAN.md
+last_updated: "2026-04-10T22:50:00.521Z"
 last_activity: 2026-04-10
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 28
-  completed_plans: 25
-  percent: 89
+  completed_plans: 26
+  percent: 93
 ---
 
 # Project State
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-04-01)
 ## Current Position
 
 Phase: 14 (product-completeness) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-04-10
 
@@ -60,6 +60,7 @@ Progress: [████████░░░░░░░░░░░░] ~40%
 | Phase 14 P01 | 83min | 2 tasks | 15 files |
 | Phase 14-product-completeness P03 | 40min | 2 tasks | 9 files |
 | Phase 14-product-completeness P02 | 25min | 3 tasks | 12 files |
+| Phase 14-product-completeness P05 | 9min | 4 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -82,6 +83,10 @@ Recent decisions affecting current work:
 - [Phase 14-product-completeness]: 14-02 pinned google-genai>=1.71.0 + MonthlyAdvisorContent Pydantic schema (extra=forbid, max 5 priorities, score_trajectory Literal enum) validates Gemini structured JSON output
 - [Phase 14-product-completeness]: 14-02 Monthly Advisor pipeline: beat task day 1 at 07:00 UTC + single-client manual trigger; admin endpoint returns ONLY {status, client_id} per LGPD Art. 46 (T-14-02-A mitigated by dispatch-only response + 2 regression tests)
 - [Phase 14-product-completeness]: 14-02 amendment 2 double edit in test_celery_beat_tasks.py (len 15->16 + EXPECTED_TASKS new tuple) landed in the SAME commit as the beat_schedule entry creation to keep CI green between commits
+- [Phase 14-product-completeness]: 14-05 D-20 audit result matches research: only stripe_webhooks.py uses session.flush() in api/ and both occurrences have downstream commit in _handle_event line 83
+- [Phase 14-product-completeness]: 14-05 double dependency override pattern for persistence tests: override both get_db AND get_current_client_user (with Depends(get_db)) so FastAPI shares the request session and session.refresh() works
+- [Phase 14-product-completeness]: 14-05 Demo Corp seed fixture removed (333 LOC -> 42 LOC no-op); 4 regression tests guard against re-introduction via marker allowlist (DEMO_CLIENT symbol, literal string, demo email)
+- [Phase 14-product-completeness]: 14-05 D-23 Celery audit captured: all monitors fresh within cadence, uptime ~3h ago, non-uptime ~44h ago (within 2-day tolerance); no anomaly requiring post-phase investigation
 
 ### Pending Todos
 
@@ -101,6 +106,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-04-10T22:33:03.005Z
-Stopped at: Completed 14-02-PLAN.md
+Last session: 2026-04-10T22:49:30.228Z
+Stopped at: Completed 14-05-PLAN.md
 Resume file: None
