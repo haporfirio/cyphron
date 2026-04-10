@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     STRIPE_PUBLISHABLE_KEY: str = ""
     STRIPE_WEBHOOK_SECRET: str = ""
     STRIPE_PIX_ENABLED: bool = False  # D-09: enable when Pix Automatico verified
+    # Phase 14 D-17: Price ID for the "Completo" recurring plan.
+    # Consumed by alembic migration 018_seed_stripe_price_id.py at upgrade time.
+    STRIPE_PRICE_ID_COMPLETO: str = ""
 
     model_config = {"env_file": ".env"}
 
