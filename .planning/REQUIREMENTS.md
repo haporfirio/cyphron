@@ -31,7 +31,7 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 - [x] **DASH-02**: Cliente pode ver alertas ativos com indicadores de severidade
 - [ ] **DASH-03**: Cliente pode ver cards de status de monitoramento (uptime, SSL, dominio, DNSBL)
 - [ ] **DASH-04**: Cliente pode ver o ultimo resumo AI em portugues nao-tecnico
-- [ ] **DASH-05**: Cliente pode acessar lista de relatorios PDF gerados com download
+- [x] **DASH-05**: Cliente pode acessar lista de relatorios PDF gerados com download
 - [ ] **DASH-06**: Relatorios mensais sao auto-gerados e aparecem no dashboard do cliente
 
 ### AI & Remediacao
@@ -62,9 +62,9 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 
 - [ ] **ADMIN-01**: Admin pode ver metricas da plataforma (total clientes, MRR estimado, distribuicao de planos, signups recentes)
 - [x] **ADMIN-02**: Admin pode gerenciar planos/tiers (criar, editar, desativar)
-- [ ] **ADMIN-03**: Admin pode ver overview de clientes (nome, plano, status) SEM acessar dados de seguranca
+- [x] **ADMIN-03**: Admin pode ver overview de clientes (nome, plano, status) SEM acessar dados de seguranca
 - [x] **ADMIN-04**: Admin pode ver saude do sistema (tasks Celery, status de monitoramento)
-- [ ] **ADMIN-05**: Admin pode gerar relatorios manualmente via pagina `/admin/relatorios` que monta os componentes existentes (CreateReportDialog, ReportList, ReportEditor, DeleteReportDialog)
+- [x] **ADMIN-05**: Admin pode gerar relatorios manualmente via pagina `/admin/relatorios` que monta os componentes existentes (CreateReportDialog, ReportList, ReportEditor, DeleteReportDialog)
 
 ### Billing & Planos
 
@@ -133,7 +133,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DASH-02 | Phase 10 | Complete |
 | DASH-03 | Phase 10 | Pending |
 | DASH-04 | Phase 10 | Pending |
-| DASH-05 | Phase 10 | Pending |
+| DASH-05 | Phase 10 | Complete |
 | DASH-06 | Phase 10 | Pending |
 | REMED-01 | Phase 10 | Pending |
 | REMED-02 | Phase 10 | Complete |
@@ -148,7 +148,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | ONBRD-06 | Phase 11 | Pending |
 | ADMIN-01 | Phase 12 | Pending |
 | ADMIN-02 | Phase 12 | Complete |
-| ADMIN-03 | Phase 12 | Pending |
+| ADMIN-03 | Phase 12 | Complete |
 | ADMIN-04 | Phase 12 | Complete |
 | BILL-01 | Phase 12 | Pending |
 | BILL-02 | Phase 12 | Pending |
@@ -160,7 +160,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEC-03 | Phase 13 | Pending |
 | SEC-04 | Phase 13 | Pending |
 | VULN-01 | Phase 14 (14-01-PLAN) | Complete |
-| ADMIN-05 | Phase 14 (14-03-PLAN) | Pending |
+| ADMIN-05 | Phase 14 (14-03-PLAN) | Complete |
 | DATA-01 | Phase 14 (14-05-PLAN) | Pending |
 | DATA-02 | Phase 14 (14-05-PLAN) | Pending |
 
