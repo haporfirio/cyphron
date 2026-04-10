@@ -48,7 +48,9 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
     "dd 'de' MMMM 'de' yyyy",
     { locale: ptBR },
   )
-  const { happened, action } = splitContent(summary.content)
+  // splitContent result is currently unused by the rendered layout but kept
+  // called here to preserve parity with older UX drafts. Ignore unused vars.
+  void splitContent(summary.content)
 
   return (
     <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">

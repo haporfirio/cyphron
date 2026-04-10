@@ -10,6 +10,7 @@ import {
   Settings,
   LogOut,
   BrainCircuit,
+  ShieldAlert,
   ShieldCheck,
 } from "lucide-react";
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
@@ -17,6 +18,7 @@ import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 const navItems = [
   { to: "/dashboard", label: "Vis\u00e3o Geral", icon: LayoutDashboard, end: true },
   { to: "/dashboard/alertas", label: "Alertas", icon: Bell },
+  { to: "/dashboard/vulnerabilidades", label: "Vulnerabilidades", icon: ShieldAlert },
   { to: "/dashboard/resumos-ai", label: "Resumos AI", icon: BrainCircuit },
   { to: "/dashboard/lgpd", label: "LGPD", icon: ShieldCheck },
   { to: "/dashboard/relatorios", label: "Relat\u00f3rios", icon: FileText },
@@ -25,7 +27,7 @@ const navItems = [
 
 export function DashboardLayout() {
   const navigate = useNavigate();
-  const { session, isAuthenticated } = useClientAuthStore();
+  const { isAuthenticated } = useClientAuthStore();
   const { data: clientUser } = useQuery({
     queryKey: ["client-me"],
     queryFn: getClientMe,

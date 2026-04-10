@@ -401,3 +401,118 @@ export interface BillingInfo {
   next_billing_date: string | null;
   stripe_customer_id: string;
 }
+
+// ---------------------------------------------------------------------------
+// Phase 14 (14-01 deviation, Rule 3): add missing shared client types used
+// across dashboard pages. These mirror backend/app/schemas/client_dashboard.py.
+// Added here to unblock `tsc -b` which was failing on pre-existing imports of
+// these names from `@/types` — without them the Phase 14-01 build cannot be
+// validated.
+// ---------------------------------------------------------------------------
+
+export interface ScoreTrendPoint {
+  date: string;
+  score: number;
+}
+
+export interface ScoreData {
+  overall_score: number;
+  calculated_at: string;
+  quality_label: string; // "Excelente" | "Atencao" | "Critico"
+}
+
+export interface ClientAlertData {
+  id: number;
+  title: string;
+  description: string | null;
+  severity: string;
+  status: string;
+  alert_type: string | null;
+  recommended_action: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface AISummaryData {
+  id: number;
+  content: string;
+  summary_type: string;
+  generated_at: string;
+  model_used: string | null;
+}
+
+export interface MonthlyAdvisorData {
+  id: number;
+  content: string;
+  generated_at: string;
+  model_used: string | null;
+}
+
+export interface ClientOverviewResponse {
+  security_score: ScoreData | null;
+  score_trend: ScoreTrendPoint[];
+  health_status: Record<string, MonitorHealthIndicator>;
+  recent_alerts: ClientAlertData[];
+  ai_summary: AISummaryData | null;
+  greeting: string;
+}
+
+export interface ClientAlertsResponse {
+  alerts: ClientAlertData[];
+  total: number;
+}
+
+export interface ClientReportData {
+  id: number;
+  title: string;
+  report_type: string;
+  status: string;
+  score_breakdown: Record<string, unknown> | null;
+  created_at: string;
+  is_auto_generated: boolean;
+}
+
+export interface ClientReportsResponse {
+  reports: ClientReportData[];
+}
+
+export interface LGPDMonitorMapping {
+  monitor_type: string;
+  label: string;
+  status: string;
+}
+
+export interface LGPDArticleStatus {
+  article: string;
+  title: string;
+  description: string;
+  monitors: LGPDMonitorMapping[];
+  compliance_status: string;
+  compliance_percentage: number;
+}
+
+export interface LGPDComplianceResponse {
+  articles: LGPDArticleStatus[];
+}
+
+export interface AISummaryHistoryResponse {
+  summaries: AISummaryData[];
+}
+
+export interface MonthlyAdvisorResponse {
+  advisors: MonthlyAdvisorData[];
+}
+
+export interface ProfileResponse {
+  id: number;
+  name: string;
+  email: string;
+  company_name: string;
+  email_notifications_enabled: boolean;
+  notification_severity_threshold: string;
+}
+
+export interface NotificationPreferencesResponse {
+  email_notifications_enabled: boolean;
+  notification_severity_threshold: string;
+}

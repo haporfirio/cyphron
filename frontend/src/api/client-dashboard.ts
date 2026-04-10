@@ -16,9 +16,70 @@ import type {
   BillingInfo,
 } from "@/types"
 
+// ---------------------------------------------------------------------------
+// Phase 14 — Client CVE dashboard types (D-01..D-05)
+// ---------------------------------------------------------------------------
+
+export type CveSeverity = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW"
+
+export interface CveFindingData {
+  id: number
+  cve_id: string
+  description: string
+  cvss_score: number | null
+  severity: CveSeverity
+  published: string | null
+  nvd_url: string
+  technology_id: number
+  technology_name: string
+  /** Always null per Phase 14 amendment 1 (model lacks column). */
+  fixed_version: string | null
+  /** Template string synthesized at API layer. */
+  remediation: string
+  found_at: string
+  last_checked: string
+}
+
+export interface TechnologyCveGroup {
+  technology_id: number
+  technology_name: string
+  critical_count: number
+  high_count: number
+  medium_count: number
+  low_count: number
+  findings: CveFindingData[]
+}
+
+export interface ClientCveResponse {
+  total: number
+  groups: TechnologyCveGroup[]
+  indicator: {
+    status: "ok" | "warn" | "crit" | "pending"
+    label: string
+    value: string | null
+    details?: Record<string, unknown> | null
+  }
+}
+
 // --- Dashboard Overview ---
 export function getClientOverview(): Promise<ClientOverviewResponse> {
   return clientApiClient<ClientOverviewResponse>("/api/client/dashboard/overview")
+}
+
+// --- CVEs (Phase 14, VULN-01) ---
+export function getClientCves(params?: {
+  severity?: CveSeverity
+  technology_id?: number
+}): Promise<ClientCveResponse> {
+  const searchParams = new URLSearchParams()
+  if (params?.severity) searchParams.set("severity", params.severity)
+  if (params?.technology_id !== undefined) {
+    searchParams.set("technology_id", String(params.technology_id))
+  }
+  const qs = searchParams.toString()
+  return clientApiClient<ClientCveResponse>(
+    `/api/client/cves${qs ? `?${qs}` : ""}`,
+  )
 }
 
 // --- Alerts ---

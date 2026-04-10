@@ -212,7 +212,7 @@ function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
               fontSize: "12px",
             }}
             labelStyle={{ color: "#9CA3AF" }}
-            formatter={(value: number) => [`${value}/100`, "Score"]}
+            formatter={(value) => [`${value}/100`, "Score"] as [string, string]}
           />
           <Area
             type="monotone"

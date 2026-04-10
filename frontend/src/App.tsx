@@ -16,6 +16,7 @@ import { AdminPlans } from "@/pages/admin/AdminPlans";
 import { AdminSystemHealth } from "@/pages/admin/AdminSystemHealth";
 import { Overview } from "@/pages/dashboard/Overview";
 import { AlertsPage as ClientAlertsPage } from "@/pages/dashboard/AlertsPage";
+import { Vulnerabilities } from "@/pages/dashboard/Vulnerabilities";
 import { ClientReportsPage } from "@/pages/dashboard/ReportsPage";
 import { LGPDPage } from "@/pages/dashboard/LGPDPage";
 import { AISummariesPage } from "@/pages/dashboard/AISummariesPage";
@@ -52,6 +53,7 @@ function App() {
       <Route path="/dashboard" element={<ClientProtectedRoute><DashboardLayout /></ClientProtectedRoute>}>
         <Route index element={<Overview />} />
         <Route path="alertas" element={<ClientAlertsPage />} />
+        <Route path="vulnerabilidades" element={<Vulnerabilities />} />
         <Route path="resumos-ai" element={<AISummariesPage />} />
         <Route path="lgpd" element={<LGPDPage />} />
         <Route path="relatorios" element={<ClientReportsPage />} />

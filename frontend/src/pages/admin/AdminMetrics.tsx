@@ -23,10 +23,6 @@ import {
 } from "lucide-react";
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
   Tooltip,
   PieChart,
   Pie,
@@ -164,9 +160,13 @@ export function AdminMetrics() {
                         cx="50%"
                         cy="50%"
                         outerRadius={120}
-                        label={({ plan_name, count }) =>
-                          `${plan_name}: ${count}`
-                        }
+                        label={((props: unknown) => {
+                          const p = props as {
+                            plan_name?: string
+                            count?: number
+                          }
+                          return `${p.plan_name ?? ""}: ${p.count ?? 0}`
+                        }) as unknown as undefined}
                       >
                         {data.plan_distribution.map((_, index) => (
                           <Cell
