@@ -18,7 +18,10 @@ Phase 3 additions:
 import datetime
 
 from fastapi import APIRouter, Depends
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_user
@@ -258,7 +261,9 @@ async def _logs_indicator(log_repo: LogRepository, client_id: int) -> dict | Non
 
 
 @router.get("/")
+@limiter.limit("60/minute")
 async def dashboard(
+    request: Request,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):

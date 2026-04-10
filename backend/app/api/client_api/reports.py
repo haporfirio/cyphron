@@ -8,7 +8,10 @@ Per A3: PDFs generated on-the-fly from DB JSON via PdfService + ReportDataServic
 import logging
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
@@ -23,7 +26,9 @@ router = APIRouter(prefix="/reports", tags=["client-reports"])
 
 
 @router.get("", response_model=ClientReportsResponse)
+@limiter.limit("30/minute")
 async def client_reports(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
 ):
@@ -51,7 +56,9 @@ async def client_reports(
 
 
 @router.get("/{report_id}/pdf")
+@limiter.limit("30/minute")
 async def download_report_pdf(
+    request: Request,
     report_id: int,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),

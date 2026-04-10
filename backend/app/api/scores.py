@@ -8,7 +8,10 @@ import datetime
 import logging
 
 from fastapi import APIRouter, Depends, HTTPException
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_user
@@ -26,7 +29,9 @@ router = APIRouter(prefix="/api/scores", tags=["scores"])
 
 
 @router.get("/{client_id}")
+@limiter.limit("60/minute")
 async def get_score(
+    request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
@@ -54,7 +59,9 @@ async def get_score(
 
 
 @router.post("/{client_id}/recalculate")
+@limiter.limit("10/minute")
 async def recalculate_score(
+    request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),

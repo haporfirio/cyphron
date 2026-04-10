@@ -6,7 +6,10 @@ Per REMED-03: monthly AI Security Advisor with prioritized recommendations.
 """
 import logging
 from fastapi import APIRouter, Depends, Query
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
@@ -24,7 +27,9 @@ router = APIRouter(prefix="/ai-summaries", tags=["client-ai-summaries"])
 
 
 @router.get("/daily", response_model=AISummaryHistoryResponse)
+@limiter.limit("30/minute")
 async def daily_summaries(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
     limit: int = Query(30, ge=1, le=100),
@@ -48,7 +53,9 @@ async def daily_summaries(
 
 
 @router.get("/monthly-advisor", response_model=MonthlyAdvisorResponse)
+@limiter.limit("30/minute")
 async def monthly_advisors(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
     limit: int = Query(12, ge=1, le=24),

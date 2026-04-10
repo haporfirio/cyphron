@@ -7,7 +7,10 @@ Per AUTH-07: password change handled client-side via Supabase, no backend endpoi
 """
 import logging
 from fastapi import APIRouter, Depends, HTTPException
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
@@ -26,7 +29,9 @@ VALID_SEVERITY_THRESHOLDS = {"all", "critical", "high", "medium"}
 
 
 @router.get("/profile", response_model=ProfileResponse)
+@limiter.limit("30/minute")
 async def get_profile(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
 ):
@@ -43,7 +48,9 @@ async def get_profile(
 
 
 @router.put("/profile", response_model=ProfileResponse)
+@limiter.limit("30/minute")
 async def update_profile(
+    request: Request,
     data: ProfileUpdateRequest,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
@@ -72,7 +79,9 @@ async def update_profile(
 
 
 @router.get("/notifications", response_model=NotificationPreferencesResponse)
+@limiter.limit("30/minute")
 async def get_notifications(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
 ):
@@ -85,7 +94,9 @@ async def get_notifications(
 
 
 @router.put("/notifications", response_model=NotificationPreferencesResponse)
+@limiter.limit("30/minute")
 async def update_notifications(
+    request: Request,
     data: NotificationPreferencesRequest,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),

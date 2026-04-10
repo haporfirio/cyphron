@@ -6,7 +6,10 @@ Per Pitfall 1: client_id from JWT, never from URL params.
 """
 import logging
 from fastapi import APIRouter, Depends, Query
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
@@ -21,7 +24,9 @@ router = APIRouter(prefix="/alerts", tags=["client-alerts"])
 
 
 @router.get("", response_model=ClientAlertsResponse)
+@limiter.limit("60/minute")
 async def client_alerts(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
     severity: str | None = Query(None, description="Filter: critical, high, medium, low, info"),

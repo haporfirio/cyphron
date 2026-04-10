@@ -8,7 +8,10 @@ Per Pitfall 7: pending != conforme, three-state logic.
 """
 import logging
 from fastapi import APIRouter, Depends
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
@@ -89,7 +92,9 @@ def _compute_article_compliance(monitor_statuses: list[str]) -> str:
 
 
 @router.get("", response_model=LGPDComplianceResponse)
+@limiter.limit("60/minute")
 async def lgpd_compliance(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
 ):

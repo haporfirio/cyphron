@@ -7,7 +7,10 @@ Per SEC-01: client_id from JWT only, never from request.
 """
 import logging
 from fastapi import APIRouter, Depends
+from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.limiter import limiter
 
 from app.database import get_db
 from app.api.deps import get_current_client_user
@@ -44,7 +47,9 @@ def _score_quality_label(score: int) -> str:
 
 
 @router.get("/overview", response_model=ClientOverviewResponse)
+@limiter.limit("60/minute")
 async def client_overview(
+    request: Request,
     client_user: ClientUser = Depends(get_current_client_user),
     session: AsyncSession = Depends(get_db),
 ):
