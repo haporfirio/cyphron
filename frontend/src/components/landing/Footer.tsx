@@ -1,113 +1,120 @@
-import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
+import logoIcon from "@/assets/cyphron_logo/icon-512.svg";
 
 const WHATSAPP_URL = "https://wa.me/5511999999999";
 
+const handleAnchorClick = (href: string) => {
+  const el = document.querySelector(href);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+};
+
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 py-16 px-6">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
-        {/* Column 1: Logo + tagline */}
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <img
-              src={logoIcon}
-              alt="Cyphron"
-              className="h-8 w-8 rounded-lg"
-            />
-            <span className="font-heading font-bold text-xl text-[#F8FAFC]">
-              Cyphron
-            </span>
+    <footer className="border-t border-white/[0.05] pt-14 pb-8 px-6">
+      <div className="max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
+          {/* Logo + tagline */}
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <img
+                src={logoIcon}
+                alt="Cyphron"
+                className="h-7 w-7 rounded-md"
+              />
+              <span className="font-heading font-bold text-lg text-[#F8FAFC] tracking-tight">
+                Cyphron
+              </span>
+            </div>
+            <p className="text-[13px] text-[#64748B] leading-relaxed max-w-xs">
+              Monitoramento contínuo de segurança para empresas brasileiras.
+            </p>
           </div>
-          <p className="text-sm text-[#94A3B8]">
-            Monitoramento contínuo de segurança para empresas.
+
+          {/* Navigation */}
+          <div>
+            <h4 className="text-[12px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-4">
+              Navegação
+            </h4>
+            <ul className="space-y-2.5">
+              {[
+                { label: "Problema", href: "#problema" },
+                { label: "Solução", href: "#solucao" },
+                { label: "Como Funciona", href: "#como-funciona" },
+                { label: "FAQ", href: "#faq" },
+              ].map((link) => (
+                <li key={link.href}>
+                  <button
+                    onClick={() => handleAnchorClick(link.href)}
+                    className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                  >
+                    {link.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Contact + legal */}
+          <div>
+            <h4 className="text-[12px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-4">
+              Contato
+            </h4>
+            <ul className="space-y-2.5">
+              <li>
+                <a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                >
+                  WhatsApp
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#contato"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleAnchorClick("#contato");
+                  }}
+                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                >
+                  Formulário de Contato
+                </a>
+              </li>
+            </ul>
+
+            <h4 className="text-[12px] font-semibold text-[#94A3B8] uppercase tracking-wider mt-6 mb-4">
+              Legal
+            </h4>
+            <ul className="space-y-2.5">
+              <li>
+                <a
+                  href="#"
+                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                >
+                  Termos de Uso
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#"
+                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                >
+                  Política de Privacidade
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom bar */}
+        <div className="border-t border-white/[0.05] pt-6">
+          <p className="text-[12px] text-[#334155]">
+            {new Date().getFullYear()} Cyphron. Todos os direitos reservados.
           </p>
         </div>
-
-        {/* Column 2: Produto */}
-        <div>
-          <h4 className="text-sm font-bold text-[#F8FAFC] mb-4">Produto</h4>
-          <ul className="space-y-2">
-            <li>
-              <a
-                href="#features"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                Recursos
-              </a>
-            </li>
-            <li>
-              <a
-                href="#como-funciona"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                Como Funciona
-              </a>
-            </li>
-            <li>
-              <a
-                href="#faq"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                FAQ
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 3: Empresa */}
-        <div>
-          <h4 className="text-sm font-bold text-[#F8FAFC] mb-4">Empresa</h4>
-          <ul className="space-y-2">
-            <li>
-              <a
-                href="#"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                Sobre nós
-              </a>
-            </li>
-            <li>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                Contato
-              </a>
-            </li>
-          </ul>
-        </div>
-
-        {/* Column 4: Legal */}
-        <div>
-          <h4 className="text-sm font-bold text-[#F8FAFC] mb-4">Legal</h4>
-          <ul className="space-y-2">
-            <li>
-              <a
-                href="#"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                Termos de Uso
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                className="text-sm text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
-              >
-                Política de Privacidade
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Bottom bar */}
-      <div className="max-w-7xl mx-auto border-t border-white/10 pt-8 mt-8">
-        <p className="text-sm text-[#475569]">
-          2026 Cyphron. Todos os direitos reservados.
-        </p>
       </div>
     </footer>
   );

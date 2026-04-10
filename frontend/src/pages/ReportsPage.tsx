@@ -129,7 +129,7 @@ export function ReportsPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(blobUrl);
     } catch {
-      console.error("Erro ao baixar PDF");
+      toast.error("Erro ao baixar PDF.");
     }
   }
 
