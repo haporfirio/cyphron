@@ -64,7 +64,7 @@ async def update_profile(
     if data.email is not None:
         client_user.email = data.email
 
-    await session.flush()
+    await session.commit()
     await session.refresh(client_user)
 
     client = client_user.client
@@ -113,7 +113,7 @@ async def update_notifications(
     client.email_notifications_enabled = data.email_notifications_enabled
     client.notification_severity_threshold = data.notification_severity_threshold
 
-    await session.flush()
+    await session.commit()
     await session.refresh(client)
 
     return NotificationPreferencesResponse(
