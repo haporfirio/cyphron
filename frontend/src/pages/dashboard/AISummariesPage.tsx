@@ -229,6 +229,35 @@ function EmptyState({ tab }: { tab: "daily" | "monthly" }) {
   )
 }
 
+/* ---------- Monthly Advisor empty state (Phase 14 D-08) ---------- */
+
+// Phase 14 D-08: keep the tab visible even when empty — tell the user
+// EXACTLY when the first advisor will be generated. The next run is
+// scheduled by Celery Beat at the 1st of the next month at 07:00 UTC
+// (see backend/app/celery_app.py generate-monthly-advisors entry).
+function MonthlyAdvisorEmptyState() {
+  const now = new Date()
+  const nextFirstOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+  const formatted = format(nextFirstOfMonth, "dd 'de' MMMM 'de' yyyy", {
+    locale: ptBR,
+  })
+
+  return (
+    <div className="rounded-2xl border border-white/5 bg-[#0A1024] p-10 text-center">
+      <div className="mx-auto mb-4 size-14 rounded-2xl bg-[#0066FF]/10 flex items-center justify-center">
+        <BrainCircuit className="size-7 text-[#0066FF]" />
+      </div>
+      <h2 className="text-lg font-semibold text-white mb-2">
+        Seu primeiro Monthly Advisor sera gerado em {formatted}
+      </h2>
+      <p className="text-sm text-gray-400 max-w-md mx-auto leading-relaxed">
+        Enquanto isso, acompanhe seus alertas diarios e o resumo da IA na aba
+        Diarios.
+      </p>
+    </div>
+  )
+}
+
 /* ---------- Main page component ---------- */
 
 export function AISummariesPage() {
@@ -305,7 +334,7 @@ export function AISummariesPage() {
                 <SummaryCardSkeleton />
               </>
             ) : monthlyAdvisors.length === 0 ? (
-              <EmptyState tab="monthly" />
+              <MonthlyAdvisorEmptyState />
             ) : (
               monthlyAdvisors.map((advisor) => (
                 <MonthlyAdvisorCard key={advisor.id} advisor={advisor} />

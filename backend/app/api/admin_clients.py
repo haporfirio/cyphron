@@ -97,3 +97,40 @@ async def send_checkout_link(
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/{client_id}/generate-advisor", status_code=202)
+@limiter.limit("10/minute")
+async def trigger_monthly_advisor(
+    request: Request,
+    client_id: int,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Dispatch Monthly Advisor generation for one client (Phase 14 D-07).
+
+    LGPD Art. 46: the admin dispatches the generation but does NOT read the
+    generated content. The advisor text is written by the Celery worker
+    directly to AiSummary and is only visible to the authenticated client
+    on /dashboard/resumos-ai. This endpoint's response contains ONLY
+    {"status": "dispatched", "client_id": N} — never any advisor fields.
+
+    T-14-02-A mitigation: response schema is enforced by returning a dict
+    literal with no content/summary/priorities keys.
+    T-14-02-B mitigation: slowapi rate limit (10/minute) blocks spam.
+    """
+    # Validate client exists (404 if not)
+    client = await session.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Cliente nao encontrado")
+
+    # Dispatch Celery task (local import avoids circular between api <-> monitors)
+    from app.monitors.ai_summary import generate_monthly_advisor_for_client
+
+    generate_monthly_advisor_for_client.delay(client_id)
+
+    logger.info(
+        f"Admin {current_user.email} dispatched monthly advisor for client {client_id} "
+        f"(LGPD Art. 46: content not exposed to operator)"
+    )
+    return {"status": "dispatched", "client_id": client_id}

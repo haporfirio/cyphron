@@ -45,6 +45,24 @@ export function sendCheckoutLink(
   );
 }
 
+// Phase 14-02 D-07: admin dispatches Monthly Advisor generation for one
+// client. LGPD Art. 46 — the response contains ONLY the dispatch status,
+// NEVER the advisor content. The advisor is written by the Celery worker
+// directly to AiSummary and is only visible to the authenticated client.
+export interface TriggerAdvisorResponse {
+  status: string;
+  client_id: number;
+}
+
+export function triggerMonthlyAdvisor(
+  clientId: number,
+): Promise<TriggerAdvisorResponse> {
+  return apiClient<TriggerAdvisorResponse>(
+    `/api/admin/clients/${clientId}/generate-advisor`,
+    { method: "POST" },
+  );
+}
+
 export function getAdminPlans(): Promise<PlanData[]> {
   return apiClient<PlanData[]>("/api/admin/plans");
 }

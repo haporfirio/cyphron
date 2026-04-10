@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { getAdminClients, activateClient } from "@/api/admin";
+import {
+  getAdminClients,
+  activateClient,
+  triggerMonthlyAdvisor,
+} from "@/api/admin";
 import { SubscriptionBadge } from "@/components/admin/SubscriptionBadge";
 import { SendCheckoutButton } from "@/components/admin/SendCheckoutButton";
 import { Button } from "@/components/ui/button";
@@ -19,6 +23,7 @@ import {
   Users,
   CheckCircle,
   Clock,
+  BrainCircuit,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -86,6 +91,45 @@ function ActivateClientButton({
     >
       <CheckCircle className="size-3.5" />
       {loading ? "Ativando..." : "Ativar"}
+    </button>
+  );
+}
+
+// LGPD Art. 46: operator dispatches generation but NEVER sees content.
+// The advisor is written to AiSummary by the Celery worker and is visible
+// only to the authenticated client on /dashboard/resumos-ai.
+function TriggerAdvisorButton({ clientId }: { clientId: number }) {
+  // Phase 14-02 D-07: inline "Gerar advisor" button for active clients.
+  // Disables during in-flight request (mitigates T-14-02-B spam combined
+  // with backend slowapi 10/minute limit).
+  const [loading, setLoading] = useState(false);
+
+  async function handleClick() {
+    setLoading(true);
+    try {
+      await triggerMonthlyAdvisor(clientId);
+      toast.success(
+        "Monthly Advisor sera gerado em background. O cliente vera o resultado na aba Resumos AI em alguns minutos.",
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Falha ao disparar Monthly Advisor.";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={loading}
+      title="Gerar Monthly Advisor agora"
+      className="inline-flex items-center gap-1.5 rounded-md border border-[#0066FF]/30 bg-[#0066FF]/10 px-3 py-1.5 text-xs font-semibold text-[#0066FF] transition-colors hover:bg-[#0066FF] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <BrainCircuit className="size-3.5" />
+      {loading ? "Gerando..." : "Advisor"}
     </button>
   );
 }
@@ -205,6 +249,9 @@ export function AdminClients() {
                           clientId={client.id}
                           onActivated={() => refetch()}
                         />
+                      )}
+                      {client.setup_status === "active" && (
+                        <TriggerAdvisorButton clientId={client.id} />
                       )}
                       <SendCheckoutButton
                         clientId={client.id}
