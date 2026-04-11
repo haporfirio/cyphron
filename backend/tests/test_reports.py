@@ -82,6 +82,51 @@ def test_lgpd_prefill_returns_empty():
     assert result == ""
 
 
+def test_security_score_prefill_handles_dict_categories():
+    """Regression (Phase 14 smoke test): score_service returns categories as a
+    dict keyed by slug, but the old _prefill_section_content handler iterated
+    it as a list which yielded string keys -> TypeError: string indices must
+    be integers. Pin the fix: handler must accept dict format.
+    """
+    from app.services.report_service import _prefill_section_content
+
+    score_dict_format = {
+        "total": 82,
+        "level": "Bom",
+        "categories": {
+            "uptime": {"name": "Uptime", "score": 95, "weight": 20},
+            "ssl": {"name": "SSL", "score": 90, "weight": 15},
+        },
+        "penalties": [],
+    }
+    result = _prefill_section_content("security_score", {}, score_dict_format)
+    assert "Score total: 82/100" in result
+    assert "Uptime: 95/100" in result
+    assert "SSL: 90/100" in result
+    assert "(peso 20)" in result
+
+
+def test_security_score_prefill_handles_list_categories_backcompat():
+    """Backwards compatibility: if callers still pass categories as a list
+    of dicts (older format), the handler should accept it too.
+    """
+    from app.services.report_service import _prefill_section_content
+
+    score_list_format = {
+        "total": 70,
+        "level": "Regular",
+        "categories": [
+            {"name": "Uptime", "score": 80, "weight": 20},
+            {"name": "SSL", "score": 60, "weight": 15},
+        ],
+        "penalties": [],
+    }
+    result = _prefill_section_content("security_score", {}, score_list_format)
+    assert "Score total: 70/100" in result
+    assert "Uptime: 80/100" in result
+    assert "SSL: 60/100" in result
+
+
 def test_generate_report_accepts_ai_prefill():
     """Verify ReportService.generate_report accepts ai_prefill parameter."""
     import inspect

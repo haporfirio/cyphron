@@ -140,7 +140,15 @@ def _prefill_section_content(key: str, report_data: dict, score: dict) -> str:
         )
 
     if key == "security_score":
-        cats = score.get("categories", [])
+        # score_service.calculate_security_score() returns categories as a dict
+        # (keyed by slug). Older callers expected a list. Normalize here so
+        # this handler works with both formats — same pattern used in
+        # pdf_service.py:99-103.
+        raw_cats = score.get("categories", {})
+        if isinstance(raw_cats, dict):
+            cats = list(raw_cats.values())
+        else:
+            cats = raw_cats
         lines = [f"Score total: {score['total']}/100 - Nível: {score['level']}"]
         for cat in cats:
             lines.append(f"  {cat['name']}: {cat['score']}/100 (peso {cat['weight']})")
