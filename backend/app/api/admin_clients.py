@@ -94,6 +94,11 @@ async def send_checkout_link(
     billing = BillingService(session)
     try:
         result = await billing.send_checkout_link(client_id)
+        # Pre-existing Phase 12 bug fixed in 14-04: get_db does not auto-commit,
+        # so the Subscription row created by ensure_stripe_customer must be
+        # committed explicitly here or it is rolled back on session close —
+        # which leaves webhooks unable to find the local subscription.
+        await session.commit()
         return result
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
