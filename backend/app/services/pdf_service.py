@@ -57,7 +57,12 @@ with sync_playwright() as p:
               "--single-process","--js-flags=--max-old-space-size=128"],
     )
     page = browser.new_page()
-    page.set_content(html, wait_until="networkidle")
+    # Phase 14 UAT fix: wait_until="networkidle" hangs for 30s on templates
+    # with external fonts/images because browser waits for 500ms of zero
+    # network activity. Use "load" (fires when load event fires: all sync
+    # resources loaded) with explicit 15s cap — sufficient for A4 reports
+    # and prevents false-positive PDF failures in the UI.
+    page.set_content(html, wait_until="load", timeout=15000)
     page.pdf(path=pdf_path, format="A4", print_background=True, prefer_css_page_size=True)
     browser.close()
 '''
