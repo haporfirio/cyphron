@@ -95,6 +95,19 @@ EVENT_HANDLERS = {
 }
 
 
+def _as_plain_dict(obj) -> dict:
+    """Normalize a StripeObject or dict to a plain dict for .get() access.
+
+    Stripe SDK v15+ StripeObject intercepts .get as a key lookup (not a
+    method), so calling .get() on a live webhook payload raises AttributeError.
+    This helper returns a plain dict for both real StripeObject (via to_dict)
+    and test dict mocks (no-op).
+    """
+    if hasattr(obj, "to_dict"):
+        return obj.to_dict()
+    return obj
+
+
 async def _handle_event(event: dict, session) -> None:
     """Dispatch event to appropriate handler."""
     event_type = event["type"]
@@ -115,7 +128,10 @@ async def _handle_subscription_created(event: dict, session) -> None:
     Finds subscription by stripe_customer_id and updates stripe_subscription_id,
     status, and current_period_end.
     """
-    stripe_sub = event["data"]["object"]
+    # Stripe SDK v15+ returns StripeObject whose .get() is intercepted as a key
+    # lookup (not a method). Normalize to plain dict so .get() works and tests
+    # using dict mocks stay compatible.
+    stripe_sub = _as_plain_dict(event["data"]["object"])
     customer_id = stripe_sub["customer"]
     sub_id = stripe_sub["id"]
     status = stripe_sub["status"]
@@ -152,7 +168,8 @@ async def _handle_subscription_updated(event: dict, session) -> None:
 
     Per D-12: if status becomes past_due, set grace_expires_at = now + 7 days.
     """
-    stripe_sub = event["data"]["object"]
+    # Normalize StripeObject -> dict so .get() works (SDK v15+ quirk).
+    stripe_sub = _as_plain_dict(event["data"]["object"])
     sub_id = stripe_sub["id"]
     status = stripe_sub["status"]
 
@@ -192,7 +209,8 @@ async def _handle_subscription_updated(event: dict, session) -> None:
 
 async def _handle_subscription_deleted(event: dict, session) -> None:
     """Handle customer.subscription.deleted -- mark subscription as canceled."""
-    stripe_sub = event["data"]["object"]
+    # Normalize StripeObject -> dict (SDK v15+ quirk).
+    stripe_sub = _as_plain_dict(event["data"]["object"])
     sub_id = stripe_sub["id"]
 
     sub_repo = SubscriptionRepository(session)
@@ -221,7 +239,8 @@ async def _handle_invoice_paid(event: dict, session) -> None:
 
     Clears grace_expires_at since payment succeeded.
     """
-    invoice = event["data"]["object"]
+    # Normalize StripeObject -> dict so .get() works (SDK v15+ quirk).
+    invoice = _as_plain_dict(event["data"]["object"])
     stripe_sub_id = invoice.get("subscription")
 
     if not stripe_sub_id:
@@ -266,7 +285,8 @@ async def _handle_payment_failed(event: dict, session) -> None:
     Per D-12: grace_expires_at = now + 7 days. During grace, monitors
     continue running and Stripe sends automatic reminders.
     """
-    invoice = event["data"]["object"]
+    # Normalize StripeObject -> dict so .get() works (SDK v15+ quirk).
+    invoice = _as_plain_dict(event["data"]["object"])
     stripe_sub_id = invoice.get("subscription")
 
     if not stripe_sub_id:
