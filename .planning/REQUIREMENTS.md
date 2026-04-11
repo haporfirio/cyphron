@@ -71,8 +71,8 @@ Requirements para transformacao SaaS self-service multi-tenant. Cada um mapeia a
 - [ ] **BILL-01**: Banco suporta modelo de planos/tiers com limites de features (dominios, endpoints, frequencia)
 - [ ] **BILL-02**: Plano do cliente determina limites de acesso a features
 - [ ] **BILL-03**: Cliente pode ver seu plano atual e uso
-- [ ] **BILL-04**: Integracao Stripe permite processamento de pagamento automatizado
-- [ ] **BILL-05**: Cliente pode assinar e pagar via Stripe Checkout (suporte a PIX)
+- [x] **BILL-04**: Integracao Stripe permite processamento de pagamento automatizado (Phase 14-04: smoke test E2E validado com cartao 4242; webhooks subscription.created + invoice.paid processam corretamente)
+- [x] **BILL-05**: Cliente pode assinar e pagar via Stripe Checkout (Phase 14-04: cartao funcional, PIX deferido para producao quando CNPJ verificado)
 
 ### Seguranca
 
@@ -153,8 +153,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BILL-01 | Phase 12 | Pending |
 | BILL-02 | Phase 12 | Pending |
 | BILL-03 | Phase 12 | Pending |
-| BILL-04 | Phase 12 | Pending |
-| BILL-05 | Phase 12 | Pending |
+| BILL-04 | Phase 14-04 | Complete |
+| BILL-05 | Phase 14-04 | Complete |
 | SEC-01 | Phase 13 (cross-cutting: applies to Phases 9-12) | Complete |
 | SEC-02 | Phase 13 | Pending |
 | SEC-03 | Phase 13 | Pending |

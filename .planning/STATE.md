@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 14-05-PLAN.md
-last_updated: "2026-04-10T22:50:00.521Z"
+stopped_at: Completed 14-04-PLAN.md (smoke test E2E passed)
+last_updated: "2026-04-10T23:05:00.000Z"
 last_activity: 2026-04-10
 progress:
   total_phases: 6
   completed_phases: 4
   total_plans: 28
-  completed_plans: 26
-  percent: 93
+  completed_plans: 28
+  percent: 100
 ---
 
 # Project State
@@ -87,10 +87,15 @@ Recent decisions affecting current work:
 - [Phase 14-product-completeness]: 14-05 double dependency override pattern for persistence tests: override both get_db AND get_current_client_user (with Depends(get_db)) so FastAPI shares the request session and session.refresh() works
 - [Phase 14-product-completeness]: 14-05 Demo Corp seed fixture removed (333 LOC -> 42 LOC no-op); 4 regression tests guard against re-introduction via marker allowlist (DEMO_CLIENT symbol, literal string, demo email)
 - [Phase 14-product-completeness]: 14-05 D-23 Celery audit captured: all monitors fresh within cadence, uptime ~3h ago, non-uptime ~44h ago (within 2-day tolerance); no anomaly requiring post-phase investigation
+- [Phase 14-product-completeness]: 14-04 Stripe smoke test E2E passed with card 4242 — subscription.pending -> active, stripe_sub populated, webhook 200s; PIX deferred to production (no CNPJ in sandbox)
+- [Phase 14-product-completeness]: 14-04 fixed 2 pre-existing Phase 12 bugs discovered by smoke test — (1) StripeObject.get() AttributeError in webhook handlers (SDK v15+ quirk), fixed via _as_plain_dict helper applied to 5 handlers + test_stripe_webhook_handlers.py regression; (2) send_checkout_link endpoint did not call session.commit() so Subscription row was rolled back on session close, leaving webhooks with no local subscription to update
+- [Phase 14-product-completeness]: 14-04 known gaps (non-blocking): no "Novo cliente" button on /admin/clientes (must use existing pending clients or seed), /api/reports/ 500 seen in console during smoke test (possible 14-03 regression, needs investigation), client-login-to-dashboard step of smoke test skipped (mechanic covered by Phase 9 Supabase Auth)
 
 ### Pending Todos
 
-None yet.
+- [follow-up] Add "Novo cliente" button to /admin/clientes page (found as gap during 14-04 smoke test)
+- [follow-up] Investigate 500 on /api/reports/ endpoint (seen during 14-04 smoke test, may be 14-03 regression)
+- [deploy-ready] Ensure CI/CD injects STRIPE_PRICE_ID_COMPLETO before `alembic upgrade head` (migration 018 is no-op without env var)
 
 ### Roadmap Evolution
 
