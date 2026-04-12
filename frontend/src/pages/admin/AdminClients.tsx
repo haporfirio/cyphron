@@ -5,6 +5,7 @@ import {
   activateClient,
   triggerMonthlyAdvisor,
 } from "@/api/admin";
+import { OnboardingWizard } from "@/components/features/clients/OnboardingWizard";
 import { SubscriptionBadge } from "@/components/admin/SubscriptionBadge";
 import { SendCheckoutButton } from "@/components/admin/SendCheckoutButton";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ import {
   CheckCircle,
   Clock,
   BrainCircuit,
+  Plus,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -141,17 +143,45 @@ export function AdminClients() {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  const [showWizard, setShowWizard] = useState(false);
+
   return (
     <div className="flex flex-col gap-8">
+      {/* OnboardingWizard modal overlay */}
+      {showWizard && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-start justify-center overflow-y-auto py-8">
+          <div className="w-full max-w-3xl">
+            <OnboardingWizard
+              onComplete={() => {
+                setShowWizard(false);
+                refetch();
+              }}
+              onCancel={() => setShowWizard(false)}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-heading text-white">
           Clientes
         </h1>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>
-          <RefreshCw className="size-4 mr-2" />
-          Atualizar
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="default"
+            size="sm"
+            onClick={() => setShowWizard(true)}
+            className="bg-[#00C853] hover:bg-[#00B548] text-[#001A00] font-semibold"
+          >
+            <Plus className="size-4 mr-2" />
+            Novo cliente
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => refetch()}>
+            <RefreshCw className="size-4 mr-2" />
+            Atualizar
+          </Button>
+        </div>
       </div>
 
       {/* Loading */}
