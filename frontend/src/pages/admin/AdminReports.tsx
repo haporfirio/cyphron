@@ -69,14 +69,14 @@ export function AdminReports() {
       aiPrefill: boolean;
     }) => createReport({ client_id: clientId, ai_prefill: aiPrefill }),
     onSuccess: (report) => {
-      toast.success("Rascunho de relatorio criado.");
+      toast.success("Rascunho de relatório criado.");
       setIsCreateOpen(false);
       queryClient.invalidateQueries({ queryKey: ["reports"] });
       // Jump straight into the editor for the new report.
       setEditingReportId(report.id);
     },
     onError: () => {
-      toast.error("Erro ao criar rascunho de relatorio.");
+      toast.error("Erro ao criar rascunho de relatório.");
     },
   });
 
@@ -84,12 +84,12 @@ export function AdminReports() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => deleteReport(id),
     onSuccess: () => {
-      toast.success("Relatorio excluido.");
+      toast.success("Relatório excluído.");
       setReportToDelete(null);
       queryClient.invalidateQueries({ queryKey: ["reports"] });
     },
     onError: () => {
-      toast.error("Erro ao excluir relatorio.");
+      toast.error("Erro ao excluir relatório.");
     },
   });
 
@@ -121,7 +121,7 @@ export function AdminReports() {
     if (isLoadingEditor || !editingReport) {
       return (
         <div className="flex items-center justify-center py-24 text-[#94A3B8]">
-          Carregando relatorio...
+          Carregando relatório...
         </div>
       );
     }
@@ -143,7 +143,7 @@ export function AdminReports() {
         <div className="flex items-center gap-3">
           <FileText className="size-6 text-[#00C853]" />
           <h1 className="text-2xl font-bold font-heading text-white">
-            Relatorios
+            Relatórios
           </h1>
         </div>
         <Button
@@ -151,7 +151,7 @@ export function AdminReports() {
           className="bg-[#00C853] text-white hover:bg-[#00C853]/90"
         >
           <Plus className="mr-1.5 size-4" />
-          Novo Relatorio
+          Novo Relatório
         </Button>
       </div>
 
@@ -160,10 +160,10 @@ export function AdminReports() {
         <div className="flex flex-col items-center justify-center py-24 text-center bg-[#0D1117] rounded-xl border border-white/5">
           <AlertTriangle className="mb-4 size-10 text-[#F59E0B]" />
           <h2 className="mb-2 text-xl font-semibold text-white">
-            Erro ao carregar relatorios
+            Erro ao carregar relatórios
           </h2>
           <p className="text-sm text-[#94A3B8] mb-4">
-            Nao foi possivel carregar a lista. Tente novamente em instantes.
+            Não foi possível carregar a lista. Tente novamente em instantes.
           </p>
           <Button variant="outline" onClick={() => refetchList()}>
             Tentar novamente
@@ -176,10 +176,10 @@ export function AdminReports() {
         <div className="flex flex-col items-center justify-center py-24 text-center bg-[#0D1117] rounded-xl border border-white/5">
           <FileText className="mb-4 size-10 text-[#475569]" />
           <h2 className="mb-2 text-xl font-semibold text-white">
-            Nenhum relatorio gerado
+            Nenhum relatório gerado
           </h2>
           <p className="text-sm text-[#94A3B8] mb-4">
-            Clique em "Novo Relatorio" para gerar o primeiro rascunho a partir
+            Clique em "Novo Relatório" para gerar o primeiro rascunho a partir
             dos dados de monitoramento de um cliente.
           </p>
         </div>
@@ -202,7 +202,7 @@ export function AdminReports() {
       {/* Loading placeholder while first list fetch runs */}
       {isLoadingList && !reports && (
         <div className="bg-[#0D1117] border border-white/5 rounded-xl p-5 text-[#94A3B8]">
-          Carregando relatorios...
+          Carregando relatórios...
         </div>
       )}
 

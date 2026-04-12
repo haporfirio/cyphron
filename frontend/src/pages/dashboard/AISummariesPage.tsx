@@ -173,7 +173,7 @@ function detectSeverity(
     lower.includes("urgente")
   )
     return {
-      label: "Critico",
+      label: "Crítico",
       className: "bg-red-500/10 text-red-400 border-red-500/20",
     }
   if (lower.includes("alto") || lower.includes("high"))
@@ -183,7 +183,7 @@ function detectSeverity(
     }
   if (lower.includes("medio") || lower.includes("medium"))
     return {
-      label: "Medio",
+      label: "Médio",
       className: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
     }
   return null
@@ -218,12 +218,12 @@ function EmptyState({ tab }: { tab: "daily" | "monthly" }) {
         <Sparkles className="size-7 text-[#00C853]" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
-        Nenhum resumo disponivel
+        Nenhum resumo disponível
       </h2>
       <p className="text-sm text-gray-400 max-w-md leading-relaxed">
         {tab === "daily"
-          ? "Resumos diarios da IA serao gerados apos o primeiro ciclo de monitoramento do seu dominio. Isso geralmente leva 24 horas."
-          : "O Advisor Mensal de Seguranca e gerado no inicio de cada mes com recomendacoes priorizadas baseadas nos dados de monitoramento acumulados."}
+          ? "Resumos diários da IA serão gerados após o primeiro ciclo de monitoramento do seu domínio. Isso geralmente leva 24 horas."
+          : "O Advisor Mensal de Segurança é gerado no início de cada mês com recomendações priorizadas baseadas nos dados de monitoramento acumulados."}
       </p>
     </div>
   )
@@ -248,11 +248,11 @@ function MonthlyAdvisorEmptyState() {
         <BrainCircuit className="size-7 text-[#0066FF]" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
-        Seu primeiro Monthly Advisor sera gerado em {formatted}
+        Seu primeiro Monthly Advisor será gerado em {formatted}
       </h2>
       <p className="text-sm text-gray-400 max-w-md mx-auto leading-relaxed">
-        Enquanto isso, acompanhe seus alertas diarios e o resumo da IA na aba
-        Diarios.
+        Enquanto isso, acompanhe seus alertas diários e o resumo da IA na aba
+        Diários.
       </p>
     </div>
   )
@@ -282,7 +282,7 @@ export function AISummariesPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-white">Resumos da IA</h1>
         <p className="text-sm text-gray-400 mt-1">
-          Analises automaticas da sua postura de seguranca.
+          Análises automáticas da sua postura de segurança.
         </p>
       </div>
 
@@ -294,7 +294,7 @@ export function AISummariesPage() {
             className="data-active:bg-[#00C853]/10 data-active:text-[#00C853]"
           >
             <BrainCircuit className="size-4 mr-1.5" />
-            Diarios
+            Diários
           </TabsTrigger>
           <TabsTrigger
             value="monthly"

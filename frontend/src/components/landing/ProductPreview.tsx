@@ -30,7 +30,7 @@ export function ProductPreview() {
         viewport={{ once: true, margin: "-80px" }}
       >
         <h2 className="text-3xl md:text-4xl font-extrabold text-[#F8FAFC] text-center mb-10">
-          Veja o Cyphron em acao
+          Veja o Cyphron em ação
         </h2>
 
         {/* Tab bar */}

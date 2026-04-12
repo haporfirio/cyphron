@@ -16,12 +16,12 @@ import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 // Phase 14-03 D-15: added /admin/relatorios nav item to restore operator
 // access to the report generation flow (mounts orphan components).
 const navItems = [
-  { to: "/admin/metricas", label: "Metricas", icon: BarChart3 },
+  { to: "/admin/metricas", label: "Métricas", icon: BarChart3 },
   { to: "/admin/clientes", label: "Clientes", icon: Users },
   { to: "/admin/planos", label: "Planos", icon: CreditCard },
-  { to: "/admin/relatorios", label: "Relatorios", icon: FileText },
+  { to: "/admin/relatorios", label: "Relatórios", icon: FileText },
   { to: "/admin/sistema", label: "Sistema", icon: Activity },
-  { to: "/admin/configuracoes", label: "Configuracoes", icon: Settings },
+  { to: "/admin/configuracoes", label: "Configurações", icon: Settings },
 ];
 
 export function AdminLayout() {

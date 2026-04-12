@@ -46,15 +46,15 @@ export function ActivatePage() {
     setFieldError("");
 
     if (!name.trim()) {
-      setFieldError("Nome e obrigatorio.");
+      setFieldError("Nome é obrigatório.");
       return;
     }
     if (password.length < 8) {
-      setFieldError("Senha deve ter no minimo 8 caracteres.");
+      setFieldError("Senha deve ter no mínimo 8 caracteres.");
       return;
     }
     if (password !== confirmPassword) {
-      setFieldError("As senhas nao coincidem.");
+      setFieldError("As senhas não coincidem.");
       return;
     }
 
@@ -97,7 +97,7 @@ export function ActivatePage() {
           <Clock className="size-12 text-amber-400 mx-auto" />
           <h1 className="text-2xl font-bold text-[#F8FAFC] text-center mt-4">Convite expirado</h1>
           <p className="text-sm text-[#94A3B8] text-center mt-2">
-            Este link de ativacao expirou. Solicite um novo convite ao seu consultor de seguranca.
+            Este link de ativação expirou. Solicite um novo convite ao seu consultor de segurança.
           </p>
           <Link to="/login" className="block text-sm text-[#00C853] hover:underline text-center mt-6">
             Ir para login
@@ -112,9 +112,9 @@ export function ActivatePage() {
       <PageWrapper>
         <Card>
           <CheckCircle2 className="size-12 text-emerald-400 mx-auto" />
-          <h1 className="text-2xl font-bold text-[#F8FAFC] text-center mt-4">Conta ja ativada</h1>
+          <h1 className="text-2xl font-bold text-[#F8FAFC] text-center mt-4">Conta já ativada</h1>
           <p className="text-sm text-[#94A3B8] text-center mt-2">
-            Esta conta ja foi ativada. Faca login para acessar seu painel.
+            Esta conta já foi ativada. Faça login para acessar seu painel.
           </p>
           <Link to="/login" className="block text-sm text-[#00C853] hover:underline text-center mt-6">
             Ir para login
@@ -129,9 +129,9 @@ export function ActivatePage() {
       <PageWrapper>
         <Card>
           <XCircle className="size-12 text-red-400 mx-auto" />
-          <h1 className="text-2xl font-bold text-[#F8FAFC] text-center mt-4">Link invalido</h1>
+          <h1 className="text-2xl font-bold text-[#F8FAFC] text-center mt-4">Link inválido</h1>
           <p className="text-sm text-[#94A3B8] text-center mt-2">
-            Este link de ativacao nao e valido. Verifique se copiou o link completo do email.
+            Este link de ativação não é válido. Verifique se copiou o link completo do email.
           </p>
           <Link to="/login" className="block text-sm text-[#00C853] hover:underline text-center mt-6">
             Ir para login
@@ -148,7 +148,7 @@ export function ActivatePage() {
           <CheckCircle2 className="size-12 text-emerald-400 mx-auto" />
           <h1 className="text-2xl font-bold text-[#F8FAFC] text-center mt-4">Conta ativada!</h1>
           <p className="text-sm text-[#94A3B8] text-center mt-2">
-            Sua conta foi ativada com sucesso. Voce ja pode acessar o painel de seguranca da {companyName}.
+            Sua conta foi ativada com sucesso. Você já pode acessar o painel de segurança da {companyName}.
           </p>
           <Link to="/login">
             <Button className="w-full mt-6 h-11 bg-[#00C853] text-white hover:bg-[#0052CC]">
@@ -168,7 +168,7 @@ export function ActivatePage() {
           <img src={logoIcon} alt="Cyphron" className="h-10 w-10 mb-4" />
           <h1 className="text-2xl font-bold text-[#F8FAFC]">Ative sua conta</h1>
           <p className="text-sm text-[#94A3B8] text-center mt-2">
-            Defina sua senha para acessar o painel de seguranca da {companyName}.
+            Defina sua senha para acessar o painel de segurança da {companyName}.
           </p>
         </div>
 
@@ -202,7 +202,7 @@ export function ActivatePage() {
               <Lock className="size-4 text-[#475569] group-focus-within:text-[#00C853] transition-colors" />
               <input
                 type={showPassword ? "text" : "password"}
-                placeholder="Minimo 8 caracteres"
+                placeholder="Mínimo 8 caracteres"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required

@@ -198,7 +198,7 @@ export function PlanDialog({
 
           {/* Max Dominios */}
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="plan-max-domains">Max Dominios</Label>
+            <Label htmlFor="plan-max-domains">Max Domínios</Label>
             <Input
               id="plan-max-domains"
               type="number"

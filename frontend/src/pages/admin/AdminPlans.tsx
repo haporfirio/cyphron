@@ -80,7 +80,7 @@ export function AdminPlans() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-heading text-white">
-          Gestao de Planos
+          Gestão de Planos
         </h1>
         <div className="flex items-center gap-3">
           <Button variant="outline" size="sm" onClick={() => refetch()}>
@@ -115,7 +115,7 @@ export function AdminPlans() {
             Erro ao carregar dados
           </h2>
           <p className="text-sm text-[#94A3B8] mb-4">
-            Nao foi possivel carregar os dados. Verifique sua conexao e tente
+            Não foi possível carregar os dados. Verifique sua conexão e tente
             novamente.
           </p>
           <Button variant="outline" onClick={() => refetch()} className="gap-2">
@@ -132,7 +132,7 @@ export function AdminPlans() {
             Nenhum plano configurado
           </h2>
           <p className="text-sm text-[#94A3B8]">
-            Crie seu primeiro plano para definir os limites e precos do servico.
+            Crie seu primeiro plano para definir os limites e preços do serviço.
           </p>
         </div>
       )}
@@ -156,7 +156,7 @@ export function AdminPlans() {
                 {(plan.monthly_price_cents / 100).toLocaleString("pt-BR", {
                   minimumFractionDigits: 2,
                 })}
-                /mes
+                /mês
               </p>
 
               {/* Setup fee */}
@@ -175,7 +175,7 @@ export function AdminPlans() {
                 <ul className="space-y-1">
                   <li className="text-sm text-[#94A3B8] flex items-center gap-2">
                     <span className="inline-block size-1 rounded-full bg-[#94A3B8]" />
-                    {plan.max_domains} dominios
+                    {plan.max_domains} domínios
                   </li>
                   <li className="text-sm text-[#94A3B8] flex items-center gap-2">
                     <span className="inline-block size-1 rounded-full bg-[#94A3B8]" />
@@ -255,8 +255,8 @@ export function AdminPlans() {
             <DialogTitle>Desativar Plano</DialogTitle>
             <DialogDescription>
               Tem certeza que deseja desativar o plano &apos;
-              {planToDeactivate?.name}&apos;? Clientes existentes nao serao
-              afetados, mas novos clientes nao poderao selecionar este plano.
+              {planToDeactivate?.name}&apos;? Clientes existentes não serão
+              afetados, mas novos clientes não poderão selecionar este plano.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">

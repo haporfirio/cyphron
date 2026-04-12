@@ -5,9 +5,9 @@ interface WizardProgressProps {
 }
 
 const STEPS = [
-  { number: 1, label: "Informacoes" },
+  { number: 1, label: "Informações" },
   { number: 2, label: "Monitoramento" },
-  { number: 3, label: "Configuracao" },
+  { number: 3, label: "Configuração" },
 ];
 
 export function WizardProgress({ currentStep }: WizardProgressProps) {

@@ -28,7 +28,7 @@ export function ClientSignupPage() {
     }
 
     if (password.length < 8) {
-      setError("Senha deve ter no minimo 8 caracteres.");
+      setError("Senha deve ter no mínimo 8 caracteres.");
       return;
     }
 
@@ -119,7 +119,7 @@ export function ClientSignupPage() {
                 autoComplete="new-password"
                 className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#00C853]"
               />
-              <p className="text-xs text-[#4a5568]">Minimo 8 caracteres</p>
+              <p className="text-xs text-[#4a5568]">Mínimo 8 caracteres</p>
             </div>
 
             {error && <p className="text-sm text-red-400">{error}</p>}

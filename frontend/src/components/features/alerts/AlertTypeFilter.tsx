@@ -16,7 +16,7 @@ const TYPE_OPTIONS = [
   { value: "all", label: "Todos" },
   { value: "uptime", label: "Uptime" },
   { value: "ssl", label: "SSL" },
-  { value: "domain", label: "Dominio" },
+  { value: "domain", label: "Domínio" },
   { value: "blacklist", label: "Blacklist" },
   { value: "cve", label: "CVE" },
   { value: "log", label: "Log Analysis" },

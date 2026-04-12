@@ -24,11 +24,11 @@ export function SubscriptionInactivePage() {
       <div className="bg-[#0D1117] border border-white/5 p-8 rounded-xl text-center max-w-md mx-auto">
         <ShieldOff className="size-12 text-[#475569] mx-auto mb-4" />
         <h1 className="text-xl font-bold text-white mb-2">
-          Sua assinatura esta inativa
+          Sua assinatura está inativa
         </h1>
         <p className="text-sm text-gray-400 mb-6">
-          O pagamento nao foi confirmado dentro do prazo. Regularize sua
-          situacao para voltar a acessar o dashboard.
+          O pagamento não foi confirmado dentro do prazo. Regularize sua
+          situação para voltar a acessar o dashboard.
         </p>
         <Button
           onClick={handleRegularize}

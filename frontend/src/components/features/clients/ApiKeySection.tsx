@@ -54,7 +54,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
     onSuccess: (data) => {
       onApiKeyChange(data.api_key);
       setRegenDialogOpen(false);
-      toast.success("Nova chave gerada. Atualize a configuracao do cliente.");
+      toast.success("Nova chave gerada. Atualize a configuração do cliente.");
     },
     onError: () => {
       toast.error("Erro ao regenerar chave. Tente novamente.");
@@ -64,7 +64,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
   function handleCopy() {
     if (apiKey) {
       navigator.clipboard.writeText(apiKey);
-      toast.success("Chave copiada para a area de transferencia.");
+      toast.success("Chave copiada para a área de transferência.");
     }
   }
 
@@ -73,10 +73,10 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
   return (
     <div className="border-t border-[rgba(140,160,220,0.07)] pt-6">
       <h3 className="text-[20px] font-semibold leading-tight text-white">
-        Ingestao de Logs
+        Ingestão de Logs
       </h3>
       <p className="mt-1 text-sm text-[#8fa3b8]">
-        Configure o envio automatico de logs para este cliente.
+        Configure o envio automático de logs para este cliente.
       </p>
 
       <div className="mt-4">
@@ -127,7 +127,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
                   <DialogHeader>
                     <DialogTitle>Regenerar Chave de API</DialogTitle>
                     <DialogDescription>
-                      A chave atual sera invalidada imediatamente. Sera necessario atualizar a configuracao do rsyslog/filebeat do cliente.
+                      A chave atual será invalidada imediatamente. Será necessário atualizar a configuração do rsyslog/filebeat do cliente.
                     </DialogDescription>
                   </DialogHeader>
                   <DialogFooter>
@@ -152,7 +152,7 @@ export function ApiKeySection({ clientId, apiKey, onApiKeyChange }: ApiKeySectio
             {/* Setup instructions */}
             <div className="flex flex-col gap-2">
               <h4 className="text-sm font-semibold text-white">
-                Configuracao do Envio
+                Configuração do Envio
               </h4>
               <p className="text-sm text-[#8fa3b8]">
                 Configure o rsyslog ou filebeat do cliente para enviar logs via HTTP POST para:

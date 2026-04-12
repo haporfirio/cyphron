@@ -27,7 +27,7 @@ const SEVERITY_STYLES: Record<
 > = {
   critical: {
     bg: "bg-red-500/10 text-red-400 border-red-500/20",
-    label: "Critico",
+    label: "Crítico",
   },
   high: {
     bg: "bg-amber-500/10 text-amber-400 border-amber-500/20",
@@ -35,7 +35,7 @@ const SEVERITY_STYLES: Record<
   },
   medium: {
     bg: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    label: "Medio",
+    label: "Médio",
   },
   low: {
     bg: "bg-gray-500/28 text-gray-400 border-gray-500/45",
@@ -99,7 +99,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
           <div className="mt-3 bg-[#00C853]/5 rounded-lg p-4">
             <p className="text-sm text-gray-300 leading-relaxed">
               {alert.recommended_action ??
-                "Nenhuma sugestao de remediacao disponivel para este alerta."}
+                "Nenhuma sugestão de remediação disponível para este alerta."}
             </p>
           </div>
         </CollapsibleContent>
@@ -184,9 +184,9 @@ export function AlertsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todos</SelectItem>
-            <SelectItem value="critical">Critico</SelectItem>
+            <SelectItem value="critical">Crítico</SelectItem>
             <SelectItem value="high">Alto</SelectItem>
-            <SelectItem value="medium">Medio</SelectItem>
+            <SelectItem value="medium">Médio</SelectItem>
             <SelectItem value="low">Baixo</SelectItem>
             <SelectItem value="info">Info</SelectItem>
           </SelectContent>

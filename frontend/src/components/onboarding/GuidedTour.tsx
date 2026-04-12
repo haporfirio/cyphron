@@ -12,20 +12,20 @@ type CallBackProps = { status: string };
 const TOUR_STEPS: Step[] = ([
   {
     target: "[data-tour='score']",
-    content: "Aqui esta seu Score de Seguranca. Quanto mais alto, mais protegida esta sua empresa.",
+    content: "Aqui está seu Score de Segurança. Quanto mais alto, mais protegida está sua empresa.",
     disableBeacon: true,
   },
   {
     target: "[data-tour='alerts']",
-    content: "Alertas aparecem aqui quando detectamos algo no seu dominio. Voce sera notificado por email tambem.",
+    content: "Alertas aparecem aqui quando detectamos algo no seu domínio. Você será notificado por email também.",
   },
   {
     target: "[data-tour='ai-summary']",
-    content: "Resumos da IA explicam o que aconteceu em linguagem simples, sem jargao tecnico.",
+    content: "Resumos da IA explicam o que aconteceu em linguagem simples, sem jargão técnico.",
   },
   {
     target: "[data-tour='settings']",
-    content: "Configure suas preferencias de notificacao e dados do perfil aqui.",
+    content: "Configure suas preferências de notificação e dados do perfil aqui.",
   },
 ] as unknown as Step[]);
 
@@ -58,7 +58,7 @@ export function GuidedTour({ run, onFinish }: GuidedTourProps) {
         back: "Voltar",
         close: "Fechar",
         last: "Concluir",
-        next: "Proximo passo",
+        next: "Próximo passo",
         skip: "Pular tour",
       }}
       // `options` key is still honored at runtime in react-joyride 3.x even

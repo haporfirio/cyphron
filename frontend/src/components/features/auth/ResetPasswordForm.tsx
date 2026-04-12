@@ -32,15 +32,15 @@ export function ResetPasswordForm() {
     setError("");
 
     if (!newPassword || newPassword.length < 8) {
-      setError("Senha deve ter no minimo 8 caracteres.");
+      setError("Senha deve ter no mínimo 8 caracteres.");
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("As senhas nao conferem.");
+      setError("As senhas não conferem.");
       return;
     }
     if (!token) {
-      setError("Token de redefinicao invalido.");
+      setError("Token de redefinição inválido.");
       return;
     }
 
@@ -49,7 +49,7 @@ export function ResetPasswordForm() {
       await authApi.resetPassword(token, newPassword);
       setIsSuccess(true);
     } catch {
-      setError("Token invalido ou expirado. Solicite um novo link.");
+      setError("Token inválido ou expirado. Solicite um novo link.");
     } finally {
       setIsSubmitting(false);
     }

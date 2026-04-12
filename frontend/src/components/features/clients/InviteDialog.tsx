@@ -23,7 +23,7 @@ export function InviteDialog({ clientId, clientName, open, onOpenChange }: Invit
     setError("");
 
     if (!email.trim()) {
-      setError("Email e obrigatorio.");
+      setError("Email é obrigatório.");
       return;
     }
 

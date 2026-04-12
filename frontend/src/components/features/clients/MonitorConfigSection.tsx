@@ -37,10 +37,10 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
     mutationFn: (data: MonitorConfigUpdate) => updateMonitorConfig(clientId, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["monitor-config", clientId] });
-      toast.success("Configuracoes de monitoramento atualizadas.");
+      toast.success("Configurações de monitoramento atualizadas.");
     },
     onError: () => {
-      toast.error("Erro ao salvar configuracoes. Tente novamente.");
+      toast.error("Erro ao salvar configurações. Tente novamente.");
     },
   });
 
@@ -82,7 +82,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
       <Collapsible open={isOpen} onOpenChange={setIsOpen}>
         <CollapsibleTrigger className="flex w-full items-center justify-between">
           <h3 className="text-xl font-semibold leading-tight text-white">
-            Configuracoes de Monitoramento
+            Configurações de Monitoramento
           </h3>
           <ChevronDown
             className={`size-5 text-[#8fa3b8] transition-transform ${isOpen ? "rotate-180" : ""}`}
@@ -91,7 +91,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
 
         <CollapsibleContent>
           <p className="mt-2 text-sm text-[#8fa3b8]">
-            Ajuste os intervalos de verificacao e notificacoes para este cliente.
+            Ajuste os intervalos de verificação e notificações para este cliente.
           </p>
 
           <div className="mt-4 flex flex-col gap-4">
@@ -105,7 +105,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
                 <SelectContent>
                   <SelectItem value="1">1 minuto</SelectItem>
                   <SelectItem value="2">2 minutos</SelectItem>
-                  <SelectItem value="3">3 minutos (padrao)</SelectItem>
+                  <SelectItem value="3">3 minutos (padrão)</SelectItem>
                   <SelectItem value="5">5 minutos</SelectItem>
                 </SelectContent>
               </Select>
@@ -113,12 +113,12 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
 
             {/* SSL/Domain check -- read-only */}
             <div className="flex flex-col gap-1.5">
-              <Label>Verificacao de SSL e Dominio</Label>
+              <Label>Verificação de SSL e Domínio</Label>
               <div className="rounded-md border border-[rgba(140,160,220,0.07)] bg-[#0c1525] px-3 py-2 text-sm text-[#8fa3b8]">
-                Diaria as 00:00 (Horario de Brasilia)
+                Diária às 00:00 (Horário de Brasília)
               </div>
               <p className="text-xs text-[#8fa3b8]">
-                Verificacao automatica executada uma vez por dia.
+                Verificação automática executada uma vez por dia.
               </p>
             </div>
 
@@ -131,7 +131,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="30">30 minutos</SelectItem>
-                  <SelectItem value="60">1 hora (padrao)</SelectItem>
+                  <SelectItem value="60">1 hora (padrão)</SelectItem>
                   <SelectItem value="120">2 horas</SelectItem>
                   <SelectItem value="240">4 horas</SelectItem>
                 </SelectContent>
@@ -143,7 +143,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
               <div>
                 <Label>Silenciar Telegram</Label>
                 <p className="text-xs text-[#8fa3b8]">
-                  Desativa notificacoes Telegram para este cliente. Alertas continuam no dashboard.
+                  Desativa notificações Telegram para este cliente. Alertas continuam no dashboard.
                 </p>
               </div>
               <Switch checked={telegramMuted} onCheckedChange={setTelegramMuted} />
@@ -155,7 +155,7 @@ export function MonitorConfigSection({ clientId }: MonitorConfigSectionProps) {
               disabled={mutation.isPending}
               className="w-full bg-[#00C853] text-white hover:bg-[#00C853]/90"
             >
-              {mutation.isPending ? "Salvando..." : "Salvar Configuracoes"}
+              {mutation.isPending ? "Salvando..." : "Salvar Configurações"}
             </Button>
           </div>
         </CollapsibleContent>
