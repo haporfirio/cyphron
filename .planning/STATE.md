@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 14-05-PLAN.md
-last_updated: "2026-04-12T21:19:03.282Z"
+stopped_at: Completed 15-01-PLAN.md
+last_updated: "2026-04-12T21:19:36.936Z"
 last_activity: 2026-04-12
 progress:
   total_phases: 7
@@ -62,6 +62,7 @@ Progress: [████████░░░░░░░░░░░░] ~40%
 | Phase 14-product-completeness P03 | 40min | 2 tasks | 9 files |
 | Phase 14-product-completeness P02 | 25min | 3 tasks | 12 files |
 | Phase 14-product-completeness P05 | 9min | 4 tasks | 5 files |
+| Phase 15-ui-polish-mvp-validation P01 | 15min | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -91,6 +92,7 @@ Recent decisions affecting current work:
 - [Phase 14-product-completeness]: 14-04 Stripe smoke test E2E passed with card 4242 — subscription.pending -> active, stripe_sub populated, webhook 200s; PIX deferred to production (no CNPJ in sandbox)
 - [Phase 14-product-completeness]: 14-04 fixed 2 pre-existing Phase 12 bugs discovered by smoke test — (1) StripeObject.get() AttributeError in webhook handlers (SDK v15+ quirk), fixed via _as_plain_dict helper applied to 5 handlers + test_stripe_webhook_handlers.py regression; (2) send_checkout_link endpoint did not call session.commit() so Subscription row was rolled back on session close, leaving webhooks with no local subscription to update
 - [Phase 14-product-completeness]: 14-04 known gaps (non-blocking): no "Novo cliente" button on /admin/clientes (must use existing pending clients or seed), /api/reports/ 500 seen in console during smoke test (possible 14-03 regression, needs investigation), client-login-to-dashboard step of smoke test skipped (mechanic covered by Phase 9 Supabase Auth)
+- [Phase 15-ui-polish-mvp-validation]: 15-01: All WhatsApp references removed, CTAs scroll to #contato, fadeUp pattern standardized (y:16, 0.3s, margin:-80px)
 
 ### Pending Todos
 
@@ -113,6 +115,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-04-10T22:49:30.228Z
-Stopped at: Completed 14-05-PLAN.md
+Last session: 2026-04-12T21:19:36.931Z
+Stopped at: Completed 15-01-PLAN.md
 Resume file: None
