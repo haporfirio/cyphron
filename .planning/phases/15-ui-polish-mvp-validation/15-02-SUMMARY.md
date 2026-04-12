@@ -2,7 +2,7 @@
 phase: 15-ui-polish-mvp-validation
 plan: 02
 subsystem: frontend-landing
-status: paused-at-checkpoint
+status: completed
 tags: [landing-page, product-preview, screenshots, tabs, ui-polish]
 dependency_graph:
   requires: []
@@ -21,15 +21,14 @@ decisions:
   - "CSS transition-opacity for tab switching instead of framer-motion AnimatePresence"
 metrics:
   duration: 6min
-  completed_date: null
-  tasks_completed: 1
+  completed_date: "2026-04-12"
+  tasks_completed: 2
   tasks_total: 2
-  paused_at_task: 2
 ---
 
 # Phase 15 Plan 02: ProductPreview Rewrite Summary
 
-**PAUSED AT CHECKPOINT** -- Tabbed screenshot carousel component rewritten, awaiting human to capture 4 dashboard screenshots.
+**COMPLETED** -- Tabbed screenshot carousel with 4 real dashboard screenshots.
 
 ## Completed Tasks
 
