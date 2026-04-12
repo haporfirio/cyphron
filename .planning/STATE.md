@@ -4,14 +4,14 @@ milestone: v2.0
 milestone_name: Client-Ready
 status: executing
 stopped_at: Completed 14-05-PLAN.md
-last_updated: "2026-04-11T02:23:06.845Z"
-last_activity: 2026-04-11
+last_updated: "2026-04-12T20:54:57.446Z"
+last_activity: 2026-04-12 -- Phase 15 planning complete
 progress:
-  total_phases: 6
+  total_phases: 7
   completed_phases: 5
-  total_plans: 28
+  total_plans: 31
   completed_plans: 27
-  percent: 96
+  percent: 87
 ---
 
 # Project State
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-04-01)
 Phase: 14
 Plan: Not started
 Status: Ready to execute
-Last activity: 2026-04-11
+Last activity: 2026-04-12 -- Phase 15 planning complete
 
 Progress: [████████░░░░░░░░░░░░] ~40%
 (v1.0 + v2.0 plans mostly complete, v3.0 plan counts TBD)
@@ -102,6 +102,7 @@ Recent decisions affecting current work:
 
 - 2026-04-10: Phase 14 added — Product Completeness & Polish (CVE dashboard, Monthly Advisor, admin UI polish, Stripe config, dashboard consistency). Context file at `.planning/phases/14-product-completeness/14-CONTEXT.md`. Origin: gaps descobertos na verificacao humana da Fase 13. Proximo passo: `/gsd-discuss-phase 14`.
 - Planejado: novo milestone pequeno para Production Deploy apos Fase 14 completar (backend + frontend + Supabase prod + Cloudflare Tunnel + CF Access).
+- 2026-04-12: Phase 15 added — UI Polish & MVP Validation (visual hygiene, landing revamp, lead capture form). Deadline: 2026-04-15 Blue Ocean meeting.
 
 ### Blockers/Concerns
 
