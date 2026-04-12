@@ -1,7 +1,5 @@
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
-const WHATSAPP_URL = "https://wa.me/5511999999999";
-
 const handleAnchorClick = (href: string) => {
   const el = document.querySelector(href);
   if (el) {
@@ -63,12 +61,10 @@ export function Footer() {
             <ul className="space-y-2.5">
               <li>
                 <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="mailto:contato@cyphron.com.br"
                   className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
                 >
-                  WhatsApp
+                  E-mail
                 </a>
               </li>
               <li>
