@@ -35,9 +35,9 @@ const problems = [
 ];
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export function ProblemStats() {
@@ -52,11 +52,13 @@ export function ProblemStats() {
         }}
         aria-hidden="true"
       />
-      <div className="max-w-6xl mx-auto relative z-10">
+      <motion.div
+        {...fadeUp}
+        transition={{ duration: 0.3 }}
+        className="max-w-6xl mx-auto relative z-10"
+      >
         {/* Section header */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
+        <div
           className="max-w-3xl mb-16"
         >
           <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
@@ -66,17 +68,15 @@ export function ProblemStats() {
             Sua empresa está vulnerável.{" "}
             <span className="text-[#64748B]">Você só não sabe ainda.</span>
           </h2>
-        </motion.div>
+        </div>
 
         {/* Problem grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {problems.map((problem, index) => {
+          {problems.map((problem) => {
             const Icon = problem.icon;
             return (
-              <motion.div
+              <div
                 key={problem.title}
-                {...fadeUp}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
                 className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-white/[0.1] hover:bg-white/[0.03]"
               >
                 {/* Stat + icon */}
@@ -108,11 +108,11 @@ export function ProblemStats() {
                     Fonte: {problem.source}
                   </p>
                 )}
-              </motion.div>
+              </div>
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

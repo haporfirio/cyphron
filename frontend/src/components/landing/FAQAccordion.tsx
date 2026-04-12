@@ -45,9 +45,9 @@ const faqs = [
 ];
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export function FAQAccordion() {
@@ -62,43 +62,38 @@ export function FAQAccordion() {
         }}
         aria-hidden="true"
       />
-      <div className="max-w-3xl mx-auto relative z-10">
+      <motion.div
+        {...fadeUp}
+        transition={{ duration: 0.3 }}
+        className="max-w-3xl mx-auto relative z-10"
+      >
         {/* Section header */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-14"
-        >
+        <div className="text-center mb-14">
           <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
             FAQ
           </p>
           <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight">
             Perguntas Frequentes
           </h2>
-        </motion.div>
+        </div>
 
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.08 }}
-        >
-          <Accordion type="single" collapsible className="space-y-2.5">
-            {faqs.map((faq, index) => (
-              <AccordionItem
-                key={index}
-                value={`faq-${index}`}
-                className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-6 data-[state=open]:border-white/[0.1] data-[state=open]:bg-white/[0.03] transition-colors"
-              >
-                <AccordionTrigger className="text-[15px] font-semibold text-[#F8FAFC] hover:no-underline py-5 text-left">
-                  {faq.question}
-                </AccordionTrigger>
-                <AccordionContent className="text-[14px] text-[#94A3B8] leading-relaxed pb-5">
-                  {faq.answer}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-        </motion.div>
-      </div>
+        <Accordion type="single" collapsible className="space-y-2.5">
+          {faqs.map((faq, index) => (
+            <AccordionItem
+              key={index}
+              value={`faq-${index}`}
+              className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-6 data-[state=open]:border-white/[0.1] data-[state=open]:bg-white/[0.03] transition-colors"
+            >
+              <AccordionTrigger className="text-[15px] font-semibold text-[#F8FAFC] hover:no-underline py-5 text-left">
+                {faq.question}
+              </AccordionTrigger>
+              <AccordionContent className="text-[14px] text-[#94A3B8] leading-relaxed pb-5">
+                {faq.answer}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </motion.div>
     </section>
   );
 }

@@ -35,9 +35,9 @@ const features = [
 ];
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export function Features3Pillars() {
@@ -52,30 +52,28 @@ export function Features3Pillars() {
         }}
         aria-hidden="true"
       />
-      <div className="max-w-6xl mx-auto relative z-10">
+      <motion.div
+        {...fadeUp}
+        transition={{ duration: 0.3 }}
+        className="max-w-6xl mx-auto relative z-10"
+      >
         {/* Section header */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
-          className="max-w-3xl mb-16"
-        >
+        <div className="max-w-3xl mb-16">
           <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
             A Solução
           </p>
           <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight [text-wrap:balance]">
             Tudo que sua empresa precisa para estar segura
           </h2>
-        </motion.div>
+        </div>
 
         {/* Features grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {features.map((feature, index) => {
+          {features.map((feature) => {
             const Icon = feature.icon;
             return (
-              <motion.div
+              <div
                 key={feature.title}
-                {...fadeUp}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
                 className="group rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-[#00C853]/15 hover:bg-[#00C853]/[0.02]"
               >
                 <div className="w-11 h-11 rounded-lg bg-[#00C853]/[0.08] flex items-center justify-center mb-5 border border-[#00C853]/15 group-hover:border-[#00C853]/25 transition-colors duration-300">
@@ -98,11 +96,11 @@ export function Features3Pillars() {
                     </li>
                   ))}
                 </ul>
-              </motion.div>
+              </div>
             );
           })}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

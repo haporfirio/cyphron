@@ -20,34 +20,30 @@ const afterItems = [
 ];
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export function BeforeAfter() {
   return (
     <section className="py-24 md:py-32 px-6">
-      <div className="max-w-6xl mx-auto">
+      <motion.div
+        {...fadeUp}
+        transition={{ duration: 0.3 }}
+        className="max-w-6xl mx-auto"
+      >
         {/* Section header */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-16"
-        >
+        <div className="text-center mb-16">
           <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight">
             O antes e o depois de quem monitora
           </h2>
-        </motion.div>
+        </div>
 
         {/* Comparison grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* BEFORE */}
-          <motion.div
-            {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.05 }}
-            className="rounded-xl border border-red-500/15 bg-red-500/[0.03] p-7"
-          >
+          <div className="rounded-xl border border-red-500/15 bg-red-500/[0.03] p-7">
             <div className="flex items-center gap-2 mb-6">
               <div className="w-7 h-7 rounded-md bg-red-500/10 flex items-center justify-center">
                 <X className="w-3.5 h-3.5 text-red-400" />
@@ -68,14 +64,10 @@ export function BeforeAfter() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
 
           {/* AFTER */}
-          <motion.div
-            {...fadeUp}
-            transition={{ duration: 0.5, delay: 0.12 }}
-            className="rounded-xl border border-[#00C853]/15 bg-[#00C853]/[0.03] p-7"
-          >
+          <div className="rounded-xl border border-[#00C853]/15 bg-[#00C853]/[0.03] p-7">
             <div className="flex items-center gap-2 mb-6">
               <div className="w-7 h-7 rounded-md bg-[#00C853]/10 flex items-center justify-center">
                 <Check className="w-3.5 h-3.5 text-[#00C853]" />
@@ -96,23 +88,19 @@ export function BeforeAfter() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </div>
         </div>
 
         {/* Bottom stat */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="mt-8 text-center"
-        >
+        <div className="mt-8 text-center">
           <p className="text-[13px] text-[#64748B]">
             <span className="text-[#F8FAFC] font-semibold">
               Uma detecção precoce que evita uma brecha
             </span>{" "}
             = 40x o valor investido no Cyphron
           </p>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
