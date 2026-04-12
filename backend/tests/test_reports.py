@@ -275,6 +275,40 @@ def test_collect_sync_report_data_returns_expected_keys():
     assert "period_end" in params
 
 
+# --- Regression tests for GET /api/reports/ (Plan 15-03, D-11) ---
+
+
+@pytest.mark.asyncio
+async def test_list_reports_returns_200_empty(async_client, auth_helper):
+    """GET /api/reports/ returns 200 with empty list when no reports exist.
+
+    Regression for 500 error seen during Phase 14-04 smoke test.
+    """
+    # Login as operator
+    login_resp = await async_client.post(
+        "/api/auth/login",
+        json={"email": auth_helper["email"], "password": auth_helper["password"]},
+    )
+    assert login_resp.status_code == 200
+
+    # List reports (should be empty, not 500)
+    resp = await async_client.get("/api/reports/")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert isinstance(data, list)
+    assert len(data) == 0
+
+
+@pytest.mark.asyncio
+async def test_list_reports_no_duplicate_limiter_import():
+    """reports.py must not have duplicate 'from app.limiter import limiter'."""
+    import inspect
+    from app.api import reports as reports_module
+    source = inspect.getsource(reports_module)
+    count = source.count("from app.limiter import limiter")
+    assert count == 1, f"Expected 1 limiter import, found {count}"
+
+
 def test_run_async_email_helper_exists():
     """_run_async_email helper function exists with threading fallback."""
     from app.monitors.report_generator import _run_async_email
