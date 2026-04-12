@@ -37,7 +37,7 @@
 - [ ] **Phase 11: Signup & Onboarding** - Landing page institucional, fluxo invite-only (convite + ativacao + tour guiado), validacao de dominio
 - [ ] **Phase 12: Admin Panel & Billing** - Painel admin com metricas da plataforma, gestao de planos, integracao Stripe com PIX e feature gating
 - [x] **Phase 13: Security Audit & Launch** - Auditoria de seguranca abrangente, validacao RLS cross-tenant, WAF producao, rate limiting final (completed 2026-04-10)
-- [x] **Phase 14: Product Completeness & Polish** - CVE no dashboard do cliente, Monthly Advisor funcional, admin UI polish (relatorios + ativar cliente), Stripe config, consistencia de metricas (completed 2026-04-11)
+- [x] **Phase 14: Product Completeness & Polish** - CVE no dashboard do cliente, Monthly Advisor funcional, admin UI polish (relatorios + ativar cliente), Stripe config, consistencia de metricas (completed 2026-04-11)
 
 ## Phase Details
 
@@ -166,6 +166,7 @@ Phases execute in order: 9 -> 10 -> 11 -> 12 -> 13
 | 12. Admin Panel & Billing | v3.0 | 5/6 | In Progress|  |
 | 13. Security Audit & Launch | v3.0 | 5/5 | Complete    | 2026-04-10 |
 | 14. Product Completeness & Polish | v3.0 | 5/5 | Complete    | 2026-04-11 |
+| 15. UI Polish & MVP Validation | v3.0 | 0/3 | Planned | - |
 
 ### Phase 14: Product Completeness & Polish
 
@@ -185,3 +186,20 @@ Wave 1 (parallel, autonomous): 14-01, 14-02, 14-03
 Wave 2 (depends on Wave 1): 14-04 (smoke test gates), 14-05 (audit covers Wave 1 changes)
 
 See `.planning/phases/14-product-completeness/14-CONTEXT.md` for full scope discussion.
+
+### Phase 15: UI Polish & MVP Validation
+
+**Goal:** Polimento visual da landing page para reuniao Blue Ocean (2026-04-15): remover WhatsApp, substituir mockup por screenshots reais com tabs interativas, otimizar performance de animacoes, e corrigir 2 bugs pendentes (botao Novo cliente + 500 em /api/reports/)
+**Requirements**: D-01, D-02, D-03, D-04, D-05, D-06, D-07, D-08, D-09, D-10, D-11
+**Depends on:** Phase 14
+**Plans:** 3 plans
+
+Plans:
+- [ ] 15-01-PLAN.md — Remover WhatsApp + otimizar animacoes framer-motion (D-01..D-03, D-09) [Wave 1]
+- [ ] 15-02-PLAN.md — ProductPreview rewrite: tabs interativas com screenshots reais (D-04..D-08) [Wave 1, human-action]
+- [ ] 15-03-PLAN.md — Bug fixes: botao Novo cliente + fix 500 /api/reports/ (D-10, D-11) [Wave 1]
+
+Wave 1 (all parallel): 15-01, 15-02, 15-03
+Note: 15-02 has human-action checkpoint (screenshot capture).
+
+See `.planning/phases/15-ui-polish-mvp-validation/15-CONTEXT.md` for full scope discussion.
