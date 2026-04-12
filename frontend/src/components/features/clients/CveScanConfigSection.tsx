@@ -11,7 +11,7 @@ interface CveScanConfigSectionProps {
 }
 
 function triggerCveScan(clientId: number): Promise<void> {
-  return apiClient<void>(`/api/clients/${clientId}/cve/scan`, {
+  return apiClient<void>(`/api/monitors/cve/scan/${clientId}`, {
     method: "POST",
   });
 }
@@ -59,8 +59,8 @@ export function CveScanConfigSection({
         Scan de Vulnerabilidades
       </h3>
       <p className="mt-1 text-sm text-[#8fa3b8]">
-        O scan automático roda semanalmente. Você pode forçar um scan manual a
-        qualquer momento.
+        O scan automático roda semanalmente. Você pode forçar um scan manual
+        a qualquer momento.
       </p>
 
       <div className="mt-4 flex flex-col gap-2">
@@ -74,7 +74,7 @@ export function CveScanConfigSection({
             {lastScan ? formatDate(lastScan) : "Nunca"}
           </span>
           <span>
-            <span className="text-[#8fa3b8]">Proximo scan:</span>{" "}
+            <span className="text-[#8fa3b8]">Próximo scan:</span>{" "}
             {getNextMonday()}
           </span>
         </div>
@@ -90,7 +90,7 @@ export function CveScanConfigSection({
               <span className="ml-1">Escaneando...</span>
             </>
           ) : (
-            "Forcar Scan Agora"
+            "Forçar Scan Agora"
           )}
         </Button>
       </div>
