@@ -13,7 +13,7 @@ export function ProductPreview() {
   const activeTab = TABS[activeIndex];
 
   return (
-    <section className="px-6 max-w-7xl mx-auto py-24 md:py-32 relative">
+    <section className="px-4 sm:px-6 max-w-7xl mx-auto py-24 md:py-32 relative">
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -39,7 +39,7 @@ export function ProductPreview() {
             <button
               key={tab.id}
               onClick={() => setActiveIndex(i)}
-              className={`px-3 py-2 md:px-5 md:py-2.5 text-sm font-semibold border-b-2 transition-colors duration-150 ${
+              className={`px-3 py-2 md:px-5 md:py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors duration-150 ${
                 i === activeIndex
                   ? "text-[#F8FAFC] border-[#00C853]"
                   : "text-[#94A3B8] bg-transparent border-transparent hover:text-[#F8FAFC]"
@@ -67,13 +67,14 @@ export function ProductPreview() {
           </div>
 
           {/* Screenshot area */}
-          <div className="min-h-[300px] md:min-h-[400px] bg-[#030712]">
+          <div className="min-h-[180px] sm:min-h-[250px] md:min-h-[400px] bg-[#030712]">
             <img
               key={activeTab.id}
               src={activeTab.image}
               alt={`Dashboard - ${activeTab.label}`}
               className="w-full h-auto rounded-b-xl object-contain transition-opacity duration-200"
               loading="lazy"
+              sizes="(max-width: 640px) 100vw, 1024px"
             />
           </div>
         </div>

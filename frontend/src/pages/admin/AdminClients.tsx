@@ -29,6 +29,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { useNavigate } from "react-router";
 
 function SetupStatusBadge({ status }: { status: string }) {
   // Phase 14 D-12: operator must visually tell pending from active clients.
@@ -137,6 +138,7 @@ function TriggerAdvisorButton({ clientId }: { clientId: number }) {
 }
 
 export function AdminClients() {
+  const navigate = useNavigate();
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["admin-clients"],
     queryFn: getAdminClients,
@@ -257,8 +259,13 @@ export function AdminClients() {
                   key={client.id}
                   className="border-b border-white/5 hover:bg-[#0f172a]"
                 >
-                  <TableCell className="text-white font-medium">
-                    {client.name}
+                  <TableCell>
+                    <button
+                      onClick={() => navigate(`/admin/clientes/${client.id}`)}
+                      className="text-white font-medium hover:text-[#00C853] transition-colors text-left"
+                    >
+                      {client.name}
+                    </button>
                   </TableCell>
                   <TableCell className="text-[#94A3B8]">
                     {client.plan_name || "Sem plano"}
