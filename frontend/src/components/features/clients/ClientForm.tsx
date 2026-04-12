@@ -292,14 +292,7 @@ export function ClientForm({
             hasToken={hasCfToken}
             onTokenChange={setHasCfToken}
           />
-          <CveScanConfigSection
-            clientId={client.id}
-            lastScan={
-              ((client as unknown as Record<string, unknown>)?.cve_data as Record<string, unknown>)
-                ?.last_scan as string | null ?? null
-            }
-            cveEnabled={true}
-          />
+          <CveScanConfigSection clientId={client.id} />
         </>
       )}
     </form>

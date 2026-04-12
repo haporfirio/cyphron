@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -6,14 +6,22 @@ import { apiClient } from "@/lib/api-client";
 
 interface CveScanConfigSectionProps {
   clientId: number;
-  lastScan: string | null;
-  cveEnabled: boolean;
+}
+
+interface CveInfo {
+  findings: unknown[];
+  technologies: unknown[];
+  last_scan: string | null;
 }
 
 function triggerCveScan(clientId: number): Promise<void> {
   return apiClient<void>(`/api/monitors/cve/scan/${clientId}`, {
     method: "POST",
   });
+}
+
+function getCveInfo(clientId: number): Promise<CveInfo> {
+  return apiClient<CveInfo>(`/api/monitors/cve/${clientId}`);
 }
 
 function formatDate(dateStr: string): string {
@@ -41,17 +49,29 @@ function getNextMonday(): string {
 
 export function CveScanConfigSection({
   clientId,
-  lastScan,
 }: CveScanConfigSectionProps) {
+  const queryClient = useQueryClient();
+
+  const { data: cveInfo } = useQuery({
+    queryKey: ["cve-info", clientId],
+    queryFn: () => getCveInfo(clientId),
+    staleTime: 30 * 1000,
+  });
+
   const scanMutation = useMutation({
     mutationFn: () => triggerCveScan(clientId),
     onSuccess: () => {
       toast.success("Scan de CVE iniciado.");
+      setTimeout(() => {
+        queryClient.invalidateQueries({ queryKey: ["cve-info", clientId] });
+      }, 5000);
     },
     onError: () => {
       toast.error("Erro ao iniciar scan. Tente novamente.");
     },
   });
+
+  const lastScan = cveInfo?.last_scan ?? null;
 
   return (
     <div className="border-t border-[#283d58] pt-6">
