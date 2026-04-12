@@ -26,9 +26,9 @@ const timeline = [
 ];
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 16 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
+  viewport: { once: true, margin: "-80px" },
 };
 
 export function HowItWorksSteps() {
@@ -43,28 +43,26 @@ export function HowItWorksSteps() {
         }}
         aria-hidden="true"
       />
-      <div className="max-w-6xl mx-auto relative z-10">
+      <motion.div
+        {...fadeUp}
+        transition={{ duration: 0.3 }}
+        className="max-w-6xl mx-auto relative z-10"
+      >
         {/* Section header */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5 }}
-          className="max-w-3xl mb-16"
-        >
+        <div className="max-w-3xl mb-16">
           <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
             Como Funciona
           </p>
           <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight [text-wrap:balance]">
             Comece a proteger sua empresa em 3 passos
           </h2>
-        </motion.div>
+        </div>
 
         {/* Steps */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-20">
           {steps.map((step, index) => (
-            <motion.div
+            <div
               key={step.number}
-              {...fadeUp}
-              transition={{ duration: 0.5, delay: index * 0.08 }}
               className="relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7"
             >
               <span className="block font-heading text-3xl font-extrabold text-[#00C853]/20 mb-4 leading-none">
@@ -81,16 +79,12 @@ export function HowItWorksSteps() {
               {index < steps.length - 1 && (
                 <div className="hidden md:block absolute top-1/2 -right-[11px] w-[22px] h-px bg-gradient-to-r from-white/10 to-transparent" />
               )}
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* Timeline */}
-        <motion.div
-          {...fadeUp}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="max-w-2xl mx-auto"
-        >
+        <div className="max-w-2xl mx-auto">
           <h3 className="text-center font-heading text-base font-bold text-[#F8FAFC] mb-8">
             Tempo para valor
           </h3>
@@ -99,11 +93,9 @@ export function HowItWorksSteps() {
             <div className="absolute left-[47px] top-2 bottom-2 w-px bg-gradient-to-b from-[#00C853]/30 via-[#00C853]/15 to-transparent" />
 
             <div className="space-y-5">
-              {timeline.map((item, index) => (
-                <motion.div
+              {timeline.map((item) => (
+                <div
                   key={item.time}
-                  {...fadeUp}
-                  transition={{ duration: 0.4, delay: 0.15 + index * 0.06 }}
                   className="flex items-start gap-5"
                 >
                   <div className="w-[94px] shrink-0 text-right">
@@ -117,12 +109,12 @@ export function HowItWorksSteps() {
                   <p className="text-[14px] text-[#94A3B8] leading-snug pt-0.5">
                     {item.event}
                   </p>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
-        </motion.div>
-      </div>
+        </div>
+      </motion.div>
     </section>
   );
 }
