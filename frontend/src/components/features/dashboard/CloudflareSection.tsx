@@ -60,7 +60,7 @@ export function CloudflareSection({ cfData }: CloudflareSectionProps) {
         </span>
         {lastPullDate && (
           <span className="ml-auto text-xs text-[#6a8099]">
-            Ultima atualizacao: {lastPullDate}
+            Última atualização: {lastPullDate}
           </span>
         )}
       </div>

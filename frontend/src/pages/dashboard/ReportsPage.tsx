@@ -22,7 +22,7 @@ function ReportRow({ report }: { report: ClientReportData }) {
       await downloadReportPdf(report.id)
     } catch {
       toast.error(
-        "Erro ao baixar o relatorio. Tente novamente em alguns instantes.",
+        "Erro ao baixar o relatório. Tente novamente em alguns instantes.",
       )
     } finally {
       setDownloading(false)
@@ -106,11 +106,11 @@ function EmptyState() {
         <FileSearch className="size-7 text-[#00C853]" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
-        Nenhum relatorio disponivel
+        Nenhum relatório disponível
       </h2>
       <p className="text-sm text-gray-400 max-w-md leading-relaxed">
-        Seus relatorios mensais serao gerados automaticamente no primeiro dia de
-        cada mes. O primeiro relatorio aparecera aqui em breve.
+        Seus relatórios mensais serão gerados automaticamente no primeiro dia de
+        cada mês. O primeiro relatório aparecerá aqui em breve.
       </p>
     </div>
   )
@@ -131,11 +131,11 @@ export function ClientReportsPage() {
     <div>
       {/* Header */}
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white">Relatorios</h1>
+        <h1 className="text-2xl font-bold text-white">Relatórios</h1>
         {!isLoading && reports.length > 0 && (
           <p className="text-sm text-gray-400 mt-1">
-            {reports.length} relatorio{reports.length !== 1 ? "s" : ""}{" "}
-            disponive{reports.length !== 1 ? "is" : "l"}
+            {reports.length} relatório{reports.length !== 1 ? "s" : ""}{" "}
+            disponíve{reports.length !== 1 ? "is" : "l"}
           </p>
         )}
       </div>

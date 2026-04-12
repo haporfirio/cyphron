@@ -31,7 +31,7 @@ const COMPLIANCE_CONFIG: Record<
   nao_conforme: {
     icon: XCircle,
     bg: "bg-red-500/10 text-red-400",
-    label: "Nao Conforme",
+    label: "Não Conforme",
   },
 }
 
@@ -73,9 +73,9 @@ function MonitorStatusRow({ monitor }: { monitor: LGPDMonitorMapping }) {
         <TooltipContent>
           <p className="text-xs">
             {monitor.status === "ok" && "Ativo e funcionando"}
-            {monitor.status === "warn" && "Requer atencao"}
+            {monitor.status === "warn" && "Requer atenção"}
             {monitor.status === "crit" && "Problema detectado"}
-            {monitor.status === "pending" && "Aguardando ativacao"}
+            {monitor.status === "pending" && "Aguardando ativação"}
           </p>
         </TooltipContent>
       </Tooltip>
@@ -179,11 +179,11 @@ function EmptyState() {
         <ShieldCheck className="size-7 text-emerald-400" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
-        Monitoramento em preparacao
+        Monitoramento em preparação
       </h2>
       <p className="text-sm text-gray-400 max-w-md leading-relaxed">
-        O status de conformidade LGPD sera calculado assim que os monitoramentos
-        do seu dominio estiverem ativos.
+        O status de conformidade LGPD será calculado assim que os monitoramentos
+        do seu domínio estiverem ativos.
       </p>
     </div>
   )

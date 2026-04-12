@@ -56,15 +56,15 @@ export function WizardStepMonitoring({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-lg font-medium text-white mb-1">Dominios e Endpoints</h2>
+        <h2 className="text-lg font-medium text-white mb-1">Domínios e Endpoints</h2>
         <p className="text-sm text-[#6a8099] mb-5">
-          Dominios para monitoramento de SSL e WHOIS. Endpoints para verificacao de disponibilidade.
+          Domínios para monitoramento de SSL e WHOIS. Endpoints para verificação de disponibilidade.
         </p>
       </div>
 
       {/* Domains */}
       <div className="space-y-2">
-        <Label className="text-sm text-[#8fa3b8]">Dominios</Label>
+        <Label className="text-sm text-[#8fa3b8]">Domínios</Label>
         {data.domains.map((domain, i) => (
           <div key={i} className="flex items-center gap-2">
             <Input
@@ -82,7 +82,7 @@ export function WizardStepMonitoring({
         ))}
         {errors.domains && <p className="text-xs text-red-400">{errors.domains}</p>}
         <Button variant="ghost" size="sm" onClick={addDomain} className="text-[#00C853] hover:text-[#00C853]/80">
-          <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar dominio
+          <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar domínio
         </Button>
       </div>
 

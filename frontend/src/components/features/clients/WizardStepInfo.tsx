@@ -41,7 +41,7 @@ export function WizardStepInfo({ data, onChange, errors }: WizardStepInfoProps) 
           className="bg-[#0c1228] border-[#1c2a42] text-white placeholder:text-[#4a5e78]"
         />
         {errors.email && <p className="text-xs text-red-400 mt-1">{errors.email}</p>}
-        <p className="text-xs text-[#4a5e78]">Usado para envio de alertas e relatorios mensais.</p>
+        <p className="text-xs text-[#4a5e78]">Usado para envio de alertas e relatórios mensais.</p>
       </div>
     </div>
   );

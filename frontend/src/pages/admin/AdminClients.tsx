@@ -69,10 +69,10 @@ function ActivateClientButton({
       if (result.warnings && result.warnings.length > 0) {
         const scans = result.warnings.map((w) => w.scan).join(", ");
         toast.warning(
-          `Ativado com avisos: ${scans} sera(ao) reagendado(s).`,
+          `Ativado com avisos: ${scans} será(ão) reagendado(s).`,
         );
       } else {
-        toast.success("Cliente ativado. Scans iniciais em execucao.");
+        toast.success("Cliente ativado. Scans iniciais em execução.");
       }
       onActivated();
     } catch (err) {
@@ -111,7 +111,7 @@ function TriggerAdvisorButton({ clientId }: { clientId: number }) {
     try {
       await triggerMonthlyAdvisor(clientId);
       toast.success(
-        "Monthly Advisor sera gerado em background. O cliente vera o resultado na aba Resumos AI em alguns minutos.",
+        "Monthly Advisor será gerado em background. O cliente verá o resultado na aba Resumos AI em alguns minutos.",
       );
     } catch (err) {
       const message =
@@ -203,7 +203,7 @@ export function AdminClients() {
             Erro ao carregar dados
           </h2>
           <p className="text-sm text-[#94A3B8] mb-4">
-            Nao foi possivel carregar os dados. Verifique sua conexao e tente
+            Não foi possível carregar os dados. Verifique sua conexão e tente
             novamente.
           </p>
           <Button variant="outline" onClick={() => refetch()} className="gap-2">
@@ -220,7 +220,7 @@ export function AdminClients() {
             Nenhum cliente cadastrado
           </h2>
           <p className="text-sm text-[#94A3B8]">
-            Convide seu primeiro cliente pelo painel de convites para comecar.
+            Convide seu primeiro cliente pelo painel de convites para começar.
           </p>
         </div>
       )}
@@ -247,7 +247,7 @@ export function AdminClients() {
                   Desde
                 </TableHead>
                 <TableHead className="text-xs uppercase font-bold text-[#94A3B8]">
-                  Acoes
+                  Ações
                 </TableHead>
               </TableRow>
             </TableHeader>

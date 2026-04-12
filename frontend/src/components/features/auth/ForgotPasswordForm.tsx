@@ -18,7 +18,7 @@ export function ForgotPasswordForm() {
     setError("");
 
     if (!email) {
-      setError("Email e obrigatorio.");
+      setError("Email é obrigatório.");
       return;
     }
 

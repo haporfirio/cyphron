@@ -64,18 +64,18 @@ export function ClientForm({
     const newErrors: FormErrors = {};
 
     if (!name.trim()) {
-      newErrors.name = "Nome da empresa e obrigatorio.";
+      newErrors.name = "Nome da empresa é obrigatório.";
     }
 
     if (!contactEmail.trim()) {
-      newErrors.email = "Email e obrigatorio.";
+      newErrors.email = "Email é obrigatório.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)) {
-      newErrors.email = "Email invalido.";
+      newErrors.email = "Email inválido.";
     }
 
     const validDomains = domains.filter((d) => d.trim());
     if (validDomains.length === 0) {
-      newErrors.domains = "Adicione pelo menos um dominio.";
+      newErrors.domains = "Adicione pelo menos um domínio.";
     }
 
     const validEndpoints = endpoints.filter((e) => e.trim());
@@ -170,7 +170,7 @@ export function ClientForm({
 
       {/* Dominios */}
       <div className="flex flex-col gap-2">
-        <Label>Dominios</Label>
+        <Label>Domínios</Label>
         {domains.map((domain, index) => (
           <div key={index} className="flex items-center gap-2">
             <Input
@@ -186,7 +186,7 @@ export function ClientForm({
               className="shrink-0"
               onClick={() => removeDomain(index)}
               disabled={domains.length <= 1}
-              aria-label="Remover dominio"
+              aria-label="Remover domínio"
             >
               <Trash2 className="size-4" />
             </Button>
@@ -203,7 +203,7 @@ export function ClientForm({
           onClick={addDomain}
         >
           <Plus className="size-4" />
-          Adicionar Dominio
+          Adicionar Domínio
         </Button>
       </div>
 

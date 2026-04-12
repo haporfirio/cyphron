@@ -50,7 +50,7 @@ export function AdminMetrics() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-heading text-white">
-          Metricas da Plataforma
+          Métricas da Plataforma
         </h1>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
           <RefreshCw className="size-4 mr-2" />
@@ -81,7 +81,7 @@ export function AdminMetrics() {
             Erro ao carregar dados
           </h2>
           <p className="text-sm text-[#94A3B8] mb-4">
-            Nao foi possivel carregar os dados. Verifique sua conexao e tente
+            Não foi possível carregar os dados. Verifique sua conexão e tente
             novamente.
           </p>
           <Button variant="outline" onClick={() => refetch()} className="gap-2">
@@ -98,7 +98,7 @@ export function AdminMetrics() {
             Sem dados suficientes
           </h2>
           <p className="text-sm text-[#94A3B8]">
-            As metricas aparecerao quando houver clientes ativos na plataforma.
+            As métricas aparecerão quando houver clientes ativos na plataforma.
           </p>
         </div>
       )}
@@ -139,7 +139,7 @@ export function AdminMetrics() {
               </h3>
               <div className="h-[360px] flex items-center justify-center">
                 <p className="text-sm text-[#475569]">
-                  Dados de tendencia disponiveis apos 2+ meses
+                  Dados de tendência disponíveis após 2+ meses
                 </p>
               </div>
             </div>
@@ -147,7 +147,7 @@ export function AdminMetrics() {
             {/* Plan Distribution */}
             <div className="bg-[#0D1117] border border-white/5 rounded-xl p-5">
               <h3 className="text-sm font-bold text-[#94A3B8] uppercase tracking-wider mb-4">
-                Distribuicao de Planos
+                Distribuição de Planos
               </h3>
               <div className="h-[360px]">
                 {data.plan_distribution.length > 0 ? (

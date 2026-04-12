@@ -96,7 +96,7 @@ export function ClientList({
                 </Badge>
               </div>
               <p style={{ fontSize: '12px', color: '#6a8099' }}>
-                {client.domain_count} dominios, {client.endpoint_count} endpoints
+                {client.domain_count} domínios, {client.endpoint_count} endpoints
               </p>
             </div>
           </div>

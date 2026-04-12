@@ -37,7 +37,7 @@ export function SendCheckoutButton({
       const detail =
         error instanceof ApiError && error.message
           ? error.message
-          : "Nao foi possivel enviar o link de pagamento.";
+          : "Não foi possível enviar o link de pagamento.";
       toast.error(detail);
     },
   });

@@ -47,7 +47,7 @@ export function DeleteConfirmDialog({
             <span className="font-semibold text-white">
               {client?.name}
             </span>{" "}
-            serao permanentemente removidos, incluindo dominios, endpoints e
+            serão permanentemente removidos, incluindo domínios, endpoints e
             alertas.
           </DialogDescription>
         </DialogHeader>

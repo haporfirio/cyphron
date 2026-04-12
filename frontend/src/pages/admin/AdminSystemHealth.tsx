@@ -16,7 +16,7 @@ export function AdminSystemHealth() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-heading text-white">
-          Saude do Sistema
+          Saúde do Sistema
         </h1>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
           <RefreshCw className="size-4 mr-2" />
@@ -41,7 +41,7 @@ export function AdminSystemHealth() {
             Erro ao carregar dados
           </h2>
           <p className="text-sm text-[#94A3B8] mb-4">
-            Nao foi possivel carregar os dados. Verifique sua conexao e tente
+            Não foi possível carregar os dados. Verifique sua conexão e tente
             novamente.
           </p>
           <Button variant="outline" onClick={() => refetch()} className="gap-2">

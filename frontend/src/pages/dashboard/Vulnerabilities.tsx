@@ -41,7 +41,7 @@ const SEVERITY_STYLES: Record<
 > = {
   CRITICAL: {
     bg: "bg-red-500/10 text-red-400 border-red-500/20",
-    label: "Critico",
+    label: "Crítico",
   },
   HIGH: {
     bg: "bg-amber-500/10 text-amber-400 border-amber-500/20",
@@ -49,7 +49,7 @@ const SEVERITY_STYLES: Record<
   },
   MEDIUM: {
     bg: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    label: "Medio",
+    label: "Médio",
   },
   LOW: {
     bg: "bg-gray-500/28 text-gray-400 border-gray-500/45",
@@ -126,7 +126,7 @@ function CveRow({ finding }: { finding: CveFindingData }) {
               type="button"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors group"
             >
-              <span>Recomendacao</span>
+              <span>Recomendação</span>
               <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
             </button>
           </CollapsibleTrigger>
@@ -142,7 +142,7 @@ function CveRow({ finding }: { finding: CveFindingData }) {
             </p>
             {finding.fixed_version && (
               <p className="text-xs text-gray-400 mt-2">
-                Versao corrigida: {finding.fixed_version}
+                Versão corrigida: {finding.fixed_version}
               </p>
             )}
           </div>
@@ -272,9 +272,9 @@ export function Vulnerabilities() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Todas severidades</SelectItem>
-            <SelectItem value="CRITICAL">Critico</SelectItem>
+            <SelectItem value="CRITICAL">Crítico</SelectItem>
             <SelectItem value="HIGH">Alto</SelectItem>
-            <SelectItem value="MEDIUM">Medio</SelectItem>
+            <SelectItem value="MEDIUM">Médio</SelectItem>
             <SelectItem value="LOW">Baixo</SelectItem>
           </SelectContent>
         </Select>
@@ -306,7 +306,7 @@ export function Vulnerabilities() {
       {/* Error */}
       {isError && (
         <div className="rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-300">
-          Nao foi possivel carregar as vulnerabilidades.
+          Não foi possível carregar as vulnerabilidades.
           {error instanceof Error ? ` (${error.message})` : ""}
         </div>
       )}
@@ -319,8 +319,8 @@ export function Vulnerabilities() {
             Nenhuma vulnerabilidade encontrada
           </p>
           <p className="text-sm text-gray-400">
-            Seu ambiente esta limpo. O scanner CVE roda semanalmente e novas
-            descobertas aparecerao aqui automaticamente.
+            Seu ambiente está limpo. O scanner CVE roda semanalmente e novas
+            descobertas aparecerão aqui automaticamente.
           </p>
         </div>
       )}
