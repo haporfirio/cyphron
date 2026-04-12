@@ -4,8 +4,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
-const WHATSAPP_URL = "https://wa.me/5511999999999";
-
 const NAV_LINKS = [
   { label: "Problema", href: "#problema" },
   { label: "Solução", href: "#solucao" },
@@ -72,14 +70,12 @@ export function Navbar() {
               {link.label}
             </button>
           ))}
-          <a
-            href={WHATSAPP_URL}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            onClick={() => handleAnchorClick("#contato")}
             className="ml-3 px-4 py-2 text-[13px] font-semibold text-[#001A00] bg-[#00C853] hover:bg-[#00B548] rounded-lg transition-all duration-200 hover:shadow-[0_0_20px_rgba(0,200,83,0.2)]"
           >
-            Falar com Consultor
-          </a>
+            Solicitar Demonstração
+          </button>
         </div>
 
         {/* Mobile hamburger */}
@@ -112,14 +108,12 @@ export function Navbar() {
                   {link.label}
                 </button>
               ))}
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                onClick={() => handleAnchorClick("#contato")}
                 className="mt-2 px-4 py-2.5 text-sm font-semibold text-center text-[#001A00] bg-[#00C853] hover:bg-[#00B548] rounded-lg transition-colors"
               >
-                Falar com Consultor
-              </a>
+                Solicitar Demonstração
+              </button>
             </div>
           </motion.div>
         )}
