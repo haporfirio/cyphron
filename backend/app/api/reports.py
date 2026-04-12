@@ -18,7 +18,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.api.deps import get_current_user
-from app.limiter import limiter
 from app.models.user import User
 from app.repositories.report_repo import ReportRepository
 from app.services.report_service import ReportService
@@ -144,19 +143,23 @@ async def list_reports(
     """List reports with optional filters. Does NOT return full sections."""
     repo = ReportRepository(session)
     reports = await repo.list_reports(client_id=client_id, status=status)
-    return [
-        {
-            "id": r.id,
-            "client_id": r.client_id,
-            "client_name": r.client.name if r.client else None,
-            "period_start": r.period_start.isoformat() if r.period_start else None,
-            "period_end": r.period_end.isoformat() if r.period_end else None,
-            "status": r.status,
-            "security_score": r.security_score,
-            "created_at": r.created_at.isoformat() if r.created_at else None,
-        }
-        for r in reports
-    ]
+    result = []
+    for r in reports:
+        try:
+            result.append({
+                "id": r.id,
+                "client_id": r.client_id,
+                "client_name": r.client.name if r.client else None,
+                "period_start": r.period_start.isoformat() if r.period_start else None,
+                "period_end": r.period_end.isoformat() if r.period_end else None,
+                "status": r.status,
+                "security_score": r.security_score,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            })
+        except Exception as e:
+            logger.warning("Skipping malformed report id=%s: %s", r.id, e)
+            continue
+    return result
 
 
 @router.get("/{report_id}")
