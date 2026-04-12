@@ -12,6 +12,7 @@ import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { AdminLayout } from "@/layouts/AdminLayout";
 import { AdminMetrics } from "@/pages/admin/AdminMetrics";
 import { AdminClients } from "@/pages/admin/AdminClients";
+import { AdminClientDetail } from "@/pages/admin/AdminClientDetail";
 import { AdminPlans } from "@/pages/admin/AdminPlans";
 import { AdminReports } from "@/pages/admin/AdminReports";
 import { AdminSystemHealth } from "@/pages/admin/AdminSystemHealth";
@@ -66,6 +67,7 @@ function App() {
         <Route index element={<Navigate to="/admin/metricas" replace />} />
         <Route path="metricas" element={<AdminMetrics />} />
         <Route path="clientes" element={<AdminClients />} />
+        <Route path="clientes/:id" element={<AdminClientDetail />} />
         <Route path="planos" element={<AdminPlans />} />
         <Route path="relatorios" element={<AdminReports />} />
         <Route path="sistema" element={<AdminSystemHealth />} />

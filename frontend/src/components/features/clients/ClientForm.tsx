@@ -256,7 +256,7 @@ export function ClientForm({
           {isSubmitting
             ? "Salvando..."
             : isEdit
-              ? "Salvar Alteracoes"
+              ? "Salvar Alterações"
               : "Salvar Cliente"}
         </Button>
         <Button
@@ -265,7 +265,7 @@ export function ClientForm({
           className="w-full"
           onClick={onCancel}
         >
-          {isEdit ? "Cancelar Edicao" : "Cancelar Cadastro"}
+          {isEdit ? "Cancelar Edição" : "Cancelar Cadastro"}
         </Button>
       </div>
 

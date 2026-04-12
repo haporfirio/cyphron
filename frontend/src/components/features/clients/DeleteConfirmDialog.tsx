@@ -43,7 +43,7 @@ export function DeleteConfirmDialog({
         <DialogHeader>
           <DialogTitle>Remover Cliente</DialogTitle>
           <DialogDescription>
-            Esta acao e irreversivel. Todos os dados associados a{" "}
+            Esta ação é irreversível. Todos os dados associados a{" "}
             <span className="font-semibold text-white">
               {client?.name}
             </span>{" "}
