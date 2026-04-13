@@ -159,7 +159,6 @@ def generate_monthly_advisor(
             contents=f"{system_prompt}\n\n{user_content}",
             config={
                 "response_mime_type": "application/json",
-                "response_schema": MonthlyAdvisorContent,
             },
         )
         return MonthlyAdvisorContent.model_validate_json(response.text)
