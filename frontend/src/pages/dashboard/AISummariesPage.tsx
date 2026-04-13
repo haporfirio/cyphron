@@ -106,6 +106,42 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
 
 /* ---------- Monthly Advisor Card ---------- */
 
+interface AdvisorPriority {
+  rank: number
+  title: string
+  description: string
+  impact: "high" | "medium" | "low"
+  action: string
+}
+
+interface AdvisorContent {
+  priorities: AdvisorPriority[]
+  summary: string
+  score_trajectory: "melhorando" | "estavel" | "piorando"
+}
+
+function parseAdvisorContent(content: string): AdvisorContent | null {
+  try {
+    const parsed = JSON.parse(content)
+    if (parsed.priorities && parsed.summary) return parsed
+    return null
+  } catch {
+    return null
+  }
+}
+
+const impactStyles: Record<string, { label: string; className: string }> = {
+  high: { label: "Alto", className: "bg-red-500/10 text-red-400 border-red-500/20" },
+  medium: { label: "Médio", className: "bg-amber-500/10 text-amber-400 border-amber-500/20" },
+  low: { label: "Baixo", className: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20" },
+}
+
+const trajectoryStyles: Record<string, { label: string; className: string }> = {
+  melhorando: { label: "Melhorando", className: "text-emerald-400" },
+  estavel: { label: "Estável", className: "text-gray-400" },
+  piorando: { label: "Piorando", className: "text-red-400" },
+}
+
 function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
   const dateFormatted = format(
     new Date(advisor.generated_at),
@@ -113,52 +149,86 @@ function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
     { locale: ptBR },
   )
 
-  // Parse content into lines for numbered list display
-  const lines = advisor.content
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean)
+  const parsed = parseAdvisorContent(advisor.content)
 
   return (
     <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
+      <div className="flex items-center gap-3 mb-5">
         <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
           <CalendarDays className="size-4 text-emerald-400" />
         </div>
-        <div>
+        <div className="flex-1">
           <p className="text-sm font-semibold text-white capitalize">
             {dateFormatted}
           </p>
           <p className="text-xs text-gray-500">AI Security Advisor</p>
         </div>
+        {parsed && (
+          <span className={`text-xs font-semibold ${trajectoryStyles[parsed.score_trajectory]?.className ?? "text-gray-400"}`}>
+            Tendência: {trajectoryStyles[parsed.score_trajectory]?.label ?? parsed.score_trajectory}
+          </span>
+        )}
       </div>
 
-      {/* Recommendations list */}
-      <div className="space-y-3">
-        {lines.map((line, idx) => {
-          // Detect severity hints in the line
-          const severity = detectSeverity(line)
-          return (
-            <div key={idx} className="flex items-start gap-3">
-              <span className="shrink-0 size-6 rounded-full bg-[#00C853]/10 flex items-center justify-center text-xs font-medium text-[#00C853]">
-                {idx + 1}
-              </span>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm text-gray-300 leading-relaxed">{line}</p>
-                {severity && (
-                  <Badge
-                    variant="outline"
-                    className={`mt-1 text-[10px] ${severity.className}`}
-                  >
-                    {severity.label}
-                  </Badge>
-                )}
-              </div>
-            </div>
-          )
-        })}
-      </div>
+      {parsed ? (
+        <>
+          {/* Summary */}
+          <div className="mb-5 p-4 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+            <p className="text-xs font-semibold text-[#00C853] uppercase tracking-wide mb-2">
+              Resumo Executivo
+            </p>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              {parsed.summary}
+            </p>
+          </div>
+
+          {/* Priorities */}
+          <p className="text-xs font-semibold text-[#00C853] uppercase tracking-wide mb-3">
+            Prioridades
+          </p>
+          <div className="space-y-3">
+            {parsed.priorities
+              .sort((a, b) => a.rank - b.rank)
+              .map((priority) => {
+                const impact = impactStyles[priority.impact]
+                return (
+                  <div key={priority.rank} className="flex items-start gap-3">
+                    <span className="shrink-0 size-6 rounded-full bg-[#00C853]/10 flex items-center justify-center text-xs font-medium text-[#00C853]">
+                      {priority.rank}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-sm font-semibold text-white">
+                          {priority.title}
+                        </p>
+                        {impact && (
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] ${impact.className}`}
+                          >
+                            {impact.label}
+                          </Badge>
+                        )}
+                      </div>
+                      <p className="text-sm text-gray-400 leading-relaxed mb-1">
+                        {priority.description}
+                      </p>
+                      <p className="text-xs text-[#00C853]/80">
+                        → {priority.action}
+                      </p>
+                    </div>
+                  </div>
+                )
+              })}
+          </div>
+        </>
+      ) : (
+        /* Fallback for plain-text content */
+        <div className="text-sm text-gray-300 leading-relaxed">
+          {advisor.content}
+        </div>
+      )}
     </div>
   )
 }
