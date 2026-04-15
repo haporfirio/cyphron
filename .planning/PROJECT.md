@@ -8,18 +8,22 @@ Servico de monitoramento continuo de seguranca web, operado por Henrique (especi
 
 Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD, justificando a cobranca mensal.
 
-## Current Milestone: v3.0 SaaS Self-Service
+## Current Milestone: v3.0 Production Deploy
 
-**Goal:** Transformar o Cyphron de ferramenta interna (operador ve tudo) para plataforma SaaS multi-tenant onde cada empresa acessa seu proprio dashboard com analises de IA e sugestoes de remediacao, sem intermediario tecnico.
+**Goal:** Colocar o Cyphron em producao no dominio cyphronsec.com com infra serverless/managed, observabilidade, e Stripe pronto para ativacao pos-CNPJ.
 
 **Target features:**
-- Multi-tenancy com isolamento de dados (cada empresa ve so os proprios dados)
-- Cadastro self-service (signup, escolha de plano, onboarding automatizado)
-- Dashboard do cliente com resumos AI "mastigados" e sugestoes de remediacao
-- Sistema de planos/billing (basico self-service / enterprise com onboarding)
-- Painel admin para Henrique (metricas da plataforma, gestao de planos, SEM acesso a dados de seguranca dos clientes)
-- Site marketing + app no mesmo dominio (cyphron.com.br → /login → /dashboard)
-- UX simples focada em PMEs sem time tecnico
+- Backend containerizado no Fly.io (FastAPI + Celery worker + Celery beat)
+- Frontend na Vercel com dominio cyphronsec.com
+- DNS + SSL + WAF via Cloudflare
+- Supabase production database (separado de dev)
+- Redis via Upstash (free tier)
+- CI/CD pipeline (GitHub Actions: lint, build, deploy)
+- Observabilidade baseline (Sentry + Better Stack uptime)
+- Stripe live mode config (pronto para ativar quando CNPJ chegar)
+- Rate limiting de producao (5/15min login)
+- Smoke test E2E em producao
+- Handoff docs (operacao, runbook)
 
 ## Requirements
 
@@ -122,4 +126,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-04-06 after Phase 9 (multi-tenant-foundation) completion*
+*Last updated: 2026-04-15 — Milestone v3.0 Production Deploy started*
