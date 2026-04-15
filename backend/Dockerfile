@@ -17,8 +17,11 @@ RUN mkdir -p /app/data /app/reports \
     && adduser --system --ingroup cyphron cyphron \
     && chown -R cyphron:cyphron /app
 
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')" || exit 1
+
 USER cyphron
 
 EXPOSE 8000
 
-CMD ["./entrypoint.sh"]
+ENTRYPOINT ["./entrypoint.sh"]

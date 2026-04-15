@@ -1,6 +1,12 @@
 #!/bin/sh
 set -e
 
+# If arguments provided (fly.toml process command), execute them directly
+if [ $# -gt 0 ]; then
+    exec "$@"
+fi
+
+# Fallback: default behavior for dev/docker-compose (no arguments)
 echo "Running database migrations..."
 alembic upgrade head
 
