@@ -1,12 +1,44 @@
+# Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
 venv/
-.env
-.env.local
-.env.production
+*.egg-info/
 .pytest_cache/
 htmlcov/
 .coverage
-*.egg-info/
+
+# Environment files (secrets)
+.env
+.env.*
+
+# Logs (significant size, invalidate cache)
+*.log
+celery-worker.log
+celerybeat.log
+uvicorn_debug.log
+uvicorn_full.log
+uvicorn_stdout.log
+
+# Development files
+tests/
+seeds/
+check_*.py
+start.bat
+=1.40.0
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Fly.io config (not needed inside image)
+fly.toml
+
+# Celery beat schedule
 celerybeat-schedule*
