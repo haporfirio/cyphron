@@ -440,27 +440,23 @@ fly scale count beat=1
 | A2 | CF_AUD_TAG e obrigatorio para primeiro deploy -- opcoes para resolver | Pitfall 4 | Deploy falha com FATAL error; pode atrasar a fase se CF Access nao estiver configurado |
 | A3 | Upstash disponivel em sa-east-1 (regiao Brasil/SA) | Pitfall 7 | Se nao disponivel, latencia maior; fallback us-east-1 |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **CF_AUD_TAG no primeiro deploy**
    - What we know: `_validate_production_config()` exige CF_AUD_TAG nao-vazio para `is_prod=True`. Cloudflare Access precisa ser configurado para obter essa tag.
-   - What's unclear: O usuario quer configurar Cloudflare Access nesta fase, ou relaxar a validacao temporariamente?
-   - Recommendation: Configurar Cloudflare Access basico nesta fase (apenas para o dominio do backend) para nao comprometer seguranca. Alternativa: usar Stripe test keys + CF Access placeholder, mas isso requer mudanca temporaria no codigo.
+   - RESOLVED: Configurar Cloudflare Access basico nesta fase (Plan 16-04) para obter o AUD tag antes do primeiro deploy. Sem relaxar a validacao.
 
 2. **Dominio cyphronsec.com registrado?**
    - What we know: O usuario mencionou que cyphron.com pode estar ocupado. cyphronsec.com e o dominio escolhido.
-   - What's unclear: Se o dominio ja foi registrado ou precisa ser comprado nesta fase.
-   - Recommendation: Incluir registro do dominio como primeira task manual da fase. Cloudflare Registrar e a opcao ideal ($10.46/ano, zero markup).
+   - RESOLVED: Registro do dominio incluido como task manual no Plan 16-02. Usuario confirmou que comprara durante a fase.
 
 3. **Stripe keys: live ou test para primeiro deploy?**
    - What we know: CNPJ pendente bloqueia Stripe PIX. Mas STRIPE_SECRET_KEY e obrigatorio para o app iniciar.
-   - What's unclear: Usar live keys (inativas) ou test keys?
-   - Recommendation: Usar live keys do Stripe (modo live com PIX desabilitado, como ja configurado com `STRIPE_PIX_ENABLED=False`). As keys live podem ser obtidas mesmo sem CNPJ.
+   - RESOLVED: Usar live keys do Stripe (modo live com PIX desabilitado via STRIPE_PIX_ENABLED=False). Keys live obtidas do Stripe Dashboard.
 
 4. **Upstash 500K commands/mes e suficiente?**
-   - What we know: Celery beat tem ~15 tasks agendadas, varias rodando a cada 3-5 minutos. Estimativa: ~500 execucoes/dia * ~5 commands/task = ~2500 Redis commands/dia = ~75K/mes.
-   - What's unclear: Overhead exato do Celery (heartbeats, acks, results) pode multiplicar isso.
-   - Recommendation: Comecar com free tier. Se exceder, Upstash Pay-as-You-Go cobra $0.20/100K commands extras. Monitorar no dashboard Upstash.
+   - What we know: Celery beat tem ~15 tasks agendadas, varias rodando a cada 3-5 minutos. Estimativa: ~75K commands/mes.
+   - RESOLVED: Comecar com free tier (500K/mes). Monitorar no dashboard Upstash. Se exceder, Pay-as-You-Go a $0.20/100K extras.
 
 ## Environment Availability
 
