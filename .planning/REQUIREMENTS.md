@@ -63,36 +63,36 @@
 
 | REQ-ID | Phase | Status |
 |--------|-------|--------|
-| DNS-01 | TBD | Pending |
-| DNS-02 | TBD | Pending |
-| DNS-03 | TBD | Pending |
-| BACK-01 | TBD | Pending |
-| BACK-02 | TBD | Pending |
-| BACK-03 | TBD | Pending |
-| BACK-04 | TBD | Pending |
-| BACK-05 | TBD | Pending |
-| BACK-06 | TBD | Pending |
-| BACK-07 | TBD | Pending |
-| FRONT-01 | TBD | Pending |
-| FRONT-02 | TBD | Pending |
-| FRONT-03 | TBD | Pending |
-| CICD-01 | TBD | Pending |
-| CICD-02 | TBD | Pending |
-| CICD-03 | TBD | Pending |
-| OBS-01 | TBD | Pending |
-| OBS-02 | TBD | Pending |
-| OBS-03 | TBD | Pending |
-| OBS-04 | TBD | Pending |
-| HARD-01 | TBD | Pending |
-| HARD-02 | TBD | Pending |
-| HARD-03 | TBD | Pending |
-| HARD-04 | TBD | Pending |
-| VAL-01 | TBD | Pending |
-| VAL-02 | TBD | Pending |
-| VAL-03 | TBD | Pending |
-| VAL-04 | TBD | Pending |
-| DOC-01 | TBD | Pending |
-| DOC-02 | TBD | Pending |
+| DNS-01 | Phase 16 | Pending |
+| DNS-02 | Phase 16 | Pending |
+| DNS-03 | Phase 16 | Pending |
+| BACK-01 | Phase 16 | Pending |
+| BACK-02 | Phase 16 | Pending |
+| BACK-03 | Phase 16 | Pending |
+| BACK-04 | Phase 16 | Pending |
+| BACK-05 | Phase 16 | Pending |
+| BACK-06 | Phase 16 | Pending |
+| BACK-07 | Phase 17 | Pending |
+| FRONT-01 | Phase 17 | Pending |
+| FRONT-02 | Phase 17 | Pending |
+| FRONT-03 | Phase 17 | Pending |
+| CICD-01 | Phase 17 | Pending |
+| CICD-02 | Phase 17 | Pending |
+| CICD-03 | Phase 17 | Pending |
+| OBS-01 | Phase 18 | Pending |
+| OBS-02 | Phase 18 | Pending |
+| OBS-03 | Phase 18 | Pending |
+| OBS-04 | Phase 18 | Pending |
+| HARD-01 | Phase 18 | Pending |
+| HARD-02 | Phase 18 | Pending |
+| HARD-03 | Phase 18 | Pending |
+| HARD-04 | Phase 18 | Pending |
+| VAL-01 | Phase 19 | Pending |
+| VAL-02 | Phase 19 | Pending |
+| VAL-03 | Phase 19 | Pending |
+| VAL-04 | Phase 19 | Pending |
+| DOC-01 | Phase 19 | Pending |
+| DOC-02 | Phase 19 | Pending |
 
 ## Future Requirements
 
