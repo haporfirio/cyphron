@@ -129,7 +129,12 @@
   3. Backend FastAPI responde no endpoint /health em producao (curl retorna 200 com body valido)
   4. Celery worker e Celery beat rodam como processos separados no Fly.io e executam tasks (logs do Fly.io mostram heartbeat e task execution)
   5. Backend conecta ao Supabase production (projeto separado de dev) e ao Upstash Redis sem erros (healthcheck confirma DB e broker)
-**Plans**: TBD
+**Plans**: 4 plans
+Plans:
+- [ ] 16-01-PLAN.md -- Dockerfile, entrypoint, fly.toml, .dockerignore para Fly.io multi-process
+- [ ] 16-02-PLAN.md -- Registro dominio cyphronsec.com + Cloudflare DNS/SSL/WAF
+- [ ] 16-03-PLAN.md -- Supabase production project + Upstash Redis instance
+- [ ] 16-04-PLAN.md -- Deploy backend no Fly.io (flyctl + secrets + deploy + DNS CNAME)
 
 ### Phase 17: Frontend Deploy & CI/CD
 **Goal**: Frontend esta live na Vercel com dominio cyphronsec.com, deploys sao automatizados via GitHub Actions, e migrations rodam no pipeline de deploy
@@ -188,7 +193,7 @@ Phases execute in order: 16 -> 17 -> 18 -> 19
 | 13. Security Audit & Launch | v3.0 SaaS | 5/5 | Complete | 2026-04-10 |
 | 14. Product Completeness | v3.0 SaaS | 5/5 | Complete | 2026-04-11 |
 | 15. UI Polish & MVP Validation | v3.0 SaaS | 3/3 | Complete | 2026-04-12 |
-| 16. Infrastructure Foundation | v3.0 Deploy | 0/? | Not started | - |
+| 16. Infrastructure Foundation | v3.0 Deploy | 0/4 | Planned | - |
 | 17. Frontend Deploy & CI/CD | v3.0 Deploy | 0/? | Not started | - |
 | 18. Observability & Hardening | v3.0 Deploy | 0/? | Not started | - |
 | 19. Validation & Handoff | v3.0 Deploy | 0/? | Not started | - |
