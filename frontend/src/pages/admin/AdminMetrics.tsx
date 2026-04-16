@@ -21,22 +21,7 @@ import {
   AlertTriangle,
   BarChart3,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  Tooltip,
-  PieChart,
-  Pie,
-  Cell,
-} from "recharts";
 import { format } from "date-fns";
-
-const PIE_COLORS = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-];
 
 export function AdminMetrics() {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -130,69 +115,15 @@ export function AdminMetrics() {
             />
           </div>
 
-          {/* Charts */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* MRR Trend */}
-            <div className="bg-[#0D1117] border border-white/5 rounded-xl p-5">
-              <h3 className="text-sm font-bold text-[#94A3B8] uppercase tracking-wider mb-4">
-                MRR Trend
-              </h3>
-              <div className="h-[360px] flex items-center justify-center">
-                <p className="text-sm text-[#475569]">
-                  Dados de tendência disponíveis após 2+ meses
-                </p>
-              </div>
-            </div>
-
-            {/* Plan Distribution */}
-            <div className="bg-[#0D1117] border border-white/5 rounded-xl p-5">
-              <h3 className="text-sm font-bold text-[#94A3B8] uppercase tracking-wider mb-4">
-                Distribuição de Planos
-              </h3>
-              <div className="h-[360px]">
-                {data.plan_distribution.length > 0 ? (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={data.plan_distribution}
-                        dataKey="count"
-                        nameKey="plan_name"
-                        cx="50%"
-                        cy="50%"
-                        outerRadius={120}
-                        label={((props: unknown) => {
-                          const p = props as {
-                            plan_name?: string
-                            count?: number
-                          }
-                          return `${p.plan_name ?? ""}: ${p.count ?? 0}`
-                        }) as unknown as undefined}
-                      >
-                        {data.plan_distribution.map((_, index) => (
-                          <Cell
-                            key={`cell-${index}`}
-                            fill={PIE_COLORS[index % PIE_COLORS.length]}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "#0D1117",
-                          border: "1px solid rgba(255,255,255,0.05)",
-                          borderRadius: "8px",
-                        }}
-                        itemStyle={{ color: "#F8FAFC" }}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <p className="text-sm text-[#475569]">
-                      Nenhum plano ativo
-                    </p>
-                  </div>
-                )}
-              </div>
+          {/* MRR Trend */}
+          <div className="bg-[#0D1117] border border-white/5 rounded-xl p-5">
+            <h3 className="text-sm font-bold text-[#94A3B8] uppercase tracking-wider mb-4">
+              MRR Trend
+            </h3>
+            <div className="h-[280px] flex items-center justify-center">
+              <p className="text-sm text-[#475569]">
+                Dados de tendência disponíveis após 2+ meses
+              </p>
             </div>
           </div>
 

@@ -34,33 +34,27 @@ const problems = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-};
-
 export function ProblemStats() {
   return (
     <section id="problema" className="py-24 md:py-32 px-6 relative">
-      {/* Subtle warm/red ambient for danger feel */}
+      {/* Distant green light — very subtle radial glow */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 70% 40% at 30% 20%, rgba(239,68,68,0.04) 0%, transparent 60%), radial-gradient(ellipse 50% 50% at 80% 70%, rgba(0,102,255,0.04) 0%, transparent 60%)",
+            "radial-gradient(ellipse 60% 40% at 50% 10%, rgba(0,200,83,0.06) 0%, transparent 60%)",
         }}
         aria-hidden="true"
       />
       <motion.div
-        {...fadeUp}
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.3 }}
         className="max-w-6xl mx-auto relative z-10"
       >
         {/* Section header */}
-        <div
-          className="max-w-3xl mb-16"
-        >
+        <div className="max-w-3xl mb-16">
           <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
             O Problema
           </p>
@@ -77,7 +71,7 @@ export function ProblemStats() {
             return (
               <div
                 key={problem.title}
-                className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-white/[0.1] hover:bg-white/[0.03]"
+                className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-[rgba(74,222,128,0.3)] hover:bg-white/[0.04] hover:shadow-[0_0_25px_rgba(0,200,83,0.08)]"
               >
                 {/* Stat + icon */}
                 <div className="flex items-start justify-between mb-5">

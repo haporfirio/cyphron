@@ -34,7 +34,8 @@ export function Navbar() {
     setIsOpen(false);
     const el = document.querySelector(href);
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const top = el.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({ top, behavior: "smooth" });
     }
   };
 
@@ -42,7 +43,7 @@ export function Navbar() {
     <nav
       className={`fixed top-0 w-full z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-[#030712]/90 backdrop-blur-xl border-b border-white/5"
+          ? "bg-[#030712]/95 backdrop-blur-md border-b border-[#00C853]/[0.06]"
           : "bg-transparent"
       }`}
     >
@@ -54,7 +55,7 @@ export function Navbar() {
             alt="Cyphron"
             className="h-7 w-7 rounded-md transition-transform duration-300 group-hover:scale-105"
           />
-          <span className="font-heading font-bold text-lg text-[#F8FAFC] tracking-tight">
+          <span className="font-bold text-lg text-[#F8FAFC] tracking-tight" style={{ fontFamily: "'Rajdhani', sans-serif" }}>
             Cyphron
           </span>
         </Link>

@@ -34,7 +34,7 @@ export function LoginPage() {
           {/* Logo */}
           <div className="flex flex-col items-center mb-10">
             <img src={logoIcon} alt="Cyphron" className="h-10 w-10 mb-4" />
-            <span className="font-heading font-bold text-2xl text-[#F8FAFC]">
+            <span className="font-bold text-2xl text-[#F8FAFC]" style={{ fontFamily: "'Rajdhani', sans-serif" }}>
               Cyphron
             </span>
           </div>

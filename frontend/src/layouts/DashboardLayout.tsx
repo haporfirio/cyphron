@@ -47,7 +47,7 @@ export function DashboardLayout() {
         {/* Logo */}
         <div className="flex items-center gap-2 h-16 px-6 border-b border-white/5 shrink-0">
           <img src={logoIcon} alt="Cyphron" className="h-7 w-7" />
-          <span className="font-heading font-bold text-lg text-[#F8FAFC]">Cyphron</span>
+          <span className="font-bold text-lg text-[#F8FAFC]" style={{ fontFamily: "'Rajdhani', sans-serif" }}>Cyphron</span>
         </div>
 
         {/* Navigation */}

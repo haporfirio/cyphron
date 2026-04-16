@@ -34,48 +34,56 @@ const features = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-};
-
 export function Features3Pillars() {
   return (
-    <section id="solucao" className="py-24 md:py-32 px-6 relative">
-      {/* Blue cyber glow — left side */}
+    <section id="solucao" className="py-24 md:py-32 px-6 relative overflow-hidden">
+      {/* Thin green separator at top */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
+        aria-hidden="true"
+      />
+      {/* Dot grid pattern — tech/radar feel */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background:
-            "radial-gradient(ellipse 50% 60% at 10% 50%, rgba(0,102,255,0.05) 0%, transparent 60%)",
+          backgroundImage: "radial-gradient(circle, rgba(0,200,83,0.04) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
         }}
         aria-hidden="true"
       />
-      <motion.div
-        {...fadeUp}
-        transition={{ duration: 0.3 }}
-        className="max-w-6xl mx-auto relative z-10"
-      >
+      <div className="max-w-6xl mx-auto relative z-10">
         {/* Section header */}
-        <div className="max-w-3xl mb-16">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.3 }}
+          className="max-w-3xl mb-16"
+        >
           <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
             A Solução
           </p>
           <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight [text-wrap:balance]">
             Tudo que sua empresa precisa para estar segura
           </h2>
-        </div>
+        </motion.div>
 
-        {/* Features grid */}
+        {/* Features grid — staggered entrance */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {features.map((feature) => {
+          {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
-              <div
+              <motion.div
                 key={feature.title}
-                className="group rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-[#00C853]/15 hover:bg-[#00C853]/[0.02]"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.35, delay: i * 0.15 }}
+                className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-[#00C853]/20 hover:bg-[#00C853]/[0.03] hover:shadow-[0_0_25px_rgba(0,200,83,0.08)] hover:-translate-y-1 overflow-hidden"
               >
+                {/* Green top accent line — visible on hover */}
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#00C853]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="w-11 h-11 rounded-lg bg-[#00C853]/[0.08] flex items-center justify-center mb-5 border border-[#00C853]/15 group-hover:border-[#00C853]/25 transition-colors duration-300">
                   <Icon className="w-5 h-5 text-[#00C853]" />
                 </div>
@@ -96,11 +104,11 @@ export function Features3Pillars() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             );
           })}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

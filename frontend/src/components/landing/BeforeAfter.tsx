@@ -27,7 +27,13 @@ const fadeUp = {
 
 export function BeforeAfter() {
   return (
-    <section className="py-24 md:py-32 px-6">
+    <section className="py-24 md:py-32 px-6 relative">
+      {/* Thin green separator at top */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
+        aria-hidden="true"
+      />
       <motion.div
         {...fadeUp}
         transition={{ duration: 0.3 }}
@@ -91,9 +97,9 @@ export function BeforeAfter() {
           </div>
         </div>
 
-        {/* Bottom stat */}
+        {/* Bottom stat — highlighted */}
         <div className="mt-8 text-center">
-          <p className="text-[13px] text-[#64748B]">
+          <p className="inline-block text-[13px] text-[#64748B] bg-[#00C853]/[0.04] border border-[#00C853]/[0.08] rounded-lg px-5 py-2.5">
             <span className="text-[#F8FAFC] font-semibold">
               Uma detecção precoce que evita uma brecha
             </span>{" "}

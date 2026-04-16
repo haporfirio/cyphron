@@ -11,16 +11,17 @@ const fadeUp = {
 export function CTAFinal() {
   const [formData, setFormData] = useState({
     name: "",
-    company: "",
     email: "",
     phone: "",
+    website: "",
+    employees: "",
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -36,11 +37,25 @@ export function CTAFinal() {
   };
 
   const inputClass =
-    "w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-[14px] text-[#F8FAFC] placeholder:text-[#475569] focus:outline-none focus:border-[#00C853]/40 focus:bg-white/[0.04] transition-colors duration-200";
+    "w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-[14px] text-[#F8FAFC] placeholder:text-[#475569] focus:outline-none focus:border-[#00C853]/50 focus:bg-white/[0.04] focus:shadow-[0_0_12px_rgba(0,200,83,0.08)] transition-all duration-200";
 
   return (
-    <section id="contato" className="py-24 md:py-32 px-6">
-      <div className="max-w-6xl mx-auto">
+    <section id="contato" className="py-24 md:py-32 px-6 relative">
+      {/* Thin green separator at top */}
+      <div
+        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
+        aria-hidden="true"
+      />
+      {/* Subtle ambient glow — top-left */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: "radial-gradient(ellipse 40% 40% at 20% 20%, rgba(0,200,83,0.05) 0%, transparent 60%)",
+        }}
+        aria-hidden="true"
+      />
+      <div className="max-w-6xl mx-auto relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
           {/* Left — copy */}
           <div>
@@ -97,17 +112,6 @@ export function CTAFinal() {
                     className={inputClass}
                   />
                   <input
-                    type="text"
-                    name="company"
-                    placeholder="Empresa"
-                    value={formData.company}
-                    onChange={handleChange}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input
                     type="email"
                     name="email"
                     placeholder="E-mail"
@@ -116,14 +120,42 @@ export function CTAFinal() {
                     onChange={handleChange}
                     className={inputClass}
                   />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <input
                     type="tel"
                     name="phone"
-                    placeholder="Telefone (opcional)"
+                    placeholder="Telefone"
+                    required
                     value={formData.phone}
                     onChange={handleChange}
                     className={inputClass}
                   />
+                  <input
+                    type="url"
+                    name="website"
+                    placeholder="Site da empresa"
+                    value={formData.website}
+                    onChange={handleChange}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <select
+                    name="employees"
+                    required
+                    value={formData.employees}
+                    onChange={handleChange}
+                    className={`${inputClass} ${!formData.employees ? "!text-[#475569]" : ""}`}
+                  >
+                    <option value="" disabled style={{ background: "#0f172a", color: "#475569" }}>Nº de colaboradores</option>
+                    <option value="1-10" style={{ background: "#0f172a", color: "#F8FAFC" }}>1 – 10</option>
+                    <option value="11-50" style={{ background: "#0f172a", color: "#F8FAFC" }}>11 – 50</option>
+                    <option value="51-200" style={{ background: "#0f172a", color: "#F8FAFC" }}>51 – 200</option>
+                    <option value="200+" style={{ background: "#0f172a", color: "#F8FAFC" }}>200+</option>
+                  </select>
                 </div>
 
                 <textarea
@@ -138,7 +170,7 @@ export function CTAFinal() {
                 <button
                   type="submit"
                   disabled={sending}
-                  className="w-full flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.1] border border-white/[0.08] hover:border-white/[0.15] text-[#F8FAFC] font-semibold py-3 text-sm rounded-lg transition-all duration-200 disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 bg-[#00C853] hover:bg-[#00B548] text-[#001A00] font-bold py-3 text-sm rounded-lg transition-all duration-300 shadow-[0_0_16px_rgba(0,200,83,0.15)] hover:shadow-[0_0_30px_rgba(0,200,83,0.3)] hover:scale-[1.01] disabled:opacity-50"
                 >
                   {sending ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
