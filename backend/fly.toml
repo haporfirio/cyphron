@@ -19,7 +19,7 @@ primary_region = 'gru'
 
 [processes]
   beat = 'celery -A app.celery_app beat --loglevel=info'
-  web = 'uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2'
+  web = 'uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --proxy-headers --forwarded-allow-ips=*'
   worker = 'celery -A app.celery_app worker --loglevel=info --concurrency=2'
 
 [http_service]
