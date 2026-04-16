@@ -1,12 +1,20 @@
+import ssl
 from celery import Celery
 from celery.schedules import crontab
 from datetime import timedelta
 from app.config import settings
 
+broker_url = settings.REDIS_URL
+backend_url = settings.REDIS_URL
+broker_use_ssl = None
+
+if broker_url.startswith("rediss://"):
+    broker_use_ssl = {"ssl_cert_reqs": ssl.CERT_NONE}
+
 celery_app = Celery(
     "cyphron",
-    broker=settings.REDIS_URL,
-    backend=settings.REDIS_URL,
+    broker=broker_url,
+    backend=backend_url,
 )
 
 celery_app.conf.update(
@@ -17,6 +25,8 @@ celery_app.conf.update(
     result_serializer="json",
     task_track_started=True,
     worker_hijack_root_logger=False,
+    broker_use_ssl=broker_use_ssl,
+    redis_backend_use_ssl=broker_use_ssl,
 )
 
 celery_app.conf.beat_schedule = {
