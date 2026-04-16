@@ -12,8 +12,6 @@ class Client(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255), unique=True)
     email: Mapped[str] = mapped_column(String(255))
-    email_alerts_enabled: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
-    email_report_enabled: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     email_notifications_enabled: Mapped[bool] = mapped_column(default=False, server_default=text("false"))
     notification_severity_threshold: Mapped[str] = mapped_column(String(20), default="all", server_default=text("'all'"))
     setup_status: Mapped[str] = mapped_column(String(20), default="pending", server_default="pending")
