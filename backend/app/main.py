@@ -64,7 +64,13 @@ app.add_exception_handler(Exception, generic_exception_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL, "http://localhost:5175"],
+    allow_origins=[
+        "https://cyphronsec.com",
+        "https://www.cyphronsec.com",
+        "https://cyphron.vercel.app",      # fallback transicao (D-02; remover na Fase 18 HARD-02)
+        "http://localhost:5173",            # vite dev
+        "http://localhost:5175",            # alt port / storybook
+    ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "Cookie", "Authorization"],
