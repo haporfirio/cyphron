@@ -63,6 +63,13 @@ export function triggerMonthlyAdvisor(
   );
 }
 
+export function deleteClient(clientId: number): Promise<{ status: string; client_id: number }> {
+  return apiClient<{ status: string; client_id: number }>(
+    `/api/admin/clients/${clientId}`,
+    { method: "DELETE" },
+  );
+}
+
 export function getAdminPlans(): Promise<PlanData[]> {
   return apiClient<PlanData[]>("/api/admin/plans");
 }

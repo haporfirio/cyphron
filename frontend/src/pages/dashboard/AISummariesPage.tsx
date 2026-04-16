@@ -233,32 +233,6 @@ function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
   )
 }
 
-function detectSeverity(
-  text: string,
-): { label: string; className: string } | null {
-  const lower = text.toLowerCase()
-  if (
-    lower.includes("critico") ||
-    lower.includes("critical") ||
-    lower.includes("urgente")
-  )
-    return {
-      label: "Crítico",
-      className: "bg-red-500/10 text-red-400 border-red-500/20",
-    }
-  if (lower.includes("alto") || lower.includes("high"))
-    return {
-      label: "Alto",
-      className: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-    }
-  if (lower.includes("medio") || lower.includes("medium"))
-    return {
-      label: "Médio",
-      className: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-    }
-  return null
-}
-
 /* ---------- Loading skeletons ---------- */
 
 function SummaryCardSkeleton() {

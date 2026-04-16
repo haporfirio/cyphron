@@ -14,19 +14,17 @@ export function ProductPreview() {
 
   return (
     <section className="px-4 sm:px-6 max-w-7xl mx-auto py-24 md:py-32 relative">
+      {/* Thin green separator at top */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 50% at 50% 55%, rgba(0,102,255,0.06) 0%, transparent 65%)",
-        }}
+        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
         aria-hidden="true"
       />
 
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
+        initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
+        transition={{ duration: 0.4 }}
         viewport={{ once: true, margin: "-80px" }}
       >
         <h2 className="text-3xl md:text-4xl font-extrabold text-[#F8FAFC] text-center mb-10">
@@ -50,32 +48,43 @@ export function ProductPreview() {
           ))}
         </div>
 
-        {/* Browser frame */}
-        <div className="max-w-5xl mx-auto bg-[#0D1117]/60 backdrop-blur-xl border border-[rgba(140,160,220,0.1)] rounded-2xl overflow-hidden shadow-[0_20px_50px_rgba(0,102,255,0.15)]">
-          {/* Browser chrome */}
-          <div className="flex items-center gap-2 px-5 py-3 border-b border-[rgba(140,160,220,0.1)]">
-            <div className="flex gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-red-500" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500" />
-              <div className="w-3 h-3 rounded-full bg-green-500" />
-            </div>
-            <div className="flex-1 mx-4">
-              <div className="bg-[#080C14] rounded-md px-4 py-1.5 text-[#94A3B8] text-xs font-mono text-center max-w-md mx-auto">
-                cyphron.com.br/dashboard
+        {/* Browser frame — with green glow behind */}
+        <div className="max-w-5xl mx-auto relative">
+          {/* Glow behind mockup — screen emitting light */}
+          <div
+            className="absolute -inset-4 pointer-events-none"
+            style={{
+              background: "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,200,83,0.08) 0%, transparent 60%)",
+              filter: "blur(20px)",
+            }}
+            aria-hidden="true"
+          />
+          <div className="relative bg-[#0D1117]/60 backdrop-blur-xl border border-[rgba(140,160,220,0.1)] rounded-2xl overflow-hidden shadow-[0_0_80px_rgba(74,222,128,0.1)]">
+            {/* Browser chrome */}
+            <div className="flex items-center gap-2 px-5 py-3 border-b border-[rgba(140,160,220,0.1)]">
+              <div className="flex gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-red-500" />
+                <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                <div className="w-3 h-3 rounded-full bg-green-500" />
+              </div>
+              <div className="flex-1 mx-4">
+                <div className="bg-[#080C14] rounded-md px-4 py-1.5 text-[#94A3B8] text-xs font-mono text-center max-w-md mx-auto">
+                  cyphron.com.br/dashboard
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* Screenshot area */}
-          <div className="min-h-[180px] sm:min-h-[250px] md:min-h-[400px] bg-[#030712]">
-            <img
-              key={activeTab.id}
-              src={activeTab.image}
-              alt={`Dashboard - ${activeTab.label}`}
-              className="w-full h-auto rounded-b-xl object-contain transition-opacity duration-200"
-              loading="lazy"
-              sizes="(max-width: 640px) 100vw, 1024px"
-            />
+            {/* Screenshot area */}
+            <div className="min-h-[180px] sm:min-h-[250px] md:min-h-[400px] bg-[#030712]">
+              <img
+                key={activeTab.id}
+                src={activeTab.image}
+                alt={`Dashboard - ${activeTab.label}`}
+                className="w-full h-auto rounded-b-xl object-contain transition-opacity duration-200"
+                loading="lazy"
+                sizes="(max-width: 640px) 100vw, 1024px"
+              />
+            </div>
           </div>
         </div>
       </motion.div>

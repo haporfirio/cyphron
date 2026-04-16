@@ -4,6 +4,7 @@ import {
   getAdminClients,
   activateClient,
   triggerMonthlyAdvisor,
+  deleteClient,
 } from "@/api/admin";
 import { OnboardingWizard } from "@/components/features/clients/OnboardingWizard";
 import { SubscriptionBadge } from "@/components/admin/SubscriptionBadge";
@@ -26,6 +27,7 @@ import {
   Clock,
   BrainCircuit,
   Plus,
+  Trash2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -133,6 +135,48 @@ function TriggerAdvisorButton({ clientId }: { clientId: number }) {
     >
       <BrainCircuit className="size-3.5" />
       {loading ? "Gerando..." : "Advisor"}
+    </button>
+  );
+}
+
+function DeleteClientButton({
+  clientId,
+  clientName,
+  onDeleted,
+}: {
+  clientId: number;
+  clientName: string;
+  onDeleted: () => void;
+}) {
+  const [loading, setLoading] = useState(false);
+
+  async function handleClick() {
+    if (!confirm(`Tem certeza que deseja excluir "${clientName}"? Essa ação não pode ser desfeita.`)) {
+      return;
+    }
+    setLoading(true);
+    try {
+      await deleteClient(clientId);
+      toast.success(`"${clientName}" excluído com sucesso.`);
+      onDeleted();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Falha ao excluir cliente.";
+      toast.error(message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={loading}
+      title="Excluir cliente"
+      className="inline-flex items-center gap-1.5 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-semibold text-red-400 transition-colors hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+    >
+      <Trash2 className="size-3.5" />
+      {loading ? "Excluindo..." : "Excluir"}
     </button>
   );
 }
@@ -293,6 +337,11 @@ export function AdminClients() {
                       <SendCheckoutButton
                         clientId={client.id}
                         clientEmail={client.email}
+                      />
+                      <DeleteClientButton
+                        clientId={client.id}
+                        clientName={client.name}
+                        onDeleted={() => refetch()}
                       />
                     </div>
                   </TableCell>

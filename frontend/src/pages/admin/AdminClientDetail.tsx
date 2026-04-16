@@ -19,7 +19,7 @@ export function AdminClientDetail() {
   const queryClient = useQueryClient();
   const clientId = Number(id);
 
-  const { data: client, isLoading, isError, refetch } = useQuery({
+  const { data: client, isLoading, isError } = useQuery({
     queryKey: ["client", clientId],
     queryFn: () => getClient(clientId),
     enabled: !isNaN(clientId),

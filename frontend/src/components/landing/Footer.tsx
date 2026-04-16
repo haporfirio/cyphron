@@ -3,7 +3,8 @@ import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 const handleAnchorClick = (href: string) => {
   const el = document.querySelector(href);
   if (el) {
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    const top = el.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top, behavior: "smooth" });
   }
 };
 
@@ -20,7 +21,7 @@ export function Footer() {
                 alt="Cyphron"
                 className="h-7 w-7 rounded-md"
               />
-              <span className="font-heading font-bold text-lg text-[#F8FAFC] tracking-tight">
+              <span className="font-bold text-lg text-[#F8FAFC] tracking-tight" style={{ fontFamily: "'Rajdhani', sans-serif" }}>
                 Cyphron
               </span>
             </div>

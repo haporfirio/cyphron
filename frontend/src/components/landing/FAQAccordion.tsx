@@ -44,26 +44,19 @@ const faqs = [
   },
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-};
-
 export function FAQAccordion() {
   return (
     <section id="faq" className="py-24 md:py-32 px-6 relative">
-      {/* Green glow background — static, no animation */}
+      {/* Thin green separator at top */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse 80% 50% at 50% 60%, rgba(0,200,83,0.07) 0%, rgba(0,200,83,0.02) 40%, transparent 70%)",
-        }}
+        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
+        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
         aria-hidden="true"
       />
       <motion.div
-        {...fadeUp}
+        initial={{ opacity: 0, y: 16 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.3 }}
         className="max-w-3xl mx-auto relative z-10"
       >
@@ -82,7 +75,7 @@ export function FAQAccordion() {
             <AccordionItem
               key={index}
               value={`faq-${index}`}
-              className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-6 data-[state=open]:border-white/[0.1] data-[state=open]:bg-white/[0.03] transition-colors"
+              className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-6 transition-all duration-300 data-[state=open]:border-[#00C853]/15 data-[state=open]:bg-white/[0.03] data-[state=open]:border-l-[2px] data-[state=open]:border-l-[#00C853]/50"
             >
               <AccordionTrigger className="text-[15px] font-semibold text-[#F8FAFC] hover:no-underline py-5 text-left">
                 {faq.question}
