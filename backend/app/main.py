@@ -31,6 +31,32 @@ from app.api.admin_system import router as admin_system_router
 from app.api.client_billing import router as client_billing_router
 from app.api.stripe_webhooks import router as stripe_webhooks_router
 
+_ALLOWED_CORS_ORIGINS = {
+    "https://cyphronsec.com",
+    "https://www.cyphronsec.com",
+    "https://cyphron.vercel.app",
+    "http://localhost:5173",
+    "http://localhost:5175",
+}
+
+
+def _cors_headers_for(request: Request) -> dict[str, str]:
+    """Build CORS headers for a response that bypasses CORSMiddleware.
+
+    Starlette's generic-Exception handler runs in ServerErrorMiddleware
+    (outermost), so CORSMiddleware never wraps the response. We inject
+    the CORS headers manually based on the request's Origin.
+    """
+    origin = request.headers.get("origin", "")
+    if origin not in _ALLOWED_CORS_ORIGINS:
+        return {}
+    return {
+        "access-control-allow-origin": origin,
+        "access-control-allow-credentials": "true",
+        "vary": "Origin",
+    }
+
+
 async def generic_exception_handler(request: Request, exc: Exception):
     """Return generic 500 in production; log full traceback server-side (HARD-10)."""
     if isinstance(exc, HTTPException):
@@ -45,6 +71,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
     return JSONResponse(
         status_code=500,
         content={"detail": "Internal server error"},
+        headers=_cors_headers_for(request),
     )
 
 
