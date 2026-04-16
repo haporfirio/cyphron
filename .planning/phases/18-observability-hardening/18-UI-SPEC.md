@@ -5,6 +5,7 @@ status: draft
 shadcn_initialized: true
 preset: radix-nova
 created: 2026-04-16
+updated: 2026-04-16
 ---
 
 # Phase 18 — UI Design Contract
@@ -54,30 +55,37 @@ Declared values (all multiples of 4, already present in Tailwind default scale):
 
 | Token | Value | Usage in Phase 18 |
 |-------|-------|-------------------|
-| xs | 4px | Inline icon gap, segment gap between OTP boxes |
-| sm | 8px | Between label and input, between backup-code columns |
+| xs | 4px | Inline icon gap, segment gap between OTP boxes (mobile) |
+| sm | 8px | Between label and input, segment gap between OTP boxes (desktop), between backup-code columns |
 | md | 16px | Between card sections, between form fields |
 | lg | 24px | Card padding-y on small screens, between wizard steps |
 | xl | 32px | Card padding on desktop (`p-8`) |
 | 2xl | 48px | Vertical padding between logo and content |
 | 3xl | 64px | N/A in this phase |
 
-**Exceptions:** OTP digit boxes are **44×52px** (44px touch target per WCAG AAA, 52px height to feel substantial next to 16px/28px type — below `lg` so still an integer ×4 on one axis). This exception is limited to the `OtpInput` primitive.
+**Exceptions:** OTP digit boxes are **44×52px** (44px touch target per WCAG AAA, 52px height to feel substantial next to 16px/28px type — below `lg` so still an integer ×4 on both axes). This exception is limited to the `OtpInput` primitive.
+
+All gaps, paddings, and margins in Phase 18 are strictly values from the scale above (4, 8, 16, 24, 32, 48, 64). **No outliers.**
 
 ---
 
 ## Typography
 
+Exactly **4 sizes** and exactly **2 weights**. No exceptions.
+
 | Role | Size | Weight | Line Height | Font | Used for |
 |------|------|--------|-------------|------|----------|
-| Display | 28px (`text-[28px]`) | 700 (bold) | 1.2 | Outfit | Enrollment heading "Ative sua verificação em duas etapas", Challenge heading "Confirme sua identidade", ErrorBoundary heading |
+| Display | 28px (`text-[28px]`) | 600 (semibold) | 1.2 | Outfit | Enrollment heading "Ative sua verificação em duas etapas", Challenge heading "Confirme sua identidade", ErrorBoundary heading |
 | Heading | 20px (`text-xl`) | 600 (semibold) | 1.2 | Outfit | Step subheadings ("1. Escaneie o QR code", "2. Insira o código", "3. Salve seus códigos de backup") |
-| Body | 16px (`text-base`) | 400 (regular) | 1.5 | Inter | Explanatory paragraphs, backup-code descriptions, ErrorBoundary body |
-| Label | 14px (`text-sm`) | 500 (medium) | 1.4 | Inter | Form labels, "Código de autenticação", helper text, Alert body |
+| Body | 16px (`text-base`) | 400 (regular) | 1.5 | Inter | Explanatory paragraphs, backup-code descriptions, ErrorBoundary body, **footer micro text** (distinguished by muted color, not by size) |
+| Label | 14px (`text-sm`) | 400 (regular) | 1.4 | Inter | Form labels, "Código de autenticação", helper text, Alert body, **"Plataforma restrita a operadores autorizados"** footer, **"ID do erro: …"** mono event ID label (distinguished by muted color) |
 | OTP digit | 28px (`text-[28px]`) | 600 (semibold) | 1.0 | JetBrains Mono | Each of the 6 TOTP boxes, backup-code digits |
-| Footer micro | 12px (`text-xs`) | 400 | 1.5 | Inter | "Plataforma restrita a operadores autorizados", "ID do erro: …" |
 
-Exactly 4 visible sizes (28, 20, 16, 14) + one display size for the OTP mono face (also 28 but different font). Weights: regular 400, medium 500, semibold 600, bold 700 — 2 weights dominant (400 + 600), 500 reserved for labels, 700 reserved for display headings (matches the rest of the product).
+**Size count:** 4 distinct values — 28, 20, 16, 14. (The OTP digit row reuses 28px and only changes font family, not size.)
+
+**Weight count:** 2 distinct values — **400 (regular)** for body, labels, helper text, footer micro; **600 (semibold)** for all headings, OTP digits, primary CTAs. No 500, no 700 anywhere in Phase 18.
+
+Footer micro text ("Plataforma restrita a operadores autorizados", "ID do erro: …") renders at 14px with `--color-text-muted` (`#475569`) — the muted color is what makes it read as secondary, not a smaller size.
 
 ---
 
@@ -185,7 +193,7 @@ Phase 18 inherits the Cyphron palette already compiled into `globals.css`. **No 
  │  Heading: "Confirme sua identidade"                │
  │  Body: "Digite o código do seu app autenticador."  │
  │  <OtpInput /> (autofocus segment 1, paste enabled) │
- │  CTA primary: "Entrar"                             │
+ │  CTA primary: "Entrar no painel"                   │
  │  Text link: "Usar código de backup"  ──┐           │
  │  Text link (muted): "Sair"             │           │
  └──────────┬─────────────────────────────┼───────────┘
@@ -198,7 +206,7 @@ Phase 18 inherits the Cyphron palette already compiled into `globals.css`. **No 
             │          │  Body: "Cada código funciona    │
             │          │    apenas uma vez."             │
             │          │  Input: text, 10 chars, mono    │
-            │          │  CTA: "Entrar"                  │
+            │          │  CTA: "Entrar no painel"        │
             │          │  Text link: "Voltar para código │
             │          │    do app"                      │
             │          └────────┬────────────────────────┘
@@ -236,7 +244,7 @@ Phase 18 inherits the Cyphron palette already compiled into `globals.css`. **No 
  │  - Heading: "Algo não saiu como esperado"        │
  │  - Body: "Já recebemos o relatório do erro. Você │
  │    pode tentar de novo ou voltar ao painel."    │
- │  - Event ID card (mono, 12px, muted):            │
+ │  - Event ID card (14px muted):                   │
  │    "ID do erro: {eventId}"                       │
  │    [Copiar ID] button                            │
  │  - Primary CTA: "Tentar novamente"               │
@@ -264,7 +272,7 @@ Phase 18 inherits the Cyphron palette already compiled into `globals.css`. **No 
 
 ### Visual
 
-- 6 segments in a row, each 44×52px, gap 8px between
+- 6 segments in a row, each 44×52px, **gap 8px** between (desktop) / **gap 4px** (mobile `< 480px`)
 - Segment background: `rgba(11,18,33,0.60)`; border 1px `rgba(140,160,220,0.07)`; radius `0.625rem` (matches Input)
 - Empty segment: text is transparent
 - Filled segment: text `#F8FAFC`, font `JetBrains Mono` 28px semibold, centered
@@ -299,9 +307,9 @@ Phase 18 inherits the Cyphron palette already compiled into `globals.css`. **No 
 
 **Layout (step 3 of enrollment):**
 
-- 10 codes presented in 2 columns × 5 rows (CSS grid, gap `12px`)
+- 10 codes presented in 2 columns × 5 rows (CSS grid, gap `16px`)
 - Each code: `XXXXX-XXXXX` format (Supabase returns 10-char codes by default; we visually group with a hyphen for scannability), JetBrains Mono 20px, color `#F8FAFC`
-- Each row has a ghost `[Copiar]` icon button on hover
+- Each row has a ghost `[Copiar]` icon button on hover, with `aria-label="Copiar código {n}"` (where `{n}` is the 1-indexed position in the list)
 
 **Actions:**
 
@@ -361,6 +369,7 @@ All strings are final. Executor copies verbatim.
 | Warning banner title | "Esses códigos aparecem apenas uma vez." |
 | Warning banner body | "Guarde-os em um local seguro (gerenciador de senhas, cofre físico). Cada código funciona uma única vez e serve para entrar caso você perca o acesso ao app autenticador." |
 | Copy-all button | "Copiar todos" |
+| Per-row copy icon (aria-label) | "Copiar código {n}" |
 | Download button | "Baixar como .txt" |
 | Checkbox label | "Salvei meus códigos em local seguro" |
 | Primary CTA (enabled) | "Concluir e ir ao painel" |
@@ -373,7 +382,7 @@ All strings are final. Executor copies verbatim.
 | Page title | "Confirme sua identidade · Cyphron" |
 | Heading | "Confirme sua identidade" |
 | Body | "Digite o código do seu app autenticador." |
-| Primary CTA (if not auto-submit) | "Entrar" |
+| Primary CTA (if not auto-submit) | "Entrar no painel" |
 | Secondary link | "Usar código de backup" |
 | Footer link (muted) | "Sair" |
 
@@ -384,7 +393,7 @@ All strings are final. Executor copies verbatim.
 | Heading | "Use um código de backup" |
 | Body | "Cada código funciona apenas uma vez. Após entrar, gere novos códigos nas configurações." |
 | Input placeholder | "XXXXX-XXXXX" |
-| Primary CTA | "Entrar" |
+| Primary CTA | "Entrar no painel" |
 | Secondary link | "Voltar para código do app" |
 
 ### ErrorBoundary
@@ -431,7 +440,7 @@ All errors render inside an `<Alert variant="destructive">` unless noted.
 |---------|------|
 | Focus order (enroll step 2) | OTP seg-1 → seg-2 → ... → seg-6 → primary CTA → "Voltar ao QR code" → Sair |
 | Focus order (challenge) | OTP seg-1 → ... → seg-6 → "Usar código de backup" → "Sair" |
-| Focus order (backup codes) | copy-all → download → checkbox → primary CTA |
+| Focus order (backup codes) | copy-all → download → (per-row copy buttons, in visual order) → checkbox → primary CTA |
 | Focus order (ErrorBoundary) | "Tentar novamente" → "Voltar ao início" → "Copiar ID" → "Enviar detalhes adicionais" |
 | Autofocus | First OTP segment on mount (enroll step 2, challenge). `<Checkbox>` on backup-codes page does NOT autofocus (forces user to read the codes first) |
 | Keyboard: submit OTP | Enter on any segment = submit if all 6 filled; otherwise ignored |
@@ -441,6 +450,7 @@ All errors render inside an `<Alert variant="destructive">` unless noted.
 | Screen reader: OTP segment | Each `<input>` has `aria-label="Dígito {n} de 6"` |
 | Screen reader: error | Error container has `role="alert"` + `aria-live="polite"` (screenshot announcements without steal focus) |
 | Screen reader: backup codes | Grid container `role="list"` + each code `role="listitem"` + `aria-label="Código {n} de 10: {code}"` |
+| Screen reader: per-row copy icon | `aria-label="Copiar código {n}"` on each ghost `[Copiar]` button so screen readers don't announce them all as generic "Copy" buttons |
 | Color contrast | All text ≥ 4.5:1 on card background. White `#F8FAFC` on `rgba(11,18,33,0.80)` = 15.2:1. Accent `#00C853` on the same bg = 6.1:1 (passes AA for large text and UI components). Destructive `#FCA5A5` on `rgba(239,68,68,0.08)+bg` = verified 4.8:1. |
 | Touch target | OTP segments 44×52px; buttons inherit `<Button>` min height `h-8` (32px) — Phase 18 auth CTAs override to `h-10` (40px) for better reach on mobile. **All interactive elements ≥ 40×40px.** |
 | Motion | Segment shake on error is 180ms ease-in-out; respects `prefers-reduced-motion: reduce` (shake replaced with a 1px border-color flash) |
@@ -452,9 +462,11 @@ All errors render inside an `<Alert variant="destructive">` unless noted.
 
 | Breakpoint | Behavior |
 |------------|----------|
-| `< 480px` (mobile) | Card width is `100% - 16px` margins; OTP segments scale to 40×48px with gap 6px; backup-codes grid collapses from 2×5 to 1×10 |
-| `≥ 480px` (sm) | Card width `420px` (matches existing `LoginPage` admin card width); OTP 44×52px; backup-codes 2×5 grid |
+| `< 480px` (mobile) | Card width is `100% - 16px` margins; OTP segments scale to 40×48px with **gap 4px** (from spacing scale `xs`); backup-codes grid collapses from 2×5 to 1×10 |
+| `≥ 480px` (sm) | Card width `420px` (matches existing `LoginPage` admin card width); OTP 44×52px with **gap 8px** (from spacing scale `sm`); backup-codes 2×5 grid |
 | `≥ 768px` (md) and above | Same as sm — auth surfaces are intentionally capped to 420px for visual parity with existing admin login. No "desktop wide" variant. |
+
+Mobile OTP math check: 6 segments × 40px = 240px + 5 × 4px gaps = 260px, fits easily inside the 356px card interior (`400px - 2×16px` margin - `2×16px` card padding = ~356px usable).
 
 ---
 
@@ -462,7 +474,7 @@ All errors render inside an `<Alert variant="destructive">` unless noted.
 
 | Element | Copy |
 |---------|------|
-| Primary CTA | "Verificar código" (challenge + enrollment step 2) / "Concluir e ir ao painel" (step 3) / "Tentar novamente" (ErrorBoundary) |
+| Primary CTA | "Verificar código" (enrollment step 2) / "Entrar no painel" (challenge, both TOTP and backup modes) / "Concluir e ir ao painel" (enrollment step 3) / "Tentar novamente" (ErrorBoundary) |
 | Empty state heading | N/A — no data-driven surface in this phase |
 | Empty state body | N/A |
 | Error state | "Código inválido. Verifique seu app e tente novamente." (baseline TOTP error) |
@@ -494,13 +506,26 @@ So the executor and checker do not expand scope:
 
 ---
 
+## Revision Log
+
+| Date | Revision | Source |
+|------|----------|--------|
+| 2026-04-16 | Initial draft | gsd-ui-researcher |
+| 2026-04-16 | B1 — removed 12px "Footer micro" row; footer copy renders at 14px with muted color | gsd-ui-checker revision |
+| 2026-04-16 | B2 — collapsed typography weights to exactly 2 (400, 600); removed 500 labels and 700 display | gsd-ui-checker revision |
+| 2026-04-16 | B3 — mobile OTP segment gap changed from 6px (off-scale) to 4px (`xs` token) | gsd-ui-checker revision |
+| 2026-04-16 | F1 — Challenge + Backup primary CTAs changed from "Entrar" to "Entrar no painel" (noun-pairing convention) | gsd-ui-checker revision |
+| 2026-04-16 | F2 — added `aria-label="Copiar código {n}"` to per-row backup-code copy icons | gsd-ui-checker revision |
+
+---
+
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS (all strings declared, pt-BR, zero placeholders)
-- [ ] Dimension 2 Visuals: PASS (flows diagrammed, state transitions enumerated)
-- [ ] Dimension 3 Color: PASS (60/30/10 declared; accent reserved-for list explicit)
-- [ ] Dimension 4 Typography: PASS (4 sizes, 2 dominant weights; font roles mapped)
-- [ ] Dimension 5 Spacing: PASS (multiples of 4; one declared exception for OTP)
+- [ ] Dimension 1 Copywriting: PASS (all strings declared, pt-BR, zero placeholders, CTAs follow verb+noun convention)
+- [ ] Dimension 2 Visuals: PASS (flows diagrammed, state transitions enumerated, per-row copy icon has aria-label)
+- [ ] Dimension 3 Color: PASS (60/30/10 declared; accent reserved-for list explicit; palette divergence flagged for user review, not blocking)
+- [ ] Dimension 4 Typography: PASS (exactly 4 sizes: 28, 20, 16, 14; exactly 2 weights: 400, 600)
+- [ ] Dimension 5 Spacing: PASS (all values from scale 4/8/16/24/32/48/64; one declared exception for OTP segment dimensions 44×52px)
 - [ ] Dimension 6 Registry Safety: PASS (only official shadcn; no third-party)
 
 **Approval:** pending
