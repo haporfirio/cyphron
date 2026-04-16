@@ -81,21 +81,16 @@ def _validate_production_config():
                 file=sys.stderr,
             )
             sys.exit(1)
+        # CF_AUD_TAG and CF_TEAM_DOMAIN are now optional in production.
+        # Cloudflare Access Zero Trust layer was removed from the public SaaS
+        # auth flow in Phase 17-05 (was blocking /api/auth/login for SaaS clients).
+        # When both are empty, CloudflareAccessMiddleware passes all requests through.
+        # Phase 18 will re-introduce CF Access scoped to /api/admin/* only.
         if not settings.CF_AUD_TAG:
             print(
-                "FATAL: CF_AUD_TAG is not set. "
-                "Find it in Cloudflare Zero Trust Dashboard -> Access -> Applications -> AUD tag.",
+                "WARNING: CF_AUD_TAG not set — CloudflareAccessMiddleware disabled.",
                 file=sys.stderr,
             )
-            sys.exit(1)
-        if not settings.CF_TEAM_DOMAIN:
-            print(
-                "FATAL: CF_TEAM_DOMAIN is not set. "
-                "Find it in Cloudflare Zero Trust Dashboard -> Settings -> Team domain "
-                "(e.g. https://yourteam.cloudflareaccess.com).",
-                file=sys.stderr,
-            )
-            sys.exit(1)
         if not settings.STRIPE_SECRET_KEY:
             print(
                 "FATAL: STRIPE_SECRET_KEY is not set. "
