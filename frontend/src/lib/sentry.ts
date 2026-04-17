@@ -131,7 +131,12 @@ export function initSentry(): void {
           event.request.query_string = scrubString(event.request.query_string);
         }
         if (event.request.cookies) {
-          event.request.cookies = "[Filtered]";
+          // Sentry types cookies as Record<string,string>; replace every value
+          // with a placeholder rather than mutating to a scalar string.
+          const cookies = event.request.cookies as Record<string, string>;
+          for (const key of Object.keys(cookies)) {
+            cookies[key] = "[Filtered]";
+          }
         }
       }
 
