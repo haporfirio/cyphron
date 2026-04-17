@@ -35,13 +35,24 @@ from app.api.admin_system import router as admin_system_router
 from app.api.client_billing import router as client_billing_router
 from app.api.stripe_webhooks import router as stripe_webhooks_router
 
-_ALLOWED_CORS_ORIGINS = {
+# CORS allowlist — source of truth compartilhada com CORSMiddleware abaixo
+# (o generic exception handler injeta os headers manualmente, por isso o set
+# precisa bater exatamente com allow_origins). Phase 18 D-28 / HARD-02:
+# cyphron.vercel.app REMOVIDO da allowlist; prod aceita apenas o domínio oficial.
+_PROD_CORS_ORIGINS = {
     "https://cyphronsec.com",
     "https://www.cyphronsec.com",
-    "https://cyphron.vercel.app",
+}
+_DEV_CORS_ORIGINS = {
     "http://localhost:5173",
     "http://localhost:5175",
 }
+_IS_PROD_CORS = not settings.BACKEND_URL.startswith("http://localhost")
+# Em prod: SOMENTE prod origins (rejeita localhost).
+# Em dev: prod ∪ dev (permite testar contra cyphronsec.com e localhost).
+_ALLOWED_CORS_ORIGINS = (
+    _PROD_CORS_ORIGINS if _IS_PROD_CORS else (_PROD_CORS_ORIGINS | _DEV_CORS_ORIGINS)
+)
 
 
 def _cors_headers_for(request: Request) -> dict[str, str]:
@@ -95,16 +106,11 @@ app.add_exception_handler(Exception, generic_exception_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "https://cyphronsec.com",
-        "https://www.cyphronsec.com",
-        "https://cyphron.vercel.app",      # fallback transicao (D-02; remover na Fase 18 HARD-02)
-        "http://localhost:5173",            # vite dev
-        "http://localhost:5175",            # alt port / storybook
-    ],
+    allow_origins=sorted(_ALLOWED_CORS_ORIGINS),
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Accept", "Cookie", "Authorization"],
+    max_age=600,
 )
 app.add_middleware(CloudflareAccessMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
