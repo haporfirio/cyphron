@@ -50,8 +50,12 @@ primary_region = 'gru'
   size = 'shared-cpu-1x'
   memory = '512mb'
   processes = ['worker']
+  auto_stop_machines = 'off'
+  auto_start_machines = false
 
 [[vm]]
   size = 'shared-cpu-1x'
   memory = '512mb'
   processes = ['beat']
+  auto_stop_machines = 'off'
+  auto_start_machines = false
