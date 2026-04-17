@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 18-04-PLAN.md Tasks 1+2+3 (Sentry frontend init + ErrorBoundary + vite-plugin); Task 4 pending user verification in Sentry UI after Vercel auto-deploy
-last_updated: "2026-04-17T16:48:55.555Z"
+stopped_at: Completed 18-06-PLAN.md Tasks 1+2+3 (OtpInput + MfaEnrollPage + MfaChallengePage + App.tsx routes); Task 4 pending user action in Supabase dashboard (enable TOTP) + E2E verification after Plan 18-07
+last_updated: "2026-04-17T17:39:04.015Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 14
-  percent: 64
+  completed_plans: 15
+  percent: 68
 ---
 
 # Project State
@@ -60,6 +60,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 | Phase 18 P10 | 10min | 2/3 tasks (Task 3 deferred) | 3 files + 3 Fly secrets |
 | Phase 18 P03 | 12min | 3 tasks | 5 files |
 | Phase 18 P04 | 7min | 3 tasks | 7 files |
+| Phase 18 P06 | 12 | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -77,6 +78,7 @@ Recent decisions affecting current work:
 - [Phase 18]: Plan 18-05: require_admin_aal2 added atomically with ADMIN_EMAILS config field (prerequisite injection from reordered execution); legacy get_current_user intact for Plan 18-07 migration
 - [Phase 18]: 18-03: Sentry Python SDK wired via init_sentry() (first call in main.py) + before_send scrubber (regex CPF/CNPJ/card/email + sensitive keys/headers denylists) + SENTRY_RELEASE staged from github.sha on every deploy. Drops environment=local events. LGPD D-20 compliant.
 - [Phase 18]: 18-04: Sentry React SDK wired via initSentry() in main.tsx + ErrorBoundary wrapping App inside BrowserRouter + ErrorFallback (UI-SPEC Flow C pt-BR verbatim) + @sentry/vite-plugin for source map upload. beforeSend mirrors backend scrubber (CPF/CNPJ/card/email regex + SENSITIVE_KEYS + SENSITIVE_HEADERS) for LGPD D-20 parity. Tasks 1-3 code done; Task 4 (Vercel env vars + live UI verification) pending user action.
+- [Phase 18]: Plan 18-06: Admin MFA UI entregue (OtpInput + MfaEnrollPage + MfaChallengePage) com strings pt-BR verbatim UI-SPEC. Step 1 'Sair' (W2 fix) wired a supabase.auth.signOut + /admin/login. Task 4 (toggle TOTP Supabase + E2E scan real) aguarda user action — testável completa apos Plan 18-07 migrar henrique para auth.users.
 
 ### Pending Todos
 
@@ -99,6 +101,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-04-17T16:48:55.550Z
-Stopped at: Completed 18-04-PLAN.md Tasks 1+2+3 (Sentry frontend init + ErrorBoundary + vite-plugin); Task 4 pending user verification in Sentry UI after Vercel auto-deploy
+Last session: 2026-04-17T17:38:51.152Z
+Stopped at: Completed 18-06-PLAN.md Tasks 1+2+3 (OtpInput + MfaEnrollPage + MfaChallengePage + App.tsx routes); Task 4 pending user action in Supabase dashboard (enable TOTP) + E2E verification after Plan 18-07
 Resume file: None

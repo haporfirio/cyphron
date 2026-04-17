@@ -171,7 +171,7 @@ Plans:
 - [x] 18-03-PLAN.md -- Backend Sentry init + PII scrubbing + release tagging (OBS-01)
 - [x] 18-04-PLAN.md -- Frontend Sentry + ErrorBoundary + ErrorFallback UI-SPEC §Flow C (OBS-02)
 - [x] 18-05-PLAN.md -- require_admin_aal2 dep em deps.py (AAL + ADMIN_EMAILS check)
-- [ ] 18-06-PLAN.md -- MFA admin UI (OtpInput + MfaEnrollPage + MfaChallengePage + rotas)
+- [~] 18-06-PLAN.md -- MFA admin UI (OtpInput + MfaEnrollPage + MfaChallengePage + rotas) — Tasks 1-3 done; Task 4 (enable Supabase TOTP + E2E scan) awaits user action + Plan 18-07
 - [ ] 18-07-PLAN.md -- Auth consolidation: migrate henrique → Supabase + drop public.users + remove bcrypt (HARD-01)
 - [ ] 18-08-PLAN.md -- CORS strict allowlist + CF Access path-scope /api/admin/* (HARD-02)
 - [ ] 18-09-PLAN.md -- Rate limit tuning 5/15min admin + 7/15min cliente + Redis storage (HARD-01)
@@ -215,5 +215,5 @@ Phases execute in order: 16 -> 17 -> 18 -> 19
 | 15. UI Polish & MVP Validation | v3.0 SaaS | 3/3 | Complete | 2026-04-12 |
 | 16. Infrastructure Foundation | v3.0 Deploy | 1/4 | In Progress|  |
 | 17. Frontend Deploy & CI/CD | v3.0 Deploy | 0/? | Not started | - |
-| 18. Observability & Hardening | v3.0 Deploy | 7/13 | In Progress|  |
+| 18. Observability & Hardening | v3.0 Deploy | 8/13 | In Progress|  |
 | 19. Validation & Handoff | v3.0 Deploy | 0/? | Not started | - |
