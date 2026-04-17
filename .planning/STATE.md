@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Plan 18-09 Tasks 1+2 complete (commits 34d6142, 1192c91); Task 3 awaiting Supabase dashboard rate limit config (human-action)
-last_updated: "2026-04-17T18:08:54.271Z"
+stopped_at: Completed 18-08 (CF Access path-scope + CORS strict) — all 3 layers validated E2E in prod. Sub-Wave 2d done, 9/13 plans in Phase 18.
+last_updated: "2026-04-17T19:45:00.000Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 16
-  percent: 73
+  completed_plans: 17
+  percent: 77
 ---
 
 # Project State
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-04-15)
 ## Current Position
 
 Phase: 18 (observability-hardening) — EXECUTING
-Plan: 8 of 13 (Wave 1 + Sub-Wave 2a done: 18-01, 18-02, 18-13, 18-05, 18-10 — Sub-Wave 2b Sentry next)
-Status: Ready to execute
+Plan: 10 of 13 (Wave 1 + 2a + 2b + 2c + 2d + 4 done: 18-01, 18-02, 18-13, 18-05, 18-10, 18-03, 18-04, 18-06, 18-09, 18-08 — Wave 3 next: 18-07 auth migration + 18-11 Better Stack)
+Status: Ready to execute Wave 3 (HIGH RISK — auth migration)
 Last activity: 2026-04-17
 
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
