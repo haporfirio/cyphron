@@ -17,10 +17,15 @@ venv/
 *.swo
 *~
 
-# Environment
+# Environment (Phase 18 HARD-03)
 .env
 .env.local
 .env.production
+.env.*.local
+*.env.secret
+
+# Fly debug artifacts (Phase 18 HARD-03)
+backend/fly-logs.txt
 
 # Node
 node_modules/

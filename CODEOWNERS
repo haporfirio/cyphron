@@ -1,0 +1,29 @@
+# Cyphron - code owners
+# Phase 18 HARD-03 / D-25 / D-26
+#
+# Branch protection rule em master exige review do code owner antes de merge.
+# Admin bypass DESABILITADO (D-25) - ninguem bypassa, nem Henrique.
+
+# Global fallback - qualquer arquivo nao mapeado explicitamente abaixo
+*                    @haporfirio
+
+# Backend (FastAPI + Celery + Alembic)
+/backend/            @haporfirio
+
+# Frontend (Vite + React + Tailwind)
+/frontend/           @haporfirio
+
+# Planning artifacts (PROJECT, STATE, ROADMAP, phases)
+/.planning/          @haporfirio
+
+# CI/CD workflows and GitHub config
+/.github/            @haporfirio
+
+# Docs (arquitetura, briefings, templates PDF)
+/docs/               @haporfirio
+
+# Root config files
+/CODEOWNERS          @haporfirio
+/.gitignore          @haporfirio
+/docker-compose.yml  @haporfirio
+/docker-compose.prod.yml @haporfirio
