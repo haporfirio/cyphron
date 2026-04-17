@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Phase 18 context gathered
-last_updated: "2026-04-16T20:54:23.713Z"
-last_activity: 2026-04-16 -- Phase 17 planning complete
+stopped_at: Completed 18-01-PLAN.md (schema cleanup production fix)
+last_updated: "2026-04-17T00:28:54.956Z"
+last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
-  total_plans: 9
-  completed_plans: 7
-  percent: 78
+  total_plans: 22
+  completed_plans: 8
+  percent: 36
 ---
 
 # Project State
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-04-15)
 
 **Core value:** Operador (Henrique) monitora multiplos clientes em um unico dashboard seguro e gera relatorios profissionais que demonstram diligencia tecnica perante a LGPD.
-**Current focus:** Phase 16 — infrastructure-foundation
+**Current focus:** Phase 18 — observability-hardening
 
 ## Current Position
 
-Phase: 16 (infrastructure-foundation) — EXECUTING
-Plan: 1 of 4
+Phase: 18 (observability-hardening) — EXECUTING
+Plan: 2 of 13
 Status: Ready to execute
-Last activity: 2026-04-16 -- Phase 17 planning complete
+Last activity: 2026-04-17
 
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 
@@ -53,6 +53,8 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 - Last 5 plans: 14-03 (40min), 14-04 (83min), 14-05 (9min), 15-01 (15min), 15-02+03 (~20min)
 - Trend: Variable (deploy phases may be slower due to manual infra steps)
 
+| Phase 18 P01 | 4min | 1 tasks | 7 files |
+
 ## Accumulated Context
 
 ### Decisions
@@ -65,6 +67,7 @@ Recent decisions affecting current work:
 - [v3.0 Deploy]: Fly.io needs 3 separate processes: backend, celery-worker, celery-beat
 - [v3.0 Deploy]: Stripe live keys configured but NOT activated (CNPJ pending)
 - [v3.0 Deploy]: NEVER monitor Cyphron with Cyphron itself
+- [Phase 18]: D-02 schema cleanup atomico: 7 arquivos renomeados de email_alerts_enabled/email_report_enabled para email_notifications_enabled em commit unico (9148c89), destravando GET /api/admin/clients/ em producao
 
 ### Pending Todos
 
@@ -85,6 +88,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-04-16T20:54:23.708Z
-Stopped at: Phase 18 context gathered
-Resume file: .planning/phases/18-observability-hardening/18-CONTEXT.md
+Last session: 2026-04-17T00:28:54.951Z
+Stopped at: Completed 18-01-PLAN.md (schema cleanup production fix)
+Resume file: None
