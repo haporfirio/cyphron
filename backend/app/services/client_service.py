@@ -16,14 +16,13 @@ class ClientService:
             raise HTTPException(status_code=409, detail="Client with this name already exists")
         client = await self.repo.create(data)
         # Phase 8: Set wizard fields from ClientCreate data
-        if data.email_alerts_enabled:
-            client.email_alerts_enabled = True
-        if data.email_report_enabled:
-            client.email_report_enabled = True
+        # Phase 18 D-02: consolidated single flag (email_notifications_enabled)
+        if data.email_notifications_enabled:
+            client.email_notifications_enabled = True
         if data.cloudflare_token:
             from app.services.encryption_service import encrypt_value
             client.cloudflare_token_encrypted = encrypt_value(data.cloudflare_token)
-        if data.email_alerts_enabled or data.email_report_enabled or data.cloudflare_token:
+        if data.email_notifications_enabled or data.cloudflare_token:
             await self.repo.session.commit()
             await self.repo.session.refresh(client)
         return client

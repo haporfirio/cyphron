@@ -2,7 +2,7 @@
 
 Per D-06: Groups CRITICAL alerts by 15-minute incident window.
 Per D-07: Only CRITICAL severity triggers client email.
-Per D-09: Automatic send when email_alerts_enabled=True; operator receives CC.
+Per D-09: Automatic send when email_notifications_enabled=True; operator receives CC.
 Per D-10: Email communicates detection, not remediation.
 Per D-12: Reuses recommended_action from alerts as AI input.
 Per D-13: Dedicated system prompt for formal Portuguese email generation.
@@ -148,7 +148,7 @@ def send_grouped_alert_email(client_id: int):
             logger.warning("Client %d not found for alert email", client_id)
             return
 
-        if not client.email_alerts_enabled:
+        if not client.email_notifications_enabled:
             logger.info("Alert email disabled for client %s", client.name)
             return
 

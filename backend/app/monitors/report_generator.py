@@ -165,13 +165,13 @@ def _generate_client_report(db, client):
         client.name, score_total, len(pdf_bytes),
     )
 
-    # Send email (per D-12: operator always + client if email_report_enabled)
+    # Send email (per D-12: operator always + client if email_notifications_enabled)
     recipients = []
     operator_email = getattr(settings, "OPERATOR_EMAIL", None) or settings.SMTP_FROM
     if operator_email:
         recipients.append(operator_email)
 
-    if getattr(client, "email", None) and getattr(client, "email_report_enabled", False):
+    if getattr(client, "email", None) and getattr(client, "email_notifications_enabled", False):
         recipients.append(client.email)
 
     if recipients:
