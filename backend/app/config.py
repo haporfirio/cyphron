@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     SUPABASE_JWT_SECRET: str = ""
     ADMIN_EMAILS: str = "henrique@cyphron.com"  # CSV of admin emails (D-15) -- Phase 18 Plan 18-05
 
+    # Observability (Sentry — Phase 18 OBS-01)
+    SENTRY_DSN: str = ""
+    SENTRY_ENVIRONMENT: str = "production"
+    SENTRY_RELEASE: str = ""
+
     # Stripe (Phase 12: billing)
     STRIPE_SECRET_KEY: str = ""
     STRIPE_PUBLISHABLE_KEY: str = ""
