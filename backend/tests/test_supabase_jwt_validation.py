@@ -1,32 +1,32 @@
-"""Phase 18 Wave 0: require_admin_aal2 dep — D-10 + HARD-01.
+"""Phase 18 Wave 2 (Plan 18-05, GREEN): require_admin_aal2 dep validation.
 
-RED até Plan 18-05 implementar ``require_admin_aal2`` em
-``backend/app/api/deps.py`` seguindo o padrão ES256/HS256 fallback de
-``get_current_client_user`` (deps.py:61-129).
+HARD-01 + D-07 + D-10 + D-15: admin routes must require Supabase JWT with
+``aal == 'aal2'`` and an email listed in ``settings.ADMIN_EMAILS``.
 
-GREEN expectations (preenchidos por 18-05 após assinatura final definida):
-- AAL2 + admin email → passa (retorna payload)
-- AAL1 → 403 "MFA required (AAL2)"
-- email não-admin → 403 "Not an admin"
+Covers T-18-08 (AAL2 step-up, ASVS V2.8.1) and T-18-09 (admin email
+allowlist RBAC, ASVS V4.1.3).
 
-Skeletons dos 2 testes finais ficam com ``pass`` / ``pytest.skip`` porque a
-assinatura exata de ``require_admin_aal2`` (sync vs async, Request vs token
-direto, etc.) só fica definida após 18-05. 18-05 atualiza estes testes
-preenchendo os bodies com asserts concretos.
+Tests exercise ``require_admin_aal2`` directly (unit-level) using a forged
+HS256 JWT signed with a test-only secret. ``monkeypatch`` flips
+``settings.SUPABASE_JWT_SECRET`` + ``settings.ADMIN_EMAILS`` for each case so
+env vars never leak across tests (T-18-03). No network calls — JWKS path is
+never reached because the HS256 legacy branch succeeds first.
 """
 import time
 
 import jwt as pyjwt
 import pytest
+from fastapi import HTTPException
+from starlette.requests import Request
 
-SECRET = "test-secret"
+SECRET = "test-secret-for-unit-tests"
 
 
 def _make_token(aal: str, email: str, secret: str = SECRET) -> str:
-    """Forja um JWT HS256 com claims mínimos para testar require_admin_aal2."""
+    """Forge an HS256 JWT with the minimal claims require_admin_aal2 reads."""
     return pyjwt.encode(
         {
-            "sub": "abc",
+            "sub": "user-id-abc",
             "aal": aal,
             "email": email,
             "aud": "authenticated",
@@ -37,40 +37,87 @@ def _make_token(aal: str, email: str, secret: str = SECRET) -> str:
     )
 
 
-def test_valid_aal2_admin_token_accepted(monkeypatch):
-    """HARD-01 D-10: AAL2 + admin email → passa."""
-    monkeypatch.setenv("SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setenv("ADMIN_EMAILS", "henrique@cyphron.com")
-    deps = pytest.importorskip("app.api.deps")
-    if not hasattr(deps, "require_admin_aal2"):
-        pytest.skip("require_admin_aal2 não implementado ainda (Plan 18-05)")
-    # Placeholder: 18-05 substitui por chamada real com Request mock e valida
-    # que o payload retornado tem aal=aal2 e email=henrique@cyphron.com.
+def _make_request_with_token(token: str) -> Request:
+    """Construct a minimal ASGI Request with an Authorization header."""
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/api/admin/test",
+        "headers": [(b"authorization", f"Bearer {token}".encode())],
+    }
+    return Request(scope)
+
+
+async def test_valid_aal2_admin_token_accepted(monkeypatch):
+    """HARD-01 D-10: AAL2 + admin email -> passes and returns payload dict."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "SUPABASE_JWT_SECRET", SECRET)
+    monkeypatch.setattr(
+        settings,
+        "ADMIN_EMAILS",
+        "henrique@cyphron.com,admin2@cyphron.com",
+    )
+
+    from app.api.deps import require_admin_aal2
+
     token = _make_token("aal2", "henrique@cyphron.com")
-    assert token  # sanity — token forjado corretamente
+    request = _make_request_with_token(token)
+    payload = await require_admin_aal2(request)
+
+    assert payload["aal"] == "aal2"
+    assert payload["email"] == "henrique@cyphron.com"
+    assert payload["sub"] == "user-id-abc"
 
 
-def test_aal1_token_rejected_with_403(monkeypatch):
-    """HARD-01 D-10: AAL1 → 403 'MFA required (AAL2)'."""
-    monkeypatch.setenv("SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setenv("ADMIN_EMAILS", "henrique@cyphron.com")
-    deps = pytest.importorskip("app.api.deps")
-    if not hasattr(deps, "require_admin_aal2"):
-        pytest.skip("require_admin_aal2 não implementado ainda (Plan 18-05)")
-    # Ajustar após 18-05: chamar require_admin_aal2 com token AAL1 e asserta
-    # HTTPException(status_code=403, detail="MFA required (AAL2)").
+async def test_aal1_token_rejected_with_403(monkeypatch):
+    """HARD-01 D-10 T-18-08: AAL1 -> 403 'MFA required (AAL2)'."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "SUPABASE_JWT_SECRET", SECRET)
+    monkeypatch.setattr(settings, "ADMIN_EMAILS", "henrique@cyphron.com")
+
+    from app.api.deps import require_admin_aal2
+
     token = _make_token("aal1", "henrique@cyphron.com")
-    assert token
+    request = _make_request_with_token(token)
+
+    with pytest.raises(HTTPException) as exc:
+        await require_admin_aal2(request)
+
+    assert exc.value.status_code == 403
+    assert "AAL2" in exc.value.detail
 
 
-def test_non_admin_email_rejected_with_403(monkeypatch):
-    """HARD-01 D-10: email não-admin → 403 'Not an admin'."""
-    monkeypatch.setenv("SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setenv("ADMIN_EMAILS", "henrique@cyphron.com")
-    deps = pytest.importorskip("app.api.deps")
-    if not hasattr(deps, "require_admin_aal2"):
-        pytest.skip("require_admin_aal2 não implementado ainda (Plan 18-05)")
-    # Ajustar após 18-05: chamar require_admin_aal2 com token AAL2 + email
-    # não-admin e asserta HTTPException(status_code=403, detail="Not an admin").
-    token = _make_token("aal2", "outsider@example.com")
-    assert token
+async def test_non_admin_email_rejected_with_403(monkeypatch):
+    """HARD-01 D-10 T-18-09: email not in ADMIN_EMAILS -> 403 'Not an admin'."""
+    from app.config import settings
+    monkeypatch.setattr(settings, "SUPABASE_JWT_SECRET", SECRET)
+    monkeypatch.setattr(settings, "ADMIN_EMAILS", "henrique@cyphron.com")
+
+    from app.api.deps import require_admin_aal2
+
+    token = _make_token("aal2", "stranger@evil.com")
+    request = _make_request_with_token(token)
+
+    with pytest.raises(HTTPException) as exc:
+        await require_admin_aal2(request)
+
+    assert exc.value.status_code == 403
+    assert "admin" in exc.value.detail.lower()
+
+
+async def test_missing_authorization_header_returns_401():
+    """HARD-01 D-10: no Authorization header -> 401 'Not authenticated'."""
+    from app.api.deps import require_admin_aal2
+
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": "/api/admin/test",
+        "headers": [],
+    }
+    request = Request(scope)
+
+    with pytest.raises(HTTPException) as exc:
+        await require_admin_aal2(request)
+
+    assert exc.value.status_code == 401
