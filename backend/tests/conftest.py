@@ -24,13 +24,40 @@ from app.utils.security import hash_password
 
 @pytest.fixture(autouse=True)
 def _reset_rate_limiter():
-    """Reset slowapi rate limiter state before and after tests to prevent leakage."""
+    """Reset slowapi rate limiter state before and after tests to prevent leakage.
+
+    Phase 18 Plan 18-09: limiter now uses Upstash Redis in production
+    (storage_uri=settings.REDIS_URL). In the test env there is no Redis,
+    so swap the storage to an in-memory one for the duration of the suite
+    and tolerate ConnectionError on reset (mirrors swallow_errors=True
+    runtime behavior).
+    """
+    from limits.storage import MemoryStorage
+    from limits.strategies import FixedWindowRateLimiter
     from app.limiter import limiter
-    # Reset before test
-    limiter.reset()
+
+    # Swap to MemoryStorage so tests never depend on a running Redis instance.
+    # Preserve original refs to restore after the test.
+    original_storage = limiter._storage
+    original_inner = limiter._limiter
+    memory_storage = MemoryStorage()
+    limiter._storage = memory_storage
+    limiter._limiter = FixedWindowRateLimiter(memory_storage)
+
+    try:
+        limiter.reset()
+    except Exception:
+        pass
     yield
-    # Reset after test too
-    limiter.reset()
+    try:
+        limiter.reset()
+    except Exception:
+        pass
+
+    # Restore production-like storage so module-level state isn't mutated
+    # across unrelated tests that import app.limiter directly.
+    limiter._storage = original_storage
+    limiter._limiter = original_inner
 
 
 @pytest.fixture(scope="session")

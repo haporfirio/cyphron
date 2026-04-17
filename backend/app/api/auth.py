@@ -25,7 +25,7 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=LoginResponse)
-@limiter.limit("10/15minutes")
+@limiter.limit("7/15minutes")
 async def login(
     request: Request,
     data: LoginRequest,
@@ -104,7 +104,7 @@ async def logout(
 
 
 @router.post("/forgot-password", response_model=MessageResponse)
-@limiter.limit("3/15minutes")
+@limiter.limit("5/15minutes")
 async def forgot_password(
     request: Request,
     data: ForgotPasswordRequest,

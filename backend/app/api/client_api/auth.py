@@ -26,7 +26,7 @@ router = APIRouter(prefix="/auth", tags=["client-auth"])
 
 
 @router.post("/signup", response_model=ClientSignupResponse, status_code=201)
-@limiter.limit("5/15minutes")
+@limiter.limit("7/15minutes")
 async def client_signup(
     request: Request,
     data: ClientSignupRequest,
