@@ -1,8 +1,13 @@
-"""Cloudflare Access JWT validation middleware (INFRA-05).
+"""Cloudflare Access JWT validation middleware (Phase 18 D-23).
 
-Validates the Cf-Access-Jwt-Assertion header on every request using
-RS256 public keys from the CF Access certs endpoint. Skips validation
-when CF_AUD_TAG is empty (dev mode) or for exempt paths (/health).
+Validates the ``Cf-Access-Jwt-Assertion`` header using RS256 public keys
+from the CF Access certs endpoint. Applies ONLY to paths under
+``/api/admin/*`` (D-23 path-scoped). Skips validation when
+``CF_AUD_TAG`` is empty (dev mode) or when the request path is not
+under ``/api/admin`` (``/health``, ``/api/auth/*``, ``/api/client/*``
+all flow through untouched). This preserves the Phase 17 fix that
+unblocked the public SaaS login flow while reinstating zero-trust for
+the admin surface.
 """
 import json
 import logging
@@ -20,7 +25,11 @@ logger = logging.getLogger(__name__)
 # In-memory cache for CF Access public keys (refreshed on rotation failure)
 _cached_public_keys: list = []
 
-EXEMPT_PATHS = {"/health"}
+# D-23: Only paths under these prefixes require a CF Access JWT.
+# Everything else (``/health``, ``/api/auth/*``, ``/api/client/*``, ``/``,
+# ``/docs`` in dev) flows through untouched. tuple because ``str.startswith``
+# accepts a tuple of prefixes natively.
+PROTECTED_PREFIXES = ("/api/admin",)
 
 
 def _get_public_keys() -> list:
@@ -39,14 +48,22 @@ def _get_public_keys() -> list:
 
 
 class CloudflareAccessMiddleware(BaseHTTPMiddleware):
-    """Validate CF Access JWT on all requests except exempt paths.
+    """Validate CF Access JWT on requests under ``PROTECTED_PREFIXES``.
 
-    When CF_AUD_TAG is empty (dev mode), all requests are passed through.
+    When ``CF_AUD_TAG`` is empty (dev mode), all requests pass through.
+    When ``CF_AUD_TAG`` is set, only paths starting with a prefix in
+    ``PROTECTED_PREFIXES`` (currently ``/api/admin``) are validated; all
+    other routes (``/health``, ``/api/auth/*``, ``/api/client/*``, ``/``)
+    flow through without inspection (D-23).
     """
 
     async def dispatch(self, request: Request, call_next):
-        # Skip validation in dev (no CF_AUD_TAG) or for exempt paths
-        if not settings.CF_AUD_TAG or request.url.path in EXEMPT_PATHS:
+        # Dev mode: CF_AUD_TAG unset → middleware is a no-op.
+        if not settings.CF_AUD_TAG:
+            return await call_next(request)
+        # D-23 path-scope: CF Access only guards /api/admin/*. Client and
+        # auth routes are protected by the WAF + rate limit layer only.
+        if not request.url.path.startswith(PROTECTED_PREFIXES):
             return await call_next(request)
 
         # Extract token from header (API/proxy) or cookie (browser)
