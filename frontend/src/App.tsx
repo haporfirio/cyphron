@@ -16,6 +16,8 @@ import { AdminClientDetail } from "@/pages/admin/AdminClientDetail";
 import { AdminPlans } from "@/pages/admin/AdminPlans";
 import { AdminReports } from "@/pages/admin/AdminReports";
 import { AdminSystemHealth } from "@/pages/admin/AdminSystemHealth";
+import { MfaEnrollPage } from "@/pages/admin/MfaEnrollPage";
+import { MfaChallengePage } from "@/pages/admin/MfaChallengePage";
 import { Overview } from "@/pages/dashboard/Overview";
 import { AlertsPage as ClientAlertsPage } from "@/pages/dashboard/AlertsPage";
 import { Vulnerabilities } from "@/pages/dashboard/Vulnerabilities";
@@ -36,6 +38,12 @@ function App() {
       <Route path="/admin/login" element={<LoginPage />} />
       <Route path="/admin/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/admin/reset-password" element={<ResetPasswordPage />} />
+
+      {/* Admin MFA routes (Phase 18) -- NOT inside ProtectedRoute: user is
+          AAL1 (password OK, MFA pending). Gating lives inside each page via
+          supabase.auth.mfa.getAuthenticatorAssuranceLevel(). */}
+      <Route path="/admin/mfa/enroll" element={<MfaEnrollPage />} />
+      <Route path="/admin/mfa/challenge" element={<MfaChallengePage />} />
 
       {/* Client auth routes -- public paths per D-05 */}
       <Route path="/login" element={<ClientLoginPage />} />
