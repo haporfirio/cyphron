@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 18-02-PLAN.md (Wave 0 test harness — 6 test files, 16 tests collected)
-last_updated: "2026-04-17T00:35:47.840Z"
+stopped_at: Completed 18-13-PLAN.md (Wave 1 done: UI cleanup D-03 + Fly.io worker/beat always-on D-04 fix deployed)
+last_updated: "2026-04-17T00:55:00.000Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 9
-  percent: 41
+  completed_plans: 10
+  percent: 45
 ---
 
 # Project State
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-04-15)
 ## Current Position
 
 Phase: 18 (observability-hardening) — EXECUTING
-Plan: 3 of 13
-Status: Ready to execute
+Plan: 4 of 13 (Wave 1 done: 18-01, 18-02, 18-13 — Wave 2 next)
+Status: Ready to execute Wave 2
 Last activity: 2026-04-17
 
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 
 | Phase 18 P01 | 4min | 1 tasks | 7 files |
 | Phase 18 P02 | 6min | 1 tasks | 7 files |
+| Phase 18 P13 | 20min | 2 tasks | 2 files (inclui checkpoint flyctl + deploy prod) |
 
 ## Accumulated Context
 
