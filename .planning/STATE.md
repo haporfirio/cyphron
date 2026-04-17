@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 18-13-PLAN.md (Wave 1 done: UI cleanup D-03 + Fly.io worker/beat always-on D-04 fix deployed)
-last_updated: "2026-04-17T00:55:00.000Z"
+stopped_at: Completed 18-05-PLAN.md (require_admin_aal2 + 4 GREEN tests)
+last_updated: "2026-04-17T01:14:44.453Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 10
-  percent: 45
+  completed_plans: 11
+  percent: 50
 ---
 
 # Project State
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-04-15)
 ## Current Position
 
 Phase: 18 (observability-hardening) — EXECUTING
-Plan: 4 of 13 (Wave 1 done: 18-01, 18-02, 18-13 — Wave 2 next)
-Status: Ready to execute Wave 2
+Plan: 5 of 13 (Wave 1 done: 18-01, 18-02, 18-13 — Wave 2 next)
+Status: Ready to execute
 Last activity: 2026-04-17
 
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
@@ -56,6 +56,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 | Phase 18 P01 | 4min | 1 tasks | 7 files |
 | Phase 18 P02 | 6min | 1 tasks | 7 files |
 | Phase 18 P13 | 20min | 2 tasks | 2 files (inclui checkpoint flyctl + deploy prod) |
+| Phase 18 P05 | 8min | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -70,6 +71,7 @@ Recent decisions affecting current work:
 - [v3.0 Deploy]: Stripe live keys configured but NOT activated (CNPJ pending)
 - [v3.0 Deploy]: NEVER monitor Cyphron with Cyphron itself
 - [Phase 18]: D-02 schema cleanup atomico: 7 arquivos renomeados de email_alerts_enabled/email_report_enabled para email_notifications_enabled em commit unico (9148c89), destravando GET /api/admin/clients/ em producao
+- [Phase 18]: Plan 18-05: require_admin_aal2 added atomically with ADMIN_EMAILS config field (prerequisite injection from reordered execution); legacy get_current_user intact for Plan 18-07 migration
 
 ### Pending Todos
 
@@ -90,6 +92,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-04-17T00:35:47.835Z
-Stopped at: Completed 18-02-PLAN.md (Wave 0 test harness — 6 test files, 16 tests collected)
+Last session: 2026-04-17T01:14:44.448Z
+Stopped at: Completed 18-05-PLAN.md (require_admin_aal2 + 4 GREEN tests)
 Resume file: None

@@ -40,7 +40,7 @@
 
 ## Production Hardening
 
-- [ ] **HARD-01**: Rate limiting de producao: login 5 tentativas / 15min
+- [x] **HARD-01**: Rate limiting de producao: login 5 tentativas / 15min
 - [ ] **HARD-02**: CORS configurado para aceitar apenas cyphronsec.com
 - [ ] **HARD-03**: Variaveis sensiveis em secrets (nao .env commitado)
 - [ ] **HARD-04**: Stripe live mode keys configuradas (ativaveis pos-CNPJ)
@@ -83,7 +83,7 @@
 | OBS-02 | Phase 18 | Pending |
 | OBS-03 | Phase 18 | Pending |
 | OBS-04 | Phase 18 | Pending |
-| HARD-01 | Phase 18 | Pending |
+| HARD-01 | Phase 18 | Complete |
 | HARD-02 | Phase 18 | Pending |
 | HARD-03 | Phase 18 | Pending |
 | HARD-04 | Phase 18 | Pending |
