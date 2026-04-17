@@ -214,7 +214,7 @@ def _dispatch_alert_email(db: Session, client_id: int, alert: Alert) -> None:
     """Schedule alert email delivery with 15-minute incident window per D-06.
 
     Per D-07: Only CRITICAL severity triggers client email.
-    Per D-09: Automatic when email_alerts_enabled=True.
+    Per D-09: Automatic when email_notifications_enabled=True.
     Uses Celery countdown with task_id dedup: first CRITICAL alert schedules
     a task to run in 15 minutes. The task then collects ALL unnotified CRITICAL
     alerts for that client and sends one grouped email.
@@ -226,7 +226,7 @@ def _dispatch_alert_email(db: Session, client_id: int, alert: Alert) -> None:
     client = db.execute(
         select(Client).where(Client.id == client_id)
     ).scalar_one_or_none()
-    if not client or not client.email_alerts_enabled:
+    if not client or not client.email_notifications_enabled:
         return
     if not client.email:
         logger.debug("No email configured for client %d, skipping alert email", client_id)

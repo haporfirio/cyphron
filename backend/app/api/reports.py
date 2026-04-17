@@ -98,7 +98,7 @@ async def create_report(
                 recipients.append(operator_email)
 
             client = report.client
-            if client and getattr(client, "email", None) and getattr(client, "email_report_enabled", False):
+            if client and getattr(client, "email", None) and getattr(client, "email_notifications_enabled", False):
                 recipients.append(client.email)
 
             if recipients:
@@ -355,7 +355,7 @@ async def send_report_email_endpoint(
         recipients.append(operator_email)
 
     client = report.client
-    if client and getattr(client, "email", None) and getattr(client, "email_report_enabled", False):
+    if client and getattr(client, "email", None) and getattr(client, "email_notifications_enabled", False):
         recipients.append(client.email)
 
     if not recipients:
