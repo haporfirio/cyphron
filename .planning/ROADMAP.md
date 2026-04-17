@@ -174,7 +174,7 @@ Plans:
 - [~] 18-06-PLAN.md -- MFA admin UI (OtpInput + MfaEnrollPage + MfaChallengePage + rotas) — Tasks 1-3 done; Task 4 (enable Supabase TOTP + E2E scan) awaits user action + Plan 18-07
 - [ ] 18-07-PLAN.md -- Auth consolidation: migrate henrique → Supabase + drop public.users + remove bcrypt (HARD-01)
 - [ ] 18-08-PLAN.md -- CORS strict allowlist + CF Access path-scope /api/admin/* (HARD-02)
-- [ ] 18-09-PLAN.md -- Rate limit tuning 5/15min admin + 7/15min cliente + Redis storage (HARD-01)
+- [x] 18-09-PLAN.md -- Rate limit tuning 5/15min admin + 7/15min cliente + Redis storage (HARD-01)
 - [x] 18-10-PLAN.md -- CODEOWNERS + branch protection + Stripe live placeholders + secrets audit (HARD-03, HARD-04)
 - [ ] 18-11-PLAN.md -- Better Stack monitors /health + landing + Sentry→BS webhook + push alerts (OBS-03, OBS-04)
 - [ ] 18-12-PLAN.md -- Dogfooding cyphronsec.com + end-to-end user journey validation (D-06)
@@ -215,5 +215,5 @@ Phases execute in order: 16 -> 17 -> 18 -> 19
 | 15. UI Polish & MVP Validation | v3.0 SaaS | 3/3 | Complete | 2026-04-12 |
 | 16. Infrastructure Foundation | v3.0 Deploy | 1/4 | In Progress|  |
 | 17. Frontend Deploy & CI/CD | v3.0 Deploy | 0/? | Not started | - |
-| 18. Observability & Hardening | v3.0 Deploy | 8/13 | In Progress|  |
+| 18. Observability & Hardening | v3.0 Deploy | 9/13 | In Progress|  |
 | 19. Validation & Handoff | v3.0 Deploy | 0/? | Not started | - |

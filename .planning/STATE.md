@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 18-06-PLAN.md Tasks 1+2+3 (OtpInput + MfaEnrollPage + MfaChallengePage + App.tsx routes); Task 4 pending user action in Supabase dashboard (enable TOTP) + E2E verification after Plan 18-07
-last_updated: "2026-04-17T17:39:04.015Z"
+stopped_at: Plan 18-09 Tasks 1+2 complete (commits 34d6142, 1192c91); Task 3 awaiting Supabase dashboard rate limit config (human-action)
+last_updated: "2026-04-17T18:08:54.271Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 15
-  percent: 68
+  completed_plans: 16
+  percent: 73
 ---
 
 # Project State
@@ -61,6 +61,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 | Phase 18 P03 | 12min | 3 tasks | 5 files |
 | Phase 18 P04 | 7min | 3 tasks | 7 files |
 | Phase 18 P06 | 12 | 3 tasks | 4 files |
+| Phase 18 P09 | 9 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -79,13 +80,14 @@ Recent decisions affecting current work:
 - [Phase 18]: 18-03: Sentry Python SDK wired via init_sentry() (first call in main.py) + before_send scrubber (regex CPF/CNPJ/card/email + sensitive keys/headers denylists) + SENTRY_RELEASE staged from github.sha on every deploy. Drops environment=local events. LGPD D-20 compliant.
 - [Phase 18]: 18-04: Sentry React SDK wired via initSentry() in main.tsx + ErrorBoundary wrapping App inside BrowserRouter + ErrorFallback (UI-SPEC Flow C pt-BR verbatim) + @sentry/vite-plugin for source map upload. beforeSend mirrors backend scrubber (CPF/CNPJ/card/email regex + SENSITIVE_KEYS + SENSITIVE_HEADERS) for LGPD D-20 parity. Tasks 1-3 code done; Task 4 (Vercel env vars + live UI verification) pending user action.
 - [Phase 18]: Plan 18-06: Admin MFA UI entregue (OtpInput + MfaEnrollPage + MfaChallengePage) com strings pt-BR verbatim UI-SPEC. Step 1 'Sair' (W2 fix) wired a supabase.auth.signOut + /admin/login. Task 4 (toggle TOTP Supabase + E2E scan real) aguarda user action — testável completa apos Plan 18-07 migrar henrique para auth.users.
+- [Phase 18]: Plan 18-09: Limiter migrou para Upstash Redis storage_uri + swallow_errors; /api/auth/forgot-password subiu de 3 para 5/15min (D-27 admin-hardening literal em owned code); /api/auth/login + /api/client/auth/signup em 7/15min (D-27 login/signup cap); conftest faz swap para MemoryStorage para suite rodar sem Redis local
 
 ### Pending Todos
 
 - [follow-up] Add "Novo cliente" button to /admin/clientes page (found as gap during 14-04 smoke test)
 - [follow-up] Investigate 500 on /api/reports/ endpoint (seen during 14-04 smoke test)
+- [18-09 Task 3 pending] Supabase dashboard: set Authentication → Rate Limits → "Sign-ins per hour per IP" = 12 + doc em Bitwarden (ver 18-09-SUMMARY.md §Task 3)
 - [deploy-ready] Ensure CI/CD injects STRIPE_PRICE_ID_COMPLETO before `alembic upgrade head`
-- [deploy-ready] Rate limiting: change from 100/15min (dev) to 5/15min (prod)
 - [deploy-ready] Phase 18 finalize: enable GitHub branch protection on master (D-25, plan 18-10 Task 3 deferred — steps documented in 18-10-SUMMARY.md)
 - [hygiene] Cleanup tracked file `backend/=1.40.0` (looks like `pip install pkg>=1.40.0` redirect typo)
 
@@ -101,6 +103,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-04-17T17:38:51.152Z
-Stopped at: Completed 18-06-PLAN.md Tasks 1+2+3 (OtpInput + MfaEnrollPage + MfaChallengePage + App.tsx routes); Task 4 pending user action in Supabase dashboard (enable TOTP) + E2E verification after Plan 18-07
+Last session: 2026-04-17T18:08:54.263Z
+Stopped at: Plan 18-09 Tasks 1+2 complete (commits 34d6142, 1192c91); Task 3 awaiting Supabase dashboard rate limit config (human-action)
 Resume file: None
