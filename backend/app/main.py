@@ -1,3 +1,7 @@
+from app.core.sentry import init_sentry
+
+init_sentry()  # no-op when SENTRY_DSN is unset (Phase 18 OBS-01)
+
 import logging
 import traceback
 
