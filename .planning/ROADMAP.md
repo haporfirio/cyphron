@@ -145,7 +145,13 @@ Plans:
   2. Push to main no GitHub dispara deploy automatico do frontend na Vercel E do backend no Fly.io (GitHub Actions logs mostram success)
   3. PR no GitHub dispara lint + type-check automaticamente (Actions check aparece no PR com status pass/fail)
   4. Alembic migrations rodam automaticamente no deploy do backend com STRIPE_PRICE_ID_COMPLETO injetado (migration 018 executa sem erro)
-**Plans**: TBD
+**Plans**: 5 plans
+Plans:
+- [ ] 17-01-PLAN.md -- CORS update backend/app/main.py + deploy + validar migration 018 (BACK-07)
+- [ ] 17-02-PLAN.md -- Vercel custom domain cyphronsec.com + Cloudflare DNS (proxy OFF) + smoke curl
+- [ ] 17-03-PLAN.md -- GitHub Actions ci.yml (lint frontend + ruff backend) em PR (CICD-01)
+- [ ] 17-04-PLAN.md -- GitHub Actions deploy-backend.yml (flyctl deploy push master) + FLY_API_TOKEN secret (CICD-03)
+- [ ] 17-05-PLAN.md -- E2E validation, Vercel auto-deploy verify (CICD-02), final SUMMARY
 **UI hint**: yes
 
 ### Phase 18: Observability & Hardening
@@ -158,7 +164,21 @@ Plans:
   3. Better Stack alerta quando /health do backend ou landing page do frontend ficam indisponiveis (verificavel parando o servico temporariamente)
   4. Login com credenciais erradas 6 vezes em 15 minutos retorna 429 Too Many Requests (rate limit de producao: 5/15min)
   5. Request de origem diferente de cyphronsec.com e rejeitada pelo CORS, e todas as variaveis sensiveis estao em secrets do Fly.io/Vercel (nenhuma em .env commitado)
-**Plans**: TBD
+**Plans**: 13 plans
+Plans:
+- [x] 18-01-PLAN.md -- Schema cleanup atomic (email_notifications_enabled) — fix regression 500 em /api/admin/clients/
+- [ ] 18-02-PLAN.md -- Wave 0 test harness (6 test files: Sentry init, rate limit, CORS, CF Access path, Supabase JWT, schema cleanup regression)
+- [ ] 18-03-PLAN.md -- Backend Sentry init + PII scrubbing + release tagging (OBS-01)
+- [ ] 18-04-PLAN.md -- Frontend Sentry + ErrorBoundary + ErrorFallback UI-SPEC §Flow C (OBS-02)
+- [ ] 18-05-PLAN.md -- require_admin_aal2 dep em deps.py (AAL + ADMIN_EMAILS check)
+- [ ] 18-06-PLAN.md -- MFA admin UI (OtpInput + MfaEnrollPage + MfaChallengePage + rotas)
+- [ ] 18-07-PLAN.md -- Auth consolidation: migrate henrique → Supabase + drop public.users + remove bcrypt (HARD-01)
+- [ ] 18-08-PLAN.md -- CORS strict allowlist + CF Access path-scope /api/admin/* (HARD-02)
+- [ ] 18-09-PLAN.md -- Rate limit tuning 5/15min admin + 7/15min cliente + Redis storage (HARD-01)
+- [ ] 18-10-PLAN.md -- CODEOWNERS + branch protection + Stripe live placeholders + secrets audit (HARD-03, HARD-04)
+- [ ] 18-11-PLAN.md -- Better Stack monitors /health + landing + Sentry→BS webhook + push alerts (OBS-03, OBS-04)
+- [ ] 18-12-PLAN.md -- Dogfooding cyphronsec.com + end-to-end user journey validation (D-06)
+- [ ] 18-13-PLAN.md -- UI cleanup "Criar conta" removal + worker auto_stop validation (D-03, D-04)
 
 ### Phase 19: Validation & Handoff
 **Goal**: Producao e validada end-to-end com smoke tests e documentacao operacional permite que Henrique opere, diagnostique e faca rollback sem depender do Claude
@@ -195,5 +215,5 @@ Phases execute in order: 16 -> 17 -> 18 -> 19
 | 15. UI Polish & MVP Validation | v3.0 SaaS | 3/3 | Complete | 2026-04-12 |
 | 16. Infrastructure Foundation | v3.0 Deploy | 1/4 | In Progress|  |
 | 17. Frontend Deploy & CI/CD | v3.0 Deploy | 0/? | Not started | - |
-| 18. Observability & Hardening | v3.0 Deploy | 0/? | Not started | - |
+| 18. Observability & Hardening | v3.0 Deploy | 1/13 | In Progress|  |
 | 19. Validation & Handoff | v3.0 Deploy | 0/? | Not started | - |
