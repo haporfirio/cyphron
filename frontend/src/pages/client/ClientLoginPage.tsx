@@ -171,14 +171,6 @@ export function ClientLoginPage() {
             )}
           </button>
         </form>
-
-        {/* Footer */}
-        <p className="text-gray-400 text-sm text-center mt-6">
-          Não tem uma conta?{" "}
-          <Link to="/signup" className="text-[#00C853] hover:underline">
-            Criar conta
-          </Link>
-        </p>
       </div>
     </div>
   );
