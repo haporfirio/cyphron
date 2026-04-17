@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: str = ""
     SUPABASE_SERVICE_KEY: str = ""
     SUPABASE_JWT_SECRET: str = ""
+    ADMIN_EMAILS: str = "henrique@cyphron.com"  # CSV of admin emails (D-15) -- Phase 18 Plan 18-05
 
     # Stripe (Phase 12: billing)
     STRIPE_SECRET_KEY: str = ""

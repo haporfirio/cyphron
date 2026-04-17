@@ -146,3 +146,74 @@ async def get_db_tenant(
         {"tid": str(tenant_id)},
     )
     return session
+
+
+async def require_admin_aal2(request: Request) -> dict:
+    """Admin route dependency: requires Supabase JWT with aal=aal2 + admin email.
+
+    Phase 18 Plan 18-05 (HARD-01, D-07, D-10, D-15). Foundation for Plan 18-07 which
+    migrates admin auth from bcrypt to Supabase. Does NOT remove the legacy bcrypt
+    ``get_current_user`` dependency — both systems coexist after this plan.
+
+    Validation chain:
+        1. Extract Bearer token from Authorization header (401 if missing/malformed)
+        2. Try HS256 (legacy) decode via ``SUPABASE_JWT_SECRET``
+        3. Fallback to ES256 via cached JWKS keys (reuses ``_get_jwks_keys`` +
+           ``_jwks_keys`` cache shared with ``get_current_client_user``)
+        4. 401 if no algorithm succeeded
+        5. 403 if ``payload['aal'] != 'aal2'`` (ASVS V2.8.1 step-up — T-18-08)
+        6. 403 if ``payload['email']`` not in ``settings.ADMIN_EMAILS`` CSV allowlist
+           (ASVS V4.1.3 RBAC — T-18-09)
+
+    Returns the decoded payload dict for downstream use (email, sub, aal).
+    """
+    auth_header = request.headers.get("Authorization")
+    if not auth_header or not auth_header.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Not authenticated")
+
+    token = auth_header.split(" ", 1)[1].strip()
+    payload = None
+
+    # Try HS256 legacy first (older Supabase projects)
+    if settings.SUPABASE_JWT_SECRET:
+        try:
+            payload = pyjwt.decode(
+                token,
+                settings.SUPABASE_JWT_SECRET,
+                algorithms=["HS256"],
+                audience="authenticated",
+                leeway=30,
+            )
+        except pyjwt.PyJWTError:
+            payload = None
+
+    # Fallback to ES256 via JWKS (current Supabase default)
+    if payload is None:
+        try:
+            keys = _jwks_keys or _get_jwks_keys()
+        except Exception:
+            keys = []
+        for key in keys:
+            try:
+                payload = pyjwt.decode(
+                    token,
+                    key,
+                    algorithms=["ES256"],
+                    audience="authenticated",
+                    leeway=30,
+                )
+                break
+            except pyjwt.PyJWTError:
+                continue
+
+    if payload is None:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    if payload.get("aal") != "aal2":
+        raise HTTPException(status_code=403, detail="MFA required (AAL2)")
+
+    admin_emails = {e.strip() for e in settings.ADMIN_EMAILS.split(",") if e.strip()}
+    if payload.get("email") not in admin_emails:
+        raise HTTPException(status_code=403, detail="Not an admin")
+
+    return payload
