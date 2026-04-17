@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 18-10-PLAN.md (CODEOWNERS + secrets audit + Stripe LIVE prep — Task 3 branch protection deferred to phase exit)
-last_updated: "2026-04-17T15:55:00.000Z"
+stopped_at: Completed 18-03-PLAN.md Tasks 1+2+4 (Sentry backend init); Task 3 pending user verification in Sentry UI after next prod deploy
+last_updated: "2026-04-17T16:37:04.849Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 12
-  percent: 55
+  completed_plans: 13
+  percent: 59
 ---
 
 # Project State
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-04-15)
 ## Current Position
 
 Phase: 18 (observability-hardening) — EXECUTING
-Plan: 6 of 13 (Wave 1 + Sub-Wave 2a done: 18-01, 18-02, 18-13, 18-05, 18-10 — Sub-Wave 2b Sentry next)
-Status: Ready to execute Sub-Wave 2b (18-03 + 18-04)
+Plan: 7 of 13 (Wave 1 + Sub-Wave 2a done: 18-01, 18-02, 18-13, 18-05, 18-10 — Sub-Wave 2b Sentry next)
+Status: Ready to execute
 Last activity: 2026-04-17
 
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
@@ -58,6 +58,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 | Phase 18 P13 | 20min | 2 tasks | 2 files (inclui checkpoint flyctl + deploy prod) |
 | Phase 18 P05 | 8min | 2 tasks | 3 files |
 | Phase 18 P10 | 10min | 2/3 tasks (Task 3 deferred) | 3 files + 3 Fly secrets |
+| Phase 18 P03 | 12min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,7 @@ Recent decisions affecting current work:
 - [v3.0 Deploy]: NEVER monitor Cyphron with Cyphron itself
 - [Phase 18]: D-02 schema cleanup atomico: 7 arquivos renomeados de email_alerts_enabled/email_report_enabled para email_notifications_enabled em commit unico (9148c89), destravando GET /api/admin/clients/ em producao
 - [Phase 18]: Plan 18-05: require_admin_aal2 added atomically with ADMIN_EMAILS config field (prerequisite injection from reordered execution); legacy get_current_user intact for Plan 18-07 migration
+- [Phase 18]: 18-03: Sentry Python SDK wired via init_sentry() (first call in main.py) + before_send scrubber (regex CPF/CNPJ/card/email + sensitive keys/headers denylists) + SENTRY_RELEASE staged from github.sha on every deploy. Drops environment=local events. LGPD D-20 compliant.
 
 ### Pending Todos
 
@@ -95,6 +97,6 @@ Recent decisions affecting current work:
 
 ## Session Continuity
 
-Last session: 2026-04-17T01:14:44.448Z
-Stopped at: Completed 18-05-PLAN.md (require_admin_aal2 + 4 GREEN tests)
+Last session: 2026-04-17T16:37:04.844Z
+Stopped at: Completed 18-03-PLAN.md Tasks 1+2+4 (Sentry backend init); Task 3 pending user verification in Sentry UI after next prod deploy
 Resume file: None
