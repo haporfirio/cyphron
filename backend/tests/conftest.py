@@ -1,3 +1,14 @@
+"""Shared pytest fixtures for the Cyphron backend test suite.
+
+Phase 18 Wave 0 (Plan 18-02) note: the Wave 0 test files
+(test_sentry_init.py, test_rate_limit.py, test_cors_strict.py,
+test_cf_access_path_scope.py, test_supabase_jwt_validation.py,
+test_schema_cleanup_regression.py) reuse the existing fixtures below
+unchanged — specifically ``async_client``, ``auth_helper``, and the autouse
+``_reset_rate_limiter``. No new fixture is required; Wave 0 tests that need
+transient env vars use ``monkeypatch`` (function-scope) to avoid leakage
+(T-18-03 mitigation).
+"""
 import asyncio
 import datetime
 
