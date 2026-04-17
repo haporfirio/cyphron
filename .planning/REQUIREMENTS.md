@@ -34,7 +34,7 @@
 ## Observability
 
 - [x] **OBS-01**: Sentry configurado para erros de backend (FastAPI)
-- [ ] **OBS-02**: Sentry configurado para erros de frontend (React)
+- [x] **OBS-02**: Sentry configurado para erros de frontend (React)
 - [ ] **OBS-03**: Better Stack uptime check no endpoint /health do backend
 - [ ] **OBS-04**: Better Stack uptime check na landing page frontend
 
@@ -80,7 +80,7 @@
 | CICD-02 | Phase 17 | Pending |
 | CICD-03 | Phase 17 | Pending |
 | OBS-01 | Phase 18 | Complete |
-| OBS-02 | Phase 18 | Pending |
+| OBS-02 | Phase 18 | Complete |
 | OBS-03 | Phase 18 | Pending |
 | OBS-04 | Phase 18 | Pending |
 | HARD-01 | Phase 18 | Complete |
