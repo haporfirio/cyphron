@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: Client-Ready
 status: executing
-stopped_at: Completed 18-05-PLAN.md (require_admin_aal2 + 4 GREEN tests)
-last_updated: "2026-04-17T01:14:44.453Z"
+stopped_at: Completed 18-10-PLAN.md (CODEOWNERS + secrets audit + Stripe LIVE prep — Task 3 branch protection deferred to phase exit)
+last_updated: "2026-04-17T15:55:00.000Z"
 last_activity: 2026-04-17
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 22
-  completed_plans: 11
-  percent: 50
+  completed_plans: 12
+  percent: 55
 ---
 
 # Project State
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-04-15)
 ## Current Position
 
 Phase: 18 (observability-hardening) — EXECUTING
-Plan: 5 of 13 (Wave 1 done: 18-01, 18-02, 18-13 — Wave 2 next)
-Status: Ready to execute
+Plan: 6 of 13 (Wave 1 + Sub-Wave 2a done: 18-01, 18-02, 18-13, 18-05, 18-10 — Sub-Wave 2b Sentry next)
+Status: Ready to execute Sub-Wave 2b (18-03 + 18-04)
 Last activity: 2026-04-17
 
 Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 | Phase 18 P02 | 6min | 1 tasks | 7 files |
 | Phase 18 P13 | 20min | 2 tasks | 2 files (inclui checkpoint flyctl + deploy prod) |
 | Phase 18 P05 | 8min | 2 tasks | 3 files |
+| Phase 18 P10 | 10min | 2/3 tasks (Task 3 deferred) | 3 files + 3 Fly secrets |
 
 ## Accumulated Context
 
@@ -79,6 +80,8 @@ Recent decisions affecting current work:
 - [follow-up] Investigate 500 on /api/reports/ endpoint (seen during 14-04 smoke test)
 - [deploy-ready] Ensure CI/CD injects STRIPE_PRICE_ID_COMPLETO before `alembic upgrade head`
 - [deploy-ready] Rate limiting: change from 100/15min (dev) to 5/15min (prod)
+- [deploy-ready] Phase 18 finalize: enable GitHub branch protection on master (D-25, plan 18-10 Task 3 deferred — steps documented in 18-10-SUMMARY.md)
+- [hygiene] Cleanup tracked file `backend/=1.40.0` (looks like `pip install pkg>=1.40.0` redirect typo)
 
 ### Roadmap Evolution
 
