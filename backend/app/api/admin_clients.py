@@ -18,12 +18,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
-from app.api.deps import get_current_user
+from app.api.deps import require_admin_aal2
 from app.limiter import limiter
-from app.models.user import User
 from app.models.client import Client
 from app.models.subscription import Subscription
-from app.models.plan import Plan
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +33,7 @@ router = APIRouter(prefix="/api/admin/clients", tags=["admin-clients"])
 async def get_admin_clients(
     request: Request,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Return client list with business info only.
 
@@ -83,7 +81,7 @@ async def send_checkout_link(
     client_id: int,
     request: Request,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Send Stripe Checkout link to a client (D-08).
 
@@ -104,13 +102,40 @@ async def send_checkout_link(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.delete("/{client_id}")
+@limiter.limit("10/minute")
+async def delete_client(
+    client_id: int,
+    request: Request,
+    session: AsyncSession = Depends(get_db),
+    admin_payload: dict = Depends(require_admin_aal2),
+):
+    """Delete a client and all associated data.
+
+    Cascades through subscriptions, monitor configs, results, alerts, etc.
+    LGPD Art. 18: data subject has right to deletion.
+    """
+    client = await session.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+
+    client_name = client.name
+    await session.delete(client)
+    await session.commit()
+
+    logger.info(
+        f"Admin {admin_payload['email']} deleted client {client_id} ({client_name})"
+    )
+    return {"status": "deleted", "client_id": client_id}
+
+
 @router.post("/{client_id}/generate-advisor", status_code=202)
 @limiter.limit("10/minute")
 async def trigger_monthly_advisor(
     request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Dispatch Monthly Advisor generation for one client (Phase 14 D-07).
 
@@ -135,7 +160,7 @@ async def trigger_monthly_advisor(
     generate_monthly_advisor_for_client.delay(client_id)
 
     logger.info(
-        f"Admin {current_user.email} dispatched monthly advisor for client {client_id} "
+        f"Admin {admin_payload['email']} dispatched monthly advisor for client {client_id} "
         f"(LGPD Art. 46: content not exposed to operator)"
     )
     return {"status": "dispatched", "client_id": client_id}

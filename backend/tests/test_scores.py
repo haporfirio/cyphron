@@ -1,5 +1,4 @@
 """Tests for score calculation service."""
-import pytest
 
 from app.services.score_service import (
     calculate_score,

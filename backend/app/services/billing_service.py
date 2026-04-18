@@ -7,17 +7,14 @@ Per D-13: portal session for self-service payment management.
 """
 
 import logging
-from datetime import datetime
 
 import stripe
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.config import settings
 from app.models.client import Client
 from app.models.plan import Plan
-from app.models.subscription import Subscription
 from app.repositories.plan_repo import PlanRepository
 from app.repositories.subscription_repo import SubscriptionRepository
 

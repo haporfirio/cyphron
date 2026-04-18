@@ -41,8 +41,23 @@ async def get_current_user(
     request: Request,
     session: AsyncSession = Depends(get_db),
 ) -> User:
-    """Auth guard dependency. Extracts session_token cookie, validates it,
-    and returns the authenticated User. Raises 401 if invalid."""
+    """DEPRECATED (Phase 18 D-07 / Plan 18-07). Use ``require_admin_aal2`` for admin routes.
+
+    This dependency validates legacy bcrypt session_token cookies stored in
+    ``public.sessions`` (FK -> ``public.users``). Plan 18-07 migrated all
+    ``backend/app/api/admin_*.py`` routers to ``require_admin_aal2`` (Supabase
+    JWT + AAL2 + email allowlist).
+
+    Non-admin legacy routers (clients, alerts, dashboard, monitors, reports,
+    scores, settings) still import this function so the application boots.
+    Those routers are unused by the current frontend (admin uses Supabase,
+    client uses ``get_current_client_user``). They should either be removed
+    in a future phase or migrated to ``require_admin_aal2``.
+
+    Will be removed (and imports cleaned) in a follow-up phase once all
+    callers are migrated. Migration 019 then drops ``public.users`` and
+    ``public.sessions`` definitively (Phase 18 D-11).
+    """
     token = request.cookies.get("session_token")
     if not token:
         raise HTTPException(status_code=401, detail="Not authenticated")

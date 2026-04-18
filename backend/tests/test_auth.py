@@ -1,3 +1,15 @@
+import pytest
+
+# Phase 18 Plan 18-07 Task 5 (D-07): the bcrypt POST /api/auth/login endpoint
+# was removed in favour of supabase.auth.signInWithPassword() on the frontend.
+# Every test in this module exercises that endpoint and is therefore retired.
+# A future plan should rewrite admin-auth tests against the Supabase JWT +
+# require_admin_aal2 pipeline (see backend/app/api/deps.py).
+pytestmark = pytest.mark.skip(
+    reason="Phase 18 D-07: bcrypt login removed; rewrite against Supabase Auth"
+)
+
+
 async def test_login_success(async_client, auth_helper):
     """AUTH-01: Login with valid credentials returns session cookie."""
     response = await async_client.post(

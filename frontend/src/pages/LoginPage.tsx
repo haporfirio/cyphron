@@ -1,13 +1,51 @@
-import { Navigate } from "react-router";
-import { useAuth } from "@/hooks/useAuth";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
+import { supabase } from "@/lib/supabase";
 import { LoginForm } from "@/components/features/auth/LoginForm";
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
+/**
+ * Admin login page (Phase 18 Plan 18-07 Task 4 — D-07).
+ *
+ * On mount, checks for an existing Supabase session. If one exists AND
+ * its current AAL is "aal2", redirects straight to /admin/metricas
+ * (skip the login form). Anything weaker falls through to render the
+ * <LoginForm /> so the user can re-authenticate / step up via MFA.
+ *
+ * No longer talks to backend POST /api/auth/login or GET /api/auth/me.
+ */
 export function LoginPage() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const navigate = useNavigate();
+  const [isCheckingSession, setIsCheckingSession] = useState(true);
 
-  if (!isLoading && isAuthenticated) {
-    return <Navigate to="/admin/metricas" replace />;
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!cancelled && data.session) {
+          const { data: aal } =
+            await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (!cancelled && aal?.currentLevel === "aal2") {
+            navigate("/admin/metricas", { replace: true });
+            return;
+          }
+        }
+      } finally {
+        if (!cancelled) setIsCheckingSession(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [navigate]);
+
+  if (isCheckingSession) {
+    return (
+      <div className="relative min-h-screen flex items-center justify-center overflow-hidden px-4 bg-[#080C14]">
+        <div className="text-sm text-[#475569]">Carregando...</div>
+      </div>
+    );
   }
 
   return (

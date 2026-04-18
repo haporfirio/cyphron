@@ -1,7 +1,7 @@
 """Admin plan CRUD endpoints (ADMIN-02, D-07).
 
 Operator can create, edit limits, and deactivate plans.
-All endpoints require operator authentication (get_current_user).
+All endpoints require admin authentication with AAL2 (Phase 18 Plan 18-07: Supabase MFA).
 """
 
 import logging
@@ -11,9 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.api.deps import get_current_user
+from app.api.deps import require_admin_aal2
 from app.limiter import limiter
-from app.models.user import User
 from app.models.plan import Plan
 from app.repositories.plan_repo import PlanRepository
 from app.schemas.billing import PlanCreate, PlanUpdate, PlanResponse
@@ -34,7 +33,7 @@ def _get_plan_service(session: AsyncSession) -> PlanService:
 async def list_plans(
     request: Request,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """List all plans (including inactive) for admin view.
 
@@ -53,7 +52,7 @@ async def create_plan(
     request: Request,
     data: PlanCreate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Create a new plan with validated input (T-12-07).
 
@@ -64,6 +63,7 @@ async def create_plan(
     try:
         plan = await service.create_plan(data)
         await session.commit()
+        await session.refresh(plan)
         return plan
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -76,7 +76,7 @@ async def update_plan(
     request: Request,
     data: PlanUpdate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Update an existing plan's fields.
 
@@ -86,6 +86,7 @@ async def update_plan(
     try:
         plan = await service.update_plan(plan_id, data)
         await session.commit()
+        await session.refresh(plan)
         return plan
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -97,7 +98,7 @@ async def deactivate_plan(
     plan_id: int,
     request: Request,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Deactivate a plan (set is_active=False).
 
@@ -108,6 +109,7 @@ async def deactivate_plan(
     try:
         plan = await service.deactivate_plan(plan_id)
         await session.commit()
+        await session.refresh(plan)
         return plan
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

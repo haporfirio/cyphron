@@ -61,7 +61,7 @@ def test_all_client_api_endpoints_require_auth():
             # auth.py has public signup + activate endpoints alongside /me
             # /me must still use get_current_client_user
             assert "get_current_client_user" in source, \
-                f"client_api/auth.py missing get_current_client_user (no authenticated endpoint)"
+                "client_api/auth.py missing get_current_client_user (no authenticated endpoint)"
             continue
         assert "get_current_client_user" in source, \
             f"client_api/{module_name}.py has no auth dependency (get_current_client_user missing)"
@@ -264,7 +264,7 @@ def test_all_client_api_endpoints_have_rate_limiting():
         if module_name == "auth":
             # auth.py has rate limiting on signup and activate
             assert "limiter" in source, \
-                f"client_api/auth.py missing limiter"
+                "client_api/auth.py missing limiter"
             continue
         assert "from app.limiter import limiter" in source, \
             f"client_api/{module_name}.py missing limiter import"

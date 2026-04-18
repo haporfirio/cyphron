@@ -12,7 +12,6 @@ Phase 14 removed the fixture. These tests guard against re-introduction.
 import importlib
 import pathlib
 
-import pytest
 
 
 SEED_FILE = (

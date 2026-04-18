@@ -1,6 +1,6 @@
 """Repository for report CRUD operations (async for API routes)."""
 
-from sqlalchemy import select, delete, desc
+from sqlalchemy import select, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload
 

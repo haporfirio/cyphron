@@ -5,7 +5,6 @@ Tests DNS resolution, SSRF protection, and HTTP reachability.
 import socket
 from unittest.mock import patch, AsyncMock, MagicMock
 
-import httpx
 import pytest
 
 from app.services.domain_validation_service import validate_domain_reachability

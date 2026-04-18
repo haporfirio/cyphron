@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import get_current_client_user, get_db_tenant
 from app.limiter import limiter
 from app.models.client_user import ClientUser
-from app.schemas.billing import BillingInfoResponse
 from app.services.billing_service import BillingService
 
 logger = logging.getLogger(__name__)
