@@ -1,7 +1,7 @@
 """Admin invitation endpoints (Phase 11).
 
 Operator-only endpoints for creating invitations and checking domain reachability.
-All endpoints require operator authentication (get_current_user).
+All endpoints require admin authentication with AAL2 (Phase 18 Plan 18-07: Supabase MFA).
 """
 import logging
 
@@ -9,9 +9,8 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.api.deps import get_current_user
+from app.api.deps import require_admin_aal2
 from app.limiter import limiter
-from app.models.user import User
 from app.repositories.client_repo import ClientRepository
 from app.schemas.invitation import (
     CreateInvitationRequest,
@@ -31,7 +30,7 @@ async def create_invitation_endpoint(
     request: Request,
     data: CreateInvitationRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Create an invitation for a client email (T-11-07: operator auth required)."""
     from app.services.invitation_service import create_invitation
@@ -65,7 +64,7 @@ async def create_invitation_endpoint(
 async def check_domain_reachability(
     request: Request,
     data: DomainCheckRequest,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Check if a domain is reachable (DNS + HTTP) with SSRF protection."""
     from app.services.domain_validation_service import validate_domain_reachability

@@ -16,9 +16,8 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.api.deps import get_current_user
+from app.api.deps import require_admin_aal2
 from app.limiter import limiter
-from app.models.user import User
 from app.models.client import Client
 from app.models.plan import Plan
 from app.models.subscription import Subscription
@@ -33,7 +32,7 @@ router = APIRouter(prefix="/api/admin/metrics", tags=["admin-metrics"])
 async def get_platform_metrics(
     request: Request,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Return platform-wide business metrics for admin dashboard.
 
