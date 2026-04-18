@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.database import get_db
 from app.limiter import limiter
 from app.api.deps import get_current_user
@@ -11,8 +10,6 @@ from app.repositories.user_repo import UserRepository
 from app.repositories.session_repo import SessionRepo
 from app.services.auth_service import AuthService
 from app.schemas.auth import (
-    LoginRequest,
-    LoginResponse,
     UserResponse,
     ForgotPasswordRequest,
     ResetPasswordRequest,
@@ -23,50 +20,22 @@ from app.utils.audit import record_audit
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
-
-@router.post("/login", response_model=LoginResponse)
-@limiter.limit("7/15minutes")
-async def login(
-    request: Request,
-    data: LoginRequest,
-    session: AsyncSession = Depends(get_db),
-):
-    """Authenticate with email/password, set session cookie."""
-    user_repo = UserRepository(session)
-    session_repo = SessionRepo(session)
-    auth_service = AuthService(user_repo, session_repo)
-
-    user = await auth_service.authenticate(data.email, data.password)
-    if not user:
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-
-    token = await auth_service.create_session(user.id)
-
-    response_data = LoginResponse(user=UserResponse.model_validate(user))
-    response = JSONResponse(
-        content=response_data.model_dump(),
-        status_code=200,
-    )
-    # secure=True in production (HTTPS), False in development/testing
-    is_secure = not settings.BACKEND_URL.startswith("http://localhost")
-    response.set_cookie(
-        key="session_token",
-        value=token,
-        httponly=True,
-        secure=is_secure,
-        samesite="strict",
-        max_age=7 * 24 * 60 * 60,  # 7 days
-    )
-
-    await record_audit(
-        session=session,
-        user_id=user.id,
-        action="login",
-        resource_type="session",
-        ip_address=request.client.host if request.client else "unknown",
-    )
-
-    return response
+# Phase 18 Plan 18-07 Task 5 (D-07, D-09, T-18-14):
+# The bcrypt POST /api/auth/login endpoint was REMOVED. Admin login is now
+# handled directly by the frontend via supabase.auth.signInWithPassword()
+# (see frontend/src/components/features/auth/LoginForm.tsx). Client login
+# was already Supabase-native (see frontend/src/pages/client/ClientLoginPage.tsx).
+#
+# The remaining endpoints below (/me, DELETE /session, /forgot-password,
+# /reset-password, /change-password) still use the legacy bcrypt User table
+# via get_current_user / AuthService. They are unreachable from the current
+# frontend but kept importable so non-admin legacy routers (clients.py,
+# alerts.py, dashboard.py, monitors.py, reports.py, scores.py, settings.py)
+# that also depend on get_current_user continue to load.
+#
+# TODO Phase 19: migrate or delete these endpoints + their callers, then
+# delete app/services/auth_service.py + app/utils/security.py + the User
+# model, and apply migration 019 to drop public.users / public.sessions.
 
 
 @router.get("/me", response_model=UserResponse)
