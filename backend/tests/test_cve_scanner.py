@@ -2,9 +2,8 @@
 
 Mocks fingerprint_service and cve_service to avoid external HTTP calls.
 """
-from unittest.mock import patch, MagicMock, call
+from unittest.mock import patch, MagicMock
 
-import pytest
 
 
 def _get_store_result_status(mock_store):

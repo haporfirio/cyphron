@@ -3,13 +3,12 @@
 Inherits base fixtures from tests/conftest.py (test_engine, async_client, auth_helper).
 Adds E2E-specific fixtures: authenticated cookies, alert factories, email mocks.
 """
-import datetime
 from unittest.mock import patch, MagicMock, AsyncMock
 
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 
-from app.models import Client, Domain, Endpoint, Alert, AlertSeverity, AlertStatus
+from app.models import Alert, AlertSeverity, AlertStatus
 
 
 @pytest.fixture

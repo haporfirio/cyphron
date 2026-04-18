@@ -7,7 +7,7 @@ SCOR-02: POST triggers on-demand recalculation.
 import datetime
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from starlette.requests import Request
 from sqlalchemy.ext.asyncio import AsyncSession
 

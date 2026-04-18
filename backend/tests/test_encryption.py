@@ -1,7 +1,6 @@
 """Tests for credential encryption at rest (HARD-07) and session invalidation (HARD-08)."""
 import datetime
 
-import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 from sqlalchemy import text
 
@@ -148,7 +147,6 @@ async def test_password_reset_invalidates_sessions(async_client, auth_helper, te
     import hashlib
     import jwt as pyjwt
     from app.config import settings
-    from app.utils.security import hash_password as _hp
 
     # Compute pwd_chk from the actual DB password hash (mirrors auth_service.forgot_password)
     from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession

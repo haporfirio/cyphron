@@ -10,3 +10,21 @@ timeout = 30
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.lint.per-file-ignores]
+# Sentry init must run before any other imports — see Phase 18-03
+"app/main.py" = ["E402"]
+# Test fixtures often have unused vars on purpose (mocking, signature matching);
+# conditional imports for pytest skips
+"tests/**" = ["F841", "E402"]
+# Forward references in SQLAlchemy relationship() use string annotations
+# that ruff doesn't recognize as imports (false positive F401/F821)
+"app/models/*.py" = ["F401", "F821"]
+# Pre-existing tech debt deferred to a Phase 19 cleanup PR — tracked but not
+# blocking the 18-07 auth migration. See PR #1 discussion.
+"app/api/dashboard.py" = ["F841"]
+"app/monitors/*.py" = ["F841"]
+"app/repositories/monitor_repo.py" = ["E402"]
+"app/services/monitor_service.py" = ["E712"]
+"app/services/pdf_reportlab_service.py" = ["E741"]
+"app/services/plan_service.py" = ["F841"]

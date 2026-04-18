@@ -1,8 +1,7 @@
 """Tests for fingerprint_service: technology detection via HTTP probing."""
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import httpx
-import pytest
 
 from app.services.fingerprint_service import (
     fingerprint_site,

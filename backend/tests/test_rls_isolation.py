@@ -13,8 +13,6 @@ fully simulated. Tests that require two real tenants with Supabase JWTs are
 documented below with source code inspection as a substitute verification.
 """
 import inspect
-import os
-import glob
 import importlib
 
 import pytest

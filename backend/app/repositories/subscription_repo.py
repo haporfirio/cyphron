@@ -5,7 +5,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.subscription import Subscription
-from app.models.plan import Plan
 
 
 class SubscriptionRepository:

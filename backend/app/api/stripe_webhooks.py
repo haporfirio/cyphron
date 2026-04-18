@@ -26,7 +26,6 @@ from stripe import SignatureVerificationError
 from app.config import settings
 from app.database import get_db
 from app.models.stripe_event import StripeEvent
-from app.models.subscription import Subscription
 from app.repositories.subscription_repo import SubscriptionRepository
 
 logger = logging.getLogger(__name__)

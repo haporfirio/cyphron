@@ -1,7 +1,6 @@
 """Tests for AI summary service functions."""
 from unittest.mock import patch, MagicMock
 
-import pytest
 
 from app.services.ai_summary_service import (
     generate_anomaly_summary,

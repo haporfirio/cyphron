@@ -1,7 +1,6 @@
 """Tests for Cloudflare service functions."""
 from unittest.mock import patch, MagicMock
 
-import pytest
 
 from app.services.cloudflare_service import (
     validate_token,

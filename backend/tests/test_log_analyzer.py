@@ -1,10 +1,8 @@
 """Tests for log analyzer Celery tasks."""
 
 import datetime
-from collections import defaultdict
 from unittest.mock import patch, MagicMock
 
-import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker, Session
 

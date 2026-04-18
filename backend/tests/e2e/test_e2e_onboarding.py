@@ -3,7 +3,7 @@
 Per D-16/D-17: Validates wizard API flow end-to-end.
 """
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
+from unittest.mock import patch, MagicMock
 
 
 @pytest.mark.asyncio

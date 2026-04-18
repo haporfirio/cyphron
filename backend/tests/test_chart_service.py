@@ -1,5 +1,4 @@
 """Tests for chart service SVG generation."""
-import pytest
 
 from app.services.chart_service import (
     render_sparkline_svg,
