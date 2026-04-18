@@ -5,7 +5,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models.alert import Alert, AlertSeverity, AlertStatus
-from app.models.client import Client
 from app.schemas.alert import AlertUpdateRequest, AlertSummary
 
 

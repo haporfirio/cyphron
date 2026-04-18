@@ -3,14 +3,12 @@
 Per D-16/D-17: Validates CRITICAL alert triggers grouped email with AI recommendation.
 """
 import pytest
-from unittest.mock import patch, MagicMock, call
+from unittest.mock import patch, MagicMock
 
-from app.models.alert import AlertSeverity, AlertStatus
+from app.models.alert import AlertSeverity
 from app.services.alert_email_service import (
-    send_grouped_alert_email,
     _reformulate_recommendations,
     _get_alert_type_label,
-    ALERT_TYPE_LABELS,
 )
 
 

@@ -4,7 +4,7 @@ Uses in-memory SQLite with sync engine to test the sync-session-based monitor se
 functions (create_or_escalate_alert, auto_resolve_alerts, should_check_client, etc.)
 """
 import datetime
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 import pytest
 from sqlalchemy import create_engine, event
@@ -19,12 +19,9 @@ from app.models.operator_settings import OperatorSettings
 from app.services.monitor_service import (
     create_or_escalate_alert,
     auto_resolve_alerts,
-    find_active_alert,
     count_recent_failures,
     should_check_client,
-    get_monitor_config,
     get_operators_for_notification,
-    ESCALATION_MINUTES,
     FLAPPING_THRESHOLD,
     FLAPPING_WINDOW_MINUTES,
 )

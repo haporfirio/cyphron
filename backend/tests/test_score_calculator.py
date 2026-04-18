@@ -1,6 +1,5 @@
 """Tests for the Celery score calculator task."""
 
-import pytest
 from unittest.mock import patch, MagicMock
 
 

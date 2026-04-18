@@ -22,7 +22,6 @@ from app.api.deps import require_admin_aal2
 from app.limiter import limiter
 from app.models.client import Client
 from app.models.subscription import Subscription
-from app.models.plan import Plan
 
 logger = logging.getLogger(__name__)
 

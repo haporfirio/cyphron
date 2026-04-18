@@ -34,7 +34,6 @@ async def create_invitation_endpoint(
 ):
     """Create an invitation for a client email (T-11-07: operator auth required)."""
     from app.services.invitation_service import create_invitation
-    from app.config import settings
 
     # Validate client exists
     repo = ClientRepository(session)

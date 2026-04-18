@@ -1,6 +1,5 @@
 """Base utilities for monitor tasks."""
 import logging
-from app.database_sync import get_sync_db
 from app.models.monitor_result import MonitorResult
 from app.models.client import Client
 from sqlalchemy import select

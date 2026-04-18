@@ -1,7 +1,6 @@
 """Tests for report API endpoints and report service."""
 
 import pytest
-from unittest.mock import patch, MagicMock, AsyncMock
 
 
 def test_report_repo_importable():
@@ -159,7 +158,6 @@ def test_report_router_importable():
 
 def test_score_in_report_service():
     """Verify report service uses score_service for calculation."""
-    import ast
     import inspect
     source = inspect.getsource(__import__("app.services.report_service", fromlist=["ReportService"]))
     assert "score_service" in source

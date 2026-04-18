@@ -1,5 +1,4 @@
 """Tests for Report and SecurityScore models."""
-import datetime
 
 from sqlalchemy import inspect
 

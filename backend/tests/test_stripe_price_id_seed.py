@@ -6,7 +6,6 @@ when the env var is empty, uses SQLAlchemy bindparams for SQL injection
 safety (T-14-04-B), and that downgrade issues a NULL update.
 """
 import importlib.util
-import os
 from pathlib import Path
 from unittest.mock import patch
 

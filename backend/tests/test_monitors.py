@@ -4,9 +4,8 @@ Uses unittest.mock.patch to mock external dependencies (httpx, socket, whois, py
 Also mocks telegram_service to prevent actual HTTP calls.
 """
 import datetime
-from unittest.mock import patch, MagicMock, PropertyMock
+from unittest.mock import patch, MagicMock
 
-import pytest
 
 
 def _get_store_result_status(mock_store):
