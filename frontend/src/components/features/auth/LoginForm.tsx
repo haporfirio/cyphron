@@ -1,18 +1,29 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate, Link } from "react-router";
-import { useAuth } from "@/hooks/useAuth";
-import { ApiError } from "@/lib/api-client";
+import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Loader2, Mail, Lock, Eye, EyeOff } from "lucide-react";
 
+/**
+ * Admin login form (Phase 18 Plan 18-07 Task 4 — D-07).
+ *
+ * Uses Supabase Auth directly (signInWithPassword). After password
+ * verification, inspects the session's authenticator assurance level
+ * + enrolled factors to route to the correct next step:
+ *
+ *   - currentLevel === "aal2"  → /admin/metricas (already MFA-verified)
+ *   - has TOTP factor enrolled → /admin/mfa/challenge (verify code)
+ *   - no factor enrolled       → /admin/mfa/enroll (first-time setup)
+ *
+ * Backend POST /api/auth/login (legacy bcrypt) is no longer called.
+ */
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { login } = useAuth();
   const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent) {
@@ -30,20 +41,39 @@ export function LoginForm() {
 
     setIsSubmitting(true);
     try {
-      await login({ email, password });
-      navigate("/admin/metricas", { replace: true });
-    } catch (err) {
-      if (err instanceof ApiError) {
-        if (err.status === 401) {
-          setError("Email ou senha incorretos.");
-        } else if (err.status === 429) {
-          setError("Muitas tentativas. Tente novamente em 15 minutos.");
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (authError) {
+        if (authError.status === 429) {
+          setError("Muitas tentativas. Tente de novo em 15 minutos.");
         } else {
-          setError("Erro ao conectar. Tente novamente.");
+          setError("Email ou senha inválidos.");
         }
-      } else {
-        setError("Erro ao conectar. Tente novamente.");
+        return;
       }
+
+      if (!data.session) {
+        setError("Sessão não pôde ser criada. Tente novamente.");
+        return;
+      }
+
+      // Decide next step based on AAL + enrolled factors.
+      const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      const { data: factors } = await supabase.auth.mfa.listFactors();
+      const hasTotpFactor = !!factors && factors.totp.length > 0;
+
+      if (aal?.currentLevel === "aal2") {
+        navigate("/admin/metricas", { replace: true });
+      } else if (hasTotpFactor) {
+        navigate("/admin/mfa/challenge", { replace: true });
+      } else {
+        navigate("/admin/mfa/enroll", { replace: true });
+      }
+    } catch {
+      setError("Erro ao conectar. Tente novamente.");
     } finally {
       setIsSubmitting(false);
     }
