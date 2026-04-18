@@ -104,6 +104,33 @@ async def send_checkout_link(
         raise HTTPException(status_code=400, detail=str(e))
 
 
+@router.delete("/{client_id}")
+@limiter.limit("10/minute")
+async def delete_client(
+    client_id: int,
+    request: Request,
+    session: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Delete a client and all associated data.
+
+    Cascades through subscriptions, monitor configs, results, alerts, etc.
+    LGPD Art. 18: data subject has right to deletion.
+    """
+    client = await session.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+
+    client_name = client.name
+    await session.delete(client)
+    await session.commit()
+
+    logger.info(
+        f"Admin {current_user.email} deleted client {client_id} ({client_name})"
+    )
+    return {"status": "deleted", "client_id": client_id}
+
+
 @router.post("/{client_id}/generate-advisor", status_code=202)
 @limiter.limit("10/minute")
 async def trigger_monthly_advisor(

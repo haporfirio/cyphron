@@ -64,6 +64,7 @@ async def create_plan(
     try:
         plan = await service.create_plan(data)
         await session.commit()
+        await session.refresh(plan)
         return plan
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
@@ -86,6 +87,7 @@ async def update_plan(
     try:
         plan = await service.update_plan(plan_id, data)
         await session.commit()
+        await session.refresh(plan)
         return plan
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -108,6 +110,7 @@ async def deactivate_plan(
     try:
         plan = await service.deactivate_plan(plan_id)
         await session.commit()
+        await session.refresh(plan)
         return plan
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
