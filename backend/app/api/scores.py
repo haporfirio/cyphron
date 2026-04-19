@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/scores", tags=["scores"])
 
 
-@router.get("/{client_id}")
+@router.get("/{client_id}/")
 @limiter.limit("60/minute")
 async def get_score(
     request: Request,

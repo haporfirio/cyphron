@@ -55,7 +55,7 @@ async def client_reports(
     return ClientReportsResponse(reports=report_list)
 
 
-@router.get("/{report_id}/pdf")
+@router.get("/{report_id}/pdf/")
 @limiter.limit("30/minute")
 async def download_report_pdf(
     request: Request,

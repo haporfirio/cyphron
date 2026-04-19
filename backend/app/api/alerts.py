@@ -80,7 +80,7 @@ async def unread_count(
     return {"count": count}
 
 
-@router.get("/{alert_id}", response_model=AlertResponse)
+@router.get("/{alert_id}/", response_model=AlertResponse)
 async def get_alert(
     alert_id: int,
     session: AsyncSession = Depends(get_db),

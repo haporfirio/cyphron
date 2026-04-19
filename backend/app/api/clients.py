@@ -154,7 +154,7 @@ async def list_clients(
     ]
 
 
-@router.get("/{client_id}", response_model=ClientResponse)
+@router.get("/{client_id}/", response_model=ClientResponse)
 async def get_client(
     client_id: int,
     session: AsyncSession = Depends(get_db),

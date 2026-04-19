@@ -161,7 +161,7 @@ async def list_reports(
     return result
 
 
-@router.get("/{report_id}")
+@router.get("/{report_id}/")
 async def get_report(
     report_id: int,
     session: AsyncSession = Depends(get_db),
@@ -265,7 +265,7 @@ async def delete_report(
     await record_audit(session=session, user_id=admin_payload.get("sub"), action="delete", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
 
 
-@router.get("/{report_id}/preview", response_class=HTMLResponse)
+@router.get("/{report_id}/preview/", response_class=HTMLResponse)
 async def preview_report(
     report_id: int,
     session: AsyncSession = Depends(get_db),
@@ -287,7 +287,7 @@ async def preview_report(
     return HTMLResponse(content=html)
 
 
-@router.get("/{report_id}/pdf")
+@router.get("/{report_id}/pdf/")
 async def export_pdf(
     report_id: int,
     session: AsyncSession = Depends(get_db),
