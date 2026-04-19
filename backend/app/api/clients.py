@@ -5,6 +5,7 @@ Phase 3: API key management, Cloudflare token validation, expected countries.
 Phase 14: D-13 activate endpoint tolerates per-scan dispatch failures so
 operator UI is never blocked by a transient Celery broker issue.
 """
+import asyncio
 import logging
 import secrets
 
@@ -71,7 +72,10 @@ async def create_client(
     # Dispatch initial scans so new clients get data immediately.
     # D-13: tolerates per-scan dispatch failures; return value ignored here
     # because create_client response shape is locked to ClientResponse.
-    _dispatch_initial_scans(client.id)
+    # Phase 18-12 D-FU2: ran in a thread so the sync Celery .delay() calls
+    # (and their lazy module imports) never block the async event loop —
+    # otherwise health checks fail and Fly recycles the machine mid-request.
+    await asyncio.to_thread(_dispatch_initial_scans, client.id)
 
     return client
 
@@ -287,7 +291,8 @@ async def activate_client(
         resource_type="client", resource_id=client_id,
         ip_address=request.client.host if request.client else "unknown",
     )
-    dispatched, warnings = _dispatch_initial_scans(client_id)
+    # Phase 18-12 D-FU2: thread-pool wrap to keep async loop unblocked.
+    dispatched, warnings = await asyncio.to_thread(_dispatch_initial_scans, client_id)
     return ActivateResponse(
         setup_status="active",
         scans_dispatched=dispatched,
