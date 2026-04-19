@@ -27,6 +27,16 @@ async def create_invitation(
 
     Returns (invitation, raw_token, email_sent).
     Token is 256-bit via secrets.token_urlsafe(32).
+
+    Idempotent on every side effect (Phase 19-03):
+    - If a pending invitation already exists, raise ValueError (caller
+      treats this as success so Stripe retries do not double-provision).
+    - If the Supabase Auth user already exists for this email, reuse the
+      existing UID instead of creating a new one.
+    - If the ClientUser bridge row already exists (same supabase_uid or
+      same client_id+email), reuse it instead of inserting a duplicate.
+    This unblocks Stripe webhook retries after any transient mid-flow
+    failure without manual DB cleanup.
     """
     # Check for existing pending invite for same email + client
     existing = await db.execute(
@@ -54,35 +64,95 @@ async def create_invitation(
     db.add(invitation)
     await db.flush()
 
-    # Create Supabase Auth user (no password -- set during activation)
+    # Get or create Supabase Auth user (idempotent — Phase 19-03)
+    supabase_uid: str | None = None
     try:
         from supabase_auth.types import AdminUserAttributes
 
         supabase = _get_supabase_admin()
-        auth_response = supabase.admin.create_user(
-            AdminUserAttributes(
-                email=email,
-                email_confirm=True,
-                app_metadata={"client_id": client_id},
+        try:
+            auth_response = supabase.admin.create_user(
+                AdminUserAttributes(
+                    email=email,
+                    email_confirm=True,
+                    app_metadata={"client_id": client_id},
+                )
             )
-        )
-        supabase_uid = str(auth_response.user.id)
+            supabase_uid = str(auth_response.user.id)
+        except Exception as create_err:
+            err_text = str(create_err).lower()
+            if "already" in err_text and ("registered" in err_text or "exist" in err_text):
+                # Existing Supabase user: look up and reuse UID.
+                page = supabase.admin.list_users()
+                users_iter = getattr(page, "users", None) or page
+                if not isinstance(users_iter, (list, tuple)):
+                    users_iter = list(users_iter) if users_iter is not None else []
+                needle = email.lower()
+                for u in users_iter:
+                    candidate_email = (getattr(u, "email", None) or "").lower()
+                    if candidate_email == needle:
+                        supabase_uid = str(getattr(u, "id"))
+                        logger.info(
+                            "Supabase user already existed for %s, reusing UID %s",
+                            email, supabase_uid,
+                        )
+                        break
+                if not supabase_uid:
+                    raise
+            else:
+                raise
     except Exception as e:
         await db.rollback()
-        logger.error("Supabase Auth create_user failed for %s: %s", email, e)
+        logger.error(
+            "Supabase Auth lookup/create failed for %s: %s", email, e, exc_info=True,
+        )
         raise ValueError(f"Falha ao criar conta: {e}")
 
-    # Create ClientUser (inactive until activation)
-    client_user = ClientUser(
-        supabase_uid=supabase_uid,
-        client_id=client_id,
-        email=email,
-        name="Pendente",
-        role=ClientUserRole.OWNER.value,
-        is_active=False,
+    # Get or create ClientUser bridge row (idempotent — Phase 19-03)
+    cu_lookup = await db.execute(
+        select(ClientUser).where(ClientUser.supabase_uid == supabase_uid)
     )
-    db.add(client_user)
-    await db.commit()
+    existing_cu = cu_lookup.scalar_one_or_none()
+    if existing_cu is None:
+        # No row by UID — second check by (client_id, email) for cases where
+        # UID was rotated or the prior attempt partially wrote a row.
+        cu_by_email = await db.execute(
+            select(ClientUser).where(
+                ClientUser.client_id == client_id,
+                ClientUser.email == email,
+            )
+        )
+        existing_cu = cu_by_email.scalar_one_or_none()
+
+    if existing_cu is None:
+        client_user = ClientUser(
+            supabase_uid=supabase_uid,
+            client_id=client_id,
+            email=email,
+            name="Pendente",
+            role=ClientUserRole.OWNER.value,
+            is_active=False,
+        )
+        db.add(client_user)
+    else:
+        # Reuse existing row — keep supabase_uid in sync in case we looked
+        # up a new one on Supabase side.
+        if existing_cu.supabase_uid != supabase_uid:
+            existing_cu.supabase_uid = supabase_uid
+        logger.info(
+            "ClientUser already existed for client_id=%d email=%s, reusing row id=%d",
+            client_id, email, existing_cu.id,
+        )
+
+    try:
+        await db.commit()
+    except Exception as commit_err:
+        await db.rollback()
+        logger.error(
+            "ClientUser commit failed for client_id=%d email=%s uid=%s: %s",
+            client_id, email, supabase_uid, commit_err, exc_info=True,
+        )
+        raise ValueError(f"Falha ao salvar usuario: {commit_err}")
 
     # Send invitation email (non-blocking -- catch failures)
     email_sent = False
