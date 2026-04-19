@@ -47,17 +47,29 @@ export function PrivacyPage() {
 
       <h3>3.1 Dados de Cadastro e Faturamento</h3>
       <ul>
-        <li>Nome completo e/ou razão social;</li>
-        <li>CPF e/ou CNPJ;</li>
-        <li>E-mail corporativo;</li>
-        <li>Telefone de contato (quando fornecido);</li>
+        <li>Nome da empresa ou razão social informada no cadastro;</li>
         <li>
-          Dados de pagamento — processados <strong>exclusivamente pela
-          Stripe</strong>; o Cyphron armazena apenas o identificador do cliente
-          na Stripe, o status da assinatura e metadados de faturamento;
+          E-mail de contato do responsável pela conta (usado também como
+          identificador de login do cliente);
         </li>
-        <li>Endereço de cobrança (quando aplicável).</li>
+        <li>
+          Dados de pagamento e dados fiscais porventura exigidos para
+          emissão da cobrança são coletados e processados{" "}
+          <strong>exclusivamente pela Stripe</strong> no ambiente de checkout.
+          O Cyphron <strong>não armazena</strong> número de cartão, CVV,
+          endereço completo ou documento fiscal em seus servidores — retém
+          apenas o identificador do cliente na Stripe, o identificador da
+          assinatura, o status (ativo, inadimplente, cancelado) e metadados
+          mínimos necessários à gestão do ciclo de vida da assinatura.
+        </li>
       </ul>
+      <p className="note">
+        Caso, no futuro, o Cyphron passe a coletar diretamente documento
+        fiscal (CPF/CNPJ), telefone ou endereço — por exemplo, para emissão
+        de nota fiscal própria — esta Política será atualizada previamente e
+        o tratamento passará a ocorrer sob base legal de cumprimento de
+        obrigação legal (art. 7º, II LGPD).
+      </p>
 
       <h3>3.2 Dados de Autenticação e Acesso</h3>
       <ul>
