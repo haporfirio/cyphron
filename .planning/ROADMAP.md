@@ -177,7 +177,7 @@ Plans:
 - [x] 18-09-PLAN.md -- Rate limit tuning 5/15min admin + 7/15min cliente + Redis storage (HARD-01)
 - [x] 18-10-PLAN.md -- CODEOWNERS + branch protection + Stripe live placeholders + secrets audit (HARD-03, HARD-04)
 - [x] 18-11-PLAN.md -- Better Stack monitors /health + landing + Sentry→BS webhook + push alerts (OBS-03, OBS-04)
-- [ ] 18-12-PLAN.md -- Dogfooding cyphronsec.com + end-to-end user journey validation (D-06)
+- [~] 18-12-PLAN.md -- Dogfooding zentrasec.com + journey validation (D-06) — closed PARTIAL 2026-04-19; admin side fully validated through Stripe Checkout webhook; customer-side login + dashboard BLOCKED by missing post-payment Supabase user provisioning (Phase 11 gap, never wired). Captured as Phase 19 first plan. See 18-12-JOURNEY.md.
 - [x] 18-13-PLAN.md -- UI cleanup "Criar conta" removal + worker auto_stop validation (D-03, D-04)
 
 ### Phase 19: Validation & Handoff
