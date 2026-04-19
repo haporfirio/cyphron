@@ -27,10 +27,11 @@ async def _get_celery_status() -> dict:
     """Inspect Celery workers in a thread to avoid blocking the event loop.
 
     Per Pitfall 6: celery_app.control.inspect() is synchronous.
-    Uses asyncio.to_thread() wrapper with 5s timeout (T-12-06 mitigation).
+    Uses asyncio.to_thread() wrapper with per-call 1s + 4s overall budget so
+    the dashboard loads fast even when no workers are running on Fly.io.
     """
     def _inspect():
-        inspector = celery_app.control.inspect(timeout=5)
+        inspector = celery_app.control.inspect(timeout=1)
         active = inspector.active() or {}
         stats = inspector.stats() or {}
         registered = inspector.registered() or {}
@@ -44,8 +45,8 @@ async def _get_celery_status() -> dict:
         }
 
     try:
-        return await asyncio.to_thread(_inspect)
-    except Exception as exc:
+        return await asyncio.wait_for(asyncio.to_thread(_inspect), timeout=4)
+    except (asyncio.TimeoutError, Exception) as exc:
         logger.warning("Celery inspect failed: %s", str(exc))
         return {
             "workers": [],

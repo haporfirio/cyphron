@@ -17,8 +17,7 @@ from app.limiter import limiter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.api.deps import get_current_user
-from app.models.user import User
+from app.api.deps import require_admin_aal2
 from app.repositories.report_repo import ReportRepository
 from app.services.report_service import ReportService
 from app.services.report_data_service import ReportDataService
@@ -61,7 +60,7 @@ async def create_report(
     request: Request,
     data: ReportCreateRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Generate a new report with 30-day aggregated data."""
     service = ReportService(session)
@@ -75,7 +74,7 @@ async def create_report(
 
     await session.commit()
 
-    await record_audit(session=session, user_id=current_user.id, action="create", resource_type="report", resource_id=report.id, ip_address=request.client.host if request.client else "unknown", details={"client_id": data.client_id})
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="create", resource_type="report", resource_id=report.id, ip_address=request.client.host if request.client else "unknown", details={"client_id": data.client_id})
 
     # Send email if requested (per D-13: operator controls email on manual generation)
     if data.send_email:
@@ -138,7 +137,7 @@ async def list_reports(
     client_id: int | None = None,
     status: str | None = None,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """List reports with optional filters. Does NOT return full sections."""
     repo = ReportRepository(session)
@@ -166,7 +165,7 @@ async def list_reports(
 async def get_report(
     report_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get a single report with full sections."""
     repo = ReportRepository(session)
@@ -196,7 +195,7 @@ async def update_report(
     report_id: int,
     data: ReportUpdateRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Update report sections and/or status (D-05, D-06)."""
     repo = ReportRepository(session)
@@ -232,7 +231,7 @@ async def update_report(
     report = await repo.update(report)
     await session.commit()
 
-    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="update", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
 
     return {
         "id": report.id,
@@ -255,7 +254,7 @@ async def delete_report(
     request: Request,
     report_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Delete a report."""
     repo = ReportRepository(session)
@@ -263,14 +262,14 @@ async def delete_report(
     if not deleted:
         raise HTTPException(status_code=404, detail="Report not found")
     await session.commit()
-    await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="delete", resource_type="report", resource_id=report_id, ip_address=request.client.host if request.client else "unknown")
 
 
 @router.get("/{report_id}/preview", response_class=HTMLResponse)
 async def preview_report(
     report_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Render report as HTML for iframe preview."""
     repo = ReportRepository(session)
@@ -292,7 +291,7 @@ async def preview_report(
 async def export_pdf(
     report_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Export report as downloadable PDF via Playwright (HTML templates)."""
     repo = ReportRepository(session)
@@ -329,7 +328,7 @@ async def send_report_email_endpoint(
     request: Request,
     report_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Send report email for an already-generated report."""
     repo = ReportRepository(session)
