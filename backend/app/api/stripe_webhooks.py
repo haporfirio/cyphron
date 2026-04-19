@@ -84,13 +84,14 @@ async def stripe_webhook(request: Request):
     return {"status": "ok"}
 
 
-# Event type -> handler mapping (D-11)
+# Event type -> handler mapping (D-11 + Phase 18-12 D-FU1: post-payment provisioning)
 EVENT_HANDLERS = {
     "customer.subscription.created": "_handle_subscription_created",
     "customer.subscription.updated": "_handle_subscription_updated",
     "customer.subscription.deleted": "_handle_subscription_deleted",
     "invoice.paid": "_handle_invoice_paid",
     "invoice.payment_failed": "_handle_payment_failed",
+    "checkout.session.completed": "_handle_checkout_session_completed",
 }
 
 
@@ -312,3 +313,84 @@ async def _handle_payment_failed(event: dict, session) -> None:
         "invoice.payment_failed: client_id=%d, grace until %s",
         subscription.client_id, grace_expires.isoformat(),
     )
+
+
+async def _handle_checkout_session_completed(event: dict, session) -> None:
+    """Provision a customer login after Stripe Checkout completes.
+
+    Phase 18-12 follow-up (D-FU1) — closes the gap where a paying customer
+    had no Supabase Auth account and no way to log into ``/dashboard``.
+
+    Strategy: reuse the already-built Phase 11 invitation pipeline
+    (``invitation_service.create_invitation``) which handles Supabase user
+    creation, ClientUser bridge insert, token generation and activation
+    email in a single atomic transaction. Customer receives an email with
+    ``/activate/<token>`` where they set their password and land at
+    ``/login`` -> ``/dashboard``.
+
+    Idempotency: ``create_invitation`` raises ``ValueError("Ja existe um
+    convite pendente para este email")`` when a pending invitation already
+    exists for the same email/client. We treat that as success so a Stripe
+    retry of the same checkout never double-provisions.
+
+    Failure handling: any other exception is logged but does NOT raise —
+    the subscription itself was already recorded by ``_handle_invoice_paid``
+    and we want Stripe to receive a 200 so it does not retry the checkout
+    event indefinitely. Operator can re-trigger provisioning manually if a
+    transient error happens (Sentry alert + future runbook entry).
+    """
+    sess = _as_plain_dict(event["data"]["object"])
+
+    metadata = _as_plain_dict(sess.get("metadata") or {})
+    client_id_raw = metadata.get("client_id")
+    if not client_id_raw:
+        logger.warning(
+            "checkout.session.completed: no client_id in metadata, skipping (session=%s)",
+            sess.get("id"),
+        )
+        return
+    try:
+        client_id = int(client_id_raw)
+    except (TypeError, ValueError):
+        logger.warning(
+            "checkout.session.completed: invalid client_id metadata=%r, skipping",
+            client_id_raw,
+        )
+        return
+
+    # Email source priority: customer_details.email (always present after
+    # successful checkout) -> customer_email (legacy field). If neither is
+    # set, abort — we cannot provision without an address to send the
+    # activation link to.
+    customer_details = _as_plain_dict(sess.get("customer_details") or {})
+    customer_email = customer_details.get("email") or sess.get("customer_email")
+    if not customer_email:
+        logger.warning(
+            "checkout.session.completed: no email on session client_id=%d, skipping",
+            client_id,
+        )
+        return
+
+    from app.services import invitation_service
+
+    try:
+        await invitation_service.create_invitation(
+            email=customer_email, client_id=client_id, db=session
+        )
+        logger.info(
+            "checkout.session.completed: provisioned login for client_id=%d email=%s",
+            client_id, customer_email,
+        )
+    except ValueError as ve:
+        # Idempotent skip: existing pending invitation. Anything else (Supabase
+        # failure, etc.) was already logged inside the service.
+        if "ja existe" in str(ve).lower():
+            logger.info(
+                "checkout.session.completed: invitation already pending for client_id=%d email=%s, skipping",
+                client_id, customer_email,
+            )
+        else:
+            logger.error(
+                "checkout.session.completed: provisioning failed client_id=%d email=%s err=%s",
+                client_id, customer_email, ve,
+            )
