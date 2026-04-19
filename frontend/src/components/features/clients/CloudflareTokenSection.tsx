@@ -36,7 +36,7 @@ function validateCfToken(
 }
 
 function removeCfToken(clientId: number): Promise<void> {
-  return apiClient<void>(`/api/clients/${clientId}/cloudflare/token`, {
+  return apiClient<void>(`/api/clients/${clientId}/cloudflare`, {
     method: "DELETE",
   });
 }
