@@ -65,12 +65,23 @@ async def get_admin_clients(
     client_list = []
     for client in clients:
         sub = subscriptions_by_client.get(client.id)
+        # Discriminate manual Pix subs from Stripe-backed ones so the UI
+        # can show "Renovar +30d" only for the manual flow.
+        subscription_source = None
+        if sub:
+            cust_id = sub.stripe_customer_id or ""
+            subscription_source = "manual" if cust_id.startswith("manual_pix_") else "stripe"
         client_list.append({
             "id": client.id,
             "name": client.name,
             "email": client.email,
             "plan_name": sub.plan.name if sub and sub.plan else None,
             "subscription_status": sub.status if sub else None,
+            "subscription_source": subscription_source,
+            "current_period_end": (
+                sub.current_period_end.isoformat()
+                if sub and sub.current_period_end else None
+            ),
             "created_at": client.created_at.isoformat() if client.created_at else None,
             "setup_status": client.setup_status,
         })
@@ -188,6 +199,84 @@ async def activate_manual(
         "client_id": client_id,
         "email": client.email,
         "invitation_created": invitation_created,
+        "email_sent": email_sent,
+    }
+
+
+@router.post("/{client_id}/renew-manual/")
+@limiter.limit("10/minute")
+async def renew_manual(
+    client_id: int,
+    request: Request,
+    session: AsyncSession = Depends(get_db),
+    admin_payload: dict = Depends(require_admin_aal2),
+):
+    """Renew a manually-activated subscription by 30 days.
+
+    Separate from activate-manual to avoid firing a fresh invitation email
+    (which would overwrite the existing Supabase password). Only updates
+    the subscription row and notifies the client that their period was
+    extended.
+
+    New period_end = max(now, current_period_end) + 30d. This way a renewal
+    done 3 days before expiry adds 30 days on top of the remaining window
+    (27 → 57 days), while a renewal done after expiry restarts from today.
+    """
+    from app.utils.email import send_renewal_email
+
+    client = await session.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+
+    sub_result = await session.execute(
+        select(Subscription).where(Subscription.client_id == client_id)
+    )
+    subscription = sub_result.scalar_one_or_none()
+    if subscription is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Cliente ainda não foi ativado. Use 'Ativar sem Stripe' primeiro.",
+        )
+
+    cust_id = subscription.stripe_customer_id or ""
+    if not cust_id.startswith("manual_pix_"):
+        raise HTTPException(
+            status_code=400,
+            detail="Este cliente está no Stripe — renovação é automática via cobrança recorrente.",
+        )
+
+    now = datetime.datetime.utcnow()
+    anchor = (
+        subscription.current_period_end
+        if subscription.current_period_end and subscription.current_period_end > now
+        else now
+    )
+    new_period_end = anchor + datetime.timedelta(days=30)
+
+    subscription.status = "active"
+    subscription.current_period_end = new_period_end
+    subscription.canceled_at = None
+    subscription.grace_expires_at = None
+
+    await session.commit()
+
+    period_end_br = new_period_end.strftime("%d/%m/%Y")
+    email_sent = await send_renewal_email(client.email, client.name, period_end_br)
+
+    logger.info(
+        "Admin %s renewed client %d (%s) until %s; email_sent=%s",
+        admin_payload.get("email"),
+        client_id,
+        client.email,
+        new_period_end.isoformat(),
+        email_sent,
+    )
+
+    return {
+        "status": "renewed",
+        "client_id": client_id,
+        "email": client.email,
+        "current_period_end": new_period_end.isoformat(),
         "email_sent": email_sent,
     }
 

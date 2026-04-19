@@ -62,6 +62,23 @@ export function activateClientManually(
   );
 }
 
+export interface RenewManualResponse {
+  status: string;
+  client_id: number;
+  email: string;
+  current_period_end: string;
+  email_sent: boolean;
+}
+
+export function renewClientManually(
+  clientId: number,
+): Promise<RenewManualResponse> {
+  return apiClient<RenewManualResponse>(
+    `/api/admin/clients/${clientId}/renew-manual`,
+    { method: "POST" },
+  );
+}
+
 // Phase 14-02 D-07: admin dispatches Monthly Advisor generation for one
 // client. LGPD Art. 46 — the response contains ONLY the dispatch status,
 // NEVER the advisor content. The advisor is written by the Celery worker

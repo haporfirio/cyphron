@@ -10,6 +10,7 @@ import { OnboardingWizard } from "@/components/features/clients/OnboardingWizard
 import { SubscriptionBadge } from "@/components/admin/SubscriptionBadge";
 import { SendCheckoutButton } from "@/components/admin/SendCheckoutButton";
 import { ManualActivateButton } from "@/components/admin/ManualActivateButton";
+import { RenewSubscriptionButton } from "@/components/admin/RenewSubscriptionButton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -33,6 +34,57 @@ import {
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { useNavigate } from "react-router";
+
+function ExpiryBadge({
+  periodEnd,
+  source,
+}: {
+  periodEnd: string | null;
+  source: "manual" | "stripe" | null;
+}) {
+  if (!periodEnd) {
+    return <span className="text-xs text-[#475569]">—</span>;
+  }
+  const end = new Date(periodEnd);
+  const now = new Date();
+  const msPerDay = 86_400_000;
+  const daysLeft = Math.ceil((end.getTime() - now.getTime()) / msPerDay);
+
+  let bg = "bg-[#00C853]/10";
+  let border = "border-[#00C853]/30";
+  let text = "text-[#00C853]";
+  let label = `${daysLeft}d restantes`;
+
+  if (daysLeft <= 0) {
+    bg = "bg-[#EF4444]/10";
+    border = "border-[#EF4444]/30";
+    text = "text-[#EF4444]";
+    label = "Vencido";
+  } else if (daysLeft <= 3) {
+    bg = "bg-[#EF4444]/10";
+    border = "border-[#EF4444]/30";
+    text = "text-[#EF4444]";
+  } else if (daysLeft <= 14) {
+    bg = "bg-[#F59E0B]/10";
+    border = "border-[#F59E0B]/30";
+    text = "text-[#F59E0B]";
+  }
+
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-md border ${border} ${bg} px-2 py-0.5 text-xs font-semibold ${text} w-fit`}
+      >
+        {label}
+      </span>
+      <span className="text-[10px] text-[#475569]">
+        {format(end, "dd/MM/yyyy")}
+        {source === "manual" && " · Pix"}
+        {source === "stripe" && " · Stripe"}
+      </span>
+    </div>
+  );
+}
 
 function SetupStatusBadge({ status }: { status: string }) {
   // Phase 14 D-12: operator must visually tell pending from active clients.
@@ -294,6 +346,9 @@ export function AdminClients() {
                   Desde
                 </TableHead>
                 <TableHead className="text-xs uppercase font-bold text-[#94A3B8]">
+                  Vence em
+                </TableHead>
+                <TableHead className="text-xs uppercase font-bold text-[#94A3B8]">
                   Ações
                 </TableHead>
               </TableRow>
@@ -325,7 +380,13 @@ export function AdminClients() {
                     {format(new Date(client.created_at), "dd/MM/yyyy")}
                   </TableCell>
                   <TableCell>
-                    <div className="flex items-center gap-2">
+                    <ExpiryBadge
+                      periodEnd={client.current_period_end}
+                      source={client.subscription_source}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-2 flex-wrap">
                       {client.setup_status === "pending" && (
                         <ActivateClientButton
                           clientId={client.id}
@@ -339,11 +400,21 @@ export function AdminClients() {
                         clientId={client.id}
                         clientEmail={client.email}
                       />
-                      <ManualActivateButton
-                        clientId={client.id}
-                        clientEmail={client.email}
-                        onActivated={() => refetch()}
-                      />
+                      {client.subscription_source !== "manual" && (
+                        <ManualActivateButton
+                          clientId={client.id}
+                          clientEmail={client.email}
+                          onActivated={() => refetch()}
+                        />
+                      )}
+                      {client.subscription_source === "manual" && (
+                        <RenewSubscriptionButton
+                          clientId={client.id}
+                          clientEmail={client.email}
+                          currentPeriodEnd={client.current_period_end}
+                          onRenewed={() => refetch()}
+                        />
+                      )}
                       <DeleteClientButton
                         clientId={client.id}
                         clientName={client.name}

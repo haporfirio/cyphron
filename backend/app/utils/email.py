@@ -43,6 +43,50 @@ def _render_template(template_name: str, **kwargs: str) -> str:
     return template.render(**kwargs)
 
 
+async def send_renewal_email(
+    email: str, client_name: str, period_end_iso: str
+) -> bool:
+    """Send a lightweight renewal confirmation (Pix manual flow).
+
+    Used when the operator manually extends a subscription by 30 days
+    after receiving off-platform payment. Plain inline HTML — no
+    template dependency — so this path keeps working even if the
+    templates directory is misconfigured in a new environment.
+    """
+    if not _smtp_configured():
+        logger.warning(
+            "SMTP not configured. Manual renewal for %s new period_end=%s",
+            email, period_end_iso,
+        )
+        return False
+
+    subject = "Cyphron — assinatura renovada"
+    html_body = f"""
+    <!doctype html>
+    <html><body style="font-family: Arial, sans-serif; background:#f6f7f9; padding:32px; color:#111;">
+      <div style="max-width:520px; margin:0 auto; background:#fff; border-radius:8px; padding:28px;">
+        <h2 style="margin:0 0 12px; color:#00874a;">Assinatura renovada</h2>
+        <p>Olá, {client_name},</p>
+        <p>Confirmamos o recebimento do seu pagamento. Sua assinatura Cyphron
+        está ativa e válida até <strong>{period_end_iso}</strong>.</p>
+        <p>Você pode continuar acessando seu painel normalmente em
+        <a href="https://cyphronsec.com/login" style="color:#00874a;">cyphronsec.com/login</a>.</p>
+        <p style="color:#667; font-size:12px; margin-top:24px;">
+        Qualquer dúvida, responda este e-mail ou escreva para
+        <a href="mailto:support@cyphronsec.com" style="color:#667;">support@cyphronsec.com</a>.
+        </p>
+      </div>
+    </body></html>
+    """
+    try:
+        await asyncio.to_thread(_send_smtp, email, subject, html_body)
+        logger.info("Renewal email sent to %s", email)
+        return True
+    except Exception as e:
+        logger.error("Failed to send renewal email to %s: %s", email, e)
+        return False
+
+
 async def send_password_reset_email(email: str, token: str, frontend_url: str) -> None:
     """Send a password reset email with the given token."""
     reset_url = f"{frontend_url}/reset-password?token={token}"

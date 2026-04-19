@@ -362,6 +362,8 @@ export interface AdminClientRow {
   email: string;
   plan_name: string | null;
   subscription_status: string | null;
+  subscription_source: "manual" | "stripe" | null;
+  current_period_end: string | null;
   created_at: string;
   setup_status: string;
 }
