@@ -241,7 +241,7 @@ function AISummaryCard({
   });
 
   return (
-    <div className="bg-gradient-to-br from-[#0D1117] to-[#080C14] border border-[#00C853]/20 rounded-2xl p-6 flex flex-col h-full">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
         <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
           <BrainCircuit className="size-5 text-[#00C853]" />
@@ -273,7 +273,7 @@ function AISummaryCard({
 
 function AISummaryEmpty() {
   return (
-    <div className="bg-gradient-to-br from-[#0D1117] to-[#080C14] border border-[#00C853]/20 rounded-2xl p-6 flex flex-col h-full">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
         <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
           <BrainCircuit className="size-5 text-[#00C853]" />
@@ -294,7 +294,7 @@ function AISummaryEmpty() {
 
 function AISummarySkeleton() {
   return (
-    <div className="bg-gradient-to-br from-[#0D1117] to-[#080C14] border border-[#00C853]/20 rounded-2xl p-6 flex flex-col h-full">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
         <Skeleton className="size-10 rounded-xl" />
         <div>
@@ -324,7 +324,7 @@ function MonitorCard({
   const statusInfo = STATUS_MAP[indicator.status] || STATUS_MAP.pending;
 
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-5 hover:border-white/10 transition-colors">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-5 hover:border-white/10 transition-colors">
       <div className="flex items-center justify-between mb-3">
         <Icon className="size-5 text-gray-400" />
         <span
@@ -346,7 +346,7 @@ function MonitorCard({
 
 function MonitorCardSkeleton() {
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-5">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-5">
       <div className="flex items-center justify-between mb-3">
         <Skeleton className="size-5 rounded" />
         <Skeleton className="h-5 w-12 rounded-full" />
@@ -373,7 +373,7 @@ function SeverityBadge({ severity }: { severity: string }) {
 function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
   if (alerts.length === 0) {
     return (
-      <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-8 text-center">
+      <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-8 text-center">
         <p className="text-sm font-medium text-white mb-1">
           Nenhum alerta ativo
         </p>
@@ -385,7 +385,7 @@ function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
   }
 
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl overflow-hidden">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl overflow-hidden">
       <div className="px-4 sm:px-6 py-4 border-b border-white/5">
         <h2 className="text-base font-semibold text-white">
           Alertas Recentes
@@ -449,7 +449,7 @@ function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
 
 function AlertsTableSkeleton() {
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl overflow-hidden">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl overflow-hidden">
       <div className="px-6 py-4 border-b border-white/5">
         <Skeleton className="h-5 w-32" />
       </div>
@@ -497,7 +497,7 @@ function OverviewSkeleton() {
 
       {/* Score + AI Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
-        <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
+        <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6">
           <ScoreGaugeSkeleton />
         </div>
         <div className="lg:col-span-2">
@@ -533,7 +533,7 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
 
       {/* Score + AI Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
-        <div data-tour="score" className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
+        <div data-tour="score" className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6">
           {score ? (
             <>
               <ScoreGauge

@@ -73,7 +73,7 @@ function ProfileSection() {
 
   if (isLoading) {
     return (
-      <Card className="bg-[#0D1117] border-white/5">
+      <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
         <CardContent className="py-8 flex items-center justify-center">
           <Loader2 className="size-5 animate-spin text-gray-400" />
         </CardContent>
@@ -82,7 +82,7 @@ function ProfileSection() {
   }
 
   return (
-    <Card className="bg-[#0D1117] border-white/5">
+    <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
           <User className="size-5 text-[#00C853]" />
@@ -180,7 +180,7 @@ function PasswordSection() {
     !passwordLoading
 
   return (
-    <Card className="bg-[#0D1117] border-white/5">
+    <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
           <Lock className="size-5 text-[#00C853]" />
@@ -289,7 +289,7 @@ function NotificationsSection() {
 
   if (isLoading) {
     return (
-      <Card className="bg-[#0D1117] border-white/5">
+      <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
         <CardContent className="py-8 flex items-center justify-center">
           <Loader2 className="size-5 animate-spin text-gray-400" />
         </CardContent>
@@ -298,7 +298,7 @@ function NotificationsSection() {
   }
 
   return (
-    <Card className="bg-[#0D1117] border-white/5">
+    <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
           <Bell className="size-5 text-[#00C853]" />
@@ -377,7 +377,7 @@ function BillingSection() {
 
   if (isLoading) {
     return (
-      <Card className="bg-[#0D1117] border-white/5">
+      <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
         <CardContent className="py-8 flex items-center justify-center">
           <Loader2 className="size-5 animate-spin text-gray-400" />
         </CardContent>
@@ -391,7 +391,7 @@ function BillingSection() {
   }
 
   return (
-    <Card className="bg-[#0D1117] border-white/5">
+    <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
           <CreditCard className="size-5 text-[#00C853]" />

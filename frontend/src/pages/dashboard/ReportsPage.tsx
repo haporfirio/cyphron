@@ -30,7 +30,7 @@ function ReportRow({ report }: { report: ClientReportData }) {
   }
 
   return (
-    <Card className="bg-[#0D1117] border-white/5 hover:border-white/10 transition-colors p-5">
+    <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)] hover:border-white/10 transition-colors p-5">
       <div className="flex items-center gap-4">
         {/* Icon */}
         <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center shrink-0">
@@ -84,7 +84,7 @@ function ReportRow({ report }: { report: ClientReportData }) {
 
 function ReportSkeleton() {
   return (
-    <Card className="bg-[#0D1117] border-white/5 p-5">
+    <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)] p-5">
       <div className="flex items-center gap-4">
         <Skeleton className="size-10 rounded-xl" />
         <div className="flex-1 space-y-2">

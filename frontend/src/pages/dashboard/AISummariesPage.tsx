@@ -53,7 +53,7 @@ function DailySummaryCard({ summary }: { summary: AISummaryData }) {
   void splitContent(summary.content)
 
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 hover:border-white/10 transition-colors">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
@@ -152,7 +152,7 @@ function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
   const parsed = parseAdvisorContent(advisor.content)
 
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6 hover:border-white/10 transition-colors">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 hover:border-white/10 transition-colors">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
@@ -237,7 +237,7 @@ function MonthlyAdvisorCard({ advisor }: { advisor: MonthlyAdvisorData }) {
 
 function SummaryCardSkeleton() {
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6">
       <div className="flex items-center gap-3 mb-4">
         <Skeleton className="size-9 rounded-xl" />
         <div>
@@ -332,7 +332,7 @@ export function AISummariesPage() {
 
       {/* Tabs */}
       <Tabs defaultValue="daily">
-        <TabsList className="bg-[#0D1117] border border-white/5 mb-6 w-full sm:w-auto overflow-x-auto">
+        <TabsList className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] mb-6 w-full sm:w-auto overflow-x-auto">
           <TabsTrigger
             value="daily"
             className="data-active:bg-[#00C853]/10 data-active:text-[#00C853]"

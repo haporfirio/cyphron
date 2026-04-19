@@ -63,7 +63,7 @@ function SeverityBadge({ severity }: { severity: string }) {
 function AlertRow({ alert }: { alert: ClientAlertData }) {
   return (
     <Collapsible>
-      <div className="bg-[#0D1117] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors">
+      <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-xl p-4 hover:border-white/10 transition-colors">
         <div className="flex items-start sm:items-center gap-3 sm:gap-4">
           {/* Severity badge */}
           <div className="shrink-0 mt-0.5 sm:mt-0">
@@ -115,7 +115,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
 
 function AlertSkeleton() {
   return (
-    <div className="bg-[#0D1117] border border-white/5 rounded-xl p-4">
+    <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-xl p-4">
       <div className="flex items-center gap-4">
         <Skeleton className="h-5 w-16 rounded" />
         <div className="flex-1 space-y-2">

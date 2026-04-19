@@ -91,7 +91,7 @@ function CountChip({
 function CveRow({ finding }: { finding: CveFindingData }) {
   return (
     <Collapsible>
-      <div className="bg-[#0D1117] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors">
+      <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-xl p-4 hover:border-white/10 transition-colors">
         <div className="flex items-center gap-4">
           <SeverityBadge severity={finding.severity} />
 
@@ -159,7 +159,7 @@ function TechnologyGroupCard({ group }: { group: TechnologyCveGroup }) {
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>
-      <div className="rounded-xl border border-white/5 bg-[#0D1117] overflow-hidden">
+      <div className="rounded-xl border border-[rgba(140,160,220,0.07)] bg-[#0c1228] overflow-hidden">
         <CollapsibleTrigger asChild>
           <button
             type="button"
@@ -313,7 +313,7 @@ export function Vulnerabilities() {
 
       {/* Empty state */}
       {!isLoading && !isError && data && data.groups.length === 0 && (
-        <div className="rounded-xl border border-white/5 bg-[#0D1117] p-10 text-center">
+        <div className="rounded-xl border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-10 text-center">
           <ShieldCheck className="mx-auto size-12 text-[#00C853] mb-3" />
           <p className="text-white font-heading text-lg mb-1">
             Nenhuma vulnerabilidade encontrada
