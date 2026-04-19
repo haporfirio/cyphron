@@ -385,41 +385,63 @@ function AlertsTable({ alerts }: { alerts: ClientAlertData[] }) {
 
   return (
     <div className="bg-[#0D1117] border border-white/5 rounded-2xl overflow-hidden">
-      <div className="px-6 py-4 border-b border-white/5">
+      <div className="px-4 sm:px-6 py-4 border-b border-white/5">
         <h2 className="text-base font-semibold text-white">
           Alertas Recentes
         </h2>
       </div>
-      <table className="w-full">
-        <thead>
-          <tr className="border-b border-white/5 text-xs text-gray-500 uppercase tracking-wider">
-            <th className="text-left px-6 py-3 font-medium">Severidade</th>
-            <th className="text-left px-6 py-3 font-medium">Evento</th>
-            <th className="text-left px-6 py-3 font-medium">Data</th>
-          </tr>
-        </thead>
-        <tbody>
-          {alerts.map((alert) => (
-            <tr
-              key={alert.id}
-              className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors"
-            >
-              <td className="px-6 py-4">
-                <SeverityBadge severity={alert.severity} />
-              </td>
-              <td className="px-6 py-4 text-sm text-gray-300">
-                {alert.title}
-              </td>
-              <td className="px-6 py-4 text-sm text-gray-500">
+
+      {/* Mobile: card list */}
+      <ul className="sm:hidden divide-y divide-white/5">
+        {alerts.map((alert) => (
+          <li key={alert.id} className="px-4 py-3">
+            <div className="flex items-center justify-between gap-3 mb-1.5">
+              <SeverityBadge severity={alert.severity} />
+              <span className="text-[11px] text-gray-500 whitespace-nowrap">
                 {formatDistanceToNow(new Date(alert.created_at), {
                   addSuffix: true,
                   locale: ptBR,
                 })}
-              </td>
+              </span>
+            </div>
+            <p className="text-sm text-gray-200 leading-snug">{alert.title}</p>
+          </li>
+        ))}
+      </ul>
+
+      {/* Desktop: table */}
+      <div className="hidden sm:block">
+        <table className="w-full">
+          <thead>
+            <tr className="border-b border-white/5 text-xs text-gray-500 uppercase tracking-wider">
+              <th className="text-left px-6 py-3 font-medium">Severidade</th>
+              <th className="text-left px-6 py-3 font-medium">Evento</th>
+              <th className="text-left px-6 py-3 font-medium">Data</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {alerts.map((alert) => (
+              <tr
+                key={alert.id}
+                className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors"
+              >
+                <td className="px-6 py-4">
+                  <SeverityBadge severity={alert.severity} />
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-300">
+                  {alert.title}
+                </td>
+                <td className="px-6 py-4 text-sm text-gray-500">
+                  {formatDistanceToNow(new Date(alert.created_at), {
+                    addSuffix: true,
+                    locale: ptBR,
+                  })}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -473,17 +495,17 @@ function OverviewSkeleton() {
       </div>
 
       {/* Score + AI Summary */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         <div className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
           <ScoreGaugeSkeleton />
         </div>
-        <div className="col-span-2">
+        <div className="lg:col-span-2">
           <AISummarySkeleton />
         </div>
       </div>
 
       {/* Monitor Cards */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
         {[1, 2, 3, 4].map((i) => (
           <MonitorCardSkeleton key={i} />
         ))}
@@ -509,7 +531,7 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
       </div>
 
       {/* Score + AI Summary */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-6">
         <div data-tour="score" className="bg-[#0D1117] border border-white/5 rounded-2xl p-6">
           {score ? (
             <>
@@ -525,7 +547,7 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
             </div>
           )}
         </div>
-        <div data-tour="ai-summary" className="col-span-2">
+        <div data-tour="ai-summary" className="lg:col-span-2">
           {data.ai_summary ? (
             <AISummaryCard
               content={data.ai_summary.content}
@@ -538,7 +560,7 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
       </div>
 
       {/* Monitor Cards */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
         {monitorKeys.map((key) => {
           const meta = MONITOR_META[key];
           const indicator = data.health_status[key];

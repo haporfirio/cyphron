@@ -332,7 +332,7 @@ export function AISummariesPage() {
 
       {/* Tabs */}
       <Tabs defaultValue="daily">
-        <TabsList className="bg-[#0D1117] border border-white/5 mb-6">
+        <TabsList className="bg-[#0D1117] border border-white/5 mb-6 w-full sm:w-auto overflow-x-auto">
           <TabsTrigger
             value="daily"
             className="data-active:bg-[#00C853]/10 data-active:text-[#00C853]"

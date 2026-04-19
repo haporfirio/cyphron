@@ -64,13 +64,15 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
   return (
     <Collapsible>
       <div className="bg-[#0D1117] border border-white/5 rounded-xl p-4 hover:border-white/10 transition-colors">
-        <div className="flex items-center gap-4">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-4">
           {/* Severity badge */}
-          <SeverityBadge severity={alert.severity} />
+          <div className="shrink-0 mt-0.5 sm:mt-0">
+            <SeverityBadge severity={alert.severity} />
+          </div>
 
           {/* Content */}
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white truncate">
+            <p className="text-sm font-medium text-white break-words">
               {alert.title}
             </p>
             <p className="text-xs text-gray-500 mt-0.5">
@@ -85,10 +87,11 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors group"
+              aria-label="O que fazer?"
+              className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-lg text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors group"
             >
-              <HelpCircle className="size-3.5" />
-              <span>O que fazer?</span>
+              <HelpCircle className="size-4" />
+              <span className="hidden sm:inline">O que fazer?</span>
               <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
             </button>
           </CollapsibleTrigger>
@@ -165,7 +168,7 @@ export function AlertsPage() {
   return (
     <div>
       {/* Header + Filter */}
-      <div className="flex items-end justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-white">Alertas</h1>
           {!isLoading && (
@@ -179,7 +182,7 @@ export function AlertsPage() {
 
         {/* Severity filter */}
         <Select value={severityFilter} onValueChange={setSeverityFilter}>
-          <SelectTrigger className="w-[160px] bg-[#0D1117] border-white/10 text-gray-300">
+          <SelectTrigger className="w-full sm:w-[160px] bg-[#0D1117] border-white/10 text-gray-300">
             <SelectValue placeholder="Filtrar severidade" />
           </SelectTrigger>
           <SelectContent>

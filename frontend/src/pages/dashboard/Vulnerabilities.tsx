@@ -262,12 +262,12 @@ export function Vulnerabilities() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
         <Select
           value={severity}
           onValueChange={(v) => setSeverity(v as "all" | CveSeverity)}
         >
-          <SelectTrigger className="w-48 bg-[#0D1117] border-white/10 text-white">
+          <SelectTrigger className="w-full sm:w-48 bg-[#0D1117] border-white/10 text-white">
             <SelectValue placeholder="Severidade" />
           </SelectTrigger>
           <SelectContent>
@@ -280,7 +280,7 @@ export function Vulnerabilities() {
         </Select>
 
         <Select value={technologyId} onValueChange={setTechnologyId}>
-          <SelectTrigger className="w-64 bg-[#0D1117] border-white/10 text-white">
+          <SelectTrigger className="w-full sm:w-64 bg-[#0D1117] border-white/10 text-white">
             <SelectValue placeholder="Tecnologia" />
           </SelectTrigger>
           <SelectContent>
