@@ -240,7 +240,7 @@ async def validate_endpoint(
     admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Validate that an endpoint URL is reachable. Used by onboarding wizard (D-03)."""
-    safe, reason = _is_url_safe(data.url)
+    safe, reason = await asyncio.to_thread(_is_url_safe, data.url)
     if not safe:
         return EndpointValidateResponse(reachable=False, error=reason)
 
@@ -363,7 +363,7 @@ async def validate_cloudflare_token(
 ):
     """Validate a Cloudflare API token before saving."""
     from app.services.cloudflare_service import validate_token
-    valid = validate_token(data.token)
+    valid = await asyncio.to_thread(validate_token, data.token)
     return CloudflareValidateResponse(valid=valid)
 
 

@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 
@@ -98,7 +99,7 @@ async def get_current_client_user(
         )
     except pyjwt.PyJWTError:
         # Try ES256 with JWKS (newer Supabase projects)
-        keys = _jwks_keys or _get_jwks_keys()
+        keys = _jwks_keys or await asyncio.to_thread(_get_jwks_keys)
         for key in keys:
             try:
                 payload = pyjwt.decode(
@@ -205,7 +206,7 @@ async def require_admin_aal2(request: Request) -> dict:
     # Fallback to ES256 via JWKS (current Supabase default)
     if payload is None:
         try:
-            keys = _jwks_keys or _get_jwks_keys()
+            keys = _jwks_keys or await asyncio.to_thread(_get_jwks_keys)
         except Exception:
             keys = []
         for key in keys:

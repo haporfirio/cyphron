@@ -1,4 +1,6 @@
 """Operator settings API for Telegram configuration."""
+import asyncio
+
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -59,7 +61,7 @@ async def test_telegram(
         "Mensagem de teste do Cyphron! "
         "Se voce recebeu esta mensagem, as notificacoes estao configuradas corretamente."
     )
-    success = send_telegram_message(data.chat_id, text)
+    success = await asyncio.to_thread(send_telegram_message, data.chat_id, text)
     if success:
         return {"success": True, "message": "Mensagem de teste enviada com sucesso!"}
     return {"success": False, "message": "Falha ao enviar mensagem. Verifique o chat_id e o token do bot."}
