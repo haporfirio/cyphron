@@ -16,8 +16,7 @@ from app.services.encryption_service import encrypt_value, hash_value
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
-from app.api.deps import get_current_user
-from app.models.user import User
+from app.api.deps import require_admin_aal2
 from app.repositories.client_repo import ClientRepository
 from app.services.client_service import ClientService
 from app.schemas.client import (
@@ -62,12 +61,12 @@ async def create_client(
     request: Request,
     data: ClientCreate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Create a new client with domains and endpoints."""
     service = ClientService(ClientRepository(session))
     client = await service.create_client(data)
-    await record_audit(session=session, user_id=current_user.id, action="create", resource_type="client", resource_id=client.id, ip_address=request.client.host if request.client else "unknown", details={"name": data.name})
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="create", resource_type="client", resource_id=client.id, ip_address=request.client.host if request.client else "unknown", details={"name": data.name})
 
     # Dispatch initial scans so new clients get data immediately.
     # D-13: tolerates per-scan dispatch failures; return value ignored here
@@ -131,7 +130,7 @@ def _dispatch_initial_scans(client_id: int) -> tuple[list[str], list[ActivateWar
 @router.get("/", response_model=list[ClientListResponse])
 async def list_clients(
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """List all clients with domain/endpoint counts."""
     service = ClientService(ClientRepository(session))
@@ -155,7 +154,7 @@ async def list_clients(
 async def get_client(
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get client detail with domains and endpoints."""
     service = ClientService(ClientRepository(session))
@@ -169,12 +168,12 @@ async def update_client(
     client_id: int,
     data: ClientUpdate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Update an existing client."""
     service = ClientService(ClientRepository(session))
     result = await service.update_client(client_id, data)
-    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="update", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return result
 
 
@@ -184,12 +183,12 @@ async def delete_client(
     request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Delete a client and all associated data."""
     service = ClientService(ClientRepository(session))
     await service.delete_client(client_id)
-    await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="delete", resource_type="client", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MessageResponse(message="Client deleted")
 
 
@@ -234,7 +233,7 @@ def _is_url_safe(url: str) -> tuple[bool, str]:
 async def validate_endpoint(
     request: Request,
     data: EndpointValidateRequest,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Validate that an endpoint URL is reachable. Used by onboarding wizard (D-03)."""
     safe, reason = _is_url_safe(data.url)
@@ -264,7 +263,7 @@ async def activate_client(
     request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Activate a client after wizard completion (D-04 / D-11 / D-13).
 
@@ -284,7 +283,7 @@ async def activate_client(
     client.setup_status = "active"
     await session.commit()
     await record_audit(
-        session=session, user_id=current_user.id, action="activate",
+        session=session, user_id=admin_payload.get("sub"), action="activate",
         resource_type="client", resource_id=client_id,
         ip_address=request.client.host if request.client else "unknown",
     )
@@ -305,7 +304,7 @@ async def generate_api_key(
     request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Generate a new API key for a client. Fails if client already has one."""
     repo = ClientRepository(session)
@@ -319,7 +318,7 @@ async def generate_api_key(
     client.api_key_hash = hash_value(api_key)
     client.api_key_encrypted = encrypt_value(api_key)
     await session.commit()
-    await record_audit(session=session, user_id=current_user.id, action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return ApiKeyResponse(api_key=api_key)
 
 
@@ -329,7 +328,7 @@ async def regenerate_api_key(
     request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Regenerate the API key for a client (replaces existing)."""
     repo = ClientRepository(session)
@@ -341,7 +340,7 @@ async def regenerate_api_key(
     client.api_key_hash = hash_value(api_key)
     client.api_key_encrypted = encrypt_value(api_key)
     await session.commit()
-    await record_audit(session=session, user_id=current_user.id, action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"regenerated": True})
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="generate", resource_type="api_key", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"regenerated": True})
     return ApiKeyResponse(api_key=api_key)
 
 
@@ -355,7 +354,7 @@ async def validate_cloudflare_token(
     client_id: int,
     data: CloudflareValidateRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Validate a Cloudflare API token before saving."""
     from app.services.cloudflare_service import validate_token
@@ -369,7 +368,7 @@ async def remove_cloudflare_token(
     request: Request,
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Remove the Cloudflare token from a client."""
     repo = ClientRepository(session)
@@ -380,7 +379,7 @@ async def remove_cloudflare_token(
     client.cloudflare_token_encrypted = None
     client.cloudflare_zone_id = None
     await session.commit()
-    await record_audit(session=session, user_id=current_user.id, action="delete", resource_type="cloudflare_token", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="delete", resource_type="cloudflare_token", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MessageResponse(message="Cloudflare token removed")
 
 
@@ -394,7 +393,7 @@ async def update_expected_countries(
     client_id: int,
     data: ExpectedCountriesRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Update the expected countries list for geo-anomaly detection."""
     repo = ClientRepository(session)
@@ -404,5 +403,5 @@ async def update_expected_countries(
 
     client.expected_countries = data.countries
     await session.commit()
-    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="config", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"countries": data.countries})
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="update", resource_type="config", resource_id=client_id, ip_address=request.client.host if request.client else "unknown", details={"countries": data.countries})
     return MessageResponse(message="Expected countries updated")

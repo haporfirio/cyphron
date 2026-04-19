@@ -24,8 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.limiter import limiter
 
 from app.database import get_db
-from app.api.deps import get_current_user
-from app.models.user import User
+from app.api.deps import require_admin_aal2
 from app.repositories.client_repo import ClientRepository
 from app.repositories.alert_repo import AlertRepository
 from app.repositories.monitor_repo import MonitorRepository
@@ -265,7 +264,7 @@ async def _logs_indicator(log_repo: LogRepository, client_id: int) -> dict | Non
 async def dashboard(
     request: Request,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Return all clients with live health status, sparkline data, and recent alerts."""
     client_repo = ClientRepository(session)

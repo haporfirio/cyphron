@@ -9,8 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.limiter import limiter
 
 from app.database import get_db
-from app.api.deps import get_current_user
-from app.models.user import User
+from app.api.deps import require_admin_aal2
 from app.repositories.monitor_repo import MonitorRepository
 from app.repositories.cve_repo import CveRepository
 from app.repositories.log_repo import LogRepository
@@ -24,7 +23,7 @@ router = APIRouter(prefix="/api/monitors", tags=["monitors"])
 async def get_monitor_config(
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get monitor config for a client. Returns defaults if none exists."""
     repo = MonitorRepository(session)
@@ -47,7 +46,7 @@ async def update_monitor_config(
     client_id: int,
     data: MonitorConfigUpdate,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Update monitor config for a client. Creates config if none exists."""
     update_data = data.model_dump(exclude_unset=True)
@@ -56,7 +55,7 @@ async def update_monitor_config(
 
     repo = MonitorRepository(session)
     config = await repo.upsert_monitor_config(client_id, update_data)
-    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="config", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="update", resource_type="config", resource_id=client_id, ip_address=request.client.host if request.client else "unknown")
     return MonitorConfigResponse.model_validate(config)
 
 
@@ -64,7 +63,7 @@ async def update_monitor_config(
 async def get_sparkline(
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get 24h response time sparkline data for a client."""
     repo = MonitorRepository(session)
@@ -78,7 +77,7 @@ async def get_sparkline(
 @router.post("/scan-all/{client_id}")
 async def trigger_all_scans(
     client_id: int,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Trigger all monitor scans for a client. Useful for first-time setup."""
     from app.monitors.uptime import check_all_endpoints
@@ -106,7 +105,7 @@ async def trigger_all_scans(
 async def trigger_cve_scan(
     request: Request,
     client_id: int,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Trigger a manual CVE scan for a client. Rejects if scan already running."""
     from app.monitors.cve_scanner import scan_single_client, is_cve_scan_running
@@ -121,7 +120,7 @@ async def trigger_cve_scan(
 @router.get("/cve/scan/{client_id}/status")
 async def get_cve_scan_status(
     client_id: int,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Check if a CVE scan is currently running for a client."""
     from app.monitors.cve_scanner import is_cve_scan_running
@@ -134,7 +133,7 @@ async def get_cve_scan_status(
 async def get_cve_findings(
     client_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get CVE findings and technologies for a client."""
     cve_repo = CveRepository(session)
@@ -178,7 +177,7 @@ async def get_cve_findings(
 async def trigger_ai_summary(
     request: Request,
     client_id: int,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Trigger on-demand daily summary generation for a client."""
     from app.monitors.ai_summary import generate_daily_summaries
@@ -191,7 +190,7 @@ async def trigger_ai_summary(
 async def trigger_alert_ai_summary(
     request: Request,
     alert_id: int,
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Trigger on-demand AI summary for a specific alert."""
     from app.monitors.ai_summary import generate_on_demand_summary
@@ -209,7 +208,7 @@ async def get_log_detections(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get log detections for a client (paginated, default last 24h)."""
     log_repo = LogRepository(session)

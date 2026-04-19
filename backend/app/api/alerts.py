@@ -5,8 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.limiter import limiter
 
 from app.database import get_db
-from app.api.deps import get_current_user
-from app.models.user import User
+from app.api.deps import require_admin_aal2
 from app.repositories.alert_repo import AlertRepository
 from app.services.alert_service import AlertService
 from app.schemas.alert import (
@@ -29,7 +28,7 @@ async def list_alerts(
     limit: int = Query(50, ge=1, le=200),
     offset: int = Query(0, ge=0),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """List alerts with optional filters by client, severity, and status."""
     service = AlertService(AlertRepository(session))
@@ -63,7 +62,7 @@ async def list_alerts(
 async def alert_summary(
     client_id: int | None = Query(None),
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get alert counts by severity and status."""
     service = AlertService(AlertRepository(session))
@@ -73,7 +72,7 @@ async def alert_summary(
 @router.get("/unread-count")
 async def unread_count(
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get total unread alert count (for nav badge)."""
     service = AlertService(AlertRepository(session))
@@ -85,7 +84,7 @@ async def unread_count(
 async def get_alert(
     alert_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Get full alert detail."""
     service = AlertService(AlertRepository(session))
@@ -120,12 +119,12 @@ async def update_alert(
     alert_id: int,
     data: AlertUpdateRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Update alert status and/or operator notes."""
     service = AlertService(AlertRepository(session))
     alert = await service.update_alert(alert_id, data)
-    await record_audit(session=session, user_id=current_user.id, action="update", resource_type="alert", resource_id=alert_id, ip_address=request.client.host if request.client else "unknown")
+    await record_audit(session=session, user_id=admin_payload.get("sub"), action="update", resource_type="alert", resource_id=alert_id, ip_address=request.client.host if request.client else "unknown")
     return AlertResponse(
         id=alert.id,
         client_id=alert.client_id,
@@ -150,14 +149,14 @@ async def bulk_delete_alerts(
     request: Request,
     data: BulkDeleteRequest,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Delete multiple alerts by IDs."""
     service = AlertService(AlertRepository(session))
     deleted = await service.bulk_delete_alerts(data.ids)
     await record_audit(
         session=session,
-        user_id=current_user.id,
+        user_id=admin_payload.get("sub"),
         action="delete",
         resource_type="alert",
         ip_address=request.client.host if request.client else "unknown",
@@ -172,14 +171,14 @@ async def delete_alert(
     request: Request,
     alert_id: int,
     session: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    admin_payload: dict = Depends(require_admin_aal2),
 ):
     """Delete a single alert."""
     service = AlertService(AlertRepository(session))
     await service.delete_alert(alert_id)
     await record_audit(
         session=session,
-        user_id=current_user.id,
+        user_id=admin_payload.get("sub"),
         action="delete",
         resource_type="alert",
         resource_id=alert_id,
