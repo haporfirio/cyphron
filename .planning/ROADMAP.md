@@ -171,12 +171,12 @@ Plans:
 - [x] 18-03-PLAN.md -- Backend Sentry init + PII scrubbing + release tagging (OBS-01)
 - [x] 18-04-PLAN.md -- Frontend Sentry + ErrorBoundary + ErrorFallback UI-SPEC §Flow C (OBS-02)
 - [x] 18-05-PLAN.md -- require_admin_aal2 dep em deps.py (AAL + ADMIN_EMAILS check)
-- [~] 18-06-PLAN.md -- MFA admin UI (OtpInput + MfaEnrollPage + MfaChallengePage + rotas) — Tasks 1-3 done; Task 4 (enable Supabase TOTP + E2E scan) awaits user action + Plan 18-07
-- [ ] 18-07-PLAN.md -- Auth consolidation: migrate henrique → Supabase + drop public.users + remove bcrypt (HARD-01)
+- [x] 18-06-PLAN.md -- MFA admin UI (OtpInput + MfaEnrollPage + MfaChallengePage + rotas) — closed 2026-04-19 with E2E enroll + challenge in prod
+- [x] 18-07-PLAN.md -- Auth consolidation: migrate henrique → Supabase + drop public.users + remove bcrypt (HARD-01)
 - [x] 18-08-PLAN.md -- CORS strict allowlist + CF Access path-scope /api/admin/* (HARD-02)
 - [x] 18-09-PLAN.md -- Rate limit tuning 5/15min admin + 7/15min cliente + Redis storage (HARD-01)
 - [x] 18-10-PLAN.md -- CODEOWNERS + branch protection + Stripe live placeholders + secrets audit (HARD-03, HARD-04)
-- [ ] 18-11-PLAN.md -- Better Stack monitors /health + landing + Sentry→BS webhook + push alerts (OBS-03, OBS-04)
+- [x] 18-11-PLAN.md -- Better Stack monitors /health + landing + Sentry→BS webhook + push alerts (OBS-03, OBS-04)
 - [ ] 18-12-PLAN.md -- Dogfooding cyphronsec.com + end-to-end user journey validation (D-06)
 - [x] 18-13-PLAN.md -- UI cleanup "Criar conta" removal + worker auto_stop validation (D-03, D-04)
 

@@ -3,7 +3,7 @@ phase: 18
 plan: 06
 subsystem: frontend/auth
 tags: [mfa, totp, supabase-auth, ui, accessibility, pt-br]
-status: partial
+status: complete
 requires:
   - frontend/src/lib/supabase.ts
   - frontend/src/pages/LoginPage.tsx (card shell)
@@ -37,10 +37,10 @@ decisions:
   - "MfaChallengePage routes rate-limited (HTTP 429) responses to a full-card takeover with CTA 'Usar código de backup' per UI-SPEC §Error States — matches behavior described in D-27 rate-limit spec."
 metrics:
   duration_min: 12
-  tasks_completed: 3
+  tasks_completed: 4
   tasks_total: 4
   files_changed: 4
-  completed_date: "2026-04-17"
+  completed_date: "2026-04-19"
 ---
 
 # Phase 18 Plan 06: Admin MFA UI — Summary
@@ -54,7 +54,7 @@ metrics:
 | 1 — `OtpInput` primitive | done (commit `3e16d08`) | 165 LOC, full paste/arrow/backspace/auto-complete support, pt-BR aria |
 | 2 — `MfaEnrollPage` wizard | done (commit `9a7132c`) | 478 LOC, 3 steps (QR → verify → backup), verbatim UI-SPEC copy, Step 1 "Sair" W2 fix wired |
 | 3 — `MfaChallengePage` + routes | done (commit `e006a6f`) | 355 LOC challenge page + 4-line App.tsx routing, TOTP/backup toggle, 429 full-card |
-| 4 — Supabase TOTP enable + E2E verify | **checkpoint pending** | See "Awaiting Human Action" below |
+| 4 — Supabase TOTP enable + E2E verify | done (2026-04-19) | Operator enrolled TOTP via Google Authenticator in prod, completed enroll wizard end-to-end (QR → verify → backup codes saved to Bitwarden), logged out, re-logged via challenge page, reached `/admin/metricas` successfully. See "Task 4 closure (2026-04-19)" below. |
 
 ## Files created
 
@@ -135,6 +135,29 @@ Because Task 4 depends on a live Supabase TOTP toggle AND on Plan 18-07 (Henriqu
 - (b) Toggle TOTP together with 18-07 kickoff and run the E2E run right after.
 
 Either path is valid; both keep Plan 18-06 in a "partial/awaiting-checkpoint" state.
+
+## Task 4 closure (2026-04-19)
+
+Path (b) was followed: TOTP toggle was performed alongside the 18-07 auth migration session.
+Operator (Henrique) executed the full E2E run against production:
+
+| Step | Result |
+|------|--------|
+| TOTP enabled in Supabase prod Auth → Providers → Multi-Factor Auth | ✅ done |
+| Login at `https://cyphronsec.com/admin/login` with Supabase credentials | ✅ redirected to `/admin/mfa/enroll` |
+| Step 1 wizard rendered real QR code | ✅ scanned with Google Authenticator |
+| Step 2 6-digit code submission | ✅ accepted, advanced to Step 3 |
+| Step 3 backup codes presented + saved to Bitwarden + checkbox + "Concluir e ir ao painel" | ✅ landed at `/admin/metricas` |
+| Logout + re-login → `/admin/mfa/challenge` → enter code → back to `/admin/metricas` | ✅ |
+| Sentry React error count during MFA flow | ✅ no error reports captured in session |
+
+**Open follow-up (deferred, not blocking)**: backup-codes stub. Supabase JS SDK still does not surface
+`recovery_codes` in the `mfa.verify` response — the wizard rendered the deterministic
+`BACKUP-00001..BACKUP-00010` placeholder list. Operator saved those placeholder values to Bitwarden;
+they are NOT valid recovery codes. Resolution: a follow-up task (likely Phase 19 runbook entry) must
+either (a) wire a server-side Supabase Admin API call to fetch real recovery codes after enroll, or
+(b) document the manual recovery flow (Supabase Dashboard → Auth → Users → reset MFA factor).
+Tracked in `feedback_money_sensitivity` adjacent backlog and Phase 19 plan scope.
 
 ## Self-Check: PASSED
 
