@@ -9,6 +9,7 @@ import {
 import { OnboardingWizard } from "@/components/features/clients/OnboardingWizard";
 import { SubscriptionBadge } from "@/components/admin/SubscriptionBadge";
 import { SendCheckoutButton } from "@/components/admin/SendCheckoutButton";
+import { ManualActivateButton } from "@/components/admin/ManualActivateButton";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -337,6 +338,11 @@ export function AdminClients() {
                       <SendCheckoutButton
                         clientId={client.id}
                         clientEmail={client.email}
+                      />
+                      <ManualActivateButton
+                        clientId={client.id}
+                        clientEmail={client.email}
+                        onActivated={() => refetch()}
                       />
                       <DeleteClientButton
                         clientId={client.id}

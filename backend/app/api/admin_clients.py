@@ -10,7 +10,9 @@ LGPD compliance measure -- the admin panel manages the business, not the securit
 posture of individual clients.
 """
 
+import datetime
 import logging
+import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
@@ -21,6 +23,7 @@ from app.database import get_db
 from app.api.deps import require_admin_aal2
 from app.limiter import limiter
 from app.models.client import Client
+from app.models.plan import Plan
 from app.models.subscription import Subscription
 
 logger = logging.getLogger(__name__)
@@ -73,6 +76,120 @@ async def get_admin_clients(
         })
 
     return {"clients": client_list}
+
+
+@router.post("/{client_id}/activate-manual/")
+@limiter.limit("5/minute")
+async def activate_manual(
+    client_id: int,
+    request: Request,
+    session: AsyncSession = Depends(get_db),
+    admin_payload: dict = Depends(require_admin_aal2),
+):
+    """Activate a client without going through Stripe checkout.
+
+    Use case: Pix manual payments (CNPJ under registration, can't use
+    Stripe's Pix rails yet). Operator collects payment out-of-band and
+    then calls this endpoint to mirror the side effects of
+    checkout.session.completed:
+
+      1. Upsert a Subscription row with status='active' so the client
+         dashboard's billing gate (ClientProtectedRoute) lets the user
+         through.
+      2. Dispatch invitation_service.create_invitation, which creates
+         the Supabase Auth user, the client_users bridge row, and sends
+         the activation email. Idempotent across retries.
+
+    stripe_customer_id is set to a synthetic "manual_pix_{client_id}"
+    value so the column's UNIQUE + NOT NULL constraints hold without
+    reserving a real Stripe customer. If the operator later migrates
+    this client to Stripe, BillingService.ensure_stripe_customer must
+    detect the synthetic prefix and create a real Stripe customer.
+    """
+    from app.services import invitation_service
+
+    client = await session.get(Client, client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+
+    # Pick the default active plan (lowest display_order, active).
+    plan_result = await session.execute(
+        select(Plan)
+        .where(Plan.is_active.is_(True))
+        .order_by(Plan.display_order, Plan.id)
+        .limit(1)
+    )
+    plan = plan_result.scalar_one_or_none()
+    if plan is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Nenhum plano ativo configurado — crie um plano em /admin/planos antes de ativar manualmente.",
+        )
+
+    # Upsert subscription
+    sub_result = await session.execute(
+        select(Subscription).where(Subscription.client_id == client_id)
+    )
+    subscription = sub_result.scalar_one_or_none()
+    now = datetime.datetime.utcnow()
+    period_end = now + datetime.timedelta(days=30)
+
+    if subscription is None:
+        synthetic_customer = f"manual_pix_{client_id}_{secrets.token_hex(4)}"
+        subscription = Subscription(
+            client_id=client_id,
+            plan_id=plan.id,
+            stripe_customer_id=synthetic_customer,
+            stripe_subscription_id=None,
+            status="active",
+            current_period_end=period_end,
+        )
+        session.add(subscription)
+    else:
+        subscription.status = "active"
+        subscription.plan_id = plan.id
+        subscription.current_period_end = period_end
+        subscription.canceled_at = None
+        subscription.grace_expires_at = None
+
+    await session.flush()
+
+    # Create invitation (idempotent on Supabase user + client_users + email).
+    # Treat "convite pendente" as success so re-activation does not double-provision.
+    invitation_created = False
+    email_sent = False
+    try:
+        _, _, email_sent = await invitation_service.create_invitation(
+            client.email, client_id, session
+        )
+        invitation_created = True
+    except ValueError as e:
+        if "convite pendente" in str(e).lower() or "pendente" in str(e).lower():
+            logger.info(
+                "Manual activation for client %d: invitation already pending, skipping.",
+                client_id,
+            )
+        else:
+            raise HTTPException(status_code=400, detail=str(e))
+
+    await session.commit()
+
+    logger.info(
+        "Admin %s manually activated client %d (%s); invitation_created=%s email_sent=%s",
+        admin_payload.get("email"),
+        client_id,
+        client.email,
+        invitation_created,
+        email_sent,
+    )
+
+    return {
+        "status": "activated",
+        "client_id": client_id,
+        "email": client.email,
+        "invitation_created": invitation_created,
+        "email_sent": email_sent,
+    }
 
 
 @router.post("/{client_id}/send-checkout-link/")

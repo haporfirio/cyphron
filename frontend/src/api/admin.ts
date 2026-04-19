@@ -45,6 +45,23 @@ export function sendCheckoutLink(
   );
 }
 
+export interface ActivateManualResponse {
+  status: string;
+  client_id: number;
+  email: string;
+  invitation_created: boolean;
+  email_sent: boolean;
+}
+
+export function activateClientManually(
+  clientId: number,
+): Promise<ActivateManualResponse> {
+  return apiClient<ActivateManualResponse>(
+    `/api/admin/clients/${clientId}/activate-manual`,
+    { method: "POST" },
+  );
+}
+
 // Phase 14-02 D-07: admin dispatches Monthly Advisor generation for one
 // client. LGPD Art. 46 — the response contains ONLY the dispatch status,
 // NEVER the advisor content. The advisor is written by the Celery worker
