@@ -15,16 +15,32 @@ logger = logging.getLogger(__name__)
 
 
 def validate_token(api_token: str) -> bool:
-    """Validate a Cloudflare API token by listing zones.
+    """Validate a Cloudflare API token.
 
-    Used by client edit to validate token before saving.
+    Uses the official /user/tokens/verify endpoint rather than listing zones
+    so tokens restricted to a specific zone (Zone Resources → Include →
+    Specific zone) and tokens in the new cfut_/cfat_ scannable format both
+    pass. zones.list() was returning 9109 "Invalid access token" for valid
+    scoped tokens because the SDK hit a broader endpoint than the token's
+    Zone Resources filter allows.
     """
     try:
-        cf = Cloudflare(api_token=api_token)
-        cf.zones.list(per_page=1)
-        return True
+        response = httpx.get(
+            "https://api.cloudflare.com/client/v4/user/tokens/verify",
+            headers={"Authorization": f"Bearer {api_token}"},
+            timeout=10.0,
+        )
+        data = response.json()
+        if not data.get("success"):
+            logger.warning(
+                "Cloudflare token verify failed: %s", data.get("errors")
+            )
+            return False
+        # CF returns result.status="active" for a valid, non-disabled token
+        status = (data.get("result") or {}).get("status", "")
+        return status == "active"
     except Exception as e:
-        logger.warning(f"Cloudflare token validation failed: {e}")
+        logger.warning(f"Cloudflare token validation request failed: {e}")
         return False
 
 
