@@ -64,18 +64,18 @@ async def create_client(
     session: AsyncSession = Depends(get_db),
     admin_payload: dict = Depends(require_admin_aal2),
 ):
-    """Create a new client with domains and endpoints."""
+    """Create a new client with domains and endpoints.
+
+    Phase 18-12 D-FU3: scan dispatch removed from create — the wizard
+    immediately calls POST /{client_id}/activate which is the documented
+    D-04 dispatch point. Calling .delay() six times here too caused the
+    request to hang for minutes when Upstash Redis was slow (Celery's
+    default broker_connection retry is many minutes), and double-firing
+    every scan on every new client was wasteful regardless.
+    """
     service = ClientService(ClientRepository(session))
     client = await service.create_client(data)
     await record_audit(session=session, user_id=admin_payload.get("sub"), action="create", resource_type="client", resource_id=client.id, ip_address=request.client.host if request.client else "unknown", details={"name": data.name})
-
-    # Dispatch initial scans so new clients get data immediately.
-    # D-13: tolerates per-scan dispatch failures; return value ignored here
-    # because create_client response shape is locked to ClientResponse.
-    # Phase 18-12 D-FU2: ran in a thread so the sync Celery .delay() calls
-    # (and their lazy module imports) never block the async event loop —
-    # otherwise health checks fail and Fly recycles the machine mid-request.
-    await asyncio.to_thread(_dispatch_initial_scans, client.id)
 
     return client
 

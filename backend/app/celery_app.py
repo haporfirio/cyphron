@@ -27,6 +27,13 @@ celery_app.conf.update(
     worker_hijack_root_logger=False,
     broker_use_ssl=broker_use_ssl,
     redis_backend_use_ssl=broker_use_ssl,
+    # Phase 18-12 D-FU3: producer-side .delay() must fail-fast so request
+    # handlers do not hang for minutes when Upstash Redis is briefly slow.
+    # Default broker_connection_max_retries is None (effectively infinite);
+    # cap it at 1 retry with a tight per-attempt timeout.
+    broker_connection_retry_on_startup=True,
+    broker_connection_max_retries=1,
+    broker_transport_options={"socket_timeout": 5, "socket_connect_timeout": 5},
 )
 
 celery_app.conf.beat_schedule = {
