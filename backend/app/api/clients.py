@@ -45,6 +45,9 @@ class CloudflareValidateRequest(BaseModel):
 
 class CloudflareValidateResponse(BaseModel):
     valid: bool
+    saved: bool = False
+    zone_id: str | None = None
+    zone_name: str | None = None
 
 class ApiKeyResponse(BaseModel):
     api_key: str
@@ -361,16 +364,57 @@ async def validate_cloudflare_token(
     session: AsyncSession = Depends(get_db),
     admin_payload: dict = Depends(require_admin_aal2),
 ):
-    """Validate a Cloudflare API token before saving."""
-    from app.services.cloudflare_service import validate_token
-    # Strip so pasted tokens with surrounding whitespace/newlines don't fail
-    # the opaque CF 9109 ("Invalid access token") error that's impossible to
-    # distinguish from a truly bad token on the client side.
+    """Validate a Cloudflare API token AND persist it on success.
+
+    The previous split ("validate only" followed by an implicit save elsewhere)
+    left the UI reporting "Token validado" without anything being written to
+    the client row — the modal closed, the token vanished on page refresh.
+    This single endpoint now: (1) strips whitespace, (2) verifies via
+    /user/tokens/verify, (3) lists zones the token can see to pick a zone_id
+    (monitor requires it), (4) encrypts and stores both on the Client.
+    """
+    from app.services.cloudflare_service import validate_token, fetch_zones
+    from app.services.encryption_service import encrypt_value
+
     cleaned = (data.token or "").strip()
     if not cleaned:
         return CloudflareValidateResponse(valid=False)
+
     valid = await asyncio.to_thread(validate_token, cleaned)
-    return CloudflareValidateResponse(valid=valid)
+    if not valid:
+        return CloudflareValidateResponse(valid=False)
+
+    # Find a zone id to bind this client to. For scoped tokens (Zone
+    # Resources → Include → Specific zone) the result is a single entry.
+    zones = await asyncio.to_thread(fetch_zones, cleaned)
+    zone_id = zones[0]["id"] if zones else None
+    zone_name = zones[0].get("name") if zones else None
+
+    repo = ClientRepository(session)
+    client = await repo.find_by_id(client_id)
+    if client is None:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+
+    client.cloudflare_token_encrypted = encrypt_value(cleaned)
+    if zone_id:
+        client.cloudflare_zone_id = zone_id
+    await session.commit()
+
+    await record_audit(
+        session=session,
+        user_id=admin_payload.get("sub"),
+        action="save",
+        resource_type="cloudflare_token",
+        resource_id=client_id,
+        ip_address=request.client.host if request.client else "unknown",
+    )
+
+    return CloudflareValidateResponse(
+        valid=True,
+        saved=True,
+        zone_id=zone_id,
+        zone_name=zone_name,
+    )
 
 
 @router.delete("/{client_id}/cloudflare/", response_model=MessageResponse)

@@ -14,6 +14,29 @@ from cloudflare import Cloudflare
 logger = logging.getLogger(__name__)
 
 
+def fetch_zones(api_token: str) -> list[dict]:
+    """Return zones accessible by the token. Empty list on any failure.
+
+    Used after validate_token() to figure out which zone_id to persist for
+    the client — the monitor pulls data per zone, so we need at least one.
+    """
+    try:
+        response = httpx.get(
+            "https://api.cloudflare.com/client/v4/zones",
+            headers={"Authorization": f"Bearer {api_token}"},
+            params={"per_page": 50},
+            timeout=10.0,
+        )
+        data = response.json()
+        if not data.get("success"):
+            logger.warning("Cloudflare zones fetch failed: %s", data.get("errors"))
+            return []
+        return data.get("result") or []
+    except Exception as e:
+        logger.warning(f"Cloudflare zones fetch error: {e}")
+        return []
+
+
 def validate_token(api_token: str) -> bool:
     """Validate a Cloudflare API token.
 
