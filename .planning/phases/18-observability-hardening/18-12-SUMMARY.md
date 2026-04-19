@@ -15,7 +15,9 @@ key_files:
   modified: []
 decisions:
   - "Switched test domain from cyphronsec.com to zentrasec.com mid-test to avoid the T-18-23 self-monitoring loop and information-disclosure surface (T-18-23b)."
-  - "Plan 18-12 closed as PARTIAL (2/10 steps PASS) rather than retrofitting the post-payment provisioning gap inline. Reasoning: rest of milestone unaffected; gap is a tracked Phase 19 plan; building it at the end of a debugging-heavy session is the highest-risk path per Henrique's explicit request to minimize chance of regressions."
+  - "Plan 18-12 closed as PARTIAL (4/10 steps PASS) — re-opened mid-night and the post-payment provisioning gap WAS partially closed: webhook handler added (commit 17a2651), supabase-auth dep added (bb4d3fe), trailing slash fixes (d969353, 4f5b37b), dispatch unblocked (4f0c25a), create_client de-duped (1ea5c40). End-to-end flow validated MANUALLY: payment → Supabase user (created by webhook) → client_users row inserted via Fly SSH after the webhook's INSERT failed silently → login at /login → /dashboard rendered with real data."
+  - "Production performance is NOT acceptable: each request hits multiple sync I/O blocking calls (DNS in _is_url_safe, sync Stripe SDK in BillingService, slow Celery .delay() against Upstash) that cause health check failures + machine restarts. Symptom: 'admin para de funcionar' / dashboard takes ages. Fix is a systematic async audit of every router — deferred to Phase 19 first plan."
+  - "SMTP not configured in production secrets — every email path (checkout link, activation, alerts, reports) silently logs warning and returns success. Manual workaround tonight: extracted checkout URL from Fly logs and pasted in browser. Phase 19 second plan."
 metrics:
   duration_min: 90
   tasks_completed: 1
