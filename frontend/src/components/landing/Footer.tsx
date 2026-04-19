@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
 
 const handleAnchorClick = (href: string) => {
@@ -62,7 +63,7 @@ export function Footer() {
             <ul className="space-y-2.5">
               <li>
                 <a
-                  href="mailto:contato@cyphron.com.br"
+                  href="mailto:support@cyphronsec.com"
                   className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
                 >
                   E-mail
@@ -87,20 +88,20 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5">
               <li>
-                <a
-                  href="#"
+                <Link
+                  to="/termos"
                   className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
                 >
                   Termos de Uso
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#"
+                <Link
+                  to="/privacidade"
                   className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
                 >
                   Política de Privacidade
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

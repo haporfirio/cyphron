@@ -7,6 +7,8 @@ import { ClientLoginPage } from "@/pages/client/ClientLoginPage";
 import { ClientResetPasswordPage } from "@/pages/client/ClientResetPasswordPage";
 import { ActivatePage } from "@/pages/client/ActivatePage";
 import { LandingPage } from "@/pages/LandingPage";
+import { TermsPage } from "@/pages/legal/TermsPage";
+import { PrivacyPage } from "@/pages/legal/PrivacyPage";
 import { ClientProtectedRoute } from "@/components/layout/ClientProtectedRoute";
 import { DashboardLayout } from "@/layouts/DashboardLayout";
 import { AdminLayout } from "@/layouts/AdminLayout";
@@ -55,6 +57,10 @@ function App() {
 
       {/* Landing page */}
       <Route index element={<LandingPage />} />
+
+      {/* Legal pages -- public, LGPD compliance */}
+      <Route path="/termos" element={<TermsPage />} />
+      <Route path="/privacidade" element={<PrivacyPage />} />
 
       {/* Subscription inactive -- standalone page, no sidebar */}
       <Route path="/dashboard/assinatura-inativa" element={<SubscriptionInactivePage />} />

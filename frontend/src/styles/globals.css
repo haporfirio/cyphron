@@ -323,3 +323,112 @@
 .delete-icon:hover {
     color: #f03c3c;
 }
+
+/* Legal pages (Termos de Uso / Política de Privacidade) */
+.legal-prose h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #F8FAFC;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+}
+
+.legal-prose h2:first-child {
+    margin-top: 0;
+}
+
+.legal-prose h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #F8FAFC;
+    margin-top: 1.75rem;
+    margin-bottom: 0.6rem;
+}
+
+.legal-prose p {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: #94A3B8;
+    margin-bottom: 1rem;
+}
+
+.legal-prose strong {
+    color: #F8FAFC;
+    font-weight: 600;
+}
+
+.legal-prose a {
+    color: #00C853;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+    transition: color 0.2s ease;
+}
+
+.legal-prose a:hover {
+    color: #00E676;
+}
+
+.legal-prose ul {
+    list-style: disc;
+    padding-left: 1.35rem;
+    margin-bottom: 1rem;
+}
+
+.legal-prose ul li {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: #94A3B8;
+    margin-bottom: 0.4rem;
+}
+
+.legal-prose ul li::marker {
+    color: #475569;
+}
+
+.legal-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0 1.5rem;
+    font-size: 0.875rem;
+    background: #0D1117;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.legal-prose th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #94A3B8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.legal-prose td {
+    padding: 0.75rem 1rem;
+    color: #94A3B8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    vertical-align: top;
+}
+
+.legal-prose tr:last-child td {
+    border-bottom: none;
+}
+
+.legal-prose .note {
+    margin: 1.25rem 0;
+    padding: 0.875rem 1rem;
+    border-left: 2px solid #00C853;
+    background: rgba(0, 200, 83, 0.04);
+    border-radius: 0 6px 6px 0;
+    font-size: 0.875rem;
+    color: #CBD5E1;
+    line-height: 1.6;
+}
