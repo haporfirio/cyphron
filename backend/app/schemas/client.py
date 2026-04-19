@@ -53,6 +53,12 @@ class ClientResponse(BaseModel):
     setup_status: str = "pending"
     api_key: str | None = None
     expected_countries: list[str] | None = None
+    # Surfaced for the admin edit form: it lets the CloudflareTokenSection
+    # decide whether to render the "paste token" input or the "connected"
+    # badge when the operator reopens the client page. Never includes the
+    # raw token itself — only whether one is persisted.
+    has_cloudflare_token: bool = False
+    cloudflare_zone_id: str | None = None
     domains: list[DomainResponse]
     endpoints: list[EndpointResponse]
     created_at: datetime.datetime

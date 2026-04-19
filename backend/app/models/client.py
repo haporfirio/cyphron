@@ -72,6 +72,14 @@ class Client(Base):
                 return None
         return None
 
+    @property
+    def has_cloudflare_token(self) -> bool:
+        """Admin UI flag — does this client have a CF token saved?
+
+        Safe to serialize (just a boolean, never the token itself).
+        """
+        return self.cloudflare_token_encrypted is not None
+
 
 class Domain(Base):
     __tablename__ = "domains"

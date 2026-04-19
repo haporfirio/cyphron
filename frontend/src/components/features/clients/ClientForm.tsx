@@ -57,7 +57,7 @@ export function ClientForm({
     client?.expected_countries ?? [],
   );
   const [hasCfToken, setHasCfToken] = useState(
-    !!(client as unknown as Record<string, unknown>)?.cloudflare_token,
+    !!(client as unknown as Record<string, unknown>)?.has_cloudflare_token,
   );
 
   function validate(): boolean {
