@@ -6,6 +6,7 @@ Per D-10: development uses Stripe test keys.
 Per D-13: portal session for self-service payment management.
 """
 
+import asyncio
 import logging
 
 import stripe
@@ -39,8 +40,9 @@ class BillingService:
         if existing_sub and existing_sub.stripe_customer_id:
             return existing_sub.stripe_customer_id
 
-        # Create Stripe customer
-        customer = stripe.Customer.create(
+        # Create Stripe customer (sync SDK wrapped in thread to not block event loop)
+        customer = await asyncio.to_thread(
+            stripe.Customer.create,
             email=client.email,
             name=client.name,
             metadata={"client_id": str(client.id)},
@@ -84,7 +86,8 @@ class BillingService:
         if settings.STRIPE_PIX_ENABLED:
             payment_method_types.append("pix")
 
-        checkout_session = stripe.checkout.Session.create(
+        checkout_session = await asyncio.to_thread(
+            stripe.checkout.Session.create,
             customer=stripe_customer_id,
             mode="subscription",
             line_items=[{
@@ -168,7 +171,8 @@ class BillingService:
         if not subscription or not subscription.stripe_customer_id:
             raise ValueError("Nenhuma assinatura ativa encontrada")
 
-        portal_session = stripe.billing_portal.Session.create(
+        portal_session = await asyncio.to_thread(
+            stripe.billing_portal.Session.create,
             customer=subscription.stripe_customer_id,
             return_url=f"{settings.FRONTEND_URL}/dashboard/configuracoes",
         )
