@@ -363,7 +363,13 @@ async def validate_cloudflare_token(
 ):
     """Validate a Cloudflare API token before saving."""
     from app.services.cloudflare_service import validate_token
-    valid = await asyncio.to_thread(validate_token, data.token)
+    # Strip so pasted tokens with surrounding whitespace/newlines don't fail
+    # the opaque CF 9109 ("Invalid access token") error that's impossible to
+    # distinguish from a truly bad token on the client side.
+    cleaned = (data.token or "").strip()
+    if not cleaned:
+        return CloudflareValidateResponse(valid=False)
+    valid = await asyncio.to_thread(validate_token, cleaned)
     return CloudflareValidateResponse(valid=valid)
 
 
