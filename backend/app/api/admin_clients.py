@@ -145,8 +145,8 @@ async def activate_manual(
     now = datetime.datetime.utcnow()
     period_end = now + datetime.timedelta(days=30)
 
+    synthetic_customer = f"manual_pix_{client_id}_{secrets.token_hex(4)}"
     if subscription is None:
-        synthetic_customer = f"manual_pix_{client_id}_{secrets.token_hex(4)}"
         subscription = Subscription(
             client_id=client_id,
             plan_id=plan.id,
@@ -157,6 +157,22 @@ async def activate_manual(
         )
         session.add(subscription)
     else:
+        # Force Pix-manual state: overwrite any prior Stripe identifiers so
+        # the row is correctly classified as "manual" after the call. If the
+        # client previously had a real Stripe subscription, the operator is
+        # expected to cancel it in the Stripe Dashboard — we log a warning
+        # so nothing silently keeps billing the customer twice.
+        prior_cust = subscription.stripe_customer_id or ""
+        prior_sub = subscription.stripe_subscription_id
+        if prior_sub and not prior_cust.startswith("manual_pix_"):
+            logger.warning(
+                "Manual activation on client %d overwrote active Stripe "
+                "subscription %s (customer %s). Operator must cancel it in "
+                "the Stripe Dashboard to avoid double billing.",
+                client_id, prior_sub, prior_cust,
+            )
+        subscription.stripe_customer_id = synthetic_customer
+        subscription.stripe_subscription_id = None
         subscription.status = "active"
         subscription.plan_id = plan.id
         subscription.current_period_end = period_end
