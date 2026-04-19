@@ -47,12 +47,30 @@ class ClientAlertData(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class CloudflareDataResponse(BaseModel):
+    """Aggregated latest-snapshot data from the CF integration.
+
+    Built from up to four cloudflare_snapshots rows (one per snapshot_type)
+    picked by most-recent pulled_at. Any of these sub-objects can be None if
+    that snapshot_type has never been collected; error is populated when the
+    pull ran but failed (e.g. token revoked after save).
+    """
+
+    waf: dict | None = None
+    ddos: dict | None = None
+    bots: dict | None = None
+    bandwidth: dict | None = None
+    last_pull: str | None = None
+    error: str | None = None
+
+
 class ClientOverviewResponse(BaseModel):
     security_score: ScoreData | None
     score_trend: list[ScoreTrendPoint]
     health_status: dict[str, HealthIndicator]
     recent_alerts: list[ClientAlertData]
     ai_summary: AISummaryData | None
+    cloudflare_data: CloudflareDataResponse | None = None
     greeting: str
 
 

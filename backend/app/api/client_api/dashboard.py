@@ -27,6 +27,7 @@ from app.services.indicator_service import (
 )
 from app.schemas.client_dashboard import (
     ClientOverviewResponse,
+    CloudflareDataResponse,
     ScoreData,
     ScoreTrendPoint,
     HealthIndicator,
@@ -71,6 +72,35 @@ async def client_overview(
     domain_result = await monitor_repo.get_latest_result(client_id, "domain")
     blacklist_result = await monitor_repo.get_latest_result(client_id, "blacklist")
     ai_summary = await ai_repo.get_latest_daily(client_id)
+
+    # Cloudflare latest snapshot per snapshot_type (Phase CF integration).
+    # Returns None if the client never had a CF pull. Empty sub-objects are
+    # fine (no events in last hour) — the UI still renders a zeroed section.
+    from sqlalchemy import select
+    from app.models.cloudflare_snapshot import CloudflareSnapshot
+    cf_data = None
+    cf_rows = (
+        await session.execute(
+            select(CloudflareSnapshot)
+            .where(CloudflareSnapshot.client_id == client_id)
+            .order_by(CloudflareSnapshot.pulled_at.desc())
+        )
+    ).scalars().all()
+    if cf_rows:
+        by_type: dict[str, dict] = {}
+        latest_pull = None
+        for snap in cf_rows:
+            if snap.snapshot_type not in by_type:
+                by_type[snap.snapshot_type] = snap.data
+                if latest_pull is None or snap.pulled_at > latest_pull:
+                    latest_pull = snap.pulled_at
+        cf_data = CloudflareDataResponse(
+            waf=by_type.get("waf"),
+            ddos=by_type.get("ddos"),
+            bots=by_type.get("bots"),
+            bandwidth=by_type.get("bandwidth"),
+            last_pull=latest_pull.isoformat() if latest_pull else None,
+        )
 
     # Compute indicators
     avg_ms = uptime_result.response_time_ms if uptime_result and uptime_result.response_time_ms else 0
@@ -145,5 +175,6 @@ async def client_overview(
         health_status={k: HealthIndicator(**v) for k, v in health.items()},
         recent_alerts=alert_list,
         ai_summary=ai_data,
+        cloudflare_data=cf_data,
         greeting=greeting,
     )

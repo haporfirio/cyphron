@@ -21,6 +21,7 @@ import {
   Shield,
   RefreshCw,
 } from "lucide-react";
+import { CloudflareSection } from "@/components/features/dashboard/CloudflareSection";
 import type {
   ClientOverviewResponse,
   MonitorHealthIndicator,
@@ -576,6 +577,11 @@ function OverviewContent({ data }: { data: ClientOverviewResponse }) {
           );
         })}
       </div>
+
+      {/* Cloudflare (opt-in per-client via admin) */}
+      {data.cloudflare_data && (
+        <CloudflareSection cfData={data.cloudflare_data} />
+      )}
 
       {/* Alerts */}
       <div data-tour="alerts">

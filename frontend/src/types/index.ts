@@ -456,6 +456,7 @@ export interface ClientOverviewResponse {
   health_status: Record<string, MonitorHealthIndicator>;
   recent_alerts: ClientAlertData[];
   ai_summary: AISummaryData | null;
+  cloudflare_data: CloudflareData | null;
   greeting: string;
 }
 
