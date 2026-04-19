@@ -165,7 +165,7 @@ async def get_client(
     return await service.get_client(client_id)
 
 
-@router.put("/{client_id}", response_model=ClientResponse)
+@router.put("/{client_id}/", response_model=ClientResponse)
 @limiter.limit("60/minute")
 async def update_client(
     request: Request,
@@ -181,7 +181,7 @@ async def update_client(
     return result
 
 
-@router.delete("/{client_id}", response_model=MessageResponse)
+@router.delete("/{client_id}/", response_model=MessageResponse)
 @limiter.limit("60/minute")
 async def delete_client(
     request: Request,
@@ -232,7 +232,7 @@ def _is_url_safe(url: str) -> tuple[bool, str]:
         return False, f"Nao foi possivel resolver o hostname: {str(e)[:100]}"
 
 
-@router.post("/validate-endpoint", response_model=EndpointValidateResponse)
+@router.post("/validate-endpoint/", response_model=EndpointValidateResponse)
 @limiter.limit("30/minute")
 async def validate_endpoint(
     request: Request,
@@ -261,7 +261,7 @@ async def validate_endpoint(
         return EndpointValidateResponse(reachable=False, error=str(e)[:200])
 
 
-@router.post("/{client_id}/activate", response_model=ActivateResponse)
+@router.post("/{client_id}/activate/", response_model=ActivateResponse)
 @limiter.limit("60/minute")
 async def activate_client(
     request: Request,
@@ -303,7 +303,7 @@ async def activate_client(
 # --- Phase 3: API Key Management ---
 
 
-@router.post("/{client_id}/api-key", response_model=ApiKeyResponse)
+@router.post("/{client_id}/api-key/", response_model=ApiKeyResponse)
 @limiter.limit("60/minute")
 async def generate_api_key(
     request: Request,
@@ -327,7 +327,7 @@ async def generate_api_key(
     return ApiKeyResponse(api_key=api_key)
 
 
-@router.post("/{client_id}/api-key/regenerate", response_model=ApiKeyResponse)
+@router.post("/{client_id}/api-key/regenerate/", response_model=ApiKeyResponse)
 @limiter.limit("60/minute")
 async def regenerate_api_key(
     request: Request,
@@ -352,7 +352,7 @@ async def regenerate_api_key(
 # --- Phase 3: Cloudflare Token ---
 
 
-@router.post("/{client_id}/cloudflare/validate", response_model=CloudflareValidateResponse)
+@router.post("/{client_id}/cloudflare/validate/", response_model=CloudflareValidateResponse)
 @limiter.limit("60/minute")
 async def validate_cloudflare_token(
     request: Request,
@@ -367,7 +367,7 @@ async def validate_cloudflare_token(
     return CloudflareValidateResponse(valid=valid)
 
 
-@router.delete("/{client_id}/cloudflare", response_model=MessageResponse)
+@router.delete("/{client_id}/cloudflare/", response_model=MessageResponse)
 @limiter.limit("60/minute")
 async def remove_cloudflare_token(
     request: Request,
@@ -391,7 +391,7 @@ async def remove_cloudflare_token(
 # --- Phase 3: Expected Countries ---
 
 
-@router.put("/{client_id}/countries", response_model=MessageResponse)
+@router.put("/{client_id}/countries/", response_model=MessageResponse)
 @limiter.limit("60/minute")
 async def update_expected_countries(
     request: Request,
