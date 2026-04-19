@@ -91,7 +91,14 @@ async def client_overview(
         latest_pull = None
         for snap in cf_rows:
             if snap.snapshot_type not in by_type:
-                by_type[snap.snapshot_type] = snap.data
+                # waf snapshots are persisted as a raw list of events. The
+                # UI component expects {events: [...], count: N} — wrap it
+                # here so the Pydantic dict schema and the React props line
+                # up. Other snapshot_types are already dicts.
+                if snap.snapshot_type == "waf" and isinstance(snap.data, list):
+                    by_type["waf"] = {"events": snap.data, "count": len(snap.data)}
+                elif isinstance(snap.data, dict):
+                    by_type[snap.snapshot_type] = snap.data
                 if latest_pull is None or snap.pulled_at > latest_pull:
                     latest_pull = snap.pulled_at
         cf_data = CloudflareDataResponse(
