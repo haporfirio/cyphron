@@ -1,3 +1,5 @@
+import { supabase } from "./supabase";
+
 const API_BASE = import.meta.env.VITE_API_URL ?? "";
 
 export class ApiError extends Error {
@@ -22,11 +24,19 @@ export async function apiClient<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  // Phase 18-07 D-07: attach Supabase JWT to every request so admin
+  // routes guarded by require_admin_aal2 receive a valid Bearer token.
+  const { data: { session } } = await supabase.auth.getSession();
+  const authHeader: Record<string, string> = session?.access_token
+    ? { Authorization: `Bearer ${session.access_token}` }
+    : {};
+
   const response = await fetch(`${API_BASE}${normalizePath(path)}`, {
     ...options,
-    credentials: "include", // CRITICAL: sends httponly cookies
+    credentials: "include", // legacy: kept for any remaining cookie-based flow
     headers: {
       "Content-Type": "application/json",
+      ...authHeader,
       ...options.headers,
     },
   });

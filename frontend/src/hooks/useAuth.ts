@@ -1,18 +1,29 @@
 import { useCallback, useEffect } from "react";
 import { useAuthStore } from "@/stores/authStore";
 import * as authApi from "@/api/auth";
+import { supabase } from "@/lib/supabase";
 import type { LoginRequest } from "@/types";
 
 export function useAuth() {
   const { user, isAuthenticated, isLoading, setUser, logout: clearAuth } =
     useAuthStore();
 
-  // Check session on mount (supports refresh persistence -- AUTH-02)
+  // Phase 18-07 D-07: session check via Supabase Auth (replaces legacy
+  // bcrypt /api/auth/me which no longer accepts Supabase JWTs).
   useEffect(() => {
-    authApi
-      .getMe()
-      .then((user) => setUser(user))
-      .catch(() => setUser(null));
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (error || !data.user) {
+        setUser(null);
+        return;
+      }
+      const u = data.user;
+      const metaName = (u.user_metadata as { name?: string } | null)?.name;
+      setUser({
+        id: 0,
+        email: u.email ?? "",
+        name: metaName ?? u.email?.split("@")[0] ?? "Operador",
+      });
+    });
   }, [setUser]);
 
   const login = useCallback(
@@ -25,7 +36,7 @@ export function useAuth() {
   );
 
   const logout = useCallback(async () => {
-    await authApi.logout();
+    await supabase.auth.signOut();
     clearAuth();
   }, [clearAuth]);
 

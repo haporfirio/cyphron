@@ -1,7 +1,7 @@
 import { Outlet, NavLink, useNavigate } from "react-router";
 import { useAuthStore } from "@/stores/authStore";
 import { useAuth } from "@/hooks/useAuth";
-import { apiClient } from "@/lib/api-client";
+import { supabase } from "@/lib/supabase";
 import {
   BarChart3,
   Users,
@@ -32,7 +32,7 @@ export function AdminLayout() {
   useAuth();
 
   async function handleLogout() {
-    await apiClient("/api/auth/session", { method: "DELETE" });
+    await supabase.auth.signOut();
     useAuthStore.getState().logout();
     navigate("/admin/login", { replace: true });
   }
