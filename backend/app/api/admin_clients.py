@@ -75,7 +75,7 @@ async def get_admin_clients(
     return {"clients": client_list}
 
 
-@router.post("/{client_id}/send-checkout-link")
+@router.post("/{client_id}/send-checkout-link/")
 @limiter.limit("5/minute")
 async def send_checkout_link(
     client_id: int,
@@ -102,7 +102,7 @@ async def send_checkout_link(
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@router.delete("/{client_id}")
+@router.delete("/{client_id}/")
 @limiter.limit("10/minute")
 async def delete_client(
     client_id: int,
@@ -129,7 +129,7 @@ async def delete_client(
     return {"status": "deleted", "client_id": client_id}
 
 
-@router.post("/{client_id}/generate-advisor", status_code=202)
+@router.post("/{client_id}/generate-advisor/", status_code=202)
 @limiter.limit("10/minute")
 async def trigger_monthly_advisor(
     request: Request,
