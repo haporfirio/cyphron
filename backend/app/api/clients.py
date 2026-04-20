@@ -102,10 +102,14 @@ def _dispatch_initial_scans(client_id: int) -> tuple[list[str], list[ActivateWar
     from app.monitors.blacklist import check_client_ips
     from app.monitors.cve_scanner import scan_single_client
     from app.monitors.score_calculator import calculate_all_scores
+    from app.monitors.ai_summary import generate_initial_daily_summary_for_client
 
     dispatched: list[str] = []
     warnings: list[ActivateWarning] = []
 
+    # 900s (15 min) gives the six scans above time to finish before the
+    # initial AI summary is generated, so it has real data to summarize
+    # (or falls back to a baseline text when nothing was detected).
     scan_plan: list[tuple[str, callable]] = [
         ("uptime", lambda: check_client_endpoints.delay(client_id)),
         ("ssl", lambda: check_client_certificates.delay(client_id)),
@@ -113,6 +117,7 @@ def _dispatch_initial_scans(client_id: int) -> tuple[list[str], list[ActivateWar
         ("blacklist", lambda: check_client_ips.delay(client_id)),
         ("cve", lambda: scan_single_client.delay(client_id)),
         ("score", lambda: calculate_all_scores.apply_async(countdown=30)),
+        ("initial_summary", lambda: generate_initial_daily_summary_for_client.apply_async(args=[client_id], countdown=900)),
     ]
 
     for scan_name, dispatch in scan_plan:

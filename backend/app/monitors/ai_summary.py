@@ -40,14 +40,13 @@ def generate_daily_summaries():
             _generate_client_daily_summary(db, client)
 
 
-def _generate_client_daily_summary(db, client):
-    """Gather last 24h events and generate daily summary for one client."""
+def _collect_client_daily_events(db, client) -> list[dict]:
+    """Gather alerts, log detections and CF snapshots from the last 24h for a client."""
     now = datetime.now(timezone.utc).replace(tzinfo=None)
     since = now - timedelta(hours=24)
 
-    events_data = []
+    events_data: list[dict] = []
 
-    # Gather alerts from last 24h
     alerts = db.execute(
         select(Alert).where(
             Alert.client_id == client.id,
@@ -65,7 +64,6 @@ def _generate_client_daily_summary(db, client):
             "created_at": str(alert.created_at),
         })
 
-    # Gather log detections from last 24h
     detections = db.execute(
         select(LogDetection).where(
             LogDetection.client_id == client.id,
@@ -85,7 +83,6 @@ def _generate_client_daily_summary(db, client):
             "detected_at": str(det.detected_at),
         })
 
-    # Gather Cloudflare snapshots from last 24h
     cf_snapshots = db.execute(
         select(CloudflareSnapshot).where(
             CloudflareSnapshot.client_id == client.id,
@@ -101,6 +98,30 @@ def _generate_client_daily_summary(db, client):
             "period_start": str(snap.period_start),
             "period_end": str(snap.period_end),
         })
+
+    return events_data
+
+
+def _baseline_initial_summary(client_name: str) -> str:
+    """Baseline text used on the first post-activation summary when no events
+    have been recorded yet. Avoids a Gemini call so fresh clients are never
+    blocked by API quota or cost — the content is deterministic."""
+    return (
+        f"Visao Geral: Monitoramento do ambiente de {client_name} iniciado com sucesso. "
+        "Os verificadores de uptime, SSL, DNS, blacklist e CVE ja estao ativos e "
+        "executaram uma rodada inicial sem detectar incidentes.\n\n"
+        "Eventos Criticos: Nenhum evento critico registrado nas primeiras horas de monitoramento.\n\n"
+        "Tendencias: Ainda nao ha historico suficiente para identificar tendencias. "
+        "O primeiro resumo completo sera gerado automaticamente no ciclo diario (06:00 UTC).\n\n"
+        "Recomendacoes: Acompanhe o painel Visao Geral para conferir o score inicial e "
+        "revise a aba Configuracoes para garantir que os canais de alerta por e-mail "
+        "estejam habilitados conforme sua preferencia."
+    )
+
+
+def _generate_client_daily_summary(db, client):
+    """Gather last 24h events and generate daily summary for one client."""
+    events_data = _collect_client_daily_events(db, client)
 
     # Skip if no events (no summary needed for quiet days)
     if not events_data:
@@ -122,6 +143,53 @@ def _generate_client_daily_summary(db, client):
     )
     db.add(ai_summary)
     logger.info(f"Daily AI summary generated for client {client.name}")
+
+
+@celery_app.task(name="app.monitors.ai_summary.generate_initial_daily_summary_for_client")
+def generate_initial_daily_summary_for_client(client_id: int):
+    """Generate a first-day daily summary shortly after client activation.
+
+    Scheduled via apply_async(countdown=900) from the activate endpoint so
+    newly onboarded clients see an AI summary in the Resumos AI page within
+    ~15 minutes instead of waiting up to 24h for the 06:00 UTC beat run.
+
+    Unlike the beat task, this path always emits a row — if no events were
+    collected by the initial scans (healthy fresh client), a deterministic
+    baseline text is stored so the page is never empty on day 1.
+    """
+    with get_sync_db() as db:
+        client = db.execute(
+            select(Client).where(Client.id == client_id)
+        ).scalar_one_or_none()
+        if not client:
+            logger.warning(
+                f"Initial daily summary: client {client_id} not found"
+            )
+            return
+
+        events_data = _collect_client_daily_events(db, client)
+
+        if events_data:
+            summary_text = generate_daily_summary(events_data, client.name)
+            if not summary_text:
+                logger.warning(
+                    f"Initial daily summary: Gemini failed for client {client.name}, "
+                    "falling back to baseline text"
+                )
+                summary_text = _baseline_initial_summary(client.name)
+        else:
+            summary_text = _baseline_initial_summary(client.name)
+
+        ai_summary = AiSummary(
+            client_id=client.id,
+            summary_type="daily",
+            content=summary_text,
+            model_used=settings.AI_MODEL,
+        )
+        db.add(ai_summary)
+        logger.info(
+            f"Initial daily AI summary generated for client {client.name}"
+        )
 
 
 @celery_app.task(name="app.monitors.ai_summary.generate_on_demand_summary")
