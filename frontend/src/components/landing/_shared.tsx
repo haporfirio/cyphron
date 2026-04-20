@@ -171,15 +171,15 @@ const ambientBlobs: Record<
   Array<{ top?: string; left?: string; right?: string; bottom?: string; anim: string; size: number }>
 > = {
   "tl-br": [
-    { top: "-10%", left: "-5%", anim: "cy-amb-a", size: 620 },
-    { bottom: "-15%", right: "-10%", anim: "cy-amb-b", size: 720 },
+    { top: "-25%", left: "-18%", anim: "cy-amb-a", size: 520 },
+    { bottom: "-30%", right: "-22%", anim: "cy-amb-b", size: 560 },
   ],
   "tr-bl": [
-    { top: "-10%", right: "-8%", anim: "cy-amb-b", size: 640 },
-    { bottom: "-10%", left: "-10%", anim: "cy-amb-a", size: 700 },
+    { top: "-25%", right: "-18%", anim: "cy-amb-b", size: 520 },
+    { bottom: "-25%", left: "-20%", anim: "cy-amb-a", size: 560 },
   ],
-  bl: [{ bottom: "-20%", left: "-15%", anim: "cy-amb-a", size: 820 }],
-  tr: [{ top: "-15%", right: "-12%", anim: "cy-amb-b", size: 760 }],
+  bl: [{ bottom: "-30%", left: "-22%", anim: "cy-amb-a", size: 620 }],
+  tr: [{ top: "-28%", right: "-18%", anim: "cy-amb-b", size: 580 }],
 };
 
 export const AmbientGlow = ({
@@ -211,9 +211,9 @@ export const AmbientGlow = ({
           right: b.right,
           bottom: b.bottom,
           background: `radial-gradient(circle, rgba(132,255,0,${
-            0.022 * intensity
-          }) 0%, rgba(132,255,0,${0.008 * intensity}) 28%, transparent 55%)`,
-          filter: "blur(80px)",
+            0.14 * intensity
+          }) 0%, rgba(132,255,0,${0.05 * intensity}) 30%, transparent 55%)`,
+          filter: "blur(55px)",
           animation: `${b.anim} ${28 + i * 6}s ease-in-out infinite`,
           willChange: "transform, opacity",
         };
