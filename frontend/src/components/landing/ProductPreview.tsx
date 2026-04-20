@@ -6,11 +6,12 @@ import { AmbientGlow } from "./_shared";
 // All 4 screenshots are rendered stacked and pre-loaded, with opacity
 // cross-fade on tab change — avoids the flash/lag from keyed remounts.
 
+const V = "3";
 const TABS = [
-  { id: "overview", label: "Overview", image: "/screenshots/dashboard-overview.png" },
-  { id: "alerts", label: "Alertas", image: "/screenshots/dashboard-alerts.png" },
-  { id: "ai", label: "IA", image: "/screenshots/dashboard-ai.png" },
-  { id: "cve", label: "CVE", image: "/screenshots/dashboard-cve.png" },
+  { id: "overview", label: "Overview", image: `/screenshots/dashboard-overview.png?v=${V}` },
+  { id: "alerts", label: "Alertas", image: `/screenshots/dashboard-alerts.png?v=${V}` },
+  { id: "ai", label: "IA", image: `/screenshots/dashboard-ai.png?v=${V}` },
+  { id: "cve", label: "CVE", image: `/screenshots/dashboard-cve.png?v=${V}` },
 ] as const;
 
 export function ProductPreview() {
