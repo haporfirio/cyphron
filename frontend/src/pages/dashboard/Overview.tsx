@@ -195,8 +195,8 @@ function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
         <AreaChart data={data}>
           <defs>
             <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#00C853" stopOpacity={0.3} />
-              <stop offset="100%" stopColor="#00C853" stopOpacity={0} />
+              <stop offset="0%" stopColor="#84FF00" stopOpacity={0.3} />
+              <stop offset="100%" stopColor="#84FF00" stopOpacity={0} />
             </linearGradient>
           </defs>
           <XAxis
@@ -218,7 +218,7 @@ function ScoreTrendChart({ data }: { data: ScoreTrendPoint[] }) {
           <Area
             type="monotone"
             dataKey="score"
-            stroke="#00C853"
+            stroke="#84FF00"
             strokeWidth={2}
             fill="url(#scoreGradient)"
           />
@@ -243,8 +243,8 @@ function AISummaryCard({
   return (
     <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
-        <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
-          <BrainCircuit className="size-5 text-[#00C853]" />
+        <div className="size-10 rounded-xl bg-[#84FF00]/10 flex items-center justify-center">
+          <BrainCircuit className="size-5 text-[#84FF00]" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -259,7 +259,7 @@ function AISummaryCard({
           if (match) {
             return (
               <div key={i}>
-                <p className="text-xs font-semibold text-[#00C853] uppercase tracking-wide mb-1">{match[1]}</p>
+                <p className="text-xs font-semibold text-[#84FF00] uppercase tracking-wide mb-1">{match[1]}</p>
                 <p>{section.slice(match[0].length)}</p>
               </div>
             );
@@ -275,8 +275,8 @@ function AISummaryEmpty() {
   return (
     <div className="bg-[#0c1228] border border-[rgba(140,160,220,0.07)] rounded-2xl p-6 flex flex-col h-full">
       <div className="flex items-center gap-3 mb-4">
-        <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center">
-          <BrainCircuit className="size-5 text-[#00C853]" />
+        <div className="size-10 rounded-xl bg-[#84FF00]/10 flex items-center justify-center">
+          <BrainCircuit className="size-5 text-[#84FF00]" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-white">
@@ -476,7 +476,7 @@ function ErrorState({ onRetry }: { onRetry: () => void }) {
       </p>
       <button
         onClick={onRetry}
-        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#00C853] text-white text-sm font-medium hover:bg-[#0055DD] transition-colors"
+        className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#84FF00] text-white text-sm font-medium hover:bg-[#0055DD] transition-colors"
       >
         <RefreshCw className="size-4" />
         Tentar novamente

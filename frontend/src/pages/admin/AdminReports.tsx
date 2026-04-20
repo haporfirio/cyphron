@@ -141,14 +141,14 @@ export function AdminReports() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <FileText className="size-6 text-[#00C853]" />
+          <FileText className="size-6 text-[#84FF00]" />
           <h1 className="text-2xl font-bold font-heading text-white">
             Relatórios
           </h1>
         </div>
         <Button
           onClick={() => setIsCreateOpen(true)}
-          className="bg-[#00C853] text-white hover:bg-[#00C853]/90"
+          className="bg-[#84FF00] text-white hover:bg-[#84FF00]/90"
         >
           <Plus className="mr-1.5 size-4" />
           Novo Relatório

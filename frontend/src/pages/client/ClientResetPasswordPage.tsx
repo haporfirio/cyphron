@@ -41,7 +41,7 @@ export function ClientResetPasswordPage() {
   if (!initialized) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#080C14] px-4">
-        <Loader2 className="size-5 animate-spin text-[#00C853]" />
+        <Loader2 className="size-5 animate-spin text-[#84FF00]" />
       </div>
     );
   }
@@ -100,7 +100,7 @@ function RequestResetForm() {
             </p>
             <Link
               to="/login"
-              className="text-sm text-[#00C853] hover:underline"
+              className="text-sm text-[#84FF00] hover:underline"
             >
               Voltar para o login
             </Link>
@@ -119,14 +119,14 @@ function RequestResetForm() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 autoComplete="email"
-                className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#00C853]"
+                className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white placeholder:text-[#4a5568] focus-visible:border-[#84FF00]"
               />
             </div>
 
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-[#00C853] text-white hover:bg-[#00C853]/90 h-10 text-sm font-medium"
+              className="w-full bg-[#84FF00] text-white hover:bg-[#84FF00]/90 h-10 text-sm font-medium"
             >
               {isSubmitting ? (
                 <>
@@ -140,7 +140,7 @@ function RequestResetForm() {
 
             <Link
               to="/login"
-              className="text-sm text-[#00C853] hover:underline text-center"
+              className="text-sm text-[#84FF00] hover:underline text-center"
             >
               Voltar para o login
             </Link>
@@ -230,7 +230,7 @@ function UpdatePasswordForm({ onDone }: { onDone: () => void }) {
               required
               minLength={8}
               autoComplete="new-password"
-              className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#00C853]"
+              className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#84FF00]"
             />
           </div>
 
@@ -246,7 +246,7 @@ function UpdatePasswordForm({ onDone }: { onDone: () => void }) {
               required
               minLength={8}
               autoComplete="new-password"
-              className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#00C853]"
+              className="bg-[#080C14] border-[rgba(140,160,220,0.15)] text-white focus-visible:border-[#84FF00]"
             />
           </div>
 
@@ -255,7 +255,7 @@ function UpdatePasswordForm({ onDone }: { onDone: () => void }) {
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-[#00C853] text-white hover:bg-[#00C853]/90 h-10 text-sm font-medium"
+            className="w-full bg-[#84FF00] text-white hover:bg-[#84FF00]/90 h-10 text-sm font-medium"
           >
             {isSubmitting ? (
               <>

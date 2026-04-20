@@ -136,7 +136,7 @@ export function TelegramSettings() {
             <Button
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="flex-1 bg-[#00C853] text-white hover:bg-[#00C853]/90"
+              className="flex-1 bg-[#84FF00] text-white hover:bg-[#84FF00]/90"
             >
               {saveMutation.isPending ? "Salvando..." : "Salvar Configuração"}
             </Button>

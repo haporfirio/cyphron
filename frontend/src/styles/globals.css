@@ -60,7 +60,7 @@
 
     --color-border: #1E293B;
     --color-border-hover: #334155;
-    --color-border-focus: #00C853;
+    --color-border-focus: #84FF00;
     --color-border-subtle: rgba(140, 160, 220, 0.07);
     --color-border-subtle-hover: rgba(140, 160, 220, 0.13);
 
@@ -76,8 +76,8 @@
     --color-status-crit: #EF4444;
     --color-status-pending: #475569;
 
-    --color-accent: #00C853;
-    --color-unread-dot: #00C853;
+    --color-accent: #84FF00;
+    --color-unread-dot: #84FF00;
     --color-destructive: #EF4444;
 
     /* Severity System (Backgrounds com opacidade) */
@@ -318,7 +318,7 @@
 }
 
 .edit-icon:hover {
-    color: #00C853;
+    color: #84FF00;
 }
 
 .delete-icon:hover {
@@ -361,7 +361,7 @@
 }
 
 .legal-prose a {
-    color: #00C853;
+    color: #84FF00;
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-thickness: 1px;
@@ -369,7 +369,7 @@
 }
 
 .legal-prose a:hover {
-    color: #00E676;
+    color: #A3FF3D;
 }
 
 .legal-prose ul {
@@ -426,8 +426,8 @@
 .legal-prose .note {
     margin: 1.25rem 0;
     padding: 0.875rem 1rem;
-    border-left: 2px solid #00C853;
-    background: rgba(0, 200, 83, 0.04);
+    border-left: 2px solid #84FF00;
+    background: rgba(132, 255, 0, 0.04);
     border-radius: 0 6px 6px 0;
     font-size: 0.875rem;
     color: #CBD5E1;

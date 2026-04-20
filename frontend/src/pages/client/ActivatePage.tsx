@@ -72,7 +72,7 @@ export function ActivatePage() {
   const inputWrapperClass =
     "group flex items-center gap-3 rounded-lg border border-white/10 bg-white/5 px-3.5 " +
     "transition-all duration-200 " +
-    "focus-within:border-[#00C853]/50 focus-within:bg-white/[0.07]";
+    "focus-within:border-[#84FF00]/50 focus-within:bg-white/[0.07]";
 
   const inputClass =
     "flex-1 h-11 bg-transparent text-sm text-[#F8FAFC] placeholder:text-[#475569] " +
@@ -83,7 +83,7 @@ export function ActivatePage() {
     return (
       <PageWrapper>
         <Card>
-          <Loader2 className="size-8 text-[#00C853] animate-spin mx-auto" />
+          <Loader2 className="size-8 text-[#84FF00] animate-spin mx-auto" />
           <p className="text-sm text-[#94A3B8] text-center mt-4">Validando convite...</p>
         </Card>
       </PageWrapper>
@@ -99,7 +99,7 @@ export function ActivatePage() {
           <p className="text-sm text-[#94A3B8] text-center mt-2">
             Este link de ativação expirou. Solicite um novo convite ao seu consultor de segurança.
           </p>
-          <Link to="/login" className="block text-sm text-[#00C853] hover:underline text-center mt-6">
+          <Link to="/login" className="block text-sm text-[#84FF00] hover:underline text-center mt-6">
             Ir para login
           </Link>
         </Card>
@@ -116,7 +116,7 @@ export function ActivatePage() {
           <p className="text-sm text-[#94A3B8] text-center mt-2">
             Esta conta já foi ativada. Faça login para acessar seu painel.
           </p>
-          <Link to="/login" className="block text-sm text-[#00C853] hover:underline text-center mt-6">
+          <Link to="/login" className="block text-sm text-[#84FF00] hover:underline text-center mt-6">
             Ir para login
           </Link>
         </Card>
@@ -133,7 +133,7 @@ export function ActivatePage() {
           <p className="text-sm text-[#94A3B8] text-center mt-2">
             Este link de ativação não é válido. Verifique se copiou o link completo do email.
           </p>
-          <Link to="/login" className="block text-sm text-[#00C853] hover:underline text-center mt-6">
+          <Link to="/login" className="block text-sm text-[#84FF00] hover:underline text-center mt-6">
             Ir para login
           </Link>
         </Card>
@@ -151,7 +151,7 @@ export function ActivatePage() {
             Sua conta foi ativada com sucesso. Você já pode acessar o painel de segurança da {companyName}.
           </p>
           <Link to="/login">
-            <Button className="w-full mt-6 h-11 bg-[#00C853] text-white hover:bg-[#0052CC]">
+            <Button className="w-full mt-6 h-11 bg-[#84FF00] text-white hover:bg-[#0052CC]">
               Ir para Login
             </Button>
           </Link>
@@ -183,7 +183,7 @@ export function ActivatePage() {
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-[#94A3B8] tracking-wide uppercase">Seu nome</label>
             <div className={inputWrapperClass}>
-              <User className="size-4 text-[#475569] group-focus-within:text-[#00C853] transition-colors" />
+              <User className="size-4 text-[#475569] group-focus-within:text-[#84FF00] transition-colors" />
               <input
                 type="text"
                 placeholder="Nome completo"
@@ -199,7 +199,7 @@ export function ActivatePage() {
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-[#94A3B8] tracking-wide uppercase">Senha</label>
             <div className={inputWrapperClass}>
-              <Lock className="size-4 text-[#475569] group-focus-within:text-[#00C853] transition-colors" />
+              <Lock className="size-4 text-[#475569] group-focus-within:text-[#84FF00] transition-colors" />
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Mínimo 8 caracteres"
@@ -224,7 +224,7 @@ export function ActivatePage() {
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-[#94A3B8] tracking-wide uppercase">Confirmar senha</label>
             <div className={inputWrapperClass}>
-              <Lock className="size-4 text-[#475569] group-focus-within:text-[#00C853] transition-colors" />
+              <Lock className="size-4 text-[#475569] group-focus-within:text-[#84FF00] transition-colors" />
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Repita a senha"
@@ -249,7 +249,7 @@ export function ActivatePage() {
           <Button
             type="submit"
             disabled={state === "submitting"}
-            className="w-full h-11 text-sm font-semibold bg-[#00C853] text-white hover:bg-[#0052CC] disabled:opacity-50"
+            className="w-full h-11 text-sm font-semibold bg-[#84FF00] text-white hover:bg-[#0052CC] disabled:opacity-50"
           >
             {state === "submitting" ? (
               <>
@@ -264,7 +264,7 @@ export function ActivatePage() {
 
         <p className="text-xs text-[#475569] text-center mt-6">
           Ja ativou sua conta?{" "}
-          <Link to="/login" className="text-[#00C853] hover:underline">Entrar</Link>
+          <Link to="/login" className="text-[#84FF00] hover:underline">Entrar</Link>
         </p>
       </Card>
     </PageWrapper>

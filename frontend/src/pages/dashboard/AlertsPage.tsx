@@ -88,7 +88,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
             <button
               type="button"
               aria-label="O que fazer?"
-              className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-lg text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors group"
+              className="shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-lg text-xs font-medium text-gray-400 hover:text-[#84FF00] hover:bg-[#84FF00]/5 transition-colors group"
             >
               <HelpCircle className="size-4" />
               <span className="hidden sm:inline">O que fazer?</span>
@@ -99,7 +99,7 @@ function AlertRow({ alert }: { alert: ClientAlertData }) {
 
         {/* Remediation content */}
         <CollapsibleContent>
-          <div className="mt-3 bg-[#00C853]/5 rounded-lg p-4">
+          <div className="mt-3 bg-[#84FF00]/5 rounded-lg p-4">
             <p className="text-sm text-gray-300 leading-relaxed">
               {alert.recommended_action ??
                 "Nenhuma sugestão de remediação disponível para este alerta."}

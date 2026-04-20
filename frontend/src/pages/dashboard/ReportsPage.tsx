@@ -33,8 +33,8 @@ function ReportRow({ report }: { report: ClientReportData }) {
     <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)] hover:border-white/10 transition-colors p-5">
       <div className="flex items-center gap-4">
         {/* Icon */}
-        <div className="size-10 rounded-xl bg-[#00C853]/10 flex items-center justify-center shrink-0">
-          <FileText className="size-5 text-[#00C853]" />
+        <div className="size-10 rounded-xl bg-[#84FF00]/10 flex items-center justify-center shrink-0">
+          <FileText className="size-5 text-[#84FF00]" />
         </div>
 
         {/* Content */}
@@ -46,7 +46,7 @@ function ReportRow({ report }: { report: ClientReportData }) {
             {report.is_auto_generated && (
               <Badge
                 variant="outline"
-                className="bg-[#00C853]/10 text-[#00C853] border-[#00C853]/20 text-[10px] shrink-0"
+                className="bg-[#84FF00]/10 text-[#84FF00] border-[#84FF00]/20 text-[10px] shrink-0"
               >
                 Automatico
               </Badge>
@@ -102,8 +102,8 @@ function ReportSkeleton() {
 function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="size-14 rounded-2xl bg-[#00C853]/10 flex items-center justify-center mb-4">
-        <FileSearch className="size-7 text-[#00C853]" />
+      <div className="size-14 rounded-2xl bg-[#84FF00]/10 flex items-center justify-center mb-4">
+        <FileSearch className="size-7 text-[#84FF00]" />
       </div>
       <h2 className="text-lg font-semibold text-white mb-2">
         Nenhum relatório disponível

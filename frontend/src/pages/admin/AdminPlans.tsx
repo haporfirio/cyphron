@@ -89,7 +89,7 @@ export function AdminPlans() {
           </Button>
           <Button
             size="sm"
-            className="bg-[#00C853] hover:bg-[#00C853]/90 text-white"
+            className="bg-[#84FF00] hover:bg-[#84FF00]/90 text-white"
             onClick={handleCreateClick}
           >
             <Plus className="size-4 mr-2" />
@@ -143,7 +143,7 @@ export function AdminPlans() {
           {data.map((plan) => (
             <div
               key={plan.id}
-              className="bg-[#0D1117] border border-white/5 hover:border-[#00C853]/20 p-6 rounded-xl transition-colors"
+              className="bg-[#0D1117] border border-white/5 hover:border-[#84FF00]/20 p-6 rounded-xl transition-colors"
             >
               {/* Title */}
               <h3 className="text-[20px] font-bold font-heading text-white mb-2">

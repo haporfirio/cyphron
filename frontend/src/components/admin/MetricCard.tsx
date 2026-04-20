@@ -23,7 +23,7 @@ export function MetricCard({ icon: Icon, label, value, trend }: MetricCardProps)
       {trend && (
         <div
           className={`flex items-center gap-1 mt-2 text-xs ${
-            trend.direction === "up" ? "text-[#00C853]" : "text-[#EF4444]"
+            trend.direction === "up" ? "text-[#84FF00]" : "text-[#EF4444]"
           }`}
         >
           {trend.direction === "up" ? (

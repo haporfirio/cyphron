@@ -85,7 +85,7 @@ function ProfileSection() {
     <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <User className="size-5 text-[#00C853]" />
+          <User className="size-5 text-[#84FF00]" />
           Perfil
         </CardTitle>
       </CardHeader>
@@ -124,7 +124,7 @@ function ProfileSection() {
         <Button
           onClick={handleSave}
           disabled={!hasChanges || profileMutation.isPending}
-          className="bg-[#00C853] hover:bg-[#0055DD] text-white"
+          className="bg-[#84FF00] hover:bg-[#0055DD] text-white"
         >
           {profileMutation.isPending && (
             <Loader2 className="size-4 mr-2 animate-spin" />
@@ -183,7 +183,7 @@ function PasswordSection() {
     <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <Lock className="size-5 text-[#00C853]" />
+          <Lock className="size-5 text-[#84FF00]" />
           Senha
         </CardTitle>
       </CardHeader>
@@ -233,7 +233,7 @@ function PasswordSection() {
         <Button
           onClick={handlePasswordChange}
           disabled={!canSubmit}
-          className="bg-[#00C853] hover:bg-[#0055DD] text-white"
+          className="bg-[#84FF00] hover:bg-[#0055DD] text-white"
         >
           {passwordLoading && (
             <Loader2 className="size-4 mr-2 animate-spin" />
@@ -301,7 +301,7 @@ function NotificationsSection() {
     <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <Bell className="size-5 text-[#00C853]" />
+          <Bell className="size-5 text-[#84FF00]" />
           Notificações
         </CardTitle>
       </CardHeader>
@@ -340,7 +340,7 @@ function NotificationsSection() {
         <Button
           onClick={handleSave}
           disabled={!hasChanges || notifMutation.isPending}
-          className="bg-[#00C853] hover:bg-[#0055DD] text-white"
+          className="bg-[#84FF00] hover:bg-[#0055DD] text-white"
         >
           {notifMutation.isPending && (
             <Loader2 className="size-4 mr-2 animate-spin" />
@@ -394,7 +394,7 @@ function BillingSection() {
     <Card className="bg-[#0c1228] border-[rgba(140,160,220,0.07)]">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-white">
-          <CreditCard className="size-5 text-[#00C853]" />
+          <CreditCard className="size-5 text-[#84FF00]" />
           Meu Plano
         </CardTitle>
       </CardHeader>

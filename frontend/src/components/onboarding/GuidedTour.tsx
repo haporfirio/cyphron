@@ -65,7 +65,7 @@ export function GuidedTour({ run, onFinish }: GuidedTourProps) {
       // though it was removed from the typed surface — cast to suppress.
       styles={{
         options: {
-          primaryColor: "#00C853",
+          primaryColor: "#84FF00",
           zIndex: 10000,
         },
         tooltip: {
@@ -78,11 +78,11 @@ export function GuidedTour({ run, onFinish }: GuidedTourProps) {
           display: "inline-block",
         },
         beaconInner: {
-          backgroundColor: "#00C853",
+          backgroundColor: "#84FF00",
         },
         beaconOuter: {
-          borderColor: "#00C853",
-          backgroundColor: "rgba(0,200,83,0.15)",
+          borderColor: "#84FF00",
+          backgroundColor: "rgba(132,255,0,0.15)",
         },
       }}
       callback={handleCallback}

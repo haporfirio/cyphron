@@ -72,7 +72,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
       {/* Baseline learning notice */}
       {baseline.learning_days < 7 && (
         <Alert className="mb-3 border-[rgba(140,160,220,0.07)] bg-[#0f172a]">
-          <Info className="size-4 text-[#00C853]" />
+          <Info className="size-4 text-[#84FF00]" />
           <AlertDescription className="text-xs text-[#8fa3b8]">
             Aprendendo baseline -- {baseline.learning_days}/7 dias de dados coletados
           </AlertDescription>
@@ -97,7 +97,7 @@ export function LogAnalysisBlock({ logData }: LogAnalysisBlockProps) {
           {detection_count > 5 && (
             <button
               type="button"
-              className="mt-2 text-xs text-[#00C853] transition-colors hover:text-[#00E676]"
+              className="mt-2 text-xs text-[#84FF00] transition-colors hover:text-[#A3FF3D]"
             >
               Ver todas as deteccoes
             </button>

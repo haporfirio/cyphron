@@ -1,7 +1,7 @@
 /* Cyphron Landing — design tokens from Claude Design handoff (Direction A: Sinal)
  *
- * Escopo: somente a landing (componentes em components/landing/). O painel e
- * admin seguem usando as vars de globals.css (--color-accent #00C853, etc.).
+ * Escopo original: somente a landing. A partir do pivot unificado, o painel
+ * e admin também migraram para lime #84FF00 (ver globals.css --color-accent).
  * Todas as vars e classes aqui são prefixadas --cy-* / .cy-* para evitar
  * colisão com shadcn/tailwind tokens.
  */

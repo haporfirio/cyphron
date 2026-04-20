@@ -81,7 +81,7 @@ export function WizardStepMonitoring({
           </div>
         ))}
         {errors.domains && <p className="text-xs text-red-400">{errors.domains}</p>}
-        <Button variant="ghost" size="sm" onClick={addDomain} className="text-[#00C853] hover:text-[#00C853]/80">
+        <Button variant="ghost" size="sm" onClick={addDomain} className="text-[#84FF00] hover:text-[#84FF00]/80">
           <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar domínio
         </Button>
       </div>
@@ -118,7 +118,7 @@ export function WizardStepMonitoring({
             <Loader2 className="w-3.5 h-3.5 animate-spin" /> Validando endpoints...
           </div>
         )}
-        <Button variant="ghost" size="sm" onClick={addEndpoint} className="text-[#00C853] hover:text-[#00C853]/80">
+        <Button variant="ghost" size="sm" onClick={addEndpoint} className="text-[#84FF00] hover:text-[#84FF00]/80">
           <Plus className="w-3.5 h-3.5 mr-1" /> Adicionar endpoint
         </Button>
       </div>

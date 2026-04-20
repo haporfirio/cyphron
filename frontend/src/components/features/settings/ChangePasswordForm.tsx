@@ -126,7 +126,7 @@ export function ChangePasswordForm() {
           <Button
             type="submit"
             disabled={mutation.isPending || !currentPassword || !newPassword || !confirmPassword}
-            className="bg-[#00C853] text-white hover:bg-[#00C853]/90"
+            className="bg-[#84FF00] text-white hover:bg-[#84FF00]/90"
           >
             {mutation.isPending ? "Alterando..." : "Alterar Senha"}
           </Button>

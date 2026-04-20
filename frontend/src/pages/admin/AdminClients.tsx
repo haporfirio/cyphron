@@ -50,9 +50,9 @@ function ExpiryBadge({
   const msPerDay = 86_400_000;
   const daysLeft = Math.ceil((end.getTime() - now.getTime()) / msPerDay);
 
-  let bg = "bg-[#00C853]/10";
-  let border = "border-[#00C853]/30";
-  let text = "text-[#00C853]";
+  let bg = "bg-[#84FF00]/10";
+  let border = "border-[#84FF00]/30";
+  let text = "text-[#84FF00]";
   let label = `${daysLeft}d restantes`;
 
   if (daysLeft <= 0) {
@@ -97,7 +97,7 @@ function SetupStatusBadge({ status }: { status: string }) {
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#00C853]/30 bg-[#00C853]/10 px-2 py-0.5 text-xs font-semibold text-[#00C853]">
+    <span className="inline-flex items-center gap-1.5 rounded-md border border-[#84FF00]/30 bg-[#84FF00]/10 px-2 py-0.5 text-xs font-semibold text-[#84FF00]">
       <CheckCircle className="size-3" />
       Ativo
     </span>
@@ -145,7 +145,7 @@ function ActivateClientButton({
       type="button"
       onClick={handleClick}
       disabled={loading}
-      className="inline-flex items-center gap-1.5 rounded-md border border-[#00C853]/30 bg-[#00C853]/10 px-3 py-1.5 text-xs font-semibold text-[#00C853] transition-colors hover:bg-[#00C853] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 rounded-md border border-[#84FF00]/30 bg-[#84FF00]/10 px-3 py-1.5 text-xs font-semibold text-[#84FF00] transition-colors hover:bg-[#84FF00] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
     >
       <CheckCircle className="size-3.5" />
       {loading ? "Ativando..." : "Ativar"}
@@ -271,7 +271,7 @@ export function AdminClients() {
             variant="default"
             size="sm"
             onClick={() => setShowWizard(true)}
-            className="bg-[#00C853] hover:bg-[#00B548] text-[#001A00] font-semibold"
+            className="bg-[#84FF00] hover:bg-[#6BCC00] text-[#0A1500] font-semibold"
           >
             <Plus className="size-4 mr-2" />
             Novo cliente
@@ -362,7 +362,7 @@ export function AdminClients() {
                   <TableCell>
                     <button
                       onClick={() => navigate(`/admin/clientes/${client.id}`)}
-                      className="text-white font-medium hover:text-[#00C853] transition-colors text-left"
+                      className="text-white font-medium hover:text-[#84FF00] transition-colors text-left"
                     >
                       {client.name}
                     </button>

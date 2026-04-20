@@ -156,7 +156,7 @@ export function MfaChallengePage() {
                 setMode("backup");
                 setErrorMessage("");
               }}
-              className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 transition-all duration-200 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+              className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 transition-all duration-200 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
             >
               Usar código de backup
             </Button>
@@ -242,7 +242,7 @@ export function MfaChallengePage() {
                   if (otpValue.length === 6) verifyCode(otpValue);
                 }}
                 disabled={isSubmitting || otpValue.length !== 6}
-                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
               >
                 {isSubmitting ? (
                   <>
@@ -261,7 +261,7 @@ export function MfaChallengePage() {
                   setErrorMessage("");
                   setOtpError(false);
                 }}
-                className="w-full mt-3 text-sm text-[#00C853] hover:underline transition-colors text-center"
+                className="w-full mt-3 text-sm text-[#84FF00] hover:underline transition-colors text-center"
               >
                 Usar código de backup
               </button>
@@ -287,7 +287,7 @@ export function MfaChallengePage() {
                 value={backupValue}
                 onChange={(e) => setBackupValue(e.target.value)}
                 placeholder="XXXXX-XXXXX"
-                className="mb-4 h-11 text-center font-mono text-[#F8FAFC] border-[rgba(140,160,220,0.07)] bg-[rgba(11,18,33,0.60)] focus-visible:border-[#00C853] focus-visible:ring-[rgba(0,200,83,0.25)]"
+                className="mb-4 h-11 text-center font-mono text-[#F8FAFC] border-[rgba(140,160,220,0.07)] bg-[rgba(11,18,33,0.60)] focus-visible:border-[#84FF00] focus-visible:ring-[rgba(132,255,0,0.25)]"
                 style={{ fontFamily: "'JetBrains Mono', monospace" }}
                 aria-label="Código de backup"
                 autoFocus
@@ -314,7 +314,7 @@ export function MfaChallengePage() {
                 type="button"
                 onClick={() => verifyCode(backupValue.trim())}
                 disabled={isSubmitting || !backupValue.trim()}
-                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
               >
                 {isSubmitting ? (
                   <>
@@ -333,7 +333,7 @@ export function MfaChallengePage() {
                   setBackupValue("");
                   setErrorMessage("");
                 }}
-                className="w-full mt-3 text-sm text-[#00C853] hover:underline transition-colors text-center"
+                className="w-full mt-3 text-sm text-[#84FF00] hover:underline transition-colors text-center"
               >
                 Voltar para código do app
               </button>

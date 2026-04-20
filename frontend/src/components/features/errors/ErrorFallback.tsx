@@ -106,7 +106,7 @@ export function ErrorFallback({ eventId, resetError }: ErrorFallbackProps) {
           <div className="flex flex-col gap-3">
             <Button
               onClick={resetError}
-              className="w-full h-10 text-sm font-semibold rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+              className="w-full h-10 text-sm font-semibold rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
             >
               Tentar novamente
             </Button>

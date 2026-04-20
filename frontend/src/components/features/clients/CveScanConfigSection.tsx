@@ -100,7 +100,7 @@ export function CveScanConfigSection({
         </div>
 
         <Button
-          className="mt-2 w-fit bg-[#00C853] text-white hover:bg-[#00C853]/90"
+          className="mt-2 w-fit bg-[#84FF00] text-white hover:bg-[#84FF00]/90"
           onClick={() => scanMutation.mutate()}
           disabled={scanMutation.isPending}
         >

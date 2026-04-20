@@ -1,15 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" width="250" height="250">
-  <defs>
-    <linearGradient id="cyphron-icon-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#00FFB2" />
-      <stop offset="50%" stop-color="#00C853" />
-      <stop offset="100%" stop-color="#001A00" />
-    </linearGradient>
-  </defs>
-  <g transform="translate(40, 40)">
-    <rect x="0" y="0" width="80" height="80" rx="14" fill="url(#cyphron-icon-grad)" opacity="1" />
-    <rect x="90" y="0" width="80" height="80" rx="14" fill="url(#cyphron-icon-grad)" opacity="0.65" />
-    <rect x="0" y="90" width="80" height="80" rx="14" fill="url(#cyphron-icon-grad)" opacity="0.4" />
-    <rect x="90" y="90" width="80" height="80" rx="14" fill="url(#cyphron-icon-grad)" opacity="0.2" />
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <rect x="0" y="0" width="32" height="32" rx="7" fill="#080C14" />
+  <rect x="3" y="3" width="26" height="26" rx="6"
+        fill="none" stroke="#84FF00" stroke-width="2" />
+  <path d="M12.5 12.5 Q12.5 10.5 14.5 10.5 L20 10.5"
+        stroke="#84FF00" stroke-width="2"
+        fill="none" stroke-linecap="round" />
+  <path d="M12.5 16 Q12.5 21.5 20 21.5"
+        stroke="#F5F7FA" stroke-width="2"
+        fill="none" stroke-linecap="round" />
 </svg>

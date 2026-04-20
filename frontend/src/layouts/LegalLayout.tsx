@@ -11,7 +11,7 @@ interface LegalLayoutProps {
 export function LegalLayout({ title, lastUpdated, children }: LegalLayoutProps) {
   return (
     <div className="min-h-screen bg-[#030712] text-[#F8FAFC]">
-      <header className="sticky top-0 z-50 bg-[#030712]/95 backdrop-blur-md border-b border-[#00C853]/[0.06]">
+      <header className="sticky top-0 z-50 bg-[#030712]/95 backdrop-blur-md border-b border-[#84FF00]/[0.06]">
         <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5 group">
             <img

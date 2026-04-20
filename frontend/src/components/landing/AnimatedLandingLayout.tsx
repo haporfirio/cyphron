@@ -13,7 +13,7 @@ const AnimatedLandingLayout = ({ children }: AnimatedLandingLayoutProps) => {
 
     function onMove(e: MouseEvent) {
       if (cursorRef.current) {
-        cursorRef.current.style.background = `radial-gradient(350px circle at ${e.clientX}px ${e.clientY}px, rgba(0,200,83,0.04), transparent 60%)`;
+        cursorRef.current.style.background = `radial-gradient(350px circle at ${e.clientX}px ${e.clientY}px, rgba(132,255,0,0.04), transparent 60%)`;
       }
     }
 

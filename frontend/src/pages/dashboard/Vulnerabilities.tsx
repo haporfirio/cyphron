@@ -115,7 +115,7 @@ function CveRow({ finding }: { finding: CveFindingData }) {
             href={finding.nvd_url}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors"
+            className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-gray-400 hover:text-[#84FF00] hover:bg-[#84FF00]/5 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
             NVD <ExternalLink className="size-3.5" />
@@ -124,7 +124,7 @@ function CveRow({ finding }: { finding: CveFindingData }) {
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#00C853] hover:bg-[#00C853]/5 transition-colors group"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-400 hover:text-[#84FF00] hover:bg-[#84FF00]/5 transition-colors group"
             >
               <span>Recomendação</span>
               <ChevronDown className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />
@@ -133,8 +133,8 @@ function CveRow({ finding }: { finding: CveFindingData }) {
         </div>
 
         <CollapsibleContent>
-          <div className="mt-3 bg-[#00C853]/5 rounded-lg p-4 border border-[#00C853]/10">
-            <p className="text-xs font-semibold text-[#00C853] mb-1">
+          <div className="mt-3 bg-[#84FF00]/5 rounded-lg p-4 border border-[#84FF00]/10">
+            <p className="text-xs font-semibold text-[#84FF00] mb-1">
               Como corrigir
             </p>
             <p className="text-sm text-gray-300 leading-relaxed">
@@ -226,7 +226,7 @@ export function Vulnerabilities() {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-lg bg-[#00C853]/10 text-[#00C853]">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-[#84FF00]/10 text-[#84FF00]">
             <ShieldAlert className="size-5" />
           </div>
           <div>
@@ -254,7 +254,7 @@ export function Vulnerabilities() {
               ? "border-red-500/20 bg-red-500/5 text-red-300"
               : data.indicator.status === "warn"
               ? "border-amber-500/20 bg-amber-500/5 text-amber-300"
-              : "border-[#00C853]/20 bg-[#00C853]/5 text-[#00C853]"
+              : "border-[#84FF00]/20 bg-[#84FF00]/5 text-[#84FF00]"
           }`}
         >
           {data.indicator.label}
@@ -314,7 +314,7 @@ export function Vulnerabilities() {
       {/* Empty state */}
       {!isLoading && !isError && data && data.groups.length === 0 && (
         <div className="rounded-xl border border-[rgba(140,160,220,0.07)] bg-[#0c1228] p-10 text-center">
-          <ShieldCheck className="mx-auto size-12 text-[#00C853] mb-3" />
+          <ShieldCheck className="mx-auto size-12 text-[#84FF00] mb-3" />
           <p className="text-white font-heading text-lg mb-1">
             Nenhuma vulnerabilidade encontrada
           </p>

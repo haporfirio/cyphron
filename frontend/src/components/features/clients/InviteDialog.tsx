@@ -74,7 +74,7 @@ export function InviteDialog({ clientId, clientName, open, onOpenChange }: Invit
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="h-11 rounded-lg border border-white/10 bg-white/5 px-3.5 text-sm text-[#F8FAFC] placeholder:text-[#475569] outline-none focus:border-[#00C853]/50 transition-colors"
+              className="h-11 rounded-lg border border-white/10 bg-white/5 px-3.5 text-sm text-[#F8FAFC] placeholder:text-[#475569] outline-none focus:border-[#84FF00]/50 transition-colors"
             />
           </div>
 
@@ -97,7 +97,7 @@ export function InviteDialog({ clientId, clientName, open, onOpenChange }: Invit
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="bg-[#00C853] text-white hover:bg-[#0052CC] disabled:opacity-50"
+              className="bg-[#84FF00] text-white hover:bg-[#0052CC] disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

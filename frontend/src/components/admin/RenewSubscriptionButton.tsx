@@ -66,7 +66,7 @@ export function RenewSubscriptionButton({
         variant="outline"
         size="sm"
         onClick={() => setOpen(true)}
-        className="border-[#00C853]/30 text-[#00C853] hover:bg-[#00C853]/10 hover:text-[#00E676]"
+        className="border-[#84FF00]/30 text-[#84FF00] hover:bg-[#84FF00]/10 hover:text-[#A3FF3D]"
       >
         <RefreshCw className="size-4 mr-2" />
         Renovar +30d
@@ -90,7 +90,7 @@ export function RenewSubscriptionButton({
             </div>
             <div className="flex justify-between">
               <span>Novo vencimento:</span>
-              <span className="text-[#00C853] font-medium">
+              <span className="text-[#84FF00] font-medium">
                 {formatBR(
                   (() => {
                     const now = new Date();
@@ -122,7 +122,7 @@ export function RenewSubscriptionButton({
             <Button
               onClick={() => mutation.mutate()}
               disabled={mutation.isPending}
-              className="bg-[#00C853] text-[#001A00] hover:bg-[#00B548]"
+              className="bg-[#84FF00] text-[#0A1500] hover:bg-[#6BCC00]"
             >
               {mutation.isPending ? (
                 <Loader2 className="size-4 mr-2 animate-spin" />

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
  *  - Backspace empties current or moves to previous-and-clear if already empty
  *  - Auto-advance on digit entry
  *  - Auto-fires onComplete when all 6 segments filled
- *  - Focused segment: border #00C853, ring rgba(0,200,83,0.25)
+ *  - Focused segment: border #84FF00, ring rgba(132,255,0,0.25)
  *  - Error state: border #EF4444, ring rgba(239,68,68,0.20) + shake animation
  *
  * Accessibility:
@@ -151,7 +151,7 @@ export function OtpInput({
               "disabled:opacity-50 disabled:cursor-not-allowed",
               error
                 ? "border border-[#EF4444] ring-2 ring-[rgba(239,68,68,0.20)]"
-                : "border border-[rgba(140,160,220,0.07)] focus:border-[#00C853] focus:ring-2 focus:ring-[rgba(0,200,83,0.25)]",
+                : "border border-[rgba(140,160,220,0.07)] focus:border-[#84FF00] focus:ring-2 focus:ring-[rgba(132,255,0,0.25)]",
             )}
             style={{
               background: "rgba(11,18,33,0.60)",

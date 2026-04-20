@@ -74,7 +74,7 @@ export function ClientLoginPage() {
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
           <div className="relative">
-            <div className="absolute inset-0 bg-[#00C853]/25 blur-[30px] rounded-full scale-[1.6]" />
+            <div className="absolute inset-0 bg-[#84FF00]/25 blur-[30px] rounded-full scale-[1.6]" />
             <img src={LogoIcon} alt="Cyphron" className="relative z-10 w-16 h-16" />
           </div>
           <h1 className="text-white font-bold text-2xl mt-6 text-center">
@@ -94,7 +94,7 @@ export function ClientLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 text-sm placeholder:text-gray-600 focus:border-[#00C853] outline-none transition-colors"
+              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 text-sm placeholder:text-gray-600 focus:border-[#84FF00] outline-none transition-colors"
             />
           </div>
 
@@ -108,7 +108,7 @@ export function ClientLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 pr-10 text-sm placeholder:text-gray-600 focus:border-[#00C853] outline-none transition-colors"
+              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 pr-10 text-sm placeholder:text-gray-600 focus:border-[#84FF00] outline-none transition-colors"
             />
             <button
               type="button"
@@ -128,13 +128,13 @@ export function ClientLoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-white/10 bg-[#030712] text-[#00C853] focus:ring-[#00C853] focus:ring-offset-0"
+                className="w-4 h-4 rounded border-white/10 bg-[#030712] text-[#84FF00] focus:ring-[#84FF00] focus:ring-offset-0"
               />
               <span className="text-sm text-gray-400">Lembrar de mim</span>
             </label>
             <Link
               to="/reset-password"
-              className="text-[#00C853] text-sm hover:underline"
+              className="text-[#84FF00] text-sm hover:underline"
             >
               Esqueceu a senha?
             </Link>
@@ -159,7 +159,7 @@ export function ClientLoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-[#00C853] hover:bg-[#00C853]/90 text-white font-semibold py-3 rounded-lg mt-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-[#84FF00] hover:bg-[#84FF00]/90 text-white font-semibold py-3 rounded-lg mt-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <span className="flex items-center justify-center gap-2">

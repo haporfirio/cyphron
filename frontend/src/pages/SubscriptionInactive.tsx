@@ -32,7 +32,7 @@ export function SubscriptionInactivePage() {
         </p>
         <Button
           onClick={handleRegularize}
-          className="bg-[#00C853] hover:bg-[#00C853]/90 text-white w-full"
+          className="bg-[#84FF00] hover:bg-[#84FF00]/90 text-white w-full"
           disabled={portalLoading}
         >
           {portalLoading && <Loader2 className="size-4 mr-2 animate-spin" />}

@@ -45,7 +45,7 @@ export function AdminLayout() {
         <div className="flex items-center gap-2 h-16 px-6 border-b border-white/5 shrink-0">
           <img src={logoIcon} alt="Cyphron" className="h-7 w-7" />
           <span className="font-bold text-lg text-[#F8FAFC]" style={{ fontFamily: "'Rajdhani', sans-serif" }}>Cyphron</span>
-          <span className="bg-[#00C853]/20 text-[#00C853] text-xs px-2 py-0.5 rounded font-medium">
+          <span className="bg-[#84FF00]/20 text-[#84FF00] text-xs px-2 py-0.5 rounded font-medium">
             Admin
           </span>
         </div>
@@ -59,7 +59,7 @@ export function AdminLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-[#00C853]/10 text-[#00C853] border-r-2 border-[#00C853]"
+                    ? "bg-[#84FF00]/10 text-[#84FF00] border-r-2 border-[#84FF00]"
                     : "text-gray-400 hover:bg-white/5 hover:text-gray-200"
                 }`
               }
@@ -73,7 +73,7 @@ export function AdminLayout() {
         {/* Footer */}
         <div className="border-t border-white/5 p-4 shrink-0">
           <div className="flex items-center gap-3 mb-3">
-            <div className="size-9 rounded-full bg-[#00C853]/20 flex items-center justify-center text-[#00C853] text-sm font-bold shrink-0">
+            <div className="size-9 rounded-full bg-[#84FF00]/20 flex items-center justify-center text-[#84FF00] text-sm font-bold shrink-0">
               {user?.name?.[0]?.toUpperCase() || "A"}
             </div>
             <div className="min-w-0">

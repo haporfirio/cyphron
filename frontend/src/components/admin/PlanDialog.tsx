@@ -266,7 +266,7 @@ export function PlanDialog({
           <Button
             onClick={() => mutation.mutate()}
             disabled={mutation.isPending || !name.trim()}
-            className="bg-[#00C853] hover:bg-[#00C853]/90 text-white"
+            className="bg-[#84FF00] hover:bg-[#84FF00]/90 text-white"
           >
             {mutation.isPending && (
               <Loader2 className="size-4 mr-2 animate-spin" />

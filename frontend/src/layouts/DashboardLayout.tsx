@@ -145,7 +145,7 @@ export function DashboardLayout() {
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-colors min-h-[44px] ${
                   isActive
-                    ? "bg-[#00C853]/10 text-[#00C853] border-r-2 border-[#00C853]"
+                    ? "bg-[#84FF00]/10 text-[#84FF00] border-r-2 border-[#84FF00]"
                     : "text-gray-400 hover:bg-white/5 hover:text-gray-200"
                 }`
               }
@@ -159,7 +159,7 @@ export function DashboardLayout() {
         {/* Footer */}
         <div className="border-t border-white/5 p-4 shrink-0">
           <div className="flex items-center gap-3 mb-3">
-            <div className="size-9 rounded-full bg-[#00C853]/20 flex items-center justify-center text-[#00C853] text-sm font-bold shrink-0">
+            <div className="size-9 rounded-full bg-[#84FF00]/20 flex items-center justify-center text-[#84FF00] text-sm font-bold shrink-0">
               {clientUser?.company_name?.[0]?.toUpperCase() || "C"}
             </div>
             <div className="min-w-0">

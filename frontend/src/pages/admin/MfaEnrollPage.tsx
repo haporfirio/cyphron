@@ -218,7 +218,7 @@ export function MfaEnrollPage() {
                 </div>
               ) : (
                 <div className="flex justify-center items-center mb-4 w-full h-40">
-                  <Loader2 className="size-6 text-[#00C853] animate-spin" />
+                  <Loader2 className="size-6 text-[#84FF00] animate-spin" />
                 </div>
               )}
 
@@ -272,7 +272,7 @@ export function MfaEnrollPage() {
                   setStep("verify");
                 }}
                 disabled={!qrCode}
-                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
               >
                 Já escaneei — continuar
               </Button>
@@ -332,7 +332,7 @@ export function MfaEnrollPage() {
                   if (otpValue.length === 6) handleVerify(otpValue);
                 }}
                 disabled={isSubmitting || otpValue.length !== 6}
-                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
               >
                 {isSubmitting ? (
                   <>
@@ -460,7 +460,7 @@ export function MfaEnrollPage() {
                     ? undefined
                     : "Confirme que salvou os códigos para continuar"
                 }
-                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#00C853] text-white hover:bg-[#00C853]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(0,200,83,0.4)] hover:shadow-[0_0_28px_-4px_rgba(0,200,83,0.55)]"
+                className="relative w-full h-10 text-sm font-semibold tracking-wide rounded-lg bg-[#84FF00] text-white hover:bg-[#84FF00]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-[0_0_20px_-4px_rgba(132,255,0,0.4)] hover:shadow-[0_0_28px_-4px_rgba(132,255,0,0.55)]"
               >
                 Concluir e ir ao painel
               </Button>
