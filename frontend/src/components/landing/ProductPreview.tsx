@@ -3,17 +3,18 @@ import { AmbientGlow } from "./_shared";
 
 // Ported from Claude Design handoff (sections-rest: ProductPreview).
 // Browser chrome with traffic dots + tab bar + real screenshots.
+// All 4 screenshots are rendered stacked and pre-loaded, with opacity
+// cross-fade on tab change — avoids the flash/lag from keyed remounts.
 
 const TABS = [
-  { id: "overview", label: "Overview", image: "/screenshots/dashboard-overview.webp" },
-  { id: "alerts", label: "Alertas", image: "/screenshots/dashboard-alerts.webp" },
-  { id: "ai", label: "IA", image: "/screenshots/dashboard-ai.webp" },
-  { id: "cve", label: "CVE", image: "/screenshots/dashboard-cve.webp" },
+  { id: "overview", label: "Overview", image: "/screenshots/dashboard-overview.png" },
+  { id: "alerts", label: "Alertas", image: "/screenshots/dashboard-alerts.png" },
+  { id: "ai", label: "IA", image: "/screenshots/dashboard-ai.png" },
+  { id: "cve", label: "CVE", image: "/screenshots/dashboard-cve.png" },
 ] as const;
 
 export function ProductPreview() {
   const [tab, setTab] = useState(0);
-  const activeTab = TABS[tab];
 
   return (
     <section
@@ -31,7 +32,7 @@ export function ProductPreview() {
         style={{
           position: "relative",
           zIndex: 1,
-          maxWidth: 1360,
+          maxWidth: 1120,
           margin: "0 auto",
         }}
       >
@@ -65,7 +66,7 @@ export function ProductPreview() {
               display: "flex",
               alignItems: "center",
               gap: 12,
-              padding: "12px 16px",
+              padding: "10px 14px",
               background: "var(--cy-bg-elev-2)",
               borderBottom: "1px solid var(--cy-ink-10)",
             }}
@@ -73,24 +74,24 @@ export function ProductPreview() {
             <div style={{ display: "flex", gap: 6 }}>
               <span
                 style={{
-                  width: 10,
-                  height: 10,
+                  width: 9,
+                  height: 9,
                   borderRadius: "50%",
                   background: "var(--cy-ink-20)",
                 }}
               />
               <span
                 style={{
-                  width: 10,
-                  height: 10,
+                  width: 9,
+                  height: 9,
                   borderRadius: "50%",
                   background: "var(--cy-ink-20)",
                 }}
               />
               <span
                 style={{
-                  width: 10,
-                  height: 10,
+                  width: 9,
+                  height: 9,
                   borderRadius: "50%",
                   background: "var(--cy-ink-20)",
                 }}
@@ -103,8 +104,8 @@ export function ProductPreview() {
                 textAlign: "center",
                 background: "var(--cy-bg)",
                 borderRadius: 6,
-                padding: "6px 12px",
-                fontSize: 12,
+                padding: "5px 10px",
+                fontSize: 11.5,
                 color: "var(--cy-ink-60)",
               }}
             >
@@ -117,7 +118,7 @@ export function ProductPreview() {
             style={{
               display: "flex",
               gap: 0,
-              padding: "0 16px",
+              padding: "0 14px",
               borderBottom: "1px solid var(--cy-ink-10)",
             }}
           >
@@ -126,13 +127,13 @@ export function ProductPreview() {
                 key={t.id}
                 onClick={() => setTab(i)}
                 style={{
-                  padding: "14px 20px",
+                  padding: "12px 18px",
                   background: "transparent",
                   border: "none",
                   color:
                     tab === i ? "var(--cy-ink-100)" : "var(--cy-ink-60)",
                   fontFamily: "var(--cy-fs-sans)",
-                  fontSize: 14,
+                  fontSize: 13,
                   borderBottom:
                     tab === i
                       ? "2px solid var(--cy-accent)"
@@ -147,20 +148,36 @@ export function ProductPreview() {
             ))}
           </div>
 
-          {/* Real screenshot */}
-          <div style={{ background: "var(--cy-bg)" }}>
-            <img
-              key={activeTab.id}
-              src={activeTab.image}
-              alt={`Dashboard - ${activeTab.label}`}
-              style={{
-                display: "block",
-                width: "100%",
-                height: "auto",
-                objectFit: "contain",
-              }}
-              loading="lazy"
-            />
+          {/* Stacked screenshots — smooth cross-fade via opacity.
+              Uses the first image to establish the intrinsic aspect ratio;
+              the rest are absolutely positioned on top. */}
+          <div
+            style={{
+              position: "relative",
+              background: "var(--cy-bg)",
+            }}
+          >
+            {TABS.map((t, i) => (
+              <img
+                key={t.id}
+                src={t.image}
+                alt={`Dashboard — ${t.label}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: "auto",
+                  objectFit: "contain",
+                  position: i === 0 ? "relative" : "absolute",
+                  top: 0,
+                  left: 0,
+                  opacity: tab === i ? 1 : 0,
+                  transition:
+                    "opacity 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  pointerEvents: tab === i ? "auto" : "none",
+                }}
+              />
+            ))}
           </div>
         </div>
       </div>
