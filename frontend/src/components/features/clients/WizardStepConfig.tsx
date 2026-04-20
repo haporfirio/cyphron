@@ -5,8 +5,7 @@ import { CheckCircle, XCircle, Loader2, Shield } from "lucide-react";
 
 interface StepConfigData {
   cloudflareToken: string;
-  emailAlertsEnabled: boolean;
-  emailReportEnabled: boolean;
+  emailNotificationsEnabled: boolean;
 }
 
 interface WizardStepConfigProps {
@@ -59,26 +58,21 @@ export function WizardStepConfig({
         <p className="text-xs text-[#4a5e78]">Habilita monitoramento de WAF, DDoS e tráfego via Cloudflare.</p>
       </div>
 
-      {/* Email toggles */}
-      <div className="space-y-4 pt-2">
+      {/* Email notifications — single flag consolidated with backend (email_notifications_enabled) */}
+      <div className="pt-2">
         <div className="flex items-center justify-between">
           <div>
-            <Label className="text-sm text-white">Alertas por email</Label>
-            <p className="text-xs text-[#4a5e78]">Cliente recebe email quando alertas críticos são detectados.</p>
+            <Label className="text-sm text-white">Notificações por email</Label>
+            <p className="text-xs text-[#4a5e78]">
+              Cliente recebe alertas críticos e o relatório mensal por email. Pode ser
+              alterado depois pelo cliente na aba Configurações do dashboard.
+            </p>
           </div>
           <Switch
-            checked={data.emailAlertsEnabled}
-            onCheckedChange={(checked) => onChange({ ...data, emailAlertsEnabled: checked })}
-          />
-        </div>
-        <div className="flex items-center justify-between">
-          <div>
-            <Label className="text-sm text-white">Relatório mensal por email</Label>
-            <p className="text-xs text-[#4a5e78]">Cliente recebe o relatório PDF mensal automaticamente.</p>
-          </div>
-          <Switch
-            checked={data.emailReportEnabled}
-            onCheckedChange={(checked) => onChange({ ...data, emailReportEnabled: checked })}
+            checked={data.emailNotificationsEnabled}
+            onCheckedChange={(checked) =>
+              onChange({ ...data, emailNotificationsEnabled: checked })
+            }
           />
         </div>
       </div>

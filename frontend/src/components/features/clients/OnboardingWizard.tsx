@@ -22,8 +22,7 @@ interface WizardData {
   domains: string[];
   endpoints: string[];
   cloudflareToken: string;
-  emailAlertsEnabled: boolean;
-  emailReportEnabled: boolean;
+  emailNotificationsEnabled: boolean;
 }
 
 const INITIAL_DATA: WizardData = {
@@ -32,8 +31,7 @@ const INITIAL_DATA: WizardData = {
   domains: [""],
   endpoints: [""],
   cloudflareToken: "",
-  emailAlertsEnabled: false,
-  emailReportEnabled: false,
+  emailNotificationsEnabled: false,
 };
 
 interface OnboardingWizardProps {
@@ -174,8 +172,7 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
         email: data.email.trim(),
         domains: filledDomains.map((d) => ({ domain: d.trim() })),
         endpoints: filledEndpoints.map((e) => ({ url: e.trim() })),
-        email_alerts_enabled: data.emailAlertsEnabled,
-        email_report_enabled: data.emailReportEnabled,
+        email_notifications_enabled: data.emailNotificationsEnabled,
       };
       if (data.cloudflareToken.trim()) {
         createPayload.cloudflare_token = data.cloudflareToken.trim();
@@ -239,8 +236,7 @@ export function OnboardingWizard({ onComplete, onCancel }: OnboardingWizardProps
           <WizardStepConfig
             data={{
               cloudflareToken: data.cloudflareToken,
-              emailAlertsEnabled: data.emailAlertsEnabled,
-              emailReportEnabled: data.emailReportEnabled,
+              emailNotificationsEnabled: data.emailNotificationsEnabled,
             }}
             onChange={(d) => setData({ ...data, ...d })}
             errors={errors}
