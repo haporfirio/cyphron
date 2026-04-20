@@ -102,7 +102,7 @@ export function ClientLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
-              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 text-sm placeholder:text-gray-600 focus:border-[#84FF00] outline-none transition-colors"
+              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 text-base md:text-sm placeholder:text-gray-600 focus:border-[#84FF00] outline-none transition-colors"
             />
           </div>
 
@@ -116,7 +116,7 @@ export function ClientLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
-              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 pr-10 text-sm placeholder:text-gray-600 focus:border-[#84FF00] outline-none transition-colors"
+              className="w-full bg-[#030712] border border-white/10 text-white rounded-lg p-3 pl-10 pr-10 text-base md:text-sm placeholder:text-gray-600 focus:border-[#84FF00] outline-none transition-colors"
             />
             <button
               type="button"
