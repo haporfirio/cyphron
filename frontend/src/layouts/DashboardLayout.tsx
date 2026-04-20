@@ -13,6 +13,7 @@ import {
   BrainCircuit,
   ShieldAlert,
   ShieldCheck,
+  HelpCircle,
   Menu,
   X,
 } from "lucide-react";
@@ -25,6 +26,7 @@ const navItems = [
   { to: "/dashboard/resumos-ai", label: "Resumos AI", icon: BrainCircuit },
   { to: "/dashboard/lgpd", label: "LGPD", icon: ShieldCheck },
   { to: "/dashboard/relatorios", label: "Relat\u00f3rios", icon: FileText },
+  { to: "/dashboard/ajuda", label: "Ajuda", icon: HelpCircle },
   { to: "/dashboard/configuracoes", label: "Configura\u00e7\u00f5es", icon: Settings, dataTour: "settings" as const },
 ];
 

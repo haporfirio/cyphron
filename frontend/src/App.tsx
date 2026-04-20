@@ -26,6 +26,7 @@ import { Vulnerabilities } from "@/pages/dashboard/Vulnerabilities";
 import { ClientReportsPage } from "@/pages/dashboard/ReportsPage";
 import { LGPDPage } from "@/pages/dashboard/LGPDPage";
 import { AISummariesPage } from "@/pages/dashboard/AISummariesPage";
+import { HelpPage } from "@/pages/dashboard/HelpPage";
 import { ClientSettingsPage } from "@/pages/dashboard/SettingsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { SubscriptionInactivePage } from "@/pages/SubscriptionInactive";
@@ -73,6 +74,7 @@ function App() {
         <Route path="resumos-ai" element={<AISummariesPage />} />
         <Route path="lgpd" element={<LGPDPage />} />
         <Route path="relatorios" element={<ClientReportsPage />} />
+        <Route path="ajuda" element={<HelpPage />} />
         <Route path="configuracoes" element={<ClientSettingsPage />} />
       </Route>
 
