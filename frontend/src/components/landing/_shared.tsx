@@ -211,9 +211,9 @@ export const AmbientGlow = ({
           right: b.right,
           bottom: b.bottom,
           background: `radial-gradient(circle, rgba(132,255,0,${
-            0.04 * intensity
-          }) 0%, rgba(132,255,0,${0.018 * intensity}) 32%, transparent 62%)`,
-          filter: "blur(60px)",
+            0.022 * intensity
+          }) 0%, rgba(132,255,0,${0.008 * intensity}) 28%, transparent 55%)`,
+          filter: "blur(80px)",
           animation: `${b.anim} ${28 + i * 6}s ease-in-out infinite`,
           willChange: "transform, opacity",
         };
