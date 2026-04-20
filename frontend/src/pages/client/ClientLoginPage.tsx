@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { supabase } from "@/lib/supabase";
+import { useClientAuthStore } from "@/stores/clientAuthStore";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import LogoIcon from "@/assets/cyphron_logo/logo-icon.svg";
@@ -26,7 +27,7 @@ export function ClientLoginPage() {
 
     setIsSubmitting(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
@@ -39,6 +40,13 @@ export function ClientLoginPage() {
         }
         return;
       }
+
+      // Pre-populate the auth store synchronously so ClientProtectedRoute
+      // reads isAuthenticated=true on its first render. Without this, the
+      // store stays in its initial (isLoading:true) state until useClientAuth's
+      // async getSession() resolves, producing a race that sometimes bounces
+      // the user back to /login — hence the "login twice" behavior.
+      useClientAuthStore.getState().setSession(data.session);
 
       toast.success("Login realizado com sucesso!");
       navigate("/dashboard", { replace: true });
