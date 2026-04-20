@@ -11,17 +11,11 @@ import { Testimonials } from "@/components/landing/Testimonials";
 import { FAQAccordion } from "@/components/landing/FAQAccordion";
 import { CTAFinal } from "@/components/landing/CTAFinal";
 import { Footer } from "@/components/landing/Footer";
-import AnimatedLandingLayout from "@/components/landing/AnimatedLandingLayout";
 
 export function LandingPage() {
   const navigate = useNavigate();
 
-  // Supabase password recovery emails sent from the Dashboard use the
-  // project's Site URL as the redirect target ("/"), regardless of the
-  // redirectTo the app passes when it calls resetPasswordForEmail itself.
-  // When a recovery link lands here, the hash carries access_token +
-  // type=recovery — forward that hash to /reset-password so the dedicated
-  // page shows the "definir nova senha" form instead of the landing.
+  // Supabase recovery redirect — preserved from previous implementation.
   useEffect(() => {
     const hash = window.location.hash;
     if (hash.includes("type=recovery") || hash.includes("access_token")) {
@@ -29,12 +23,57 @@ export function LandingPage() {
     }
   }, [navigate]);
 
+  // Global scroll reveal — ported from the Claude Design handoff (landing-app
+  // inline script). Observes every section's direct children and fades them in
+  // with a staggered 60ms delay as they scroll into view.
+  useEffect(() => {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (reduceMotion) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            (e.target as HTMLElement).classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+
+    const timer = window.setTimeout(() => {
+      const sections = document.querySelectorAll(".cy-frame section");
+      sections.forEach((sec, idx) => {
+        if (idx === 0) return; // skip hero
+        const containers = sec.querySelectorAll(":scope > div");
+        containers.forEach((c) => {
+          Array.from(c.children).forEach((child, i) => {
+            const el = child as HTMLElement;
+            el.classList.add("cy-reveal");
+            el.style.transitionDelay = i * 60 + "ms";
+            io.observe(el);
+          });
+        });
+      });
+    }, 120);
+
+    return () => {
+      window.clearTimeout(timer);
+      io.disconnect();
+    };
+  }, []);
+
   return (
-    <AnimatedLandingLayout>
+    <div className="cy-frame" style={{ minHeight: "100vh" }}>
       <Navbar />
       <main>
         <Hero />
-        <ProblemStats />
+        <div id="problema">
+          <ProblemStats />
+        </div>
         <BeforeAfter />
         <div id="features">
           <Features3Pillars />
@@ -48,6 +87,6 @@ export function LandingPage() {
         <CTAFinal />
       </main>
       <Footer />
-    </AnimatedLandingLayout>
+    </div>
   );
 }

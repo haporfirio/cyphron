@@ -1,112 +1,184 @@
-import { motion } from "framer-motion";
-import { EyeOff, Clock, Target, Scale } from "lucide-react";
+import { AmbientGlow, TapeLabel } from "./_shared";
 
-const problems = [
+// Ported from Claude Design handoff (Direction A: SinalStats).
+// 4 cards in a tight 1-gap grid, mono index top-right, giant accent stat.
+
+const CARDS = [
   {
-    icon: EyeOff,
     stat: "0%",
     label: "de visibilidade",
     title: "Cegueira de Segurança",
-    body: "Sua empresa tem domínios, SSL, APIs e infraestrutura em cloud. Nenhum é monitorado continuamente. Quando há um breach, a primeira notícia vem de um cliente: \"vocês foram hackeados\".",
+    body:
+      'Sua empresa tem domínios, SSL, APIs e infraestrutura em cloud. Nenhum é monitorado continuamente. Quando há um breach, a primeira notícia vem de um cliente: "vocês foram hackeados".',
+    source: null as string | null,
   },
   {
-    icon: Clock,
     stat: "207",
     label: "dias para detectar",
     title: "Detecção Tardia",
-    body: "O tempo médio para uma PME descobrir que foi comprometida é de 207 dias. Mais de 6 meses operando com atacantes dentro da infraestrutura, sem saber.",
+    body:
+      "O tempo médio para uma PME descobrir que foi comprometida é de 207 dias. Mais de 6 meses operando com atacantes dentro da infraestrutura, sem saber.",
     source: "SANS / Verizon DBIR",
   },
   {
-    icon: Target,
     stat: "43%",
     label: "dos ataques visam PMEs",
     title: "Alvo Preferido",
-    body: "Não é aleatório. Threat actors atacam PMEs porque sabem que não há defesa em profundidade. Empresas menores são mais fáceis de comprometer e mais lentas para reagir.",
+    body:
+      "Não é aleatório. Threat actors atacam PMEs porque sabem que não há defesa em profundidade. Empresas menores são mais fáceis de comprometer e mais lentas para reagir.",
     source: "Verizon DBIR 2024",
   },
   {
-    icon: Scale,
     stat: "LGPD",
     label: "multas reais desde 2024",
     title: "Compliance Não é Opcional",
-    body: "A LGPD já está sendo enforced. Empresas que processam dados de clientes precisam provar postura de segurança. Sem evidência de monitoramento, o risco de multa é real.",
+    body:
+      "A LGPD já está sendo enforced. Empresas que processam dados de clientes precisam provar postura de segurança. Sem evidência de monitoramento, o risco de multa é real.",
+    source: null as string | null,
   },
 ];
 
 export function ProblemStats() {
   return (
-    <section id="problema" className="py-24 md:py-32 px-6 relative">
-      {/* Distant green light — very subtle radial glow */}
+    <section
+      id="problema"
+      className="cy-section"
+      style={{
+        position: "relative",
+        padding: "140px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tr-bl" />
       <div
-        className="absolute inset-0 pointer-events-none"
         style={{
-          background:
-            "radial-gradient(ellipse 60% 40% at 50% 10%, rgba(0,200,83,0.06) 0%, transparent 60%)",
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1360,
+          margin: "0 auto",
         }}
-        aria-hidden="true"
-      />
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.3 }}
-        className="max-w-6xl mx-auto relative z-10"
       >
-        {/* Section header */}
-        <div className="max-w-3xl mb-16">
-          <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
-            O Problema
-          </p>
-          <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight [text-wrap:balance]">
+        <div style={{ maxWidth: 760, marginBottom: 64 }}>
+          <TapeLabel>O PROBLEMA</TapeLabel>
+          <h2
+            style={{
+              fontFamily: "var(--cy-fs-sans)",
+              fontSize: "clamp(36px, 4.5vw, 52px)",
+              lineHeight: 1.06,
+              letterSpacing: "-0.03em",
+              fontWeight: 500,
+              margin: "20px 0 0",
+              color: "var(--cy-ink-100)",
+              textWrap: "balance",
+            }}
+          >
             Sua empresa está vulnerável.{" "}
-            <span className="text-[#64748B]">Você só não sabe ainda.</span>
+            <em
+              style={{
+                fontStyle: "italic",
+                fontWeight: 300,
+                color: "var(--cy-ink-60)",
+              }}
+            >
+              Você só não sabe ainda.
+            </em>
           </h2>
         </div>
 
-        {/* Problem grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {problems.map((problem) => {
-            const Icon = problem.icon;
-            return (
+        <div
+          className="cy-grid-4"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 1fr)",
+            gap: 1,
+            background: "var(--cy-ink-10)",
+            border: "1px solid var(--cy-ink-10)",
+          }}
+        >
+          {CARDS.map((s, i) => (
+            <div
+              key={i}
+              style={{
+                background: "var(--cy-bg)",
+                padding: "36px 28px 28px",
+                position: "relative",
+                minHeight: 320,
+                transition: "background .2s ease",
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.background = "var(--cy-bg-elev)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.background = "var(--cy-bg)")
+              }
+            >
               <div
-                key={problem.title}
-                className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-[rgba(74,222,128,0.3)] hover:bg-white/[0.04] hover:shadow-[0_0_25px_rgba(0,200,83,0.08)]"
+                className="cy-mono"
+                style={{
+                  position: "absolute",
+                  top: 16,
+                  right: 16,
+                  fontSize: 11,
+                  color: "var(--cy-ink-40)",
+                }}
               >
-                {/* Stat + icon */}
-                <div className="flex items-start justify-between mb-5">
-                  <div>
-                    <span className="block font-heading text-3xl font-extrabold text-[#F8FAFC] tracking-tight leading-none">
-                      {problem.stat}
-                    </span>
-                    <span className="text-[12px] text-[#64748B] font-medium mt-1 block">
-                      {problem.label}
-                    </span>
-                  </div>
-                  <div className="w-10 h-10 rounded-lg bg-red-500/[0.08] flex items-center justify-center border border-red-500/15">
-                    <Icon className="w-[18px] h-[18px] text-red-400" />
-                  </div>
-                </div>
-
-                {/* Content */}
-                <h3 className="font-heading text-base font-bold text-[#F8FAFC] mb-2">
-                  {problem.title}
-                </h3>
-                <p className="text-[14px] text-[#94A3B8] leading-relaxed">
-                  {problem.body}
-                </p>
-
-                {/* Source */}
-                {problem.source && (
-                  <p className="mt-3 text-[11px] text-[#475569] font-medium">
-                    Fonte: {problem.source}
-                  </p>
-                )}
+                0{i + 1}
               </div>
-            );
-          })}
+              <div
+                className="cy-big-num"
+                style={{
+                  fontSize: 76,
+                  color: "var(--cy-accent)",
+                  letterSpacing: "-0.04em",
+                }}
+              >
+                {s.stat}
+              </div>
+              <div
+                className="cy-tape"
+                style={{ marginTop: 4, marginBottom: 20 }}
+              >
+                {s.label}
+              </div>
+              <div
+                style={{
+                  fontFamily: "var(--cy-fs-sans)",
+                  fontSize: 16,
+                  fontWeight: 500,
+                  color: "var(--cy-ink-100)",
+                  marginBottom: 8,
+                }}
+              >
+                {s.title}
+              </div>
+              <div
+                style={{
+                  fontSize: 13,
+                  lineHeight: 1.55,
+                  color: "var(--cy-ink-60)",
+                }}
+              >
+                {s.body}
+              </div>
+              {s.source && (
+                <div
+                  className="cy-mono"
+                  style={{
+                    marginTop: 16,
+                    fontSize: 10,
+                    color: "var(--cy-ink-40)",
+                    letterSpacing: "0.08em",
+                  }}
+                >
+                  fonte · {s.source}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

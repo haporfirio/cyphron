@@ -1,77 +1,154 @@
-import { motion } from "framer-motion";
-import { Quote } from "lucide-react";
+import { AmbientGlow } from "./_shared";
 
-const metrics = [
-  { value: "11+", label: "Monitores Ativos" },
-  { value: "24/7", label: "Monitoramento" },
-  { value: "PT-BR", label: "IA em Português" },
-  { value: "<48h", label: "Primeiro Relatório" },
+// Ported from Claude Design handoff (sections-rest: Testimonials).
+// Oversized decorative quote, centered blockquote, 4-metric grid.
+
+const METRICS = [
+  { v: "11+", l: "Monitores Ativos" },
+  { v: "24/7", l: "Monitoramento" },
+  { v: "PT-BR", l: "IA em Português" },
+  { v: "<48h", l: "Primeiro Relatório" },
 ];
 
 export function Testimonials() {
   return (
-    <section className="py-24 md:py-32 px-6 relative">
-      {/* Thin green separator at top */}
+    <section
+      className="cy-section"
+      style={{
+        position: "relative",
+        padding: "140px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tr-bl" />
       <div
-        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
-        aria-hidden="true"
-      />
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-80px" }}
-        transition={{ duration: 0.3 }}
-        className="max-w-6xl mx-auto"
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1000,
+          margin: "0 auto",
+          textAlign: "center",
+        }}
       >
-        {/* Testimonial — with green left gradient border */}
-        <div className="max-w-3xl mx-auto relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-8 md:p-12 mb-12 overflow-hidden">
-          {/* Left accent border — green gradient */}
+        <div
+          style={{
+            fontFamily: "var(--cy-fs-sans)",
+            fontSize: 120,
+            lineHeight: 0.8,
+            color: "var(--cy-accent)",
+            opacity: 0.4,
+            marginBottom: -40,
+            userSelect: "none",
+          }}
+          aria-hidden
+        >
+          “
+        </div>
+        <blockquote
+          style={{
+            margin: 0,
+            fontFamily: "var(--cy-fs-sans)",
+            fontSize: "clamp(22px, 2.7vw, 32px)",
+            lineHeight: 1.35,
+            fontWeight: 400,
+            color: "var(--cy-ink-100)",
+            letterSpacing: "-0.015em",
+            textWrap: "balance",
+          }}
+        >
+          A usabilidade e o foco em relatórios compreensíveis resolvidos pela
+          IA mudam o jogo para as pequenas empresas que não têm TI interno.
+        </blockquote>
+
+        <div
+          style={{
+            marginTop: 32,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: 16,
+          }}
+        >
           <div
-            className="absolute left-0 top-0 bottom-0 w-[2px]"
-            style={{ background: "linear-gradient(180deg, rgba(0,200,83,0.4) 0%, rgba(0,200,83,0.1) 100%)" }}
-          />
-          <Quote className="absolute top-6 left-6 md:top-8 md:left-8 w-8 h-8 text-[#00C853]/15" />
-
-          <blockquote className="relative z-10 text-[#F8FAFC] text-base md:text-lg leading-relaxed mb-7 pl-0 md:pl-2 pt-4">
-            A usabilidade e o foco em relatórios compreensíveis resolvidos pela
-            IA mudam o jogo para as pequenas empresas que não têm TI interno.
-          </blockquote>
-
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-[#00C853]/[0.08] border border-[#00C853]/20 flex items-center justify-center">
-              <span className="text-[#00C853] font-bold text-sm">RS</span>
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: "50%",
+              background:
+                "linear-gradient(135deg, var(--cy-accent), var(--cy-bg-elev-2))",
+              border: "1px solid var(--cy-ink-10)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#0A1500",
+              fontWeight: 600,
+              fontSize: 14,
+            }}
+          >
+            RS
+          </div>
+          <div style={{ textAlign: "left" }}>
+            <div
+              style={{
+                fontSize: 14,
+                fontWeight: 500,
+                color: "var(--cy-ink-100)",
+              }}
+            >
+              Prof. Rafael Santos
             </div>
-            <div>
-              <p className="text-[#F8FAFC] font-semibold text-sm">
-                Prof. Rafael Santos
-              </p>
-              <p className="text-[#64748B] text-[13px]">FIAP</p>
+            <div
+              className="cy-mono"
+              style={{
+                fontSize: 11,
+                color: "var(--cy-ink-60)",
+                letterSpacing: "0.08em",
+              }}
+            >
+              FIAP
             </div>
           </div>
         </div>
 
-        {/* Credibility metrics — staggered */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {metrics.map((metric, i) => (
-            <motion.div
-              key={metric.label}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.3, delay: i * 0.1 }}
-              className="text-center py-5 rounded-xl border border-white/[0.04] bg-white/[0.015] transition-all duration-300 hover:border-[#00C853]/15 hover:bg-white/[0.03]"
+        <div
+          className="cy-grid-4"
+          style={{
+            marginTop: 72,
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 1fr)",
+            gap: 1,
+            background: "var(--cy-ink-10)",
+            border: "1px solid var(--cy-ink-10)",
+          }}
+        >
+          {METRICS.map((m) => (
+            <div
+              key={m.l}
+              style={{
+                background: "var(--cy-bg)",
+                padding: "32px 16px",
+              }}
             >
-              <span className="block font-heading text-2xl font-extrabold text-[#F8FAFC] tracking-tight">
-                {metric.value}
-              </span>
-              <span className="text-[12px] text-[#64748B] font-medium mt-1 block">
-                {metric.label}
-              </span>
-            </motion.div>
+              <div
+                style={{
+                  fontSize: 42,
+                  fontWeight: 500,
+                  color: "var(--cy-accent)",
+                  letterSpacing: "-0.03em",
+                  lineHeight: 1,
+                }}
+              >
+                {m.v}
+              </div>
+              <div className="cy-tape" style={{ marginTop: 10 }}>
+                {m.l}
+              </div>
+            </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { AmbientGlow } from "./_shared";
+
+// Ported from Claude Design handoff (sections-rest: ProductPreview).
+// Browser chrome with traffic dots + tab bar + real screenshots.
 
 const TABS = [
   { id: "overview", label: "Overview", image: "/screenshots/dashboard-overview.webp" },
@@ -9,85 +12,158 @@ const TABS = [
 ] as const;
 
 export function ProductPreview() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeTab = TABS[activeIndex];
+  const [tab, setTab] = useState(0);
+  const activeTab = TABS[tab];
 
   return (
-    <section className="px-4 sm:px-6 max-w-7xl mx-auto py-24 md:py-32 relative">
-      {/* Thin green separator at top */}
+    <section
+      className="cy-section"
+      style={{
+        position: "relative",
+        padding: "140px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tl-br" />
       <div
-        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
-        aria-hidden="true"
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        viewport={{ once: true, margin: "-80px" }}
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1360,
+          margin: "0 auto",
+        }}
       >
-        <h2 className="text-3xl md:text-4xl font-extrabold text-[#F8FAFC] text-center mb-10">
+        <h2
+          style={{
+            textAlign: "center",
+            fontFamily: "var(--cy-fs-sans)",
+            fontSize: "clamp(36px, 4.5vw, 52px)",
+            lineHeight: 1.05,
+            letterSpacing: "-0.03em",
+            fontWeight: 500,
+            margin: "0 0 48px",
+            color: "var(--cy-ink-100)",
+          }}
+        >
           Veja o Cyphron em ação
         </h2>
 
-        {/* Tab bar */}
-        <div className="flex justify-center gap-1 mb-6">
-          {TABS.map((tab, i) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveIndex(i)}
-              className={`px-3 py-2 md:px-5 md:py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors duration-150 ${
-                i === activeIndex
-                  ? "text-[#F8FAFC] border-[#00C853]"
-                  : "text-[#94A3B8] bg-transparent border-transparent hover:text-[#F8FAFC]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Browser frame — with green glow behind */}
-        <div className="max-w-5xl mx-auto relative">
-          {/* Glow behind mockup — screen emitting light */}
+        <div
+          style={{
+            border: "1px solid var(--cy-ink-10)",
+            borderRadius: 10,
+            overflow: "hidden",
+            background: "var(--cy-bg-elev)",
+            boxShadow: "0 30px 80px -30px rgba(0,0,0,0.7)",
+          }}
+        >
+          {/* Browser chrome */}
           <div
-            className="absolute -inset-4 pointer-events-none"
             style={{
-              background: "radial-gradient(ellipse 70% 60% at 50% 50%, rgba(0,200,83,0.08) 0%, transparent 60%)",
-              filter: "blur(20px)",
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              padding: "12px 16px",
+              background: "var(--cy-bg-elev-2)",
+              borderBottom: "1px solid var(--cy-ink-10)",
             }}
-            aria-hidden="true"
-          />
-          <div className="relative bg-[#0D1117]/60 backdrop-blur-xl border border-[rgba(140,160,220,0.1)] rounded-2xl overflow-hidden shadow-[0_0_80px_rgba(74,222,128,0.1)]">
-            {/* Browser chrome */}
-            <div className="flex items-center gap-2 px-5 py-3 border-b border-[rgba(140,160,220,0.1)]">
-              <div className="flex gap-1.5">
-                <div className="w-3 h-3 rounded-full bg-red-500" />
-                <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                <div className="w-3 h-3 rounded-full bg-green-500" />
-              </div>
-              <div className="flex-1 mx-4">
-                <div className="bg-[#080C14] rounded-md px-4 py-1.5 text-[#94A3B8] text-xs font-mono text-center max-w-md mx-auto">
-                  cyphron.com.br/dashboard
-                </div>
-              </div>
-            </div>
-
-            {/* Screenshot area */}
-            <div className="min-h-[180px] sm:min-h-[250px] md:min-h-[400px] bg-[#030712]">
-              <img
-                key={activeTab.id}
-                src={activeTab.image}
-                alt={`Dashboard - ${activeTab.label}`}
-                className="w-full h-auto rounded-b-xl object-contain transition-opacity duration-200"
-                loading="lazy"
-                sizes="(max-width: 640px) 100vw, 1024px"
+          >
+            <div style={{ display: "flex", gap: 6 }}>
+              <span
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: "var(--cy-ink-20)",
+                }}
+              />
+              <span
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: "var(--cy-ink-20)",
+                }}
+              />
+              <span
+                style={{
+                  width: 10,
+                  height: 10,
+                  borderRadius: "50%",
+                  background: "var(--cy-ink-20)",
+                }}
               />
             </div>
+            <div
+              className="cy-mono"
+              style={{
+                flex: 1,
+                textAlign: "center",
+                background: "var(--cy-bg)",
+                borderRadius: 6,
+                padding: "6px 12px",
+                fontSize: 12,
+                color: "var(--cy-ink-60)",
+              }}
+            >
+              cyphron.com.br/dashboard
+            </div>
+          </div>
+
+          {/* Tab bar */}
+          <div
+            style={{
+              display: "flex",
+              gap: 0,
+              padding: "0 16px",
+              borderBottom: "1px solid var(--cy-ink-10)",
+            }}
+          >
+            {TABS.map((t, i) => (
+              <button
+                key={t.id}
+                onClick={() => setTab(i)}
+                style={{
+                  padding: "14px 20px",
+                  background: "transparent",
+                  border: "none",
+                  color:
+                    tab === i ? "var(--cy-ink-100)" : "var(--cy-ink-60)",
+                  fontFamily: "var(--cy-fs-sans)",
+                  fontSize: 14,
+                  borderBottom:
+                    tab === i
+                      ? "2px solid var(--cy-accent)"
+                      : "2px solid transparent",
+                  cursor: "pointer",
+                  transition: "color .15s ease",
+                  marginBottom: -1,
+                }}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Real screenshot */}
+          <div style={{ background: "var(--cy-bg)" }}>
+            <img
+              key={activeTab.id}
+              src={activeTab.image}
+              alt={`Dashboard - ${activeTab.label}`}
+              style={{
+                display: "block",
+                width: "100%",
+                height: "auto",
+                objectFit: "contain",
+              }}
+              loading="lazy"
+            />
           </div>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

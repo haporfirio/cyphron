@@ -1,5 +1,8 @@
 import { Link } from "react-router";
-import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
+import { AmbientGlow, Logo } from "./_shared";
+
+// Ported from Claude Design handoff (sections-rest: Footer).
+// 4-col grid: logo+tagline | Navegação | Contato | Legal. Mono row at bottom.
 
 const handleAnchorClick = (href: string) => {
   const el = document.querySelector(href);
@@ -9,44 +12,91 @@ const handleAnchorClick = (href: string) => {
   }
 };
 
+const NAV_LINKS: Array<{ label: string; href: string }> = [
+  { label: "Problema", href: "#problema" },
+  { label: "Solução", href: "#solucao" },
+  { label: "Como Funciona", href: "#como-funciona" },
+  { label: "FAQ", href: "#faq" },
+];
+
+const linkStyle: React.CSSProperties = {
+  fontSize: 14,
+  color: "var(--cy-ink-80)",
+  textDecoration: "none",
+  background: "transparent",
+  border: "none",
+  padding: 0,
+  cursor: "pointer",
+  textAlign: "left",
+  fontFamily: "var(--cy-fs-sans)",
+  transition: "color .15s ease",
+};
+
 export function Footer() {
+  const year = new Date().getFullYear();
   return (
-    <footer className="border-t border-white/[0.05] pt-14 pb-8 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 mb-12">
-          {/* Logo + tagline */}
+    <footer
+      style={{
+        position: "relative",
+        padding: "80px 40px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tr" intensity={0.7} />
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1360,
+          margin: "0 auto",
+        }}
+      >
+        <div
+          className="cy-footer-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "2fr 1fr 1fr 1fr",
+            gap: 60,
+            marginBottom: 64,
+          }}
+        >
           <div>
-            <div className="flex items-center gap-2 mb-3">
-              <img
-                src={logoIcon}
-                alt="Cyphron"
-                className="h-7 w-7 rounded-md"
-              />
-              <span className="font-bold text-lg text-[#F8FAFC] tracking-tight" style={{ fontFamily: "'Rajdhani', sans-serif" }}>
-                Cyphron
-              </span>
-            </div>
-            <p className="text-[13px] text-[#64748B] leading-relaxed max-w-xs">
+            <Logo size={28} textSize={22} />
+            <div
+              style={{
+                marginTop: 20,
+                fontSize: 14,
+                lineHeight: 1.55,
+                color: "var(--cy-ink-60)",
+                maxWidth: 340,
+              }}
+            >
               Monitoramento contínuo de segurança para empresas brasileiras.
-            </p>
+            </div>
           </div>
 
-          {/* Navigation */}
+          {/* Navegação */}
           <div>
-            <h4 className="text-[12px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-4">
+            <div className="cy-tape" style={{ marginBottom: 16 }}>
               Navegação
-            </h4>
-            <ul className="space-y-2.5">
-              {[
-                { label: "Problema", href: "#problema" },
-                { label: "Solução", href: "#solucao" },
-                { label: "Como Funciona", href: "#como-funciona" },
-                { label: "FAQ", href: "#faq" },
-              ].map((link) => (
+            </div>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+              }}
+            >
+              {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <button
                     onClick={() => handleAnchorClick(link.href)}
-                    className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                    style={linkStyle}
                   >
                     {link.label}
                   </button>
@@ -55,42 +105,59 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact + legal */}
+          {/* Contato */}
           <div>
-            <h4 className="text-[12px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-4">
+            <div className="cy-tape" style={{ marginBottom: 16 }}>
               Contato
-            </h4>
-            <ul className="space-y-2.5">
+            </div>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+              }}
+            >
               <li>
                 <a
                   href="mailto:support@cyphronsec.com"
-                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                  style={{ ...linkStyle, display: "inline-block" }}
                 >
                   E-mail
                 </a>
               </li>
               <li>
-                <a
-                  href="#contato"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleAnchorClick("#contato");
-                  }}
-                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                <button
+                  onClick={() => handleAnchorClick("#contato")}
+                  style={linkStyle}
                 >
                   Formulário de Contato
-                </a>
+                </button>
               </li>
             </ul>
+          </div>
 
-            <h4 className="text-[12px] font-semibold text-[#94A3B8] uppercase tracking-wider mt-6 mb-4">
+          {/* Legal */}
+          <div>
+            <div className="cy-tape" style={{ marginBottom: 16 }}>
               Legal
-            </h4>
-            <ul className="space-y-2.5">
+            </div>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+              }}
+            >
               <li>
                 <Link
                   to="/termos"
-                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                  style={{ ...linkStyle, display: "inline-block" }}
                 >
                   Termos de Uso
                 </Link>
@@ -98,7 +165,7 @@ export function Footer() {
               <li>
                 <Link
                   to="/privacidade"
-                  className="text-[13px] text-[#64748B] hover:text-[#F8FAFC] transition-colors duration-200"
+                  style={{ ...linkStyle, display: "inline-block" }}
                 >
                   Política de Privacidade
                 </Link>
@@ -107,11 +174,29 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="border-t border-white/[0.05] pt-6">
-          <p className="text-[12px] text-[#334155]">
-            {new Date().getFullYear()} Cyphron. Todos os direitos reservados.
-          </p>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            paddingTop: 24,
+            borderTop: "1px solid var(--cy-ink-10)",
+            flexWrap: "wrap",
+            gap: 12,
+          }}
+        >
+          <span
+            className="cy-mono"
+            style={{ fontSize: 11, color: "var(--cy-ink-40)" }}
+          >
+            © {year} Cyphron. Todos os direitos reservados.
+          </span>
+          <span
+            className="cy-mono"
+            style={{ fontSize: 11, color: "var(--cy-ink-40)" }}
+          >
+            feito no brasil
+          </span>
         </div>
       </div>
     </footer>

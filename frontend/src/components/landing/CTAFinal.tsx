@@ -1,15 +1,76 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Send, Loader2, CheckCircle } from "lucide-react";
+import type { CSSProperties, FormEvent } from "react";
+import { AmbientGlow, ArrowIcon, CheckMark, TapeLabel } from "./_shared";
 
-const fadeUp = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
+// Ported from Claude Design handoff (sections-rest: CTAFinal).
+// 2-column split: copy left, boxed form right with elev background.
+
+type FieldSpec =
+  | {
+      id: keyof FormShape;
+      label: string;
+      type: "text" | "email" | "tel" | "url";
+      required: boolean;
+    }
+  | {
+      id: keyof FormShape;
+      label: string;
+      type: "select";
+      required: boolean;
+      options: string[];
+    }
+  | {
+      id: keyof FormShape;
+      label: string;
+      type: "textarea";
+      required: boolean;
+    };
+
+type FormShape = {
+  name: string;
+  email: string;
+  phone: string;
+  website: string;
+  employees: string;
+  message: string;
+};
+
+const FIELDS: FieldSpec[] = [
+  { id: "name", label: "Seu nome", type: "text", required: true },
+  { id: "email", label: "E-mail", type: "email", required: true },
+  { id: "phone", label: "Telefone", type: "tel", required: true },
+  { id: "website", label: "Site da empresa", type: "url", required: false },
+  {
+    id: "employees",
+    label: "Nº de colaboradores",
+    type: "select",
+    required: true,
+    options: ["1 – 10", "11 – 50", "51 – 200", "200+"],
+  },
+  {
+    id: "message",
+    label: "Conte brevemente sua necessidade",
+    type: "textarea",
+    required: false,
+  },
+];
+
+const inputStyle: CSSProperties = {
+  width: "100%",
+  boxSizing: "border-box",
+  padding: "11px 14px",
+  background: "var(--cy-bg)",
+  border: "1px solid var(--cy-ink-10)",
+  color: "var(--cy-ink-100)",
+  fontSize: 14,
+  fontFamily: "var(--cy-fs-sans)",
+  borderRadius: 6,
+  outline: "none",
+  transition: "border-color .15s ease",
 };
 
 export function CTAFinal() {
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState<FormShape>({
     name: "",
     email: "",
     phone: "",
@@ -17,171 +78,220 @@ export function CTAFinal() {
     employees: "",
     message: "",
   });
-  const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const update =
+    (field: keyof FormShape) =>
+    (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >
+    ) =>
+      setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSending(true);
-
-    // Simulate brief delay for UX (form is a visual placeholder per D-03)
     await new Promise((r) => setTimeout(r, 400));
     setSending(false);
-    setSubmitted(true);
+    setSent(true);
   };
 
-  const inputClass =
-    "w-full bg-white/[0.03] border border-white/[0.08] rounded-lg px-4 py-3 text-[14px] text-[#F8FAFC] placeholder:text-[#475569] focus:outline-none focus:border-[#00C853]/50 focus:bg-white/[0.04] focus:shadow-[0_0_12px_rgba(0,200,83,0.08)] transition-all duration-200";
-
   return (
-    <section id="contato" className="py-24 md:py-32 px-6 relative">
-      {/* Thin green separator at top */}
+    <section
+      id="contato"
+      className="cy-section"
+      style={{
+        position: "relative",
+        padding: "140px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tl-br" />
       <div
-        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
-        aria-hidden="true"
-      />
-      {/* Subtle ambient glow — top-left */}
-      <div
-        className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse 40% 40% at 20% 20%, rgba(0,200,83,0.05) 0%, transparent 60%)",
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1200,
+          margin: "0 auto",
         }}
-        aria-hidden="true"
-      />
-      <div className="max-w-6xl mx-auto relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-          {/* Left — copy */}
+      >
+        <div
+          className="cy-cta-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 80,
+            alignItems: "start",
+          }}
+        >
           <div>
-            <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
-              Vamos Conversar
-            </p>
-            <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight mb-4">
+            <TapeLabel>VAMOS CONVERSAR</TapeLabel>
+            <h2
+              style={{
+                fontFamily: "var(--cy-fs-sans)",
+                fontSize: "clamp(36px, 5vw, 56px)",
+                lineHeight: 1.05,
+                letterSpacing: "-0.035em",
+                fontWeight: 500,
+                margin: "20px 0 24px",
+                color: "var(--cy-ink-100)",
+                textWrap: "balance",
+              }}
+            >
               Pronto para proteger sua empresa?
             </h2>
-            <p className="text-[15px] text-[#94A3B8] leading-relaxed mb-8 max-w-md">
+            <p
+              style={{
+                fontSize: 17,
+                lineHeight: 1.55,
+                color: "var(--cy-ink-80)",
+                maxWidth: 440,
+                margin: 0,
+              }}
+            >
               Fale com nosso consultor e descubra como o Cyphron pode
               simplificar a segurança da sua empresa. Sem compromisso, sem
               jargão técnico.
             </p>
-            <p className="text-[13px] text-[#64748B]">
+            <p
+              style={{
+                fontSize: 13,
+                color: "var(--cy-ink-60)",
+                marginTop: 28,
+              }}
+            >
               Preencha o formulário ao lado e entraremos em contato em breve.
             </p>
           </div>
 
-          {/* Right — form */}
-          <motion.div
-            {...fadeUp}
-            transition={{ duration: 0.3 }}
+          <div
+            style={{
+              padding: 32,
+              border: "1px solid var(--cy-ink-10)",
+              background: "var(--cy-bg-elev)",
+              borderRadius: 10,
+            }}
           >
-            {submitted ? (
-              <div className="rounded-xl border border-[#00C853]/20 bg-[#00C853]/[0.04] p-8 text-center">
-                <div className="w-12 h-12 rounded-full bg-[#00C853]/10 flex items-center justify-center mx-auto mb-4">
-                  <CheckCircle className="w-5 h-5 text-[#00C853]" />
+            {sent ? (
+              <div style={{ padding: "40px 0", textAlign: "center" }}>
+                <div
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: "50%",
+                    background: "rgba(132,255,0,0.12)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    margin: "0 auto 20px",
+                  }}
+                >
+                  <CheckMark size={28} />
                 </div>
-                <h3 className="font-heading text-lg font-bold text-[#F8FAFC] mb-2">
+                <div
+                  style={{
+                    fontSize: 22,
+                    fontWeight: 500,
+                    color: "var(--cy-ink-100)",
+                    marginBottom: 8,
+                  }}
+                >
                   Mensagem enviada!
-                </h3>
-                <p className="text-[14px] text-[#94A3B8]">
+                </div>
+                <div
+                  style={{ fontSize: 14, color: "var(--cy-ink-60)" }}
+                >
                   Entraremos em contato em breve pelo email informado.
-                </p>
+                </div>
               </div>
             ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 space-y-4"
-              >
-                <p className="text-[13px] font-medium text-[#64748B] mb-2">
+              <form onSubmit={handleSubmit}>
+                <div className="cy-tape" style={{ marginBottom: 18 }}>
                   Deixe seus dados que entraremos em contato
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input
-                    type="text"
-                    name="name"
-                    placeholder="Seu nome"
-                    required
-                    value={formData.name}
-                    onChange={handleChange}
-                    className={inputClass}
-                  />
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="E-mail"
-                    required
-                    value={formData.email}
-                    onChange={handleChange}
-                    className={inputClass}
-                  />
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Telefone"
-                    required
-                    value={formData.phone}
-                    onChange={handleChange}
-                    className={inputClass}
-                  />
-                  <input
-                    type="url"
-                    name="website"
-                    placeholder="Site da empresa"
-                    value={formData.website}
-                    onChange={handleChange}
-                    className={inputClass}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <select
-                    name="employees"
-                    required
-                    value={formData.employees}
-                    onChange={handleChange}
-                    className={`${inputClass} ${!formData.employees ? "!text-[#475569]" : ""}`}
-                  >
-                    <option value="" disabled style={{ background: "#0f172a", color: "#475569" }}>Nº de colaboradores</option>
-                    <option value="1-10" style={{ background: "#0f172a", color: "#F8FAFC" }}>1 – 10</option>
-                    <option value="11-50" style={{ background: "#0f172a", color: "#F8FAFC" }}>11 – 50</option>
-                    <option value="51-200" style={{ background: "#0f172a", color: "#F8FAFC" }}>51 – 200</option>
-                    <option value="200+" style={{ background: "#0f172a", color: "#F8FAFC" }}>200+</option>
-                  </select>
-                </div>
-
-                <textarea
-                  name="message"
-                  placeholder="Conte brevemente sua necessidade (opcional)"
-                  rows={3}
-                  value={formData.message}
-                  onChange={handleChange}
-                  className={`${inputClass} resize-none`}
-                />
-
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="w-full flex items-center justify-center gap-2 bg-[#00C853] hover:bg-[#00B548] text-[#001A00] font-bold py-3 text-sm rounded-lg transition-all duration-300 shadow-[0_0_16px_rgba(0,200,83,0.15)] hover:shadow-[0_0_30px_rgba(0,200,83,0.3)] hover:scale-[1.01] disabled:opacity-50"
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 14,
+                  }}
                 >
-                  {sending ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Send className="w-3.5 h-3.5" />
-                  )}
-                  {sending ? "Enviando..." : "Enviar Mensagem"}
-                </button>
+                  {FIELDS.map((f) => (
+                    <div key={f.id}>
+                      <label
+                        style={{
+                          display: "block",
+                          fontSize: 12,
+                          color: "var(--cy-ink-60)",
+                          marginBottom: 6,
+                        }}
+                      >
+                        {f.label}
+                        {f.required && (
+                          <span style={{ color: "var(--cy-accent)" }}> *</span>
+                        )}
+                      </label>
+                      {f.type === "textarea" ? (
+                        <textarea
+                          rows={3}
+                          style={{ ...inputStyle, resize: "vertical" }}
+                          value={form[f.id]}
+                          onChange={update(f.id)}
+                        />
+                      ) : f.type === "select" ? (
+                        <select
+                          style={inputStyle}
+                          required={f.required}
+                          value={form[f.id]}
+                          onChange={update(f.id)}
+                        >
+                          <option value="">Selecione</option>
+                          {f.options.map((o) => (
+                            <option
+                              key={o}
+                              value={o}
+                              style={{ background: "#0f172a" }}
+                            >
+                              {o}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type={f.type}
+                          style={inputStyle}
+                          required={f.required}
+                          value={form[f.id]}
+                          onChange={update(f.id)}
+                        />
+                      )}
+                    </div>
+                  ))}
+                  <button
+                    type="submit"
+                    disabled={sending}
+                    className="cy-btn cy-btn--primary"
+                    style={{
+                      marginTop: 6,
+                      justifyContent: "center",
+                      opacity: sending ? 0.7 : 1,
+                    }}
+                  >
+                    {sending ? "Enviando..." : "Enviar Mensagem"}
+                    {!sending && (
+                      <span className="cy-arrow">
+                        <ArrowIcon size={14} color="#0A1500" />
+                      </span>
+                    )}
+                  </button>
+                </div>
               </form>
             )}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

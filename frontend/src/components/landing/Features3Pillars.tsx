@@ -1,11 +1,15 @@
-import { motion } from "framer-motion";
-import { Shield, FileText, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { AmbientGlow, CheckMark, TapeLabel } from "./_shared";
 
-const features = [
+// Ported from Claude Design handoff (Direction A: SinalFeatures).
+// Numbered metadata cards with mono "01 · SHIELD" top, hover brightens elev.
+
+const PILLARS = [
   {
-    icon: Shield,
+    icon: "Shield",
     title: "Monitoramento 24/7 com IA",
-    body: "Uptime, certificados SSL, blacklists e domínios monitorados em tempo real. A IA detecta anomalias antes que virem problemas.",
+    body:
+      "Uptime, certificados SSL, blacklists e domínios monitorados em tempo real. A IA detecta anomalias antes que virem problemas.",
     bullets: [
       "11+ tipos de monitoramento contínuo",
       "Alertas automáticos por severidade",
@@ -13,9 +17,10 @@ const features = [
     ],
   },
   {
-    icon: FileText,
+    icon: "FileText",
     title: "Relatórios que Qualquer Um Entende",
-    body: "Relatórios mensais em PDF com linguagem simples. Sem jargão técnico. Seu time entende na primeira leitura.",
+    body:
+      "Relatórios mensais em PDF com linguagem simples. Sem jargão técnico. Seu time entende na primeira leitura.",
     bullets: [
       "Gerados pela IA em português",
       "PDF profissional para stakeholders",
@@ -23,9 +28,10 @@ const features = [
     ],
   },
   {
-    icon: ShieldCheck,
+    icon: "ShieldCheck",
     title: "Conformidade LGPD Automatizada",
-    body: "Dashboard interativo mapeando seus monitoramentos aos artigos da LGPD. Conformidade comprovada sem esforço manual.",
+    body:
+      "Dashboard interativo mapeando seus monitoramentos aos artigos da LGPD. Conformidade comprovada sem esforço manual.",
     bullets: [
       "Mapeamento artigo por artigo",
       "Evidence de compliance automática",
@@ -35,78 +41,157 @@ const features = [
 ];
 
 export function Features3Pillars() {
+  const [active, setActive] = useState(0);
+
   return (
-    <section id="solucao" className="py-24 md:py-32 px-6 relative overflow-hidden">
-      {/* Thin green separator at top */}
+    <section
+      id="solucao"
+      className="cy-section"
+      style={{
+        position: "relative",
+        padding: "140px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tl-br" />
       <div
-        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
-        aria-hidden="true"
-      />
-      {/* Dot grid pattern — tech/radar feel */}
-      <div
-        className="absolute inset-0 pointer-events-none"
         style={{
-          backgroundImage: "radial-gradient(circle, rgba(0,200,83,0.04) 1px, transparent 1px)",
-          backgroundSize: "28px 28px",
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1360,
+          margin: "0 auto",
         }}
-        aria-hidden="true"
-      />
-      <div className="max-w-6xl mx-auto relative z-10">
-        {/* Section header */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.3 }}
-          className="max-w-3xl mb-16"
-        >
-          <p className="text-[11px] font-semibold text-[#00C853] uppercase tracking-[0.2em] mb-4">
-            A Solução
-          </p>
-          <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight [text-wrap:balance]">
+      >
+        <div style={{ maxWidth: 760, marginBottom: 64 }}>
+          <TapeLabel>A SOLUÇÃO</TapeLabel>
+          <h2
+            style={{
+              fontFamily: "var(--cy-fs-sans)",
+              fontSize: "clamp(36px, 4.5vw, 52px)",
+              lineHeight: 1.06,
+              letterSpacing: "-0.03em",
+              fontWeight: 500,
+              margin: "20px 0 0",
+              color: "var(--cy-ink-100)",
+              textWrap: "balance",
+            }}
+          >
             Tudo que sua empresa precisa para estar segura
           </h2>
-        </motion.div>
+        </div>
 
-        {/* Features grid — staggered entrance */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {features.map((feature, i) => {
-            const Icon = feature.icon;
-            return (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.35, delay: i * 0.15 }}
-                className="group relative rounded-xl border border-white/[0.06] bg-white/[0.02] p-7 transition-all duration-300 hover:border-[#00C853]/20 hover:bg-[#00C853]/[0.03] hover:shadow-[0_0_25px_rgba(0,200,83,0.08)] hover:-translate-y-1 overflow-hidden"
+        <div
+          className="cy-grid-3"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: 20,
+          }}
+        >
+          {PILLARS.map((p, i) => (
+            <div
+              key={i}
+              onMouseEnter={() => setActive(i)}
+              style={{
+                padding: "32px 28px",
+                border: "1px solid",
+                borderColor:
+                  active === i
+                    ? "rgba(132,255,0,0.28)"
+                    : "var(--cy-ink-10)",
+                background:
+                  active === i ? "var(--cy-bg-elev)" : "var(--cy-bg)",
+                transition: "background .25s ease, border-color .25s ease",
+                minHeight: 420,
+                display: "flex",
+                flexDirection: "column",
+                position: "relative",
+                overflow: "hidden",
+              }}
+            >
+              {active === i && (
+                <div
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    height: 1,
+                    background:
+                      "linear-gradient(90deg, transparent, var(--cy-accent), transparent)",
+                  }}
+                />
+              )}
+              <div
+                className="cy-mono"
+                style={{
+                  fontSize: 11,
+                  letterSpacing: "0.14em",
+                  color:
+                    active === i
+                      ? "var(--cy-accent)"
+                      : "var(--cy-ink-60)",
+                  textTransform: "uppercase",
+                  marginBottom: 80,
+                }}
               >
-                {/* Green top accent line — visible on hover */}
-                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#00C853]/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="w-11 h-11 rounded-lg bg-[#00C853]/[0.08] flex items-center justify-center mb-5 border border-[#00C853]/15 group-hover:border-[#00C853]/25 transition-colors duration-300">
-                  <Icon className="w-5 h-5 text-[#00C853]" />
-                </div>
-                <h3 className="font-heading text-lg font-bold text-[#F8FAFC] mb-2">
-                  {feature.title}
-                </h3>
-                <p className="text-[14px] text-[#94A3B8] leading-relaxed mb-5">
-                  {feature.body}
-                </p>
-                <ul className="space-y-2">
-                  {feature.bullets.map((bullet) => (
-                    <li
-                      key={bullet}
-                      className="flex items-center gap-2.5 text-[13px] text-[#CBD5E1]"
+                0{i + 1} · {p.icon}
+              </div>
+
+              <div
+                style={{
+                  fontFamily: "var(--cy-fs-sans)",
+                  fontSize: 26,
+                  lineHeight: 1.2,
+                  letterSpacing: "-0.02em",
+                  fontWeight: 500,
+                  color: "var(--cy-ink-100)",
+                  marginBottom: 16,
+                }}
+              >
+                {p.title}
+              </div>
+              <div
+                style={{
+                  fontSize: 14,
+                  lineHeight: 1.55,
+                  color: "var(--cy-ink-60)",
+                  marginBottom: 24,
+                }}
+              >
+                {p.body}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 10,
+                  marginTop: "auto",
+                }}
+              >
+                {p.bullets.map((b) => (
+                  <div
+                    key={b}
+                    style={{
+                      display: "flex",
+                      gap: 10,
+                      alignItems: "center",
+                    }}
+                  >
+                    <CheckMark size={14} />
+                    <span
+                      style={{ fontSize: 13, color: "var(--cy-ink-80)" }}
                     >
-                      <span className="w-1 h-1 rounded-full bg-[#00C853] shrink-0" />
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            );
-          })}
+                      {b}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>

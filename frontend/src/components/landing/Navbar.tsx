@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
-import logoIcon from "@/assets/cyphron_logo/logo-icon.svg";
+import { Logo, ArrowIcon } from "./_shared";
 
 const NAV_LINKS = [
   { label: "Problema", href: "#problema" },
@@ -21,7 +21,6 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close menu on resize to desktop
   useEffect(() => {
     const onResize = () => {
       if (window.innerWidth >= 768) setIsOpen(false);
@@ -41,55 +40,74 @@ export function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-[#030712]/95 backdrop-blur-md border-b border-[#00C853]/[0.06]"
-          : "bg-transparent"
-      }`}
+      className="fixed top-0 w-full z-50 transition-all duration-300"
+      style={{
+        background: scrolled ? "rgba(8,12,20,0.88)" : "transparent",
+        backdropFilter: scrolled ? "blur(12px)" : "none",
+        WebkitBackdropFilter: scrolled ? "blur(12px)" : "none",
+        borderBottom: scrolled
+          ? "1px solid var(--cy-ink-10)"
+          : "1px solid transparent",
+      }}
     >
-      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <img
-            src={logoIcon}
-            alt="Cyphron"
-            className="h-7 w-7 rounded-md transition-transform duration-300 group-hover:scale-105"
-          />
-          <span className="font-bold text-lg text-[#F8FAFC] tracking-tight" style={{ fontFamily: "'Rajdhani', sans-serif" }}>
-            Cyphron
-          </span>
+      <div className="max-w-[1360px] mx-auto px-6 md:px-12 h-[72px] flex items-center justify-between">
+        <Link to="/" className="flex items-center">
+          <Logo size={32} textSize={20} />
         </Link>
 
-        {/* Desktop nav */}
-        <div className="hidden md:flex items-center gap-1">
+        {/* Desktop */}
+        <div className="hidden md:flex items-center" style={{ gap: 32 }}>
           {NAV_LINKS.map((link) => (
             <button
               key={link.href}
               onClick={() => handleAnchorClick(link.href)}
-              className="px-3.5 py-2 text-[13px] font-medium text-[#94A3B8] hover:text-[#F8FAFC] transition-colors duration-200 rounded-lg hover:bg-white/[0.04]"
+              style={{
+                fontFamily: "var(--cy-fs-sans)",
+                fontSize: 14,
+                color: "var(--cy-ink-80)",
+                background: "transparent",
+                border: "none",
+                cursor: "pointer",
+                transition: "color .15s ease",
+              }}
+              onMouseEnter={(e) =>
+                (e.currentTarget.style.color = "var(--cy-ink-100)")
+              }
+              onMouseLeave={(e) =>
+                (e.currentTarget.style.color = "var(--cy-ink-80)")
+              }
             >
               {link.label}
             </button>
           ))}
           <button
             onClick={() => handleAnchorClick("#contato")}
-            className="ml-3 px-4 py-2 text-[13px] font-semibold text-[#001A00] bg-[#00C853] hover:bg-[#00B548] rounded-lg transition-all duration-200 hover:shadow-[0_0_20px_rgba(0,200,83,0.2)]"
+            className="cy-btn cy-btn--primary"
+            style={{ padding: "10px 18px", fontSize: 14 }}
           >
             Solicitar Demonstração
+            <span className="cy-arrow">
+              <ArrowIcon size={12} color="#0A1500" />
+            </span>
           </button>
         </div>
 
         {/* Mobile hamburger */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-2 text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
+          className="md:hidden p-2"
           aria-label={isOpen ? "Fechar menu" : "Abrir menu"}
+          style={{
+            color: "var(--cy-ink-80)",
+            background: "transparent",
+            border: "none",
+            cursor: "pointer",
+          }}
         >
           {isOpen ? <X size={20} /> : <Menu size={20} />}
         </button>
       </div>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -97,21 +115,42 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="md:hidden overflow-hidden bg-[#030712]/95 backdrop-blur-xl border-b border-white/5"
+            className="md:hidden overflow-hidden"
+            style={{
+              background: "rgba(8,12,20,0.95)",
+              backdropFilter: "blur(20px)",
+              WebkitBackdropFilter: "blur(20px)",
+              borderBottom: "1px solid var(--cy-ink-10)",
+            }}
           >
             <div className="px-6 py-4 flex flex-col gap-1">
               {NAV_LINKS.map((link) => (
                 <button
                   key={link.href}
                   onClick={() => handleAnchorClick(link.href)}
-                  className="text-left px-3 py-2.5 text-sm font-medium text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.04] rounded-lg transition-colors"
+                  className="text-left px-3 py-2.5 rounded-lg transition-colors"
+                  style={{
+                    fontFamily: "var(--cy-fs-sans)",
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: "var(--cy-ink-80)",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                  }}
                 >
                   {link.label}
                 </button>
               ))}
               <button
                 onClick={() => handleAnchorClick("#contato")}
-                className="mt-2 px-4 py-2.5 text-sm font-semibold text-center text-[#001A00] bg-[#00C853] hover:bg-[#00B548] rounded-lg transition-colors"
+                className="cy-btn cy-btn--primary"
+                style={{
+                  marginTop: 8,
+                  justifyContent: "center",
+                  padding: "12px 18px",
+                  fontSize: 14,
+                }}
               >
                 Solicitar Demonstração
               </button>

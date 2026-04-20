@@ -1,7 +1,8 @@
-import { motion } from "framer-motion";
-import { X, Check } from "lucide-react";
+import { AmbientGlow, CheckMark, XMark } from "./_shared";
 
-const beforeItems = [
+// Ported from Claude Design handoff (sections-rest: BeforeAfter).
+
+const BEFORE_ITEMS = [
   "Zero visibilidade de segurança",
   "Descoberta de ameaças é acidental",
   "Sem compliance evidence para clientes",
@@ -10,7 +11,7 @@ const beforeItems = [
   "Nenhum relatório para investidores",
 ];
 
-const afterItems = [
+const AFTER_ITEMS = [
   "Visibilidade completa 24/7",
   "Alertas automáticos para ameaças",
   "Relatórios executivos LGPD-compliant",
@@ -19,94 +20,166 @@ const afterItems = [
   "Relatórios profissionais para diligência",
 ];
 
-const fadeUp = {
-  initial: { opacity: 0, y: 16 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-};
-
 export function BeforeAfter() {
   return (
-    <section className="py-24 md:py-32 px-6 relative">
-      {/* Thin green separator at top */}
+    <section
+      className="cy-section"
+      style={{
+        position: "relative",
+        padding: "140px 40px",
+        background: "var(--cy-bg)",
+        borderTop: "1px solid var(--cy-ink-10)",
+        overflow: "hidden",
+      }}
+    >
+      <AmbientGlow variant="tr-bl" />
       <div
-        className="absolute top-0 left-0 right-0 h-px pointer-events-none"
-        style={{ background: "linear-gradient(90deg, transparent 10%, rgba(0,200,83,0.2) 50%, transparent 90%)" }}
-        aria-hidden="true"
-      />
-      <motion.div
-        {...fadeUp}
-        transition={{ duration: 0.3 }}
-        className="max-w-6xl mx-auto"
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1200,
+          margin: "0 auto",
+        }}
       >
-        {/* Section header */}
-        <div className="text-center mb-16">
-          <h2 className="text-[clamp(1.5rem,3.5vw,2.25rem)] font-extrabold text-[#F8FAFC] leading-tight tracking-tight">
-            O antes e o depois de quem monitora
-          </h2>
-        </div>
+        <h2
+          style={{
+            textAlign: "center",
+            fontFamily: "var(--cy-fs-sans)",
+            fontSize: "clamp(36px, 4.5vw, 52px)",
+            lineHeight: 1.05,
+            letterSpacing: "-0.03em",
+            fontWeight: 500,
+            margin: "0 0 64px",
+            color: "var(--cy-ink-100)",
+            textWrap: "balance",
+          }}
+        >
+          O antes e o depois de quem monitora
+        </h2>
 
-        {/* Comparison grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* BEFORE */}
-          <div className="rounded-xl border border-red-500/15 bg-red-500/[0.03] p-7">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="w-7 h-7 rounded-md bg-red-500/10 flex items-center justify-center">
-                <X className="w-3.5 h-3.5 text-red-400" />
-              </div>
-              <span className="text-[11px] font-bold text-red-400 uppercase tracking-[0.15em]">
-                Sem Cyphron
-              </span>
+        <div
+          className="cy-grid-2"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 24,
+          }}
+        >
+          {/* Before */}
+          <div
+            style={{
+              padding: "32px 32px 36px",
+              border: "1px solid rgba(255,77,77,0.2)",
+              background: "linear-gradient(180deg, rgba(255,77,77,0.05), transparent)",
+            }}
+          >
+            <div
+              className="cy-tape"
+              style={{ color: "var(--cy-crit)", marginBottom: 24 }}
+            >
+              ● SEM CYPHRON
             </div>
-            <ul className="space-y-3.5">
-              {beforeItems.map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <div className="mt-1 w-4 h-4 rounded-full bg-red-500/10 flex items-center justify-center shrink-0">
-                    <X className="w-2.5 h-2.5 text-red-400" />
-                  </div>
-                  <span className="text-[14px] text-[#94A3B8] leading-snug">
-                    {item}
-                  </span>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+              }}
+            >
+              {BEFORE_ITEMS.map((i) => (
+                <li
+                  key={i}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "20px 1fr",
+                    gap: 12,
+                    alignItems: "start",
+                    fontSize: 15,
+                    color: "var(--cy-ink-80)",
+                  }}
+                >
+                  <XMark size={16} color="var(--cy-crit)" />
+                  <span>{i}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* AFTER */}
-          <div className="rounded-xl border border-[#00C853]/15 bg-[#00C853]/[0.03] p-7">
-            <div className="flex items-center gap-2 mb-6">
-              <div className="w-7 h-7 rounded-md bg-[#00C853]/10 flex items-center justify-center">
-                <Check className="w-3.5 h-3.5 text-[#00C853]" />
-              </div>
-              <span className="text-[11px] font-bold text-[#00C853] uppercase tracking-[0.15em]">
-                Com Cyphron
-              </span>
+          {/* After */}
+          <div
+            style={{
+              padding: "32px 32px 36px",
+              border: "1px solid rgba(132,255,0,0.25)",
+              background: "linear-gradient(180deg, rgba(132,255,0,0.06), transparent)",
+            }}
+          >
+            <div
+              className="cy-tape"
+              style={{ color: "var(--cy-accent)", marginBottom: 24 }}
+            >
+              ● COM CYPHRON
             </div>
-            <ul className="space-y-3.5">
-              {afterItems.map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <div className="mt-1 w-4 h-4 rounded-full bg-[#00C853]/10 flex items-center justify-center shrink-0">
-                    <Check className="w-2.5 h-2.5 text-[#00C853]" />
-                  </div>
-                  <span className="text-[14px] text-[#CBD5E1] leading-snug">
-                    {item}
-                  </span>
+            <ul
+              style={{
+                listStyle: "none",
+                margin: 0,
+                padding: 0,
+                display: "flex",
+                flexDirection: "column",
+                gap: 14,
+              }}
+            >
+              {AFTER_ITEMS.map((i) => (
+                <li
+                  key={i}
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "20px 1fr",
+                    gap: 12,
+                    alignItems: "start",
+                    fontSize: 15,
+                    color: "var(--cy-ink-100)",
+                  }}
+                >
+                  <CheckMark size={16} />
+                  <span>{i}</span>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        {/* Bottom stat — highlighted */}
-        <div className="mt-8 text-center">
-          <p className="inline-block text-[13px] text-[#64748B] bg-[#00C853]/[0.04] border border-[#00C853]/[0.08] rounded-lg px-5 py-2.5">
-            <span className="text-[#F8FAFC] font-semibold">
-              Uma detecção precoce que evita uma brecha
-            </span>{" "}
-            = 40x o valor investido no Cyphron
-          </p>
+        <div
+          style={{
+            marginTop: 32,
+            textAlign: "center",
+          }}
+        >
+          <span
+            style={{
+              display: "inline-flex",
+              padding: "18px 28px",
+              border: "1px solid rgba(132,255,0,0.28)",
+              background: "rgba(132,255,0,0.06)",
+              borderRadius: 999,
+              fontSize: 15,
+              color: "var(--cy-ink-100)",
+            }}
+          >
+            <span>
+              <strong style={{ fontWeight: 500 }}>
+                Uma detecção precoce que evita uma brecha
+              </strong>
+              <span style={{ color: "var(--cy-ink-60)" }}>
+                {" "}= 40x o valor investido no Cyphron
+              </span>
+            </span>
+          </span>
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
