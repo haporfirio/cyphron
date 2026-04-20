@@ -15,12 +15,22 @@ from datetime import datetime, timedelta, timezone
 
 from google import genai
 from sqlalchemy import select, and_
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from app.celery_app import celery_app
 from app.config import settings
 from app.database_sync import get_sync_db
 from app.models.alert import Alert, AlertSeverity
+from app.models.alert_email_cooldown import AlertEmailCooldown
 from app.models.client import Client
+
+# Per-(client, alert_type) email cooldown. After a grouped email goes out
+# for a given alert_type on a given client, any new CRITICAL alert of that
+# same type for that client is silenced here for this many hours. Chosen
+# to match one business-day-ish so operators still see the problem when
+# it comes back the next morning, but the client's inbox doesn't take
+# hourly hits from flapping incidents.
+ALERT_EMAIL_COOLDOWN_HOURS = 6
 
 logger = logging.getLogger(__name__)
 
@@ -172,6 +182,43 @@ def send_grouped_alert_email(client_id: int):
             logger.info("No unnotified CRITICAL alerts for client %s", client.name)
             return
 
+        # Filter out alert types that are still within their per-type cooldown
+        # window. Without this, a recurring problem (uptime_down, brute_force)
+        # that flaps in and out of resolved state spams the client's inbox
+        # every 15 minutes — the Celery task-id dedup only protects a single
+        # scheduling window, not the sequence of new CRITICAL alerts that
+        # arrive after each auto-resolve.
+        cooldown_cutoff = datetime.now(timezone.utc).replace(tzinfo=None) - timedelta(
+            hours=ALERT_EMAIL_COOLDOWN_HOURS
+        )
+        muted_types = {
+            row.alert_type
+            for row in db.execute(
+                select(AlertEmailCooldown).where(
+                    and_(
+                        AlertEmailCooldown.client_id == client_id,
+                        AlertEmailCooldown.last_sent_at >= cooldown_cutoff,
+                    )
+                )
+            ).scalars().all()
+        }
+        if muted_types:
+            before = len(alerts)
+            alerts = [a for a in alerts if a.alert_type not in muted_types]
+            suppressed = before - len(alerts)
+            if suppressed:
+                logger.info(
+                    "Alert email: suppressed %d alert(s) for client %s under cooldown (types=%s)",
+                    suppressed, client.name, ",".join(sorted(muted_types)),
+                )
+
+        if not alerts:
+            logger.info(
+                "All CRITICAL alerts for client %s are in cooldown window, skipping email",
+                client.name,
+            )
+            return
+
         # Build alert list for template
         alert_list = []
         for alert in alerts:
@@ -190,6 +237,7 @@ def send_grouped_alert_email(client_id: int):
         cc = [operator_email] if operator_email else []
 
         # Send email
+        email_sent = False
         try:
             from app.utils.email import send_alert_email
 
@@ -200,6 +248,7 @@ def send_grouped_alert_email(client_id: int):
                 alerts=alert_list,
                 recommendation=recommendation,
             ))
+            email_sent = True
             logger.info(
                 "Grouped alert email sent for client %s: %d alerts",
                 client.name, len(alerts),
@@ -210,3 +259,26 @@ def send_grouped_alert_email(client_id: int):
                 "Failed to send alert email for client %s: %s",
                 client.name, e,
             )
+
+        # Upsert cooldown rows only when the send actually succeeded. If the
+        # SMTP call failed we do NOT start a cooldown, otherwise a transient
+        # provider outage would silence the client for 6 hours with no email
+        # ever delivered.
+        if email_sent:
+            now = datetime.now(timezone.utc).replace(tzinfo=None)
+            sent_types = {a.alert_type for a in alerts}
+            for alert_type in sent_types:
+                stmt = (
+                    pg_insert(AlertEmailCooldown)
+                    .values(
+                        client_id=client_id,
+                        alert_type=alert_type,
+                        last_sent_at=now,
+                    )
+                    .on_conflict_do_update(
+                        index_elements=["client_id", "alert_type"],
+                        set_={"last_sent_at": now},
+                    )
+                )
+                db.execute(stmt)
+            db.commit()

@@ -21,6 +21,7 @@ from .invitation import Invitation
 from .plan import Plan
 from .subscription import Subscription
 from .stripe_event import StripeEvent
+from .alert_email_cooldown import AlertEmailCooldown
 
 __all__ = [
     "Base",
@@ -54,4 +55,5 @@ __all__ = [
     "Plan",
     "Subscription",
     "StripeEvent",
+    "AlertEmailCooldown",
 ]
