@@ -145,7 +145,7 @@ export function Hero() {
         position: "relative",
         padding: "120px 24px 140px",
         background:
-          "radial-gradient(ellipse at 72% 38%, rgba(132,255,0,0.06), transparent 55%), var(--cy-bg)",
+          "radial-gradient(ellipse at 72% 38%, rgba(132,255,0,0.10), transparent 55%), var(--cy-bg)",
         overflow: "hidden",
       }}
     >

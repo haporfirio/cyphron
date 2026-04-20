@@ -7,10 +7,12 @@
  */
 
 .cy-frame {
-  /* base */
-  --cy-bg: #080C14;
-  --cy-bg-elev: #0D1320;
-  --cy-bg-elev-2: #121A2B;
+  /* base — neutral near-black (was #080C14 but read as blue-marine without
+   * enough green overlay to balance the hue). Pure neutral lets the lime
+   * glow read as green-on-black instead of green-on-navy. */
+  --cy-bg: #050505;
+  --cy-bg-elev: #0D0F12;
+  --cy-bg-elev-2: #15181C;
 
   /* ink (white ladder on azulado) */
   --cy-ink-100: #F5F7FA;
