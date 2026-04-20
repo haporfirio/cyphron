@@ -178,6 +178,11 @@
     html {
         overflow-x: hidden;
         scroll-behavior: smooth;
+        /* Base font-size drives rem-based Tailwind spacing and fonts.
+           Stepping down from the browser default (16px) to 14px shrinks
+           the entire UI by ~12.5% so the dashboard at 100% zoom feels
+           closer to the density the user prefers at 80% zoom. */
+        font-size: 14px;
     }
     body {
         overflow-x: hidden;
