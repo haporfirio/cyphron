@@ -420,7 +420,7 @@ export interface ScoreTrendPoint {
 export interface ScoreData {
   overall_score: number;
   calculated_at: string;
-  quality_label: string; // "Excelente" | "Atencao" | "Critico"
+  quality_label: string; // "Excelente" | "Atenção" | "Crítico"
 }
 
 export interface ClientAlertData {

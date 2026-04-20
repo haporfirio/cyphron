@@ -43,8 +43,8 @@ def _score_quality_label(score: int) -> str:
     if score >= 80:
         return "Excelente"
     elif score >= 50:
-        return "Atencao"
-    return "Critico"
+        return "Atenção"
+    return "Crítico"
 
 
 @router.get("/overview", response_model=ClientOverviewResponse)
