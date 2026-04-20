@@ -22,7 +22,7 @@ import {
   LifeBuoy,
 } from "lucide-react";
 
-type AccentColor = "#84FF00" | "#0066FF" | "#F59E0B" | "#EF4444";
+type AccentColor = "#84FF00" | "#0066FF" | "#F59E0B" | "#EF4444" | "#94A3B8";
 
 interface HelpItem {
   value: string;
