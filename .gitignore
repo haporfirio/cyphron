@@ -49,3 +49,4 @@ celerybeat-schedule*
 
 # Build artifacts
 *.log
+docs/legal/*.docx
