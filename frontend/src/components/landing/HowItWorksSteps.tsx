@@ -86,43 +86,36 @@ export function HowItWorksSteps() {
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(3, 1fr)",
-            gap: 24,
-            position: "relative",
+            gap: 20,
           }}
         >
-          <div
-            aria-hidden
-            style={{
-              position: "absolute",
-              top: 38,
-              left: "16%",
-              right: "16%",
-              height: 1,
-              background:
-                "linear-gradient(90deg, transparent, var(--cy-ink-20), transparent)",
-            }}
-          />
           {STEPS.map((s) => (
             <div
               key={s.n}
-              style={{ position: "relative", background: "var(--cy-bg)" }}
+              style={{
+                padding: "32px 28px 30px",
+                border: "1px solid var(--cy-ink-10)",
+                background: "rgba(132,255,0,0.02)",
+                transition: "border-color .2s ease, background .2s ease",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = "rgba(132,255,0,0.18)";
+                e.currentTarget.style.background = "rgba(132,255,0,0.035)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "var(--cy-ink-10)";
+                e.currentTarget.style.background = "rgba(132,255,0,0.02)";
+              }}
             >
               <div
+                className="cy-mono"
                 style={{
-                  width: 76,
-                  height: 76,
-                  borderRadius: "50%",
-                  border: "1px solid var(--cy-ink-20)",
-                  background: "var(--cy-bg)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontFamily: "var(--cy-fs-mono)",
-                  fontSize: 22,
+                  fontSize: 32,
+                  fontWeight: 500,
+                  letterSpacing: "-0.01em",
                   color: "var(--cy-accent)",
-                  margin: "0 auto 24px",
-                  position: "relative",
-                  zIndex: 1,
+                  marginBottom: 24,
+                  lineHeight: 1,
                 }}
               >
                 {s.n}
@@ -130,10 +123,9 @@ export function HowItWorksSteps() {
               <div
                 style={{
                   fontFamily: "var(--cy-fs-sans)",
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: 500,
                   letterSpacing: "-0.015em",
-                  textAlign: "center",
                   color: "var(--cy-ink-100)",
                   marginBottom: 12,
                 }}
@@ -145,9 +137,6 @@ export function HowItWorksSteps() {
                   fontSize: 14.5,
                   lineHeight: 1.55,
                   color: "var(--cy-ink-60)",
-                  textAlign: "center",
-                  maxWidth: 280,
-                  marginInline: "auto",
                 }}
               >
                 {s.body}
