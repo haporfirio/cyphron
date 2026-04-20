@@ -373,6 +373,7 @@ export interface PlanData {
   name: string;
   slug: string;
   stripe_price_id: string | null;
+  stripe_setup_price_id: string | null;
   setup_fee_cents: number;
   monthly_price_cents: number;
   max_domains: number;

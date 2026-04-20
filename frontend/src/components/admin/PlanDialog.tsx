@@ -53,6 +53,8 @@ export function PlanDialog({
   const [slug, setSlug] = useState("");
   const [monthlyPriceCents, setMonthlyPriceCents] = useState(0);
   const [setupFeeCents, setSetupFeeCents] = useState(0);
+  const [stripePriceId, setStripePriceId] = useState("");
+  const [stripeSetupPriceId, setStripeSetupPriceId] = useState("");
   const [maxDomains, setMaxDomains] = useState(1);
   const [maxEndpoints, setMaxEndpoints] = useState(1);
   const [monitorIntervalMinutes, setMonitorIntervalMinutes] = useState("5");
@@ -65,6 +67,8 @@ export function PlanDialog({
         setSlug(plan.slug);
         setMonthlyPriceCents(plan.monthly_price_cents);
         setSetupFeeCents(plan.setup_fee_cents);
+        setStripePriceId(plan.stripe_price_id ?? "");
+        setStripeSetupPriceId(plan.stripe_setup_price_id ?? "");
         setMaxDomains(plan.max_domains);
         setMaxEndpoints(plan.max_endpoints);
         setMonitorIntervalMinutes(String(plan.monitor_interval_minutes));
@@ -74,6 +78,8 @@ export function PlanDialog({
         setSlug("");
         setMonthlyPriceCents(0);
         setSetupFeeCents(0);
+        setStripePriceId("");
+        setStripeSetupPriceId("");
         setMaxDomains(1);
         setMaxEndpoints(1);
         setMonitorIntervalMinutes("5");
@@ -96,6 +102,8 @@ export function PlanDialog({
         slug,
         monthly_price_cents: monthlyPriceCents,
         setup_fee_cents: setupFeeCents,
+        stripe_price_id: stripePriceId.trim() || null,
+        stripe_setup_price_id: stripeSetupPriceId.trim() || null,
         max_domains: maxDomains,
         max_endpoints: maxEndpoints,
         monitor_interval_minutes: Number(monitorIntervalMinutes),
@@ -193,6 +201,40 @@ export function PlanDialog({
               {(setupFeeCents / 100).toLocaleString("pt-BR", {
                 minimumFractionDigits: 2,
               })}
+            </span>
+          </div>
+
+          {/* Stripe Price ID (recurring) */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="plan-stripe-price-id">
+              Stripe Price ID — Mensal
+            </Label>
+            <Input
+              id="plan-stripe-price-id"
+              value={stripePriceId}
+              onChange={(e) => setStripePriceId(e.target.value)}
+              placeholder="price_..."
+            />
+            <span className="text-xs text-[#94A3B8]">
+              Price ID recorrente do Stripe (produto mensal).
+            </span>
+          </div>
+
+          {/* Stripe Setup Price ID (one-time) */}
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="plan-stripe-setup-price-id">
+              Stripe Price ID — Setup (one-time)
+            </Label>
+            <Input
+              id="plan-stripe-setup-price-id"
+              value={stripeSetupPriceId}
+              onChange={(e) => setStripeSetupPriceId(e.target.value)}
+              placeholder="price_..."
+            />
+            <span className="text-xs text-[#94A3B8]">
+              Price ID one-time da taxa de setup. Quando preenchido, o
+              checkout cobra o setup no dia 0 e inicia a recorrência com
+              30 dias de trial.
             </span>
           </div>
 

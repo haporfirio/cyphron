@@ -17,6 +17,12 @@ class Plan(TimestampMixin, Base):
     stripe_price_id: Mapped[str | None] = mapped_column(
         String(255), nullable=True
     )
+    # One-time Stripe Price ID charged as the setup fee at checkout. The
+    # recurring subscription uses trial_period_days=30 so the client pays
+    # only the setup on day 0, then monthly_price_cents from day 30 onward.
+    stripe_setup_price_id: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )
     setup_fee_cents: Mapped[int] = mapped_column(
         Integer, default=0
     )  # R$4500 = 450000

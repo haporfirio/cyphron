@@ -16,6 +16,8 @@ class PlanCreate(BaseModel):
     monitor_interval_minutes: Literal[1, 3, 5, 10, 15] = 3
     features: dict | None = None
     is_active: bool = True
+    stripe_price_id: str | None = None
+    stripe_setup_price_id: str | None = None
 
 
 class PlanUpdate(BaseModel):
@@ -29,6 +31,7 @@ class PlanUpdate(BaseModel):
     features: dict | None = None
     is_active: bool | None = None
     stripe_price_id: str | None = None
+    stripe_setup_price_id: str | None = None
     display_order: int | None = None
 
 
@@ -37,6 +40,7 @@ class PlanResponse(BaseModel):
     name: str
     slug: str
     stripe_price_id: str | None = None
+    stripe_setup_price_id: str | None = None
     setup_fee_cents: int
     monthly_price_cents: int
     max_domains: int

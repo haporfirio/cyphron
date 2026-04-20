@@ -76,6 +76,19 @@ class BillingService:
     async def create_checkout_session(self, client: Client, plan: Plan) -> str:
         """Create Stripe Checkout session for subscription.
 
+        Pricing model (Plan 14-06 follow-up):
+            - plan.stripe_setup_price_id (optional): one-time setup fee,
+              charged immediately at checkout completion.
+            - plan.stripe_price_id: recurring monthly price, held on a
+              30-day trial so the first recurring invoice lands only on
+              day 30. This lets the client pay setup-only on day 0 and
+              then monthly from day 30 onward, matching the operator's
+              R$4500 setup + R$600/mo model.
+
+        If stripe_setup_price_id is NULL the session falls back to the
+        previous single-line behaviour (recurring only, no trial) so
+        plans without a setup fee keep working unchanged.
+
         Per D-09: PIX enabled via STRIPE_PIX_ENABLED config flag.
         Returns the Checkout session URL for redirect.
         """
@@ -86,26 +99,49 @@ class BillingService:
         if settings.STRIPE_PIX_ENABLED:
             payment_method_types.append("pix")
 
-        checkout_session = await asyncio.to_thread(
-            stripe.checkout.Session.create,
-            customer=stripe_customer_id,
-            mode="subscription",
-            line_items=[{
-                "price": plan.stripe_price_id,
+        line_items: list[dict] = []
+        subscription_data: dict | None = None
+
+        if plan.stripe_setup_price_id:
+            # One-time setup charged first so it appears on the receipt
+            # before the recurring line, and hold the subscription on a
+            # trial so the recurring price doesn't double-charge at day 0.
+            line_items.append({
+                "price": plan.stripe_setup_price_id,
                 "quantity": 1,
-            }],
-            payment_method_types=payment_method_types,
-            success_url=f"{settings.FRONTEND_URL}/dashboard?checkout=success",
-            cancel_url=f"{settings.FRONTEND_URL}/dashboard?checkout=cancelled",
-            metadata={
+            })
+            subscription_data = {"trial_period_days": 30}
+
+        line_items.append({
+            "price": plan.stripe_price_id,
+            "quantity": 1,
+        })
+
+        kwargs: dict = {
+            "customer": stripe_customer_id,
+            "mode": "subscription",
+            "line_items": line_items,
+            "payment_method_types": payment_method_types,
+            "success_url": f"{settings.FRONTEND_URL}/dashboard?checkout=success",
+            "cancel_url": f"{settings.FRONTEND_URL}/dashboard?checkout=cancelled",
+            "metadata": {
                 "client_id": str(client.id),
                 "plan_id": str(plan.id),
             },
+        }
+        if subscription_data is not None:
+            kwargs["subscription_data"] = subscription_data
+
+        checkout_session = await asyncio.to_thread(
+            stripe.checkout.Session.create,
+            **kwargs,
         )
 
         logger.info(
-            "Checkout session created for client %d, plan %s",
+            "Checkout session created for client %d, plan %s (setup=%s, trial=%s)",
             client.id, plan.slug,
+            bool(plan.stripe_setup_price_id),
+            bool(subscription_data),
         )
         return checkout_session.url
 
