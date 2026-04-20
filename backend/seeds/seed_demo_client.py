@@ -86,10 +86,33 @@ async def _cheapest_plan(db: AsyncSession) -> Plan | None:
     return row.scalar_one_or_none()
 
 
+async def _confirm_demo_email(db: AsyncSession) -> None:
+    """Mark the demo user's email as confirmed so login works immediately.
+    Real signups require inbox verification; the demo user doesn't get mail."""
+    from supabase_auth.types import AdminUserAttributes
+
+    cu_row = await db.execute(
+        select(ClientUser).where(ClientUser.email == DEMO_EMAIL)
+    )
+    cu = cu_row.scalars().first()
+    if not cu:
+        return
+    try:
+        supabase = _get_supabase_admin()
+        supabase.admin.update_user_by_id(
+            cu.supabase_uid,
+            AdminUserAttributes(email_confirm=True),
+        )
+        logger.info("Confirmed email for demo auth user.")
+    except Exception as exc:
+        logger.warning("Could not confirm email: %s", exc)
+
+
 async def _ensure_client_and_user(db: AsyncSession) -> Client:
     existing = await _find_demo_client(db)
     if existing:
         logger.info("Demo client already exists (id=%d); reusing.", existing.id)
+        await _confirm_demo_email(db)
         return existing
 
     logger.info("Creating demo client + Supabase auth user...")
@@ -102,6 +125,7 @@ async def _ensure_client_and_user(db: AsyncSession) -> Client:
     )
     client.setup_status = "active"
     await db.commit()
+    await _confirm_demo_email(db)
     return client
 
 
