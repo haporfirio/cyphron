@@ -52,21 +52,24 @@
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
 
-    /* CYPHRON - NOVA PALETA DE CORES (Deep Dark & Neon) */
-    --color-bg-primary: #030712;
-    --color-bg-card: #0D1117;
-    --color-bg-surface: #0f172a;
-    --color-bg-hover: #111B2F;
+    /* CYPHRON - NOVA PALETA DE CORES (Deep Dark & Neon)
+       Bumped slightly toward a blue-navy cast with stronger borders so
+       the dark surfaces feel alive instead of flat-black. Accent neon
+       green and primary text are unchanged — they were already vibrant. */
+    --color-bg-primary: #070C1B;
+    --color-bg-card: #101628;
+    --color-bg-surface: #141D36;
+    --color-bg-hover: #16203B;
 
     --color-border: #1E293B;
     --color-border-hover: #334155;
     --color-border-focus: #84FF00;
-    --color-border-subtle: rgba(140, 160, 220, 0.07);
-    --color-border-subtle-hover: rgba(140, 160, 220, 0.13);
+    --color-border-subtle: rgba(140, 160, 220, 0.10);
+    --color-border-subtle-hover: rgba(140, 160, 220, 0.18);
 
     --color-text-primary: #F8FAFC;
     --color-text-secondary: #94A3B8;
-    --color-text-muted: #475569;
+    --color-text-muted: #556781;
     --color-text-dim: #334155;
     --color-text-inverse: #030712;
 
@@ -80,26 +83,28 @@
     --color-unread-dot: #84FF00;
     --color-destructive: #EF4444;
 
-    /* Severity System (Backgrounds com opacidade) */
-    --color-sev-crit-bg: rgba(239, 68, 68, 0.1);
+    /* Severity System (Backgrounds com opacidade)
+       Borders boosted ~40% so badges read as distinct chips rather than
+       tinted patches; background fill kept low to avoid visual noise. */
+    --color-sev-crit-bg: rgba(239, 68, 68, 0.13);
     --color-sev-crit-text: #FCA5A5;
-    --color-sev-crit-border: rgba(239, 68, 68, 0.2);
+    --color-sev-crit-border: rgba(239, 68, 68, 0.28);
 
-    --color-sev-high-bg: rgba(245, 158, 11, 0.1);
+    --color-sev-high-bg: rgba(245, 158, 11, 0.13);
     --color-sev-high-text: #FDBA74;
-    --color-sev-high-border: rgba(245, 158, 11, 0.2);
+    --color-sev-high-border: rgba(245, 158, 11, 0.28);
 
-    --color-sev-medium-bg: rgba(234, 179, 8, 0.1);
+    --color-sev-medium-bg: rgba(234, 179, 8, 0.13);
     --color-sev-medium-text: #FDE047;
-    --color-sev-medium-border: rgba(234, 179, 8, 0.2);
+    --color-sev-medium-border: rgba(234, 179, 8, 0.28);
 
-    --color-sev-low-bg: rgba(71, 85, 105, 0.28);
+    --color-sev-low-bg: rgba(71, 85, 105, 0.30);
     --color-sev-low-text: #94a3b8;
-    --color-sev-low-border: rgba(71, 85, 105, 0.45);
+    --color-sev-low-border: rgba(71, 85, 105, 0.50);
 
-    --color-sev-info-bg: rgba(59, 130, 246, 0.1);
+    --color-sev-info-bg: rgba(59, 130, 246, 0.13);
     --color-sev-info-text: #93C5FD;
-    --color-sev-info-border: rgba(59, 130, 246, 0.2);
+    --color-sev-info-border: rgba(59, 130, 246, 0.28);
 }
 
 :root {
