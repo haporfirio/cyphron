@@ -43,6 +43,34 @@ def calculate_all_scores():
                 )
 
 
+@celery_app.task(name="app.monitors.score_calculator.calculate_score_for_client")
+def calculate_score_for_client(client_id: int):
+    """Single-client score calculation.
+
+    Used by the activate endpoint to schedule 2-3 extra runs during the
+    first 20 minutes after onboarding so the dashboard's score trend chart
+    has enough data points to render a line on day 1 (the daily beat
+    produces only one point per day, so a fresh client would otherwise see
+    'dados insuficientes' for the first 24h).
+    """
+    with get_sync_db() as db:
+        client = db.execute(
+            select(Client).where(Client.id == client_id)
+        ).scalar_one_or_none()
+        if client is None:
+            logger.warning(
+                f"calculate_score_for_client: client {client_id} not found"
+            )
+            return
+        try:
+            _calculate_client_score(db, client)
+        except Exception as e:
+            logger.error(
+                f"Single-client score calculation failed for client "
+                f"{client_id}: {e}"
+            )
+
+
 def _calculate_client_score(db, client):
     """Calculate and store security score for one client using sync queries."""
     now = datetime.now(timezone.utc).replace(tzinfo=None)
