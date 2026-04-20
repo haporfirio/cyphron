@@ -106,11 +106,19 @@ async def _ensure_client_and_user(db: AsyncSession) -> Client:
 
 
 async def _ensure_domains_endpoints(db: AsyncSession, client: Client) -> None:
-    existing_domains = {d.domain for d in client.domains}
+    # Explicit queries — lazy relationships trip MissingGreenlet in async.
+    domain_rows = await db.execute(
+        select(Domain.domain).where(Domain.client_id == client.id)
+    )
+    existing_domains = set(domain_rows.scalars().all())
     for d in DEMO_DOMAINS:
         if d not in existing_domains:
             db.add(Domain(client_id=client.id, domain=d))
-    existing_endpoints = {e.url for e in client.endpoints}
+
+    endpoint_rows = await db.execute(
+        select(Endpoint.url).where(Endpoint.client_id == client.id)
+    )
+    existing_endpoints = set(endpoint_rows.scalars().all())
     for url in DEMO_ENDPOINTS:
         if url not in existing_endpoints:
             db.add(Endpoint(client_id=client.id, url=url))
