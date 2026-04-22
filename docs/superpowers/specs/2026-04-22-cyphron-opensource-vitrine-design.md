@@ -113,7 +113,7 @@ Abordagem escolhida: **`git filter-repo` com fallback pra squash se necessário*
 
 A pasta tem conteúdo denso com possíveis referências pessoais. Método:
 
-1. **Montar lista de termos a substituir** (committada em `.planning/SCRUB-LIST.md` privado, **não** versionada no repo público):
+1. **Montar lista de termos a substituir** em `scrub-terms.txt` local — arquivo mantido fora do repo público (adicionar ao `.gitignore`), nunca commitado:
    - Nomes próprios: Igor, tio EUA (se citado por nome), mentor FIAP (Rafael Santos — decidir se mantém com consentimento ou substitui), contatos Blue Ocean, nomes de clientes de teste.
    - Emails pessoais de terceiros.
    - CNPJs, telefones, endereços.
