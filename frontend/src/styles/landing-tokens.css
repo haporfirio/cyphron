@@ -47,7 +47,10 @@
   font-family: var(--cy-fs-sans);
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
-  overflow: hidden;
+  /* Clip horizontal overflow from ambient glows / decorative panels
+   * without breaking vertical scroll on iOS (overflow:hidden on the
+   * landing root created scroll-chain issues on iPhone Safari). */
+  overflow-x: clip;
 }
 
 .cy-mono {
@@ -221,13 +224,42 @@
   .cy-section {
     padding: 96px 24px !important;
   }
+  /* Sticky FAQ eyebrow/h2 does not make sense once columns are stacked. */
+  .cy-faq-sticky {
+    position: static !important;
+    top: auto !important;
+  }
+  /* The horizontal rail connecting the 4 dots in HowItWorks becomes an
+   * orphaned line when the grid collapses to a single column. */
+  .cy-timeline-rail {
+    display: none !important;
+  }
+  /* Hero CTA stats: 4 side-by-side columns overflow narrow viewports.
+   * Wrap into a responsive 2x2 grid on mobile. */
+  .cy-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 24px 20px !important;
+  }
+  /* Hero vertical padding tightened for small phones (was 120/140). */
+  .cy-hero-section {
+    padding: 96px 20px 88px !important;
+  }
 }
 
 @media (max-width: 640px) {
   .cy-section {
-    padding: 80px 20px !important;
+    padding: 72px 18px !important;
   }
   .cy-section h2 {
     font-size: clamp(28px, 7vw, 40px) !important;
+  }
+  .cy-hero-section {
+    padding: 84px 18px 72px !important;
+  }
+  /* Prevent the oversized decorative quote in Testimonials from blowing up
+   * mobile layouts. */
+  .cy-quote-deco {
+    font-size: 88px !important;
+    margin-bottom: -28px !important;
   }
 }

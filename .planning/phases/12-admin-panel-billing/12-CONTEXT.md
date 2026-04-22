@@ -28,8 +28,10 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 - **D-06:** Começa com 1 plano "Completo" (R$4.500 setup + R$600/mês). Acesso total a todas as features. Blue Ocean definirá pricing e tiers adicionais depois — banco já suporta.
 - **D-07:** Admin pode criar, editar limites e desativar planos via CRUD no painel (ADMIN-02).
 
-### Integração Stripe
-- **D-08:** Stripe Checkout integrado ao fluxo: cliente ativa conta via convite → vê dashboard com dados reais (wow moment) → é redirecionado para Stripe Checkout para assinar. Pagamento após ativação, não antes.
+### Modelo Comercial & Integração Stripe
+- **D-08:** ~~Stripe Checkout integrado ao fluxo self-service~~ **ATUALIZADO:** Venda consultiva — com ticket de R$4.500 setup + R$600/mês, preço NÃO é exposto na landing page. Fluxo: Henrique negocia (WhatsApp/call/email) → fecha → cria cliente no admin → clica "Enviar link de pagamento" → cliente recebe link Stripe Checkout por email → paga. Operador inicia o checkout, não o cliente.
+- **D-08b:** Landing page (Phase 11) usa CTA tipo "Agendar demonstração" ou WhatsApp, não "Ver planos/preços". Alinha com modelo invite-only já decidido.
+- **D-08c:** Wow moment continua: cliente é convidado → vê dashboard com dados reais → recebe link de pagamento separadamente. Valor percebido antes do pagamento.
 - **D-09:** Métodos de pagamento: PIX + cartão de crédito. Ambos habilitados no Stripe Checkout como flags de configuração.
 - **D-10:** Desenvolvimento usa Stripe em modo teste (test API keys). Conta Stripe Brasil + CNPJ (MEI mínimo) são pré-requisitos para go-live, não para desenvolvimento. Blue Ocean orienta estrutura jurídica.
 - **D-11:** Webhooks Stripe para lifecycle de subscription: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Atualizam status do cliente no banco automaticamente.
@@ -42,12 +44,13 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 ### Claude's Discretion
 - Layout visual das páginas admin (cards, tabelas, gráficos de métricas)
 - Schema das tabelas Plan e Subscription no banco (campos, constraints, indexes)
-- Endpoints admin: /api/admin/metrics, /api/admin/clients, /api/admin/plans, /api/admin/system-health
-- Endpoints billing: /api/client/billing/checkout-session, /api/client/billing/portal-session, /api/webhooks/stripe
+- Endpoints admin: /api/admin/metrics, /api/admin/clients, /api/admin/plans, /api/admin/system-health, /api/admin/clients/{id}/send-checkout-link
+- Endpoints billing: /api/client/billing/portal-session, /api/webhooks/stripe
 - Stripe Customer Portal configuration (quais ações o cliente pode fazer)
 - Lógica de cálculo de MRR e distribuição de planos
 - Página de bloqueio por inadimplência (design e copy)
 - Enforcement de feature limits no middleware/dependency injection
+- UX do botão "Enviar link de pagamento" no overview do cliente no admin
 
 </decisions>
 
@@ -118,7 +121,8 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 - Stripe em modo teste primeiro, conta real + CNPJ quando perto do go-live
 - PIX é prioridade para PMEs brasileiras, cartão de crédito como complemento
 - Grace period de 7 dias antes de bloquear — equilibra firmeza com relacionamento PME
-- Wow moment: cliente vê dados reais antes de pagar (ativação → dashboard → checkout)
+- Wow moment: cliente vê dados reais antes de pagar (ativação → dashboard → link de pagamento enviado pelo operador)
+- Ticket alto (R$4.500+R$600/mês) exige venda consultiva — preço não fica exposto na landing page, operador negocia antes e gera link de checkout pelo admin
 
 </specifics>
 
@@ -128,7 +132,7 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 - **Criação de CNPJ/MEI** — Pré-requisito de go-live, Blue Ocean orienta estrutura jurídica
 - **Verificação PIX Automático** — Depende de conta Stripe Brasil verificada
 - **Múltiplos tiers de plano** — Banco suporta, Blue Ocean define pricing e limites por tier
-- **Preços na landing page** — Quando tiver tiers definidos (pode ser post-Phase 12)
+- **Preços na landing page** — Descartado: venda consultiva, preço não exposto publicamente. CTA é "Agendar demonstração"
 - **Self-service troca de plano** — Out of scope (REQUIREMENTS.md), admin altera manualmente para <50 clientes
 
 None — discussion stayed within phase scope

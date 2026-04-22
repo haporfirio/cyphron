@@ -33,6 +33,7 @@ export function Testimonials() {
         }}
       >
         <div
+          className="cy-quote-deco"
           style={{
             fontFamily: "var(--cy-fs-sans)",
             fontSize: 120,

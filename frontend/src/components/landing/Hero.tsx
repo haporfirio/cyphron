@@ -141,6 +141,7 @@ export function Hero() {
 
   return (
     <section
+      className="cy-hero-section"
       style={{
         position: "relative",
         padding: "120px 24px 140px",
@@ -228,6 +229,7 @@ export function Hero() {
           </div>
 
           <div
+            className="cy-hero-stats"
             style={{
               marginTop: 56,
               paddingTop: 20,

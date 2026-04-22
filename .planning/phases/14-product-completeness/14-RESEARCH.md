@@ -720,32 +720,37 @@ async def test_profile_update_persists_across_sessions(async_client, test_engine
 | A9 | `get_db_tenant` + `get_current_client_user` em cadeia no novo endpoint funcionam sem modificar `deps.py` | Pattern 1 | MEDIUM — padrao nao e usado em `client_api/dashboard.py` (usa `get_db` + filter). E a primeira vez que um client_api endpoint usa `get_db_tenant`. Testar no smoke test |
 | A10 | Test `test_celery_beat_tasks.py` pode ser renomeado/atualizado sem quebrar CI | Pitfall 8 | LOW — arquivo isolado, so assertions a trocar. Review manual do diff resolve |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Stripe PIX em subscription mode funciona em test mode sem verification Brasil?**
    - What we know: `BillingService.create_checkout_session` ja passa `pix` em `payment_method_types` quando flag ligada. Stripe docs dizem PIX recurring e invite-only.
    - What's unclear: Se `mode="subscription"` com `payment_method_types=["card", "pix"]` no checkout retorna erro ou silenciosamente ignora PIX em test mode.
    - Recommendation: Smoke test E2E (D-19) testa cartao primeiro. Se PIX falhar, plan 14-04 descer para `["card"]` em subscription e documentar que PIX fica pendente de Pix Automatico invite.
+   - **RESOLVED:** Plan 14-04 Task 5 (smoke test) validara com cartao 4242 primeiro. Se PIX falhar em test mode, fallback documentado: setar `STRIPE_PIX_ENABLED=false` e rodar apenas com `payment_method_types=["card"]`. Instrucoes de fallback ja presentes nas instrucoes do checkpoint human-verify do smoke test (14-04 Task 5). PIX reativa apenas quando Pix Automatico invite for liberado pela Stripe.
 
 2. **`CveFinding.fixed_version` + `.remediation` — adicionar colunas ou usar template string?**
    - What we know: Schema atual nao tem esses campos. D-02 lista como obrigatorios.
    - What's unclear: Se o planner/usuario quer adicionar migracao nova ou usar template.
    - Recommendation: **Opcao 3** (template string no API layer). Pergunta ao usuario em /gsd-plan-phase se preferir migracao.
+   - **RESOLVED:** Orchestrator amendment 1 locked "template string no API layer". `/api/client/cves` sintetiza `remediation` via template `f"Atualize {technology_name}..."` e expoe `fixed_version: null` (campo existe no schema Pydantic, valor sempre None). Zero migracao, zero coluna nova no model `CveFinding`. Implementacao em plan 14-01 Task 1 sub-step 1a (_build_remediation helper).
 
 3. **`test_celery_beat_tasks.py` — atualizar `EXPECTED_TASKS` e trocar nome do test?**
    - What we know: D-10 so fala do count.
    - What's unclear: Se o nome do test deve mudar de `test_beat_schedule_has_15_tasks` para `test_beat_schedule_has_16_tasks`.
    - Recommendation: Renomear + atualizar lista. Cosmetica mas evita confusao futura.
+   - **RESOLVED:** Manter o nome do test function generico (ou atualizar o numero no nome apenas se ja estiver hardcoded) — NAO renomear gratuitamente. Apenas atualizar o valor da assertion (`== 15` -> `== 16`) + adicionar nova tupla em `EXPECTED_TASKS`. Renomear funcoes de teste quebra historia de IDE test discovery sem beneficio real. Plan 14-02 Task 2 amendment 2 cobre a dupla edicao (assertion + lista parametrize).
 
 4. **Empty state do Monthly Advisor — calcular "proxima data" em frontend ou backend?**
    - What we know: D-08 exige copy com "proxima data formatada dia 1".
    - What's unclear: Se calculo e client-side (date-fns) ou backend retorna o campo.
    - Recommendation: Frontend (date-fns ja usado em `AdminClients.tsx`), simplicidade.
+   - **RESOLVED:** Frontend calcula via `new Date(year, month+1, 1)` + `toLocaleDateString("pt-BR", ...)` como fallback puro, OU via date-fns `addMonths + startOfMonth + format` se ja estiver no package.json. Sem backend call extra — a proxima execucao do beat e deterministica (dia 1 do proximo mes as 07:00 UTC) e pode ser computada client-side. Implementacao em plan 14-02 Task 3 sub-step 3e (MonthlyAdvisorEmptyState component).
 
 5. **"Recent Signups" 30d — filter ja esta correto em `admin_metrics.py` linha 73-78?**
    - What we know: Codigo verificado: `datetime.utcnow() - timedelta(days=30)` → `Client.created_at >= thirty_days_ago`.
    - What's unclear: D-22 pediu validar. A query esta correta, mas **o frontend pode estar exibindo diferente**. Checar `AdminMetrics.tsx` para garantir que badge "Pendente"/"Ativo" bate com `setup_status`.
    - Recommendation: Plan 14-05 verifica no frontend AdminMetrics.tsx (nao so backend).
+   - **RESOLVED:** Plan 14-05 Task 3 audita ambos os lados (backend query em `admin_metrics.py` via 3 integration tests + frontend `AdminMetrics.tsx` via grep + manual badge rendering check) para confirmar distincao pending/active. Se o schema backend nao expoe `setup_status`, 14-05 Task 3 adiciona o campo in-line. Se o frontend usa badge errado (generico para todos os status), 14-05 Task 3 corrige com badge keyed-off em `client.setup_status`.
 
 ## Environment Availability
 

@@ -168,6 +168,7 @@ export function HowItWorksSteps() {
           >
             <div
               aria-hidden
+              className="cy-timeline-rail"
               style={{
                 position: "absolute",
                 top: 16,

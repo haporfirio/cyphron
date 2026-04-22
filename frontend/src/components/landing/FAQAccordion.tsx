@@ -74,7 +74,7 @@ export function FAQAccordion() {
             alignItems: "start",
           }}
         >
-          <div style={{ position: "sticky", top: 100 }}>
+          <div className="cy-faq-sticky" style={{ position: "sticky", top: 100 }}>
             <TapeLabel>FAQ</TapeLabel>
             <h2
               style={{

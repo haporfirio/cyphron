@@ -44,6 +44,9 @@ htmlcov/
 # Claude
 .claude/
 
+# Personal notes (career context, private planning — never commit)
+.personal/
+
 # Celery
 celerybeat-schedule*
 
@@ -51,3 +54,20 @@ celerybeat-schedule*
 *.log
 docs/legal/*.docx
 docs/*.pdf
+
+# Briefing artifacts / pre-pivot commercial materials (not part of OSS repo)
+.superpowers/
+cyphron-briefing/
+cyphron-handoff/
+docs/BRIEFING-*.md
+docs/claude-design-*.md
+docs/Cyphron*.html
+docs/*.docx
+docs/template_pdfs/
+
+# OSS migration — local-only files, never committed
+scrub-terms.txt
+scrub-findings.txt
+.secrets-rotation.md
+gitleaks-report.json
+trufflehog-report.json
