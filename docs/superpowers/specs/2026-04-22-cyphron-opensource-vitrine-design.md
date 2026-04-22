@@ -2,7 +2,7 @@
 
 **Data:** 2026-04-22
 **Autor:** Henrique Almeida Porfirio
-**Status:** Design aprovado em brainstorm, pendente revisão do spec
+**Status:** Design aprovado em brainstorm; spec revisado e refinado com as 4 recomendações do spec reviewer (ordem de hardening, decisão history rewrite, método de scrub de `.planning/`, pipeline de review do README)
 
 ## Contexto
 
@@ -74,14 +74,59 @@ Três alternativas foram discutidas no brainstorm:
 
 Item mais crítico da transição. Nada aqui é negociável.
 
-1. **Auditoria completa de secrets** antes do `git remote set visibility public`:
-   - Rodar `gitleaks` / `trufflehog` na history completa.
-   - Revisar manualmente `.env*`, `docker-compose*.yml`, `fly.toml`, `supabase/config*`, workflows de CI e scripts em `scripts/`.
-   - Qualquer segredo encontrado — **rotacionar na origem** (Stripe, Supabase, SMTP, Cloudflare, Fly, Sentry, Better Stack, etc.) antes de publicar.
-2. **Rewrite da history** se houver secret commitado em algum ponto (usando `git filter-repo`). Alternativa mais segura: repo novo com squash inicial.
-3. **Confirmação de zero dados reais** em seeds, fixtures ou testes (emails de clientes, CNPJs reais, etc.).
-4. **Revisão de `.planning/`** — pode conter nomes de stakeholders, URLs internas, notas sensíveis. Decisão: manter conteúdo técnico; remover referências a pessoas físicas por nome, parceiros e qualquer comunicação privada.
-5. **CODEOWNERS, SECURITY.md, CONTRIBUTING.md** — criar com política realista ("este repositório é um portfólio; issues/PRs podem não ser respondidos").
+### Ordem de operações (não-interleavável)
+
+A sequência abaixo é **estritamente ordenada**. Cada passo precisa estar 100% concluído antes do próximo. Pular ou paralelizar aumenta risco de exposição.
+
+1. **Freeze de commits tocando secrets.** A partir deste ponto, nenhum commit novo introduz credenciais, mesmo "temporárias".
+2. **Rotacionar TODAS as credenciais na origem**, com checklist rastreável. Lista mínima:
+   - Stripe — revogar secret + publishable keys + webhook signing secrets
+   - Supabase — reset service role key, anon key, database password
+   - Gmail SMTP — revogar App Password; gerar nova se ainda necessária localmente
+   - Upstash Redis — rotate REST tokens
+   - Cloudflare — API tokens, CF Access client secrets, Turnstile secret
+   - Fly.io — auth tokens, app secrets
+   - Sentry — DSN + auth tokens
+   - Better Stack — source tokens
+   - NVD API key (e qualquer outra feed externa usada)
+   - JWT secret do backend (reset local, novo valor em `.env.example` é placeholder óbvio)
+3. **Scan de secrets na history completa** com `gitleaks detect --log-opts="--all"` e `trufflehog git file://. --only-verified`.
+4. **Decisão de history rewrite** (ver subseção abaixo).
+5. **Scrub de `.planning/`** (ver subseção abaixo).
+6. **Confirmar zero dados reais** em seeds, fixtures e testes (emails de clientes, CNPJs, nomes).
+7. **Remover rotas `/admin/*` e `/dashboard/*`** do build de produção; reescrever CTA "Login" → "View on GitHub".
+8. **Tear down de infra paga** (Fly backend/worker, Supabase pago → free, Upstash pago → free). CF Access aplicação da app privada é revogada **depois** que o deploy já não serve mais aquelas rotas.
+9. **Smoke test local final**: clone limpo em diretório novo → `docker compose up` sobe a stack usando apenas `.env.example`.
+10. **Flip de visibilidade do repo pra público** no GitHub.
+11. **QA pós-publicação (primeiras 72h)**: monitorar cyphronsec.com (landing), tentativas de acesso a `/admin`/`/dashboard` devem retornar 404 limpo.
+
+### History rewrite — decisão travada
+
+Abordagem escolhida: **`git filter-repo` com fallback pra squash se necessário**.
+
+- **Default path — `git filter-repo`**: preserva a narrativa dos 19 phases no commit history, que é valor de portfólio irreplacável (hiring manager vê SDLC real acontecendo em commits, não um dump). Aceitável contanto que o scan do passo 3 saia limpo após o filter.
+- **Escape hatch — repo novo com squash inicial**: só se `filter-repo` deixar resíduo ambíguo OU quebrar history de forma que nem `git log` funcione direito. Perde-se narrativa; ganha-se garantia absoluta.
+- **Regra de decisão**: rodar `filter-repo` → rescan com gitleaks + trufflehog → se ambos limpos e `git log` íntegro, segue esse caminho. Caso contrário, fresh squash.
+- **Procedimento**: fazer TUDO num clone `--mirror` separado; só `push --force` pro origin depois de validado.
+
+### Scrub de `.planning/` — método concreto
+
+A pasta tem conteúdo denso com possíveis referências pessoais. Método:
+
+1. **Montar lista de termos a substituir** (committada em `.planning/SCRUB-LIST.md` privado, **não** versionada no repo público):
+   - Nomes próprios: Igor, tio EUA (se citado por nome), mentor FIAP (Rafael Santos — decidir se mantém com consentimento ou substitui), contatos Blue Ocean, nomes de clientes de teste.
+   - Emails pessoais de terceiros.
+   - CNPJs, telefones, endereços.
+   - URLs internas de staging/dev com tokens embutidos.
+2. **Sweep automatizado** com `grep -rni -f scrub-terms.txt .planning/` pra mapear ocorrências.
+3. **Substituição programática** com placeholders neutros: `[partner]`, `[mentor]`, `[test-client]`, `[ex-stakeholder]`.
+4. **Review manual dos arquivos de alto sinal**: phase READMEs, audits, decision logs, retros. São o que o recruiter mais tende a abrir.
+5. **Spot-check final**: 10% dos arquivos da pasta amostrados aleatoriamente e lidos integralmente.
+6. **Henrique é o único nome próprio preservado** (autor/maintainer do projeto).
+
+### Governance docs
+
+`CODEOWNERS`, `SECURITY.md`, `CONTRIBUTING.md` — criar com política realista ("este repositório é um portfólio; issues/PRs podem não ser respondidos; sem SLA; sem commitment de manutenção"). `SECURITY.md` deixa claro canal de report mas sem promessa de bounty ou response time.
 
 ## Narrativa (README + LinkedIn)
 
@@ -98,6 +143,15 @@ Estrutura alvo:
 7. **Project planning artifacts** — breve introdução à pasta `.planning/` e por que ela está no repo (SDLC visível).
 8. **License** — MIT.
 9. **Status** — "No longer maintained commercially. Portfolio artifact."
+
+### Revisão do README — pipeline travado
+
+Ambiguidade removida: o README passa por **dois gates obrigatórios, nessa ordem**, antes de marcar done.
+
+1. **Self-check estruturado do Henrique** com checklist objetivo: one-liner clareza, pivot narrativa honesta, Architecture diagram legível sem contexto prévio, Security posture cobre os 5 eixos (auth, threat modeling, secrets, dep scanning, audit log), "How to run locally" reproduzível, Status seção não deixa dúvida sobre manutenção.
+2. **Review automatizado pelo agente `code-reviewer`** (via Claude Code / superpowers) com prompt focado em: clareza técnica, gaps que um hiring manager AppSec notaria, overclaim/underclaim, coesão entre seções, typos e inglês idiomático.
+
+Revisão por peer cyber humano (colega ex-HealthTech, mentor FIAP) fica como **ganho social opcional**, não gating. Se acontecer, é bônus pra visibilidade; se não acontecer, não segura a publicação.
 
 ### LinkedIn
 
@@ -133,7 +187,7 @@ A transição é bem-sucedida quando:
 4. `gitleaks` / `trufflehog` rodam limpos na history.
 5. Nenhum dado pessoal real de terceiros (emails, CNPJs, nomes de clientes reais) está exposto.
 6. `docker compose up` num clone limpo sobe a stack localmente usando `.env.example`.
-7. README passa em revisão de peer cyber (clareza, posicionamento AppSec, honestidade do pivot).
+7. README passou nos dois gates definidos (self-check estruturado + review do agente `code-reviewer`), sem findings HIGH abertos.
 
 ## Decisões adiadas (não bloqueantes)
 
@@ -151,7 +205,7 @@ Estas decisões saem do escopo deste spec e podem ser endereçadas depois que a 
 | Secret vazado na history ao publicar | Média | Alto | Rotacionar TUDO antes de publicar + gitleaks/trufflehog + history rewrite se necessário |
 | Landing ficar com botões de login quebrados | Média | Médio | Build de produção remove rotas `/admin` e `/dashboard`; QA manual antes de mergear |
 | `docker compose up` não subir num clone limpo | Média | Médio | Testar em worktree isolada ou VM limpa antes de marcar done |
-| README ficar fraco / genérico | Média | Alto | Revisão por terceiros (peer cyber, mentor FIAP ou agente code-reviewer) antes de marcar done |
+| README ficar fraco / genérico | Média | Alto | Pipeline de dois gates: self-check estruturado + review do agente `code-reviewer`; peer humano fica como bônus opcional |
 | Cold start / 404 atrapalhar a landing | Baixa | Baixo | Vercel grátis é suficiente; monitorar nas primeiras 72h pós-go-live |
 
 ## Próximos passos
