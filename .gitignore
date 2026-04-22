@@ -71,3 +71,6 @@ scrub-findings.txt
 .secrets-rotation.md
 gitleaks-report.json
 trufflehog-report.json
+
+# Local tool binaries (gitleaks, trufflehog, etc.)
+tools/
