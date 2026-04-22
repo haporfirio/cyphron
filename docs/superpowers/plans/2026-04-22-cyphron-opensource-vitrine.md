@@ -80,7 +80,28 @@
 - [ ] **Step 2:** Verificar que `cyphron-mirror/` existe com estrutura de bare repo (pasta `refs/`, `objects/`, etc.)
 - [ ] **Step 3:** Esse clone será usado nas Tasks de `filter-repo`. Documentar path no `.secrets-rotation.md` local
 
-### Task 0.4: Instalar ferramentas de scan
+### Task 0.4: Batch update do .gitignore
+
+**Files:**
+- Modify: `.gitignore`
+
+Antes de instalar ferramentas e criar arquivos locais, adicionar em um único commit todas as entradas que serão necessárias nas próximas fases. Reduz churn.
+
+- [ ] **Step 1:** Abrir `.gitignore` e adicionar as seguintes entradas em um bloco só:
+
+```
+# OSS migration — local-only files, never committed
+scrub-terms.txt
+scrub-findings.txt
+.secrets-rotation.md
+gitleaks-report.json
+trufflehog-report.json
+```
+
+- [ ] **Step 2:** Commit: `chore(gitignore): ignore OSS-migration local artifacts`
+- [ ] **Step 3:** Push
+
+### Task 0.5: Instalar ferramentas de scan
 
 - [ ] **Step 1:** Verificar se `gitleaks` está instalado: `gitleaks version`. Se não, instalar (Windows: `scoop install gitleaks` ou baixar release do GitHub)
 - [ ] **Step 2:** Verificar `trufflehog`: `trufflehog --version`. Se não, instalar (Windows: `scoop install trufflehog` ou baixar release)
@@ -111,10 +132,9 @@ echo "Reports saved to gitleaks-report.json and trufflehog-report.json"
 ### Task 1.1: Criar checklist de rotação local
 
 **Files:**
-- Create: `.secrets-rotation.md` (gitignored)
+- Create: `.secrets-rotation.md` (já gitignored via Task 0.4)
 
-- [ ] **Step 1:** Adicionar `.secrets-rotation.md` ao `.gitignore`
-- [ ] **Step 2:** Criar o arquivo com checklist inicial:
+- [ ] **Step 1:** Criar o arquivo com checklist inicial:
 
 ```markdown
 # Secret Rotation Checklist — 2026-04-22
@@ -247,7 +267,9 @@ old_supabase_service_role==>REMOVED_SUPABASE_KEY
 - [ ] **Step 2:** `cd cyphron-mirror && git push --force --all origin`
 - [ ] **Step 3:** `git push --force --tags origin`
 - [ ] **Step 4:** No GitHub, verificar que history reflete o rewrite (hashes mudaram, mas mensagens e estrutura preservadas)
-- [ ] **Step 5:** No repo principal de trabalho (`cyphron/`): `git fetch origin` e `git reset --hard origin/master`
+- [ ] **Step 5:** **ANTES do reset** — no repo principal (`cyphron/`), rodar `git stash push -u -m "pre-rewrite-sync"` pra proteger qualquer mudança não-commitada
+- [ ] **Step 6:** No repo principal: `git fetch origin` e `git reset --hard origin/master`
+- [ ] **Step 7:** Se precisar recuperar trabalho stashado: `git stash list` + `git stash pop` (atenção: stash foi feito ANTES da history rewrite; reapplicar pode gerar conflitos; usar com cautela)
 
 ### Task 2.5: (Escape hatch) Fresh squash — EXECUTAR SOMENTE SE 2.3 FALHOU
 
@@ -273,10 +295,9 @@ old_supabase_service_role==>REMOVED_SUPABASE_KEY
 ### Task 3.1: Criar scrub-terms.txt local
 
 **Files:**
-- Create: `scrub-terms.txt` (gitignored)
+- Create: `scrub-terms.txt` (já gitignored via Task 0.4)
 
-- [ ] **Step 1:** Adicionar `scrub-terms.txt` ao `.gitignore` (commit + push)
-- [ ] **Step 2:** Criar o arquivo com termos a procurar. Exemplo:
+- [ ] **Step 1:** Criar o arquivo com termos a procurar. Exemplo:
 
 ```
 Igor
@@ -309,7 +330,7 @@ grep -rl "Igor" .planning/ | xargs sed -i 's/Igor/[ex-partner]/g'
   - `Bluehost` → `[hosting vendor]`
   - Emails pessoais → `[redacted-email]`
   - CNPJs / telefones reais → `[redacted-id]`
-- [ ] **Step 3:** Decidir sobre `Rafael Santos`: se for citado só em contexto de feedback técnico sem dado pessoal, talvez manter com nome completo (é citável como crédito). Default: substituir por `[FIAP mentor]` e mover pra decisão adiada.
+- [ ] **Step 3:** Sobre `Rafael Santos`: **decisão travada** — substituir por `[FIAP mentor]`. Razão: regra da spec é "Henrique é o único nome próprio preservado". Citar Rafael pode ser feito em post de LinkedIn separado (com consentimento explícito dele), não no repo público. Sem decisão adiada.
 - [ ] **Step 4:** Rodar grep novamente pra confirmar que termos foram substituídos
 
 ### Task 3.4: Review manual de arquivos de alto sinal
@@ -805,11 +826,13 @@ Roteiro (3 min):
 - [ ] **Step 1:** Atualizar `C:\Users\jails\.claude\projects\C--Users-jails-Downloads-cyphron\memory\project_pivot_20260421.md` com resumo da execução
 - [ ] **Step 2:** Criar nova memória `project_opensource_complete.md` marcando conclusão
 
-### Task 13.2: Fechar plan
+### Task 13.2: Fechar plan + tag de conclusão
 
 - [ ] **Step 1:** Marcar todas tasks como [x] (se ainda restar alguma)
 - [ ] **Step 2:** Commit final: `docs: mark OSS vitrine migration complete`
-- [ ] **Step 3:** Push
+- [ ] **Step 3:** Criar tag simétrica à baseline: `git tag oss-migration-complete`
+- [ ] **Step 4:** `git push origin oss-migration-complete`
+- [ ] **Step 5:** Push commits: `git push`
 
 ### Task 13.3: Entrega
 
