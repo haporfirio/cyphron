@@ -8,7 +8,7 @@ dependency_graph:
   provides:
     - "CORS strict allowlist (somente cyphronsec.com + www.cyphronsec.com em prod; sem cyphron.vercel.app)"
     - "CF Access middleware path-scoped em /api/admin/* apenas (evita regressao Phase 17 que quebrou fluxo cliente)"
-    - "CF Access Application 'Cyphron Admin' no Zero Trust com One-time PIN + Email policy (henrique@cyphron.com + henriqueaporfirio@gmail.com fallback)"
+    - "CF Access Application 'Cyphron Admin' no Zero Trust com One-time PIN + Email policy (admin@example.com + [redacted-email] fallback)"
     - "CF_AUD_TAG + CF_TEAM_DOMAIN (com https://) setados em Fly secrets"
   affects:
     - backend/app/main.py (CORS allowlist + _ALLOWED_CORS_ORIGINS set)
@@ -28,7 +28,7 @@ key_files:
     - backend/app/middleware/cf_access.py
 decisions:
   - "D-23: CF Access reativado ESCOPADO em /api/admin/* — rotas cliente (/api/client/*) e auth (/api/auth/*) ficam publicas atras de WAF Cloudflare normal"
-  - "D-24: identity providers One-time PIN (primary) + emergency henriqueaporfirio@gmail.com PIN fallback (sem Google OAuth por ora — setup 15min extras sem ROI imediato)"
+  - "D-24: identity providers One-time PIN (primary) + emergency [redacted-email] PIN fallback (sem Google OAuth por ora — setup 15min extras sem ROI imediato)"
   - "D-28: CORS strict em prod — apenas cyphronsec.com + www.cyphronsec.com; cyphron.vercel.app removido"
 metrics:
   duration: "~25min (code 10min + CF Application setup 10min + debug CF_TEAM_DOMAIN https 5min)"
@@ -103,8 +103,8 @@ Entregar HARD-02 (CORS strict) e D-23 (CF Access path-scoped). Restabelecer cama
 - Action: Allow
 - Session: 24h
 - Include rules (OR):
-  - Rule 1: `Emails = henrique@cyphron.com`
-  - Rule 2: `Emails = henriqueaporfirio@gmail.com` (emergency fallback via Gmail pessoal)
+  - Rule 1: `Emails = admin@example.com`
+  - Rule 2: `Emails = [redacted-email]` (emergency fallback via Gmail pessoal)
 
 **Fly secrets setados:**
 - `CF_AUD_TAG="317f3a6bbd949a84..."`
@@ -140,7 +140,7 @@ Middleware `cf_access.py` chama `httpx.get(f"{CF_TEAM_DOMAIN}/cdn-cgi/access/cer
 **Browser E2E:**
 - Janela anonima: acessar `https://api.cyphronsec.com/api/admin/clients/`
 - Interstitial CF Access apareceu
-- Email `henrique@cyphron.com` → PIN 6-dig recebido por email → cola → autentica
+- Email `admin@example.com` → PIN 6-dig recebido por email → cola → autentica
 - Redirect de volta pra `api.cyphronsec.com/api/admin/clients/`
 - Response: `{"detail":"Not authenticated"}` (JSON 401 limpo, sem 500)
 
@@ -169,7 +169,7 @@ Middleware `cf_access.py` chama `httpx.get(f"{CF_TEAM_DOMAIN}/cdn-cgi/access/cer
 
 1. **cf_access.py normalizacao CF_TEAM_DOMAIN**: adicionar validacao no startup que rejeita ou normaliza CF_TEAM_DOMAIN sem protocol (`if not CF_TEAM_DOMAIN.startswith("http"): CF_TEAM_DOMAIN = f"https://{CF_TEAM_DOMAIN}"` ou raise ConfigError). Evita o 500 de hoje.
 2. **SPA frontend + CF Access UX**: quando user logar em React `/admin/login` normal, ele chama `/api/admin/*` via fetch. Sem cookie CF_Authorization valido, vira 302 que fetch nao segue → admin dashboard quebra com CORS. Solucao futura: (a) adicionar segunda CF Access Application pra `cyphronsec.com/admin/*` (frontend) pra interstitial disparar antes do React montar; OU (b) instruir usuario a primeiro acessar `api.cyphronsec.com/api/admin/clients/` uma vez pra pegar cookie, depois usar SPA normal. Registrar como backlog [phase-19 UX].
-3. **Google OAuth no CF Access**: quando for onboardar Igor ou outro admin, ativar Google OAuth como identity provider (requer OAuth client no Google Cloud Console + callback URL, ~15min).
+3. **Google OAuth no CF Access**: quando for onboardar [ex-partner] ou outro admin, ativar Google OAuth como identity provider (requer OAuth client no Google Cloud Console + callback URL, ~15min).
 4. **Sentry + httpx edge case**: reportar bug pro Sentry Python SDK onde httpx integration crasha com UnsupportedProtocol antes de capturar o evento. Documentar em issue interno.
 
 ## Decisions Honored

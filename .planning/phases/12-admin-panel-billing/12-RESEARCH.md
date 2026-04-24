@@ -21,7 +21,7 @@ Phase 12 adds two major subsystems: (1) an admin panel at `/admin/*` for platfor
 - **D-03:** Refresh manual (dados carregam no page load + botao refresh). Sem polling ou WebSocket. Suficiente para operador solo <50 clientes.
 - **D-04:** Mesmo dominio com paths -- `cyphron.com.br/` (landing), `/login` (cliente), `/admin/login` (operador). Deploy unico, landing limpa sem botao login (invite-only, Phase 11), Cloudflare Access protege /admin. Path na URL nao e falha de seguranca -- protecao e server-side (CF Access + auth + rate limit).
 - **D-05:** Modelo de Plan flexivel no banco que suporta N planos com limites configuraveis (dominios, endpoints, frequencia, features). Estrutura pronta para multiplos tiers futuros.
-- **D-06:** Comeca com 1 plano "Completo" (R$4.500 setup + R$600/mes). Acesso total a todas as features. Blue Ocean definira pricing e tiers adicionais depois -- banco ja suporta.
+- **D-06:** Comeca com 1 plano "Completo" (R$4.500 setup + R$600/mes). Acesso total a todas as features. [accelerator program] definira pricing e tiers adicionais depois -- banco ja suporta.
 - **D-07:** Admin pode criar, editar limites e desativar planos via CRUD no painel (ADMIN-02).
 - **D-08:** Stripe Checkout integrado ao fluxo: cliente ativa conta via convite -> ve dashboard com dados reais (wow moment) -> e redirecionado para Stripe Checkout para assinar. Pagamento apos ativacao, nao antes.
 - **D-09:** Metodos de pagamento: PIX + cartao de credito. Ambos habilitados no Stripe Checkout como flags de configuracao.
@@ -42,9 +42,9 @@ Phase 12 adds two major subsystems: (1) an admin panel at `/admin/*` for platfor
 - Enforcement de feature limits no middleware/dependency injection
 
 ### Deferred Ideas (OUT OF SCOPE)
-- Criacao de CNPJ/MEI -- Pre-requisito de go-live, Blue Ocean orienta estrutura juridica
+- Criacao de CNPJ/MEI -- Pre-requisito de go-live, [accelerator program] orienta estrutura juridica
 - Verificacao PIX Automatico -- Depende de conta Stripe Brasil verificada
-- Multiplos tiers de plano -- Banco suporta, Blue Ocean define pricing e limites por tier
+- Multiplos tiers de plano -- Banco suporta, [accelerator program] define pricing e limites por tier
 - Precos na landing page -- Quando tiver tiers definidos (pode ser post-Phase 12)
 - Self-service troca de plano -- Out of scope (REQUIREMENTS.md), admin altera manualmente para <50 clientes
 </user_constraints>

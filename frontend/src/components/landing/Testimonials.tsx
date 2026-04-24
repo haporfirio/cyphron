@@ -98,7 +98,7 @@ export function Testimonials() {
                 color: "var(--cy-ink-100)",
               }}
             >
-              Prof. Rafael Santos
+              Professor of Cybersecurity
             </div>
             <div
               className="cy-mono"
@@ -108,7 +108,7 @@ export function Testimonials() {
                 letterSpacing: "0.08em",
               }}
             >
-              FIAP
+              Brazilian technical university
             </div>
           </div>
         </div>

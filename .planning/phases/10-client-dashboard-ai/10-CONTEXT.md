@@ -100,7 +100,7 @@ Não inclui: landing page/signup (Phase 11), painel admin (Phase 12), billing/St
 <specifics>
 ## Specific Ideas
 
-- Professor Rafael Santos (FIAP) validou: UX simples, IA mastigada, foco em PMEs sem time técnico
+- Professor [FIAP mentor] (FIAP) validou: UX simples, IA mastigada, foco em PMEs sem time técnico
 - Tom dos resumos AI: "O que aconteceu" + "O que fazer" — linguagem leiga, zero jargão técnico
 - LGPD é argumento de venda principal — dashboard deve ser visualmente impactante e fácil de entender
 - Design visual será refinado pelo usuário no Google AI Studio — Claude fornece estrutura/wireframes, não design final

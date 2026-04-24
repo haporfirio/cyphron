@@ -118,7 +118,7 @@ None — no new trust boundaries introduced beyond T-18-10 / T-18-11 already mod
    - Open https://supabase.com/dashboard → select the Cyphron **prod** project.
    - Left sidebar → *Authentication* → *Providers* → scroll to *Multi-Factor Auth*.
    - Toggle **TOTP = ON** → click **Save**.
-2. **(Optional now, mandatory after Plan 18-07 migrates `henrique@cyphron.com` to `auth.users`)** run the E2E manual test documented in 18-06-PLAN.md Task 4:
+2. **(Optional now, mandatory after Plan 18-07 migrates `admin@example.com` to `auth.users`)** run the E2E manual test documented in 18-06-PLAN.md Task 4:
    - Login at https://cyphronsec.com/admin/login with Supabase-auth credentials.
    - Expect redirect to `/admin/mfa/enroll` (lógica de redirect vem no Plan 18-07).
    - Wizard Step 1 renders real QR code.

@@ -26,7 +26,7 @@ key_files:
   created: []
   modified: []
 decisions:
-  - "D-18 PARTIAL: webhook Sentry->BS adiado pois eh paid feature ($29/mo Pay-as-you-go). Hub central satisfeito por convergencia de email no inbox henriqueaporfirio@gmail.com (Sentry email + BS email = mesmo destino). Reconsiderar quando MRR justificar paid plan OU migrar Sentry->BS Errors um dia."
+  - "D-18 PARTIAL: webhook Sentry->BS adiado pois eh paid feature ($29/mo Pay-as-you-go). Hub central satisfeito por convergencia de email no inbox [redacted-email] (Sentry email + BS email = mesmo destino). Reconsiderar quando MRR justificar paid plan OU migrar Sentry->BS Errors um dia."
   - "D-19 PARTIAL: push mobile chega mas sem som (iOS silent mode override = paid Critical Alerts feature). Email + push silencioso aceito como suficiente para bootstrap solo. Trade-off: alerta 3am pode nao acordar Henrique se celular em DND."
   - "Skip 'Sample incident' (google.com) do onboarding BS — mock que aparece em /Incidents para todos novos workspaces, ignora."
 metrics:
@@ -59,7 +59,7 @@ Entregar OBS-03 (uptime check /health + alerta) e OBS-04 (uptime check landing +
 
 **Conta:**
 - Workspace: `Cyphron` (Free tier — 10 monitores max, check interval min 3min)
-- Email login: `henriqueaporfirio@gmail.com`
+- Email login: `[redacted-email]`
 - Credenciais salvas em Bitwarden (`Cyphron — Better Stack`)
 
 **Monitor 1 — Cyphron Backend Health:**
@@ -92,8 +92,8 @@ Entregar OBS-03 (uptime check /health + alerta) e OBS-04 (uptime check landing +
 
 **Decisao (D-18 PARTIAL):**
 Webhook bridge adiado. Substituido por convergencia de email:
-- Sentry alert rule -> email henriqueaporfirio@gmail.com (existente desde 18-03/04)
-- Better Stack incident -> email henriqueaporfirio@gmail.com (configurado neste plano)
+- Sentry alert rule -> email [redacted-email] (existente desde 18-03/04)
+- Better Stack incident -> email [redacted-email] (configurado neste plano)
 - Mesmo inbox = "hub central" funcional. Inbox e o pager.
 
 **O que se perde:**
@@ -155,7 +155,7 @@ flyctl scale count web=1 -a cyphron-backend
 3. **Status page publica**: Better Stack oferece `status.cyphronsec.com` no Free tier — backlog Phase 19 (UX/marketing). Pitch: "transparency = trust" para PMEs avaliando o produto.
 4. **Heartbeats para Celery worker**: Better Stack Heartbeats (Free tier inclui) — backlog. Worker faz HTTP ping a cada N minutos; se BS nao recebe, alerta. Util quando 18-07 estabilizar e tivermos jobs criticos.
 5. **Sample incident "google.com"**: aparece em /Incidents como mock do onboarding BS. Sem acao necessaria — eh visual clutter aceito.
-6. **Convencao de email**: hoje todos alertas vao para `henriqueaporfirio@gmail.com`. Quando email `henrique@cyphron.com` for provisionado, migrar conta BS + Sentry para usar email profissional.
+6. **Convencao de email**: hoje todos alertas vao para `[redacted-email]`. Quando email `admin@example.com` for provisionado, migrar conta BS + Sentry para usar email profissional.
 
 ## Decisions Honored
 

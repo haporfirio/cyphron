@@ -55,17 +55,17 @@ async def test_valid_aal2_admin_token_accepted(monkeypatch):
     monkeypatch.setattr(
         settings,
         "ADMIN_EMAILS",
-        "henrique@cyphron.com,admin2@cyphron.com",
+        "admin@example.com,admin2@example.com",
     )
 
     from app.api.deps import require_admin_aal2
 
-    token = _make_token("aal2", "henrique@cyphron.com")
+    token = _make_token("aal2", "admin@example.com")
     request = _make_request_with_token(token)
     payload = await require_admin_aal2(request)
 
     assert payload["aal"] == "aal2"
-    assert payload["email"] == "henrique@cyphron.com"
+    assert payload["email"] == "admin@example.com"
     assert payload["sub"] == "user-id-abc"
 
 
@@ -73,11 +73,11 @@ async def test_aal1_token_rejected_with_403(monkeypatch):
     """HARD-01 D-10 T-18-08: AAL1 -> 403 'MFA required (AAL2)'."""
     from app.config import settings
     monkeypatch.setattr(settings, "SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setattr(settings, "ADMIN_EMAILS", "henrique@cyphron.com")
+    monkeypatch.setattr(settings, "ADMIN_EMAILS", "admin@example.com")
 
     from app.api.deps import require_admin_aal2
 
-    token = _make_token("aal1", "henrique@cyphron.com")
+    token = _make_token("aal1", "admin@example.com")
     request = _make_request_with_token(token)
 
     with pytest.raises(HTTPException) as exc:
@@ -91,7 +91,7 @@ async def test_non_admin_email_rejected_with_403(monkeypatch):
     """HARD-01 D-10 T-18-09: email not in ADMIN_EMAILS -> 403 'Not an admin'."""
     from app.config import settings
     monkeypatch.setattr(settings, "SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setattr(settings, "ADMIN_EMAILS", "henrique@cyphron.com")
+    monkeypatch.setattr(settings, "ADMIN_EMAILS", "admin@example.com")
 
     from app.api.deps import require_admin_aal2
 

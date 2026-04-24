@@ -25,7 +25,7 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 
 ### Planos e Tiers
 - **D-05:** Modelo de Plan flexível no banco que suporta N planos com limites configuráveis (domínios, endpoints, frequência, features). Estrutura pronta para múltiplos tiers futuros.
-- **D-06:** Começa com 1 plano "Completo" (R$4.500 setup + R$600/mês). Acesso total a todas as features. Blue Ocean definirá pricing e tiers adicionais depois — banco já suporta.
+- **D-06:** Começa com 1 plano "Completo" (R$4.500 setup + R$600/mês). Acesso total a todas as features. [accelerator program] definirá pricing e tiers adicionais depois — banco já suporta.
 - **D-07:** Admin pode criar, editar limites e desativar planos via CRUD no painel (ADMIN-02).
 
 ### Modelo Comercial & Integração Stripe
@@ -33,7 +33,7 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 - **D-08b:** Landing page (Phase 11) usa CTA tipo "Agendar demonstração" ou WhatsApp, não "Ver planos/preços". Alinha com modelo invite-only já decidido.
 - **D-08c:** Wow moment continua: cliente é convidado → vê dashboard com dados reais → recebe link de pagamento separadamente. Valor percebido antes do pagamento.
 - **D-09:** Métodos de pagamento: PIX + cartão de crédito. Ambos habilitados no Stripe Checkout como flags de configuração.
-- **D-10:** Desenvolvimento usa Stripe em modo teste (test API keys). Conta Stripe Brasil + CNPJ (MEI mínimo) são pré-requisitos para go-live, não para desenvolvimento. Blue Ocean orienta estrutura jurídica.
+- **D-10:** Desenvolvimento usa Stripe em modo teste (test API keys). Conta Stripe Brasil + CNPJ (MEI mínimo) são pré-requisitos para go-live, não para desenvolvimento. [accelerator program] orienta estrutura jurídica.
 - **D-11:** Webhooks Stripe para lifecycle de subscription: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.paid`, `invoice.payment_failed`. Atualizam status do cliente no banco automaticamente.
 
 ### Feature Gating e Inadimplência
@@ -116,7 +116,7 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 ## Specific Ideas
 
 - Admin NUNCA vê dados de segurança — LGPD Art. 46 é argumento de venda, não só compliance
-- Blue Ocean está acompanhando o projeto de perto e vai ajudar a definir pricing/tiers — estrutura no banco precisa ser flexível
+- [accelerator program] está acompanhando o projeto de perto e vai ajudar a definir pricing/tiers — estrutura no banco precisa ser flexível
 - Usuário quer ir ao ar o quanto antes — focar em funcional, seguro e leve
 - Stripe em modo teste primeiro, conta real + CNPJ quando perto do go-live
 - PIX é prioridade para PMEs brasileiras, cartão de crédito como complemento
@@ -129,9 +129,9 @@ Não inclui: landing page (Phase 11), dashboard do cliente (Phase 10), onboardin
 <deferred>
 ## Deferred Ideas
 
-- **Criação de CNPJ/MEI** — Pré-requisito de go-live, Blue Ocean orienta estrutura jurídica
+- **Criação de CNPJ/MEI** — Pré-requisito de go-live, [accelerator program] orienta estrutura jurídica
 - **Verificação PIX Automático** — Depende de conta Stripe Brasil verificada
-- **Múltiplos tiers de plano** — Banco suporta, Blue Ocean define pricing e limites por tier
+- **Múltiplos tiers de plano** — Banco suporta, [accelerator program] define pricing e limites por tier
 - **Preços na landing page** — Descartado: venda consultiva, preço não exposto publicamente. CTA é "Agendar demonstração"
 - **Self-service troca de plano** — Out of scope (REQUIREMENTS.md), admin altera manualmente para <50 clientes
 

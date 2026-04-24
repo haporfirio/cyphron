@@ -152,7 +152,7 @@ Three real product gaps were discovered during verification that are
       unrelated to Phase 13)
 - [x] Human verification of operator, client, and landing page flows
 - [x] Zero HTTP 500 in normal flow
-- [x] Platform ready for Blue Ocean pitch (with Stripe config + Fase 14
+- [x] Platform ready for [accelerator program] pitch (with Stripe config + Fase 14
       gaps as known prerequisites)
 
 ## Deviations

@@ -1,10 +1,10 @@
 # Fase 13 — Estabilizacao e Auditoria Final
 
 ## Objetivo
-Garantir que TODO o sistema Cyphron funciona de ponta a ponta, sem erros, sem inconsistencias, sem features quebradas. Preparar a plataforma para apresentacao na Blue Ocean e futuro deploy em producao.
+Garantir que TODO o sistema Cyphron funciona de ponta a ponta, sem erros, sem inconsistencias, sem features quebradas. Preparar a plataforma para apresentacao na [accelerator program] e futuro deploy em producao.
 
 ## Contexto
-- Assessoria Blue Ocean iniciada (R$4500, 2 meses)
+- Assessoria [accelerator program] iniciada (R$4500, 2 meses)
 - Nenhum deploy em producao ainda — foco e deixar tudo 100% local primeiro
 - Fase 12 (admin panel + billing) concluida com varios bugs corrigidos na verificacao
 - AI migrada de OpenRouter para Google Gemini

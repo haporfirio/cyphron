@@ -21,14 +21,14 @@ from app.utils.security import hash_password, verify_password
 
 OPERATORS = [
     {
-        "email": "henrique@cyphron.com",
-        "name": "Henrique",
-        "password": "CyphronAdmin1!",
+        "email": "admin@example.com",
+        "name": "Admin",
+        "password": "ChangeMe1!",
     },
     {
-        "email": "igor@cyphron.com",
-        "name": "Igor",
-        "password": "CyphronAdmin2!",
+        "email": "admin2@example.com",
+        "name": "Admin 2",
+        "password": "ChangeMe2!",
     },
 ]
 

@@ -94,8 +94,8 @@ See: .planning/REQUIREMENTS.md (v2.0 requirements with REQ-IDs)
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
 | Ferramenta interna (nao SaaS) | Validar conceito com poucos clientes antes de multi-tenancy | ✓ Good — foco correto para MVP, agora evoluindo para SaaS |
-| SaaS self-service multi-tenant | Professor Rafael Santos (FIAP) validou; elimina risco juridico de acessar dados de terceiros, escala melhor, PMEs preferem autonomia | — Pending |
-| UX simples para PMEs | Rafael recomendou; diferencial e IA mastigada sem time tecnico | — Pending |
+| SaaS self-service multi-tenant | Professor [FIAP mentor] (FIAP) validou; elimina risco juridico de acessar dados de terceiros, escala melhor, PMEs preferem autonomia | — Pending |
+| UX simples para PMEs | [FIAP mentor] recomendou; diferencial e IA mastigada sem time tecnico | — Pending |
 | Site + app mesmo dominio | Padrao SaaS: marketing → signup → dashboard no mesmo dominio | — Pending |
 | Todos os 4 monitoramentos no MVP | Cliente precisa perceber valor completo para justificar MRR | ✓ Good — 47 requisitos entregues |
 | Relatorios semi-automaticos | Balanceia automacao com qualidade — operador faz curadoria final | ✓ Good — AI prefill + edicao manual |

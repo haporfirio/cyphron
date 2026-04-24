@@ -5,7 +5,7 @@ depends_on: [13-stabilization-audit]
 created: 2026-04-10
 gathered: 2026-04-10
 status: Ready for planning
-origin: Descoberto durante verificacao humana da Fase 13 (plan 13-04) — gaps reais de valor do produto que impactam o pitch Blue Ocean e a percepcao do cliente
+origin: Descoberto durante verificacao humana da Fase 13 (plan 13-04) — gaps reais de valor do produto que impactam o pitch [accelerator program] e a percepcao do cliente
 ---
 
 # Phase 14: Product Completeness & Polish — Context
@@ -101,7 +101,7 @@ Fechar gaps de produto descobertos na verificacao humana da Fase 13-04. A maior 
   STRIPE_PIX_ENABLED=true
   STRIPE_PRICE_ID_COMPLETO=price_xxxxxxx
   FRONTEND_URL=http://localhost:5173
-  OPERATOR_EMAIL=henriqueaporfirio@gmail.com
+  OPERATOR_EMAIL=[redacted-email]
   ```
 - **D-19:** Smoke test E2E obrigatorio: admin envia link → cliente recebe email → clica → Stripe Checkout → paga com cartao test (4242 4242 4242 4242) → webhook processa → subscription fica `active` → cliente acessa dashboard. Documentar no README como iniciar `stripe listen --forward-to localhost:8080/api/stripe/webhook` para desenvolvimento local.
 
@@ -250,7 +250,7 @@ Areas onde o planner/executor tem liberdade dentro das decisoes acima:
 <specifics>
 ## Specific Ideas
 
-- **"Dominio monitora apenas dominio e SSL, o cliente pode pensar: 'isso eu mesmo consigo'. Quando entra identificar tecnologias expostas e relacionar possiveis CVEs, ai aparece um diferencial mais concreto e valor mais forte para o produto."** — citacao direta do Henrique que motiva o workstream CVE. O pitch Blue Ocean depende disso.
+- **"Dominio monitora apenas dominio e SSL, o cliente pode pensar: 'isso eu mesmo consigo'. Quando entra identificar tecnologias expostas e relacionar possiveis CVEs, ai aparece um diferencial mais concreto e valor mais forte para o produto."** — citacao direta do Henrique que motiva o workstream CVE. O pitch [accelerator program] depende disso.
 - **Wow moment preservado:** cliente ativado ve dashboard popular imediatamente (scans async em background). Falhas transitorias de scan nao bloqueiam ativacao.
 - **LGPD como diferencial de venda:** admin NUNCA ve dados de seguranca (Phase 9 D-04). Reforcar esse isolamento ao adicionar o botao "Gerar advisor agora" — o botao dispara a geracao mas admin nao LE o conteudo do advisor.
 - **Deploy e o proximo milestone:** Fase 14 e ultima de produto, depois criar milestone "Deploy v3.1" separado (nao misturar features com infra).

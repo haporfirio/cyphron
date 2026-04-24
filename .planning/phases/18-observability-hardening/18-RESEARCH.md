@@ -416,8 +416,8 @@ CF Access application config (via Cloudflare dashboard → Zero Trust → Access
 - **Type:** Self-hosted
 - **Application domain:** `api.cyphronsec.com`
 - **Path:** `/api/admin/*` [CITED: https://developers.cloudflare.com/cloudflare-one/access-controls/policies/app-paths/ — wildcard `/api/admin/*` covers all subpaths but NOT `/api/admin` itself; add second path rule `/api/admin` exact if needed]
-- **Identity providers:** Google OAuth (henrique@cyphron.com) + One-time PIN fallback [CITED: CF docs 2026]
-- **Policy:** Allow include `emails: henrique@cyphron.com`
+- **Identity providers:** Google OAuth (admin@example.com) + One-time PIN fallback [CITED: CF docs 2026]
+- **Policy:** Allow include `emails: admin@example.com`
 
 ### Pattern 6: CORS Strict + Preflight
 
@@ -557,7 +557,7 @@ Fase 18 é principalmente **adição** (Sentry, Better Stack, MFA, CF Access rea
 
 | Category | Items Found | Action Required |
 |----------|-------------|------------------|
-| Stored data | `public.users` table (1 row: henrique@cyphron.com com bcrypt hash); `public.sessions` table com sessions ativas da dual-auth; coluna `email_alerts_enabled` e `email_report_enabled` já **dropadas** em migration 009 | Criar user em `auth.users` via Admin API (D-08); invalidar todas sessões `public.sessions` quando migrar; fallback drop `public.users` (D-11) |
+| Stored data | `public.users` table (1 row: admin@example.com com bcrypt hash); `public.sessions` table com sessions ativas da dual-auth; coluna `email_alerts_enabled` e `email_report_enabled` já **dropadas** em migration 009 | Criar user em `auth.users` via Admin API (D-08); invalidar todas sessões `public.sessions` quando migrar; fallback drop `public.users` (D-11) |
 | Live service config | CF Access Application "Cyphron Admin" (removida na Phase 17), precisa recriar com path-scope `/api/admin/*`; Google OAuth no CF Zero Trust (se não existe, provisionar); Supabase Project Settings → Authentication → MFA TOTP (habilitar) | Provisionamento manual via dashboards (documentar no runbook) |
 | OS-registered state | Nada aplicável (Fly machines, não Windows tasks/systemd/launchd) | None — validado por inspeção `fly.toml` |
 | Secrets/env vars | `CF_AUD_TAG` (removido em Phase 17, precisa re-set); `CF_TEAM_DOMAIN` idem; `SENTRY_DSN` (backend, novo); `SENTRY_ENVIRONMENT` (novo); `SENTRY_AUTH_TOKEN` (Vercel build-time, novo); `VITE_SENTRY_DSN` (Vercel runtime, novo); `BETTER_STACK_WEBHOOK_URL` (se usar webhook Sentry→BS); `ADMIN_EMAILS` (CSV em backend, novo) | `flyctl secrets set ...` + Vercel dashboard; documentar no guia env vars |
@@ -791,14 +791,14 @@ curl -i https://api.cyphronsec.com/api/admin/clients/
 | A7 | Fly.io `[env] BACKEND_URL` string "https://cyphron-backend.fly.dev" vs "https://api.cyphronsec.com" afeta `_is_prod` check em main.py:78 | Pattern 1 | Baixo — ajustar pattern ou usar env var dedicada `ENVIRONMENT` |
 | A8 | `react-router` v7 no projeto (confirmado em package.json "react-router: ^7.13.1") suporta `reactRouterV7BrowserTracingIntegration` | Pattern 2 | Baixo — docs confirmam suporte v7; se API renomear, cair pra `browserTracingIntegration` simples |
 | A9 | Cloudflare Access application existente (Phase 6/17) pode ser recriada com mesmo TEAM_DOMAIN | Pattern 5 | Baixo — só reconfig UI |
-| A10 | Admin email `henrique@cyphron.com` é válido em `auth.users` (não foi já migrado acidentalmente) | D-08 | Médio — se já existir, pular createUser e ir pra reset direto. Validar com `supabase.auth.admin.listUsers()` antes. |
+| A10 | Admin email `admin@example.com` é válido em `auth.users` (não foi já migrado acidentalmente) | D-08 | Médio — se já existir, pular createUser e ir pra reset direto. Validar com `supabase.auth.admin.listUsers()` antes. |
 
 ## Open Questions
 
 1. **Qual é o ADMIN_EMAILS format?**
    - What we know: precisamos distinguir "admin" de "cliente" no backend. Frontend confia em `/admin/*` route mas backend precisa validar.
    - What's unclear: CSV em env var? Lookup em tabela? Claim no JWT Supabase user_metadata?
-   - Recommendation: Env var `ADMIN_EMAILS=henrique@cyphron.com` simples + check no `require_admin_aal2`. Fase futura: migrar pra `user_metadata.role='admin'` via Admin API.
+   - Recommendation: Env var `ADMIN_EMAILS=admin@example.com` simples + check no `require_admin_aal2`. Fase futura: migrar pra `user_metadata.role='admin'` via Admin API.
 
 2. **Should we use Sentry "Generic Webhook" ou "Alert Rule"?**
    - What we know: ambos suportam Better Stack; Alert Rule permite filtros (só erros críticos disparam BS).
@@ -816,7 +816,7 @@ curl -i https://api.cyphronsec.com/api/admin/clients/
    - Recommendation: configurar com `interval: 180s` (3min) no dashboard; monitorar se alerta chega em prazo aceitável. Se quiser 1min, upgrade ou mover pra UptimeRobot paralelo.
 
 5. **CF Access "emergency PIN" — qual email recebe?**
-   - What we know: Henrique tem henrique@cyphron.com (Google OAuth principal).
+   - What we know: Henrique tem admin@example.com (Google OAuth principal).
    - What's unclear: se Google Workspace cair, PIN vai pro mesmo email (inacessível)?
    - Recommendation: adicionar 2º email pessoal (Gmail) como fallback PIN recipient no CF Access policy. Documentar em runbook.
 

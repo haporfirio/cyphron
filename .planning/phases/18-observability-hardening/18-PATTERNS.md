@@ -1128,7 +1128,7 @@ def test_valid_aal2_admin_token_accepted(monkeypatch):
     """HARD-01: require_admin_aal2 accepts a valid AAL2 JWT."""
     # Generate a dummy token with aal=aal2 + admin email
     token = pyjwt.encode(
-        {"sub": "abc", "aal": "aal2", "email": "henrique@cyphron.com",
+        {"sub": "abc", "aal": "aal2", "email": "admin@example.com",
          "aud": "authenticated", "exp": 9999999999},
         "secret",
         algorithm="HS256",

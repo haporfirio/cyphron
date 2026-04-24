@@ -54,8 +54,8 @@ Vercel dashboard mostrou deploy "3UKqbMwqJ" em production status Ready 16s após
 ### Task 2: E2E browser validation (MANUAL)
 
 Usuário validou no Chrome em janela anônima:
-- ✅ https://cyphronsec.com/admin/login → login real com `henrique@cyphron.com` + senha → redireciona pra `/admin/metricas`
-- ✅ Badge "Admin" no sidebar, nome "Henrique", email `henrique@cyphron.com`
+- ✅ https://cyphronsec.com/admin/login → login real com `admin@example.com` + senha → redireciona pra `/admin/metricas`
+- ✅ Badge "Admin" no sidebar, nome "Henrique", email `admin@example.com`
 - ✅ `/admin/metricas` → "Métricas da Plataforma" com "Sem dados suficientes" (empty state correto)
 - ✅ `/admin/clientes` → "Nenhum cliente cadastrado" (empty state correto)
 - ✅ `/admin/relatorios` → "Nenhum relatório gerado" (empty state correto)

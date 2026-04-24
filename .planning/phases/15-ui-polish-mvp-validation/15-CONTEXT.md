@@ -7,22 +7,22 @@
 <domain>
 ## Phase Boundary
 
-Polimento visual da landing page para atender feedback da equipe Blue Ocean + correção de 2 bugs pendentes. Escopo limitado à landing page — dashboard do cliente e admin NÃO entram.
+Polimento visual da landing page para atender feedback da equipe [accelerator program] + correção de 2 bugs pendentes. Escopo limitado à landing page — dashboard do cliente e admin NÃO entram.
 
 **Escopo da fase:**
-1. Remover botão/link do WhatsApp de toda a landing page (prioridade Blue Ocean)
+1. Remover botão/link do WhatsApp de toda a landing page (prioridade [accelerator program])
 2. Substituir mockup JSX da seção "Veja o Cyphron em ação" por screenshots reais do sistema com tabs interativas
 3. Otimização de performance da landing page (animações framer-motion causando lentidão percebida)
 4. Bug fix: botão "Novo cliente" faltando em `/admin/clientes`
 5. Bug fix: 500 em `/api/reports/` (possível regressão da 14-03)
 
 **Fora do escopo:**
-- Formulário de lead capture com integração Trello (Blue Ocean vai providenciar — aguardar)
+- Formulário de lead capture com integração Trello ([accelerator program] vai providenciar — aguardar)
 - Deploy para produção (próximo milestone)
 - Polimento visual de dashboard do cliente ou admin
 - Novas features ou capabilities
 
-**Deadline:** Reunião Blue Ocean 2026-04-15
+**Deadline:** Reunião [accelerator program] 2026-04-15
 
 </domain>
 
@@ -32,7 +32,7 @@ Polimento visual da landing page para atender feedback da equipe Blue Ocean + co
 ### Remoção do WhatsApp
 - **D-01:** Remover TODAS as referências ao WhatsApp da landing page: Hero CTA, CTAFinal botão, CTAFinal form submit, e qualquer constante `WHATSAPP_URL`.
 - **D-02:** Hero CTA "Solicitar Demonstração" muda de link WhatsApp para `scroll to #contato` (âncora para a seção CTAFinal no final da página).
-- **D-03:** CTAFinal: remover botão "Falar pelo WhatsApp" e remover a lógica de abrir WhatsApp no submit do formulário. Formulário continua existindo visualmente como placeholder até Blue Ocean enviar a integração Trello. Submit pode mostrar mensagem de confirmação sem ação externa.
+- **D-03:** CTAFinal: remover botão "Falar pelo WhatsApp" e remover a lógica de abrir WhatsApp no submit do formulário. Formulário continua existindo visualmente como placeholder até [accelerator program] enviar a integração Trello. Submit pode mostrar mensagem de confirmação sem ação externa.
 
 ### Seção "Veja o Cyphron em ação" (ProductPreview)
 - **D-04:** Substituir o mockup JSX codificado (dashboard fake com dados hardcoded) por **screenshots reais do sistema** em formato de carrossel com tabs.
@@ -114,17 +114,17 @@ Polimento visual da landing page para atender feedback da equipe Blue Ocean + co
 <specifics>
 ## Specific Ideas
 
-- **Feedback direto da Blue Ocean:** "Remover botão do WhatsApp" (prioridade) + "Adicionar mais imagens do sistema" na seção "Veja o Cyphron em ação"
+- **Feedback direto da [accelerator program]:** "Remover botão do WhatsApp" (prioridade) + "Adicionar mais imagens do sistema" na seção "Veja o Cyphron em ação"
 - **Visão do usuário para as tabs:** "Uma tela com os botões Overview, Alertas, AI, CVE e quando o cliente clicar, faz um efeito trocando de tela" — objetivo é mostrar como o cliente será atendido dentro do sistema
 - **Performance:** Usuário relata lentidão percebida na landing page ("de vez em quando sinto que ele está travado")
-- **Formulário de contato:** Blue Ocean vai providenciar formulário com integração Trello — NÃO implementar agora, manter placeholder visual
+- **Formulário de contato:** [accelerator program] vai providenciar formulário com integração Trello — NÃO implementar agora, manter placeholder visual
 
 </specifics>
 
 <deferred>
 ## Deferred Ideas
 
-- Formulário de lead capture com integração Trello — aguardando Blue Ocean providenciar
+- Formulário de lead capture com integração Trello — aguardando [accelerator program] providenciar
 - Deploy para produção — próximo milestone dedicado
 - Polimento visual do dashboard do cliente e admin — fora do escopo desta fase
 

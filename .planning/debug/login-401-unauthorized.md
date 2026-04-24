@@ -1,6 +1,6 @@
 ---
 status: awaiting_human_verify
-trigger: "Login com henrique@cyphron.com / CyphronAdmin1! retorna 401 Unauthorized no endpoint POST /api/auth/login"
+trigger: "Login com admin@example.com / CyphronAdmin1! retorna 401 Unauthorized no endpoint POST /api/auth/login"
 created: 2026-03-26T00:00:00Z
 updated: 2026-03-26T00:02:00Z
 ---
@@ -17,7 +17,7 @@ next_action: Await human verification
 expected: Login com credenciais validas deve retornar 200 com token de autenticacao e redirecionar para o dashboard
 actual: POST /api/auth/login retorna 401 Unauthorized
 errors: "POST /api/auth/login HTTP/1.1" 401 Unauthorized (visto nos logs do servidor em 127.0.0.1:55183)
-reproduction: Acessar o frontend, inserir email henrique@cyphron.com e senha CyphronAdmin1!, clicar em login
+reproduction: Acessar o frontend, inserir email admin@example.com e senha CyphronAdmin1!, clicar em login
 started: Usuario reportou agora - nao sabemos se ja funcionou antes
 
 ## Eliminated
@@ -38,7 +38,7 @@ started: Usuario reportou agora - nao sabemos se ja funcionou antes
 
 - timestamp: 2026-03-26T00:00:10Z
   checked: User exists in database
-  found: henrique@cyphron.com exists (id=1), hash=$2b$12$I5ZuDS..., is_active=True, created 2026-03-20, updated_at=None
+  found: admin@example.com exists (id=1), hash=$2b$12$I5ZuDS..., is_active=True, created 2026-03-20, updated_at=None
   implication: User was seeded and never modified
 
 - timestamp: 2026-03-26T00:00:20Z
@@ -63,12 +63,12 @@ started: Usuario reportou agora - nao sabemos se ja funcionou antes
 
 - timestamp: 2026-03-26T00:01:10Z
   checked: Re-ran seed after fix; tested verify_password for both users
-  found: henrique@cyphron.com hash refreshed; both users verify=True
+  found: admin@example.com hash refreshed; both users verify=True
   implication: Fix works at the data layer
 
 - timestamp: 2026-03-26T00:01:20Z
-  checked: HTTP POST /api/auth/login with henrique@cyphron.com / CyphronAdmin1!
-  found: Returns 200 with {"user":{"id":1,"email":"henrique@cyphron.com","name":"Henrique"}}
+  checked: HTTP POST /api/auth/login with admin@example.com / CyphronAdmin1!
+  found: Returns 200 with {"user":{"id":1,"email":"admin@example.com","name":"Henrique"}}
   implication: Login endpoint works end-to-end
 
 - timestamp: 2026-03-26T00:01:30Z
@@ -78,7 +78,7 @@ started: Usuario reportou agora - nao sabemos se ja funcionou antes
 
 ## Resolution
 
-root_cause: The bcrypt password hash for henrique@cyphron.com stored in the database was generated on 2026-03-20 with an older version of pwdlib/bcrypt. After a library upgrade to pwdlib 0.3.0 + bcrypt 5.0.0, the stored hash became unverifiable against the correct plaintext password. verify_password('CyphronAdmin1!', stored_hash) returned False even though the password was correct. The seed script was idempotent (skip-if-exists) so re-running it did NOT fix the hash.
-fix: Updated seed_operators.py to detect stale password hashes (where verify fails against the known password) and re-hash them. Re-ran the seed, which refreshed henrique@cyphron.com's hash. Igor's hash was already compatible.
+root_cause: The bcrypt password hash for admin@example.com stored in the database was generated on 2026-03-20 with an older version of pwdlib/bcrypt. After a library upgrade to pwdlib 0.3.0 + bcrypt 5.0.0, the stored hash became unverifiable against the correct plaintext password. verify_password('CyphronAdmin1!', stored_hash) returned False even though the password was correct. The seed script was idempotent (skip-if-exists) so re-running it did NOT fix the hash.
+fix: Updated seed_operators.py to detect stale password hashes (where verify fails against the known password) and re-hash them. Re-ran the seed, which refreshed admin@example.com's hash. [ex-partner]'s hash was already compatible.
 verification: (1) verify_password returns True for both users. (2) HTTP POST /api/auth/login returns 200 with user data. (3) All 5 auth tests pass.
 files_changed: [backend/seeds/seed_operators.py]

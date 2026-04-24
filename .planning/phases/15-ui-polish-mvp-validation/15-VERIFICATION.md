@@ -21,7 +21,7 @@ human_verification:
 
 # Phase 15: UI Polish & MVP Validation — Verification Report
 
-**Phase Goal:** Polimento visual da landing page para reuniao Blue Ocean (2026-04-15): remover WhatsApp, substituir mockup por screenshots reais com tabs interativas, otimizar performance de animacoes, e corrigir 2 bugs pendentes (botao Novo cliente + 500 em /api/reports/)
+**Phase Goal:** Polimento visual da landing page para reuniao [accelerator program] (2026-04-15): remover WhatsApp, substituir mockup por screenshots reais com tabs interativas, otimizar performance de animacoes, e corrigir 2 bugs pendentes (botao Novo cliente + 500 em /api/reports/)
 **Verified:** 2026-04-12T22:00:00Z
 **Status:** human_needed
 **Re-verification:** No — verificacao inicial
@@ -135,7 +135,7 @@ Os IDs D-01 a D-11 sao **codigos de decisao locais da Fase 15** (definidos em `1
 
 | Arquivo | Linha | Padrao | Severidade | Impacto |
 |---------|-------|--------|-----------|---------|
-| `CTAFinal.tsx` | 59 | "Preencha o formulario ao lado e entraremos em contato em breve." | INFO | Placeholder intencional per D-03. Formulario aguarda integracao Trello da Blue Ocean. Nao e bug. |
+| `CTAFinal.tsx` | 59 | "Preencha o formulario ao lado e entraremos em contato em breve." | INFO | Placeholder intencional per D-03. Formulario aguarda integracao Trello da [accelerator program]. Nao e bug. |
 
 Nenhum blocker ou warning encontrado. O placeholder do CTAFinal e documentado e esperado.
 

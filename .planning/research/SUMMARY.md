@@ -108,7 +108,7 @@ The pitfall research is code-verified against the actual Cyphron codebase — sp
 
 3. **Dual auth creating security gaps** — custom cookie sessions (operator) and Supabase Auth JWT (clients) co-existing with the same `postgres` DB role means a misrouted request gets god-mode DB access that bypasses all RLS. Fix: strict dependency chain with no overlap; `postgres` role only for admin/Celery, never for client paths.
 
-4. **Admin panel seeing client security data** — simplest admin implementation is "bypass all restrictions." This violates the design principle (Professor Rafael Santos recommendation) and creates LGPD Art. 46 liability. Fix: admin endpoints expose only aggregate/billing data; RLS explicit DENY on security tables for admin role; admin frontend has no routes to security-data components.
+4. **Admin panel seeing client security data** — simplest admin implementation is "bypass all restrictions." This violates the design principle (Professor [FIAP mentor] recommendation) and creates LGPD Art. 46 liability. Fix: admin endpoints expose only aggregate/billing data; RLS explicit DENY on security tables for admin role; admin frontend has no routes to security-data components.
 
 5. **RLS policy performance cliff** — missing indexes on `client_id` columns referenced in RLS policies cause 10-100x query degradation in production on `access_logs` and `monitor_results` (high-volume tables). Fix: B-tree and compound indexes must be created in the SAME migration that adds RLS policies; use `CREATE INDEX CONCURRENTLY`.
 
@@ -206,7 +206,7 @@ Based on combined research, the phase structure is dictated by hard dependencies
 
 ### Phase 7: Admin Panel
 
-**Rationale:** Can be parallelized with Phase 6. Platform metrics visibility for Henrique. Deliberately designed to show platform data ONLY — no client security data access (LGPD liability, Professor Rafael Santos recommendation from PROJECT.md).
+**Rationale:** Can be parallelized with Phase 6. Platform metrics visibility for Henrique. Deliberately designed to show platform data ONLY — no client security data access (LGPD liability, Professor [FIAP mentor] recommendation from PROJECT.md).
 
 **Delivers:** Platform metrics dashboard (active tenants, MRR estimate, plan distribution, recent signups); tenant management CRUD (plan overrides, activation/deactivation); zero routes to client security data; audit logging on all admin actions.
 

@@ -43,7 +43,7 @@ class Settings(BaseSettings):
     SUPABASE_ANON_KEY: str = ""
     SUPABASE_SERVICE_KEY: str = ""
     SUPABASE_JWT_SECRET: str = ""
-    ADMIN_EMAILS: str = "henrique@cyphron.com,henriqueaporfirio@gmail.com"  # CSV of admin emails (D-15) -- Phase 18 Plan 18-05/18-07. Gmail kept until cyphron.com domain is provisioned.
+    ADMIN_EMAILS: str = ""  # CSV of admin emails (D-15) — configure per deployment via env var
 
     # Observability (Sentry — Phase 18 OBS-01)
     SENTRY_DSN: str = ""

@@ -5,10 +5,10 @@
 
 ## Pre-Discussion Context
 
-- Blue Ocean já viu landing page, dashboard cliente e admin
-- Duas orientações diretas da Blue Ocean: (1) remover WhatsApp, (2) mais imagens do sistema
-- Deadline: reunião Blue Ocean 2026-04-15
-- Formulário de lead capture será providenciado pela Blue Ocean (com Trello)
+- [accelerator program] já viu landing page, dashboard cliente e admin
+- Duas orientações diretas da [accelerator program]: (1) remover WhatsApp, (2) mais imagens do sistema
+- Deadline: reunião [accelerator program] 2026-04-15
+- Formulário de lead capture será providenciado pela [accelerator program] (com Trello)
 
 ## Gray Areas Discussed
 
@@ -46,6 +46,6 @@
 
 ## Additional Items
 
-- Mensagem para Blue Ocean sobre formulário de lead capture foi redigida
+- Mensagem para [accelerator program] sobre formulário de lead capture foi redigida
 - 2 bug fixes (botão "Novo cliente" + 500 em /api/reports/) incluídos no final da fase
 - Performance da landing page adicionada ao escopo após feedback do usuário

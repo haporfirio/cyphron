@@ -113,8 +113,8 @@ None.
 None - no external service configuration required.
 
 ## Next Phase Readiness
-- Landing page is WhatsApp-free and performance-optimized, ready for Blue Ocean meeting 2026-04-15
-- CTAFinal form is a visual placeholder — awaiting Blue Ocean Trello integration
+- Landing page is WhatsApp-free and performance-optimized, ready for [accelerator program] meeting 2026-04-15
+- CTAFinal form is a visual placeholder — awaiting [accelerator program] Trello integration
 - Plans 15-02 (ProductPreview) and 15-03 (bug fixes) already completed
 
 ## Self-Check: PASSED

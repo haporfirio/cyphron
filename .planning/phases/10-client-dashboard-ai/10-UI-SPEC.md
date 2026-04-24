@@ -348,7 +348,7 @@ All copy is in Brazilian Portuguese (pt-BR). Language must be simple, non-techni
 | Dashboard greeting (warning) | "Bem-vindo de volta. Alguns itens precisam da sua atencao." |
 | Dashboard greeting (critical) | "Bem-vindo de volta. Ha alertas criticos que precisam de acao imediata." |
 
-**Source:** CONTEXT.md D-03 (AI summary format), D-06 (LGPD labels); Overview.tsx existing copy; Professor Rafael Santos feedback (UX simples, IA mastigada)
+**Source:** CONTEXT.md D-03 (AI summary format), D-06 (LGPD labels); Overview.tsx existing copy; Professor [FIAP mentor] feedback (UX simples, IA mastigada)
 
 ---
 

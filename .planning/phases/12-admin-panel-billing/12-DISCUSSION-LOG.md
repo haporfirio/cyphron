@@ -61,7 +61,7 @@
 | Claude decide a estrutura | Modelo flexível no banco | ✓ |
 
 **User's choice:** Claude decide — modelo flexível que suporte N planos
-**Notes:** Usuário revelou que não havia pensado em tiers. Modelo atual é pacote único (R$4.500 setup + R$600/mês). Blue Ocean vai ajudar a definir pricing. Decisão: 1 plano completo agora, estrutura flexível para tiers futuros.
+**Notes:** Usuário revelou que não havia pensado em tiers. Modelo atual é pacote único (R$4.500 setup + R$600/mês). [accelerator program] vai ajudar a definir pricing. Decisão: 1 plano completo agora, estrutura flexível para tiers futuros.
 
 ### Limites do plano
 
@@ -88,7 +88,7 @@
 | Não, preciso criar | Sem conta Stripe | ✓ |
 | Em processo | Começou mas não finalizou | |
 
-**User's choice:** Não tem conta Stripe ainda. Também não tem CNPJ/MEI. Blue Ocean vai orientar. Desenvolvimento usa modo teste.
+**User's choice:** Não tem conta Stripe ainda. Também não tem CNPJ/MEI. [accelerator program] vai orientar. Desenvolvimento usa modo teste.
 
 ### Métodos de pagamento
 
@@ -145,8 +145,8 @@
 
 ## Deferred Ideas
 
-- Criação de CNPJ/MEI (Blue Ocean orienta)
+- Criação de CNPJ/MEI ([accelerator program] orienta)
 - Verificação PIX Automático (depende conta Stripe Brasil)
-- Múltiplos tiers (banco suporta, Blue Ocean define)
+- Múltiplos tiers (banco suporta, [accelerator program] define)
 - Preços na landing page
 - Self-service troca de plano

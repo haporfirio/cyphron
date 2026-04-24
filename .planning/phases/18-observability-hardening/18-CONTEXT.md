@@ -27,11 +27,11 @@ Stripe live keys preparation entra como checklist passivo (só ativa quando CNPJ
 - **D-03:** UI cleanup — remover botão fantasma "Criar conta" de `/login` (cliente). Procurar em `frontend/src/pages/client/ClientLoginPage.tsx` ou `frontend/src/components/features/auth/ClientLoginForm.tsx`.
 - **D-04:** Worker auto-start investigation ENTRA. Validar `auto_stop_machines` / `auto_start_machines` em `fly.toml`, testar que Celery beat consegue acordar workers sob demanda.
 - **D-05:** Quota monitoring externa (Gemini, Stripe, Supabase, Upstash, CF, Vercel, Fly) DEFER pra pós-MVP. Documentar como OBS-05 no backlog formal. Implementar quando chegar 1º cliente pago.
-- **D-06:** Dogfooding cyphronsec.com — criar invitation do próprio domínio como primeiro cliente no painel admin após schema cleanup. Ativar TODOS os monitores (uptime, SSL, DNS, CVE, headers). Usar como dashboard live pra Blue Ocean/LinkedIn.
+- **D-06:** Dogfooding cyphronsec.com — criar invitation do próprio domínio como primeiro cliente no painel admin após schema cleanup. Ativar TODOS os monitores (uptime, SSL, DNS, CVE, headers). Usar como dashboard live pra [accelerator program]/LinkedIn.
 
 ### Auth Consolidation
 - **D-07:** **Consolidar 100% em Supabase Auth**. Remove sistema bcrypt backend completamente.
-- **D-08:** Migrar user `henrique@cyphron.com` de `public.users` (bcrypt) pra `auth.users` (Supabase). Password reset via Supabase para setar nova senha.
+- **D-08:** Migrar user `admin@example.com` de `public.users` (bcrypt) pra `auth.users` (Supabase). Password reset via Supabase para setar nova senha.
 - **D-09:** Remover dependências `bcrypt` / `passlib` do `requirements.txt` backend após migração.
 - **D-10:** `/admin/login` passa a usar Supabase JWT em vez de token backend. Reaproveitar middleware Supabase que já existe no fluxo cliente.
 - **D-11:** Remover tabela `public.users` (ou deixar read-only) após migração validada.
@@ -53,7 +53,7 @@ Stripe live keys preparation entra como checklist passivo (só ativa quando CNPJ
 
 ### Hardening
 - **D-23:** **CF Access reativar escopado** em `/api/admin/*` apenas. Rotas cliente (`/api/client/*`) e auth (`/api/auth/*`) ficam públicas atrás de WAF Cloudflare normal. Re-adicionar `CF_AUD_TAG` secret no Fly.io, ajustar middleware `CloudflareAccessMiddleware` pra só aplicar em rotas admin.
-- **D-24:** Método de auth Cloudflare Access: Google OAuth (henrique@cyphron.com) + emergency fallback via one-time PIN por email.
+- **D-24:** Método de auth Cloudflare Access: Google OAuth (admin@example.com) + emergency fallback via one-time PIN por email.
 - **D-25:** **Branch protection no master**: exige PR, CI passando, CODEOWNERS. Admin bypass desabilitado.
 - **D-26:** `CODEOWNERS` cobrindo `backend/` e `frontend/` → `@haporfirio`.
 - **D-27:** **Rate limit diferenciado por tipo de usuário**:
@@ -85,7 +85,7 @@ Cada passo abaixo precisa ser **validado manualmente + smoke test automatizado**
 
 ### 2. Primeiro contato (lead capture)
 - [ ] **Cliente preenche formulário contato** (nome, empresa, email, descrição).
-- [ ] Webhook dispara (destino: TBD — memory `project_busca_webhook.md` aponta que Busca ainda falta configurar; pode ser email pra `henrique@cyphron.com` por enquanto).
+- [ ] Webhook dispara (destino: TBD — memory `project_busca_webhook.md` aponta que Busca ainda falta configurar; pode ser email pra `admin@example.com` por enquanto).
 - [ ] Cliente vê tela de sucesso "Recebemos seu contato, retornamos em 24h".
 
 ### 3. Admin qualifica e convida
@@ -125,7 +125,7 @@ Cada passo abaixo precisa ser **validado manualmente + smoke test automatizado**
 
 ### 9. Dogfooding (D-06)
 - [ ] `cyphronsec.com` criado como cliente no painel admin com todos os monitores ativos.
-- [ ] Dashboard live com dados REAIS — usar em pitch Blue Ocean + LinkedIn.
+- [ ] Dashboard live com dados REAIS — usar em pitch [accelerator program] + LinkedIn.
 
 ### 10. Recuperação de senha / logout
 - [ ] Cliente esquece senha → `/login` → "Esqueci senha" → Supabase envia reset email → cliente define nova.
@@ -232,7 +232,7 @@ Cada passo abaixo precisa ser **validado manualmente + smoke test automatizado**
 - **"Quero tudo BEM feito, sem gargalos"** — explicit signal de priorizar qualidade sobre velocidade nesta fase. Planner deve refletir isso em task breakdown: testar cada passo antes de avançar, não acumular débitos.
 - **"Quero entender TODO O FLUXO"** — seção `<user_journey>` foi criada especificamente pra essa request. Na fase de execução, Claude deve guiar o usuário pela jornada validando cada passo com demonstração (screenshot, curl, browser test).
 - **Overhead de 9 contas preocupa o usuário** — Better Stack como hub central + Bitwarden foram adicionados explicitamente pra endereçar isso (D-18, D-22).
-- **Blue Ocean pitch em 2026-04-15 (já passou em 2026-04-16 hoje)** — dogfooding dá dashboard real pra mostrar em próximas iterações.
+- **[accelerator program] pitch em 2026-04-15 (já passou em 2026-04-16 hoje)** — dogfooding dá dashboard real pra mostrar em próximas iterações.
 - **Priorização pessoal Red Hat** (memory `project_priorities_apr14.md`) — fase 18 pode paralelizar com curso Red Hat se for bem planejada (blocos curtos de trabalho).
 
 </specifics>
@@ -248,7 +248,7 @@ Itens que surgiram mas ficam pra outras fases (mantidos documentados pra não pe
 - **Smoke tests E2E automatizados** — Playwright rodando os 10 passos da jornada. Fase 19 (VAL-01..04).
 
 ### Pós-MVP (depois do 1º cliente pago)
-- **Quota monitoring externa** — Gemini, Stripe, Supabase, Upstash, Cloudflare, Vercel, Fly. Task Celery diária + dashboard. Quando chegar 1º cliente real (pós-Blue Ocean).
+- **Quota monitoring externa** — Gemini, Stripe, Supabase, Upstash, Cloudflare, Vercel, Fly. Task Celery diária + dashboard. Quando chegar 1º cliente real (pós-[accelerator program]).
 - **Sentry Team tier upgrade** — US$26/mês quando receita existir. Ganha session replay (vídeo do que usuário fez antes do erro).
 - **SMS alerts (Better Stack paid)** — se email + push não forem confiáveis.
 - **Self-hosted Sentry** — considerar se custo Sentry pago estourar orçamento com escala.

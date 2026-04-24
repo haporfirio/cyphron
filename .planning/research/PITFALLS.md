@@ -261,7 +261,7 @@ Mistakes that cause significant rework, degraded UX, or operational complexity. 
 **Why it happens:** The easiest admin implementation is "bypass all restrictions." Every tutorial, every boilerplate, every SaaS framework defaults to "admin sees everything." Building an admin that deliberately CANNOT see certain data requires intentional architecture, not just role-based access.
 
 **Cyphron-specific context:**
-- Professor Rafael Santos (FIAP) specifically recommended this separation to eliminate legal risk
+- Professor [FIAP mentor] (FIAP) specifically recommended this separation to eliminate legal risk
 - Current system has Henrique seeing all client data -- this must change
 - The value proposition is "PMEs control their own security data without intermediaries"
 - LGPD Art. 46 places responsibility on whoever has access to personal data

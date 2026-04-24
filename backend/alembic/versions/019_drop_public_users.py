@@ -1,6 +1,6 @@
 """Drop public.users and public.sessions (Phase 18 D-11).
 
-After henrique@cyphron.com has been migrated to Supabase auth.users
+After admin@example.com has been migrated to Supabase auth.users
 (operational task in Plan 18-07 Task 1), and after all admin routes
 use ``require_admin_aal2`` (Plan 18-07 Task 3), the public.users and
 public.sessions tables are no longer read or written by admin code.

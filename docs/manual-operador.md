@@ -34,8 +34,8 @@ Esse comando cria dois operadores pre-configurados:
 
 | Operador | Email | Senha |
 |----------|-------|-------|
-| Henrique | henrique@cyphron.com | CyphronAdmin1! |
-| Igor | igor@cyphron.com | CyphronAdmin2! |
+| Henrique | admin@example.com | ChangeMe1! |
+| [ex-partner] | [ex-partner]@example.com | ChangeMe2! |
 
 > **Importante:** Troque as senhas padrao na primeira oportunidade.
 

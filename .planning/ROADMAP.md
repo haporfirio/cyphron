@@ -113,7 +113,7 @@
 **Plans**: 5/5 complete
 
 ### Phase 15: UI Polish & MVP Validation
-**Goal**: Polimento visual da landing page para reuniao Blue Ocean
+**Goal**: Polimento visual da landing page para reuniao [accelerator program]
 **Depends on**: Phase 14
 **Plans**: 3/3 complete
 

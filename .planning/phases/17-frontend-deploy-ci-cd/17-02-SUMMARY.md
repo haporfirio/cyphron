@@ -86,7 +86,7 @@ Botão "Criar conta" na UI login não faz nada — é lixo de UI v1 que ficou. D
 
 ## What this enables
 
-- Domínio profissional `cyphronsec.com` funcional para reunião Blue Ocean
+- Domínio profissional `cyphronsec.com` funcional para reunião [accelerator program]
 - Todas as rotas SPA (login, dashboard, admin) acessíveis direto por URL
 - Frontend e backend em domínios cohesivos (cyphronsec.com + api.cyphronsec.com)
 - Wave 3 Plan 17-05 pode rodar validação end-to-end

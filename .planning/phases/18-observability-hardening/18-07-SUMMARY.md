@@ -36,7 +36,7 @@ key-files:
     - frontend/src/components/features/auth/LoginForm.tsx
     - backend/tests/test_auth.py
 decisions:
-  - "Used henriqueaporfirio@gmail.com instead of henrique@cyphron.com for the canonical admin email (cyphron.com domain not yet provisioned)."
+  - "Used [redacted-email] instead of admin@example.com for the canonical admin email (cyphron.com domain not yet provisioned)."
   - "Kept get_current_user, security.py, pwdlib in requirements.txt (deferred full bcrypt removal). Removing them cascades through 8 non-admin routers and breaks app boot. Architectural change requires separate plan."
   - "Skipped only test_auth.py at module level. The other ~18 test files that use auth_helper -> POST /api/auth/login will fail; tracked as deferred regression."
   - "Migration 019 created but NOT applied. Application is gated on a successful Supabase admin login smoke test in production (Henrique runs alembic upgrade head via the Fly deploy after the merge)."
@@ -53,7 +53,7 @@ metrics:
 
 | # | Task | Status | Commit |
 |---|------|--------|--------|
-| 1 | Provision henriqueaporfirio@gmail.com in Supabase auth.users | done outside executor | n/a |
+| 1 | Provision [redacted-email] in Supabase auth.users | done outside executor | n/a |
 | 2 | Create migration 019 (drop public.users + adapt audit_logs) | done | a0af68a |
 | 3 | Migrate 5 admin routers to require_admin_aal2 | done | 0328b29 |
 | 4 | Admin LoginPage uses Supabase + MFA redirect | done | 164ed67 |
@@ -61,9 +61,9 @@ metrics:
 
 ## Operational Context (Task 1 — manual, completed before this run)
 
-- **Supabase auth.users record:** `henriqueaporfirio@gmail.com`
+- **Supabase auth.users record:** `[redacted-email]`
 - **User UID:** `21219ff3-6bc2-4550-bd9e-ef637f104fbd`
-- **Domain note:** `henrique@cyphron.com` is the canonical admin email per the plan, but `cyphron.com` is not yet provisioned. The default `ADMIN_EMAILS` in `backend/app/config.py` now contains both addresses (`henrique@cyphron.com,henriqueaporfirio@gmail.com`) so local dev/CI tests against admin routes resolve via the gmail. The Fly production secret can override.
+- **Domain note:** `admin@example.com` is the canonical admin email per the plan, but `cyphron.com` is not yet provisioned. The default `ADMIN_EMAILS` in `backend/app/config.py` now contains both addresses (`admin@example.com,[redacted-email]`) so local dev/CI tests against admin routes resolve via the gmail. The Fly production secret can override.
 - **MFA enrollment:** postponed. The plan's Task 1 step 5 explicitly allows this — Henrique will enroll TOTP after Task 4 deploys to prod and the new LoginPage is live.
 
 ## Migration 019 — DEFERRED application
@@ -128,10 +128,10 @@ $ pytest backend/tests/test_auth.py -q
 
 ### Auto-fixed Issues
 
-**1. [Rule 3 - Blocker] ADMIN_EMAILS default updated to include henriqueaporfirio@gmail.com**
+**1. [Rule 3 - Blocker] ADMIN_EMAILS default updated to include [redacted-email]**
 - **Found during:** Task 3 prep (auth context)
-- **Issue:** Plan assumes `henrique@cyphron.com` exists in Supabase but the cyphron.com domain isn't provisioned yet. Henrique was provisioned under his gmail. Without the gmail in `ADMIN_EMAILS`, `require_admin_aal2` would 403 on every admin request.
-- **Fix:** Updated default in `backend/app/config.py` to CSV `henrique@cyphron.com,henriqueaporfirio@gmail.com`. Prod Fly secret can still override.
+- **Issue:** Plan assumes `admin@example.com` exists in Supabase but the cyphron.com domain isn't provisioned yet. Henrique was provisioned under his gmail. Without the gmail in `ADMIN_EMAILS`, `require_admin_aal2` would 403 on every admin request.
+- **Fix:** Updated default in `backend/app/config.py` to CSV `admin@example.com,[redacted-email]`. Prod Fly secret can still override.
 - **Files modified:** backend/app/config.py
 - **Commit:** 0328b29
 
@@ -179,7 +179,7 @@ This is logged here rather than in `deferred-items.md` because the failure surfa
 
 2. **Push to remote when ready:** `git push origin phase-18-07-auth-migration`. Open PR against `master`. **Do NOT push to master directly.**
 
-3. **CF Access policy:** the policy already whitelists both `henrique@cyphron.com` and `henriqueaporfirio@gmail.com` (per Phase 18-08 deploy notes). No change needed.
+3. **CF Access policy:** the policy already whitelists both `admin@example.com` and `[redacted-email]` (per Phase 18-08 deploy notes). No change needed.
 
 4. **At deploy time (after merge to master):**
    - `deploy-backend.yml` runs `alembic upgrade head` automatically — this applies migration 019 in production, dropping `public.users` and `public.sessions`. **Confirm with Supabase SQL after deploy:**

@@ -459,7 +459,7 @@ Itens sabidamente pendentes na plataforma, priorizar conforme necessário:
 - Feature de **suspensão temporária** de cliente inadimplente (hoje só tem deletar ou deixar passar).
 - Integração com **Contabilizei.bank** pra reconciliação automática de Pix recebidos.
 - Feature de **convite de Member** do cliente pra ele adicionar outros usuários da empresa dele no dashboard (hoje só tem 1 usuário por cliente).
-- **Self-serve signup** pro cliente criar conta sozinho — hoje tudo é gated via admin (decisão estratégica, pode mudar depois da Blue Ocean).
+- **Self-serve signup** pro cliente criar conta sozinho — hoje tudo é gated via admin (decisão estratégica, pode mudar depois da [accelerator program]).
 - Migração completa de **Stripe test pra live** assim que CNPJ sair.
 
 ---

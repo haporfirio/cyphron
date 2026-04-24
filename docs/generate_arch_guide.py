@@ -184,7 +184,7 @@ def build_cover(story):
         [
             ["Versao", "1.0"],
             ["Data", "Marco / 2025"],
-            ["Operadores", "Henrique Porfirio & Igor"],
+            ["Operadores", "Henrique Almeida Porfirio"],
             ["Classificacao", "Confidencial — Uso Interno"],
             ["Stack", "FastAPI + React + PostgreSQL + Redis + Celery + Docker"],
             ["Clientes suportados", "1 a 5 clientes"],
@@ -238,7 +238,7 @@ def build_cap1(story):
     story.append(sp(3))
     story.append(P("Cada cliente e um <b>predio</b> sendo monitorado. Os sensores sao os monitores automaticos "
                    "(uptime, SSL, CVE, etc). A central de alarme e o banco de dados. O painel e o dashboard React "
-                   "que voce ve no browser. E os operadores (voce e Igor) sao a equipe de seguranca que responde "
+                   "que voce ve no browser. E os operadores (voce e [ex-partner]) sao a equipe de seguranca que responde "
                    "aos alertas.", BODY))
 
     story += section("A Analogia Completa")
@@ -263,7 +263,7 @@ def build_cap1(story):
     story += section("Diagrama de Alto Nivel")
     story.append(code(
 """
-  [ VOCE / IGOR ]
+  [ OPERATOR ]
        |  (browser)
        v
   +------------------+        +------------------+
@@ -434,7 +434,7 @@ def build_cap2(story):
                    "o resto. E como um namespace de rede — mesma analogia dos namespaces Linux que criam "
                    "interfaces veth isoladas.", BODY_L))
     story.append(P("<b>Vantagem pratica:</b> O PostgreSQL 16 roda identico na sua maquina Windows, no Mac "
-                   "do Igor, e no VPS Ubuntu em producao. Sem problema de 'funciona na minha maquina'.", BODY_L))
+                   "do [ex-partner], e no VPS Ubuntu em producao. Sem problema de 'funciona na minha maquina'.", BODY_L))
 
     # ── Docker Compose ──
     story += section("Docker Compose — O Orquestrador Local")

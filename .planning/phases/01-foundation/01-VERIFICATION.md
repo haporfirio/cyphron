@@ -49,7 +49,7 @@ re_verification: false
 | `backend/app/services/auth_service.py` | Auth business logic | VERIFIED | `class AuthService` with authenticate, create_session, validate_session, forgot_password, reset_password, logout |
 | `backend/app/services/client_service.py` | Client business logic | VERIFIED | `class ClientService` with 409 name uniqueness enforcement |
 | `backend/app/utils/security.py` | Password hashing + token generation | VERIFIED | `hash_password`, `verify_password`, `generate_session_token` via pwdlib/bcrypt |
-| `backend/seeds/seed_operators.py` | Operator seed script | VERIFIED | Creates henrique@cyphron.com and igor@cyphron.com |
+| `backend/seeds/seed_operators.py` | Operator seed script | VERIFIED | Creates admin@example.com and [ex-partner]@example.com |
 | `backend/seeds/seed_sample_data.py` | Sample data seed | VERIFIED | 3 clients (TechSolutions, Loja Digital, Advocacia Silva), 6 alerts across severities |
 | `backend/.env` | Local environment config | VERIFIED | DATABASE_URL, SECRET_KEY, FRONTEND_URL present |
 | `frontend/src/lib/api-client.ts` | Fetch wrapper | VERIFIED | `credentials: "include"` on all requests; `class ApiError` for error handling |

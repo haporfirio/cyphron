@@ -300,11 +300,11 @@ old_supabase_service_role==>REMOVED_SUPABASE_KEY
 - [ ] **Step 1:** Criar o arquivo com termos a procurar. Exemplo:
 
 ```
-Igor
-Rafael Santos
-Blue Ocean
+[ex-partner]
+[FIAP mentor]
+[accelerator program]
 Bluehost
-henriqueaporfirio@gmail.com
+[redacted-email]
 +55
 11.
 ```
@@ -321,16 +321,16 @@ henriqueaporfirio@gmail.com
 
 - [ ] **Step 1:** Pra cada termo do scrub-terms.txt, rodar substituição controlada. Ex:
 ```bash
-grep -rl "Igor" .planning/ | xargs sed -i 's/Igor/[ex-partner]/g'
+grep -rl "[ex-partner]" .planning/ | xargs sed -i 's/[ex-partner]/[ex-partner]/g'
 ```
 - [ ] **Step 2:** Mapear substituições:
-  - `Igor` → `[ex-partner]`
-  - `Rafael Santos` → `[FIAP mentor]`
-  - `Blue Ocean` → `[accelerator program]`
+  - `[ex-partner]` → `[ex-partner]`
+  - `[FIAP mentor]` → `[FIAP mentor]`
+  - `[accelerator program]` → `[accelerator program]`
   - `Bluehost` → `[hosting vendor]`
   - Emails pessoais → `[redacted-email]`
   - CNPJs / telefones reais → `[redacted-id]`
-- [ ] **Step 3:** Sobre `Rafael Santos`: **decisão travada** — substituir por `[FIAP mentor]`. Razão: regra da spec é "Henrique é o único nome próprio preservado". Citar Rafael pode ser feito em post de LinkedIn separado (com consentimento explícito dele), não no repo público. Sem decisão adiada.
+- [ ] **Step 3:** Sobre `[FIAP mentor]`: **decisão travada** — substituir por `[FIAP mentor]`. Razão: regra da spec é "Henrique é o único nome próprio preservado". Citar [FIAP mentor] pode ser feito em post de LinkedIn separado (com consentimento explícito dele), não no repo público. Sem decisão adiada.
 - [ ] **Step 4:** Rodar grep novamente pra confirmar que termos foram substituídos
 
 ### Task 3.4: Review manual de arquivos de alto sinal

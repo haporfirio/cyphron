@@ -88,7 +88,7 @@ completed: 2026-03-20
 - Client CRUD with domain/endpoint management, cascade delete, and 409 name uniqueness enforcement
 - Alert management with severity/status filtering, read/resolved timestamp tracking, summary counts, and unread badge count
 - Dashboard endpoint returning all clients with 4 placeholder health indicators (Uptime, SSL, CVE, Blacklist all "Aguardando/pending")
-- Seed script creating operator accounts (henrique@cyphron.com, igor@cyphron.com)
+- Seed script creating operator accounts (admin@example.com, [ex-partner]@example.com)
 - All 13 test stubs from Plan 01 activated and passing
 
 ## Task Commits
@@ -118,7 +118,7 @@ Each task was committed atomically:
 - `backend/app/api/dashboard.py` - Dashboard route: GET /api/dashboard with health_status placeholders
 - `backend/app/limiter.py` - Shared slowapi Limiter instance (singleton)
 - `backend/app/main.py` - Updated with all 4 routers and rate limit exception handler
-- `backend/seeds/seed_operators.py` - Seed script for henrique@cyphron.com and igor@cyphron.com
+- `backend/seeds/seed_operators.py` - Seed script for admin@example.com and [ex-partner]@example.com
 - `backend/tests/conftest.py` - Updated: hash_password import, rate limiter reset fixture, alert refresh
 - `backend/tests/test_auth.py` - 5 tests activated (login success, wrong password, rate limit, session persistence, logout)
 - `backend/tests/test_clients.py` - 4 tests activated (create, update, delete cascade, list)

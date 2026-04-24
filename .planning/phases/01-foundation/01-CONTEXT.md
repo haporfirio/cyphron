@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Operators (Henrique + Igor) can log in, manage clients (CRUD), and see a functional multi-client dashboard with an alert/notification center. The dashboard shows placeholder health indicators ready to receive real monitoring data from Phase 2+. No actual monitoring runs in this phase.
+Operators (Henrique + [ex-partner]) can log in, manage clients (CRUD), and see a functional multi-client dashboard with an alert/notification center. The dashboard shows placeholder health indicators ready to receive real monitoring data from Phase 2+. No actual monitoring runs in this phase.
 
 </domain>
 

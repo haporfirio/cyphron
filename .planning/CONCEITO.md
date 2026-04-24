@@ -202,7 +202,7 @@ Esta fase é **obrigatória no próximo milestone**, antes de qualquer operaçã
 ## Parcerias e independência
 
 - Cyphron é um negócio independente de Henrique
-- Parcerias (Igor, outros) são canais complementares, não a base do negócio
+- Parcerias ([ex-partner], outros) são canais complementares, não a base do negócio
 - Nenhuma parceria deve controlar a relação com o cliente, a receita, ou a direção do produto
 - O produto deve funcionar e gerar receita com ou sem qualquer parceiro
 
@@ -220,4 +220,4 @@ Esta fase é **obrigatória no próximo milestone**, antes de qualquer operaçã
 
 ---
 
-*Este documento substitui a visão original do PROJECT.md (ferramenta interna Henrique + Igor) e reflete a direção atual do projeto a partir de 2026-03-25.*
+*Este documento substitui a visão original do PROJECT.md (ferramenta interna Henrique + [ex-partner]) e reflete a direção atual do projeto a partir de 2026-03-25.*

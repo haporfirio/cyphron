@@ -57,7 +57,7 @@ Adicionada dependency `require_admin_aal2` em `backend/app/api/deps.py` que vali
   5. 403 `MFA required (AAL2)` se `payload["aal"] != "aal2"` (T-18-08)
   6. 403 `Not an admin` se `payload["email"]` não em `ADMIN_EMAILS` (T-18-09)
   7. Retorna `payload: dict` para downstream
-- `ADMIN_EMAILS: str = "henrique@cyphron.com"` adicionado em `backend/app/config.py:46` — **ver Deviations**.
+- `ADMIN_EMAILS: str = "admin@example.com"` adicionado em `backend/app/config.py:46` — **ver Deviations**.
 - Import check: `from app.api.deps import require_admin_aal2` passa; `get_current_user` legacy intocado.
 
 ### Task 2: Test suite GREEN (4 tests)
@@ -66,7 +66,7 @@ Adicionada dependency `require_admin_aal2` em `backend/app/api/deps.py` que vali
 
 Arquivo `backend/tests/test_supabase_jwt_validation.py` reescrito (de 3 skeletons com `pass` + `pytest.skip` → 4 testes concretos):
 
-1. `test_valid_aal2_admin_token_accepted` — AAL2 + `henrique@cyphron.com` → returns payload, asserta claims
+1. `test_valid_aal2_admin_token_accepted` — AAL2 + `admin@example.com` → returns payload, asserta claims
 2. `test_aal1_token_rejected_with_403` — AAL1 → `HTTPException(403, detail contains 'AAL2')`
 3. `test_non_admin_email_rejected_with_403` — `stranger@evil.com` + AAL2 → `HTTPException(403, detail contains 'admin')`
 4. `test_missing_authorization_header_returns_401` — empty headers → `HTTPException(401)`
@@ -85,7 +85,7 @@ Verificação final: `pytest tests/test_supabase_jwt_validation.py -x --timeout=
 
 - **Found during:** Task 1 — `require_admin_aal2` referencia `settings.ADMIN_EMAILS` mas o campo não existia em `Settings`; tentativa de import resultaria em `AttributeError`.
 - **Why it happened:** Plan 18-05 foi escrito assumindo Plan 18-03 já teria rodado (18-03 adiciona `ADMIN_EMAILS` como parte da cleanup de config). A ordem de execução foi reordenada: sub-wave 2a (este plan) está rodando antes de 18-03. O usuário injetou `prerequisite_injection` no prompt orientando a adição atômica.
-- **Fix:** Adicionada linha `ADMIN_EMAILS: str = "henrique@cyphron.com"` em `backend/app/config.py:46`, logo após os campos `SUPABASE_*`, commitada junto com `deps.py` no mesmo commit Task 1 (`3305ffc`).
+- **Fix:** Adicionada linha `ADMIN_EMAILS: str = "admin@example.com"` em `backend/app/config.py:46`, logo após os campos `SUPABASE_*`, commitada junto com `deps.py` no mesmo commit Task 1 (`3305ffc`).
 - **Plan 18-03 impact:** `ADMIN_EMAILS` em `Settings` é idempotente — 18-03 NÃO vai re-adicionar (declarações de campo são declarativas, não incrementais). 18-03 pode remover essa linha do seu scope quando for executado.
 - **Files modified:** `backend/app/config.py` (+1 linha)
 - **Commit:** `3305ffc`
@@ -146,7 +146,7 @@ Confirmado via `git diff --name-only HEAD~2 HEAD` mostrando apenas `deps.py`, `c
 
 ## Known Stubs
 
-Nenhum. A função retorna `payload` real decodificado e usa `settings.ADMIN_EMAILS` real (não hardcoded). A única "stub-like" característica é a default `"henrique@cyphron.com"` em `ADMIN_EMAILS` — mas é intencional (single-operator mode per user-memory) e sobrescrevível via env var.
+Nenhum. A função retorna `payload` real decodificado e usa `settings.ADMIN_EMAILS` real (não hardcoded). A única "stub-like" característica é a default `"admin@example.com"` em `ADMIN_EMAILS` — mas é intencional (single-operator mode per user-memory) e sobrescrevível via env var.
 
 ## TDD Gate Compliance
 
@@ -166,7 +166,7 @@ Nenhum. A função implementa exatamente as mitigations `T-18-08` (AAL2 step-up)
 
 Plan 18-07 (Wave 3) pode agora migrar rotas admin atualmente usando `get_current_user` (bcrypt cookie) para `require_admin_aal2` (Supabase JWT). Recomendação de ordem em 18-07:
 
-1. Migrar henrique@cyphron.com de `public.users` para Supabase `auth.users` (D-08)
+1. Migrar admin@example.com de `public.users` para Supabase `auth.users` (D-08)
 2. Habilitar MFA TOTP no Supabase dashboard (external config)
 3. Swap `Depends(get_current_user)` → `Depends(require_admin_aal2)` route por route
 4. Remover `get_current_user` + `public.users` + `pwdlib[bcrypt]` (D-09, D-11) como último passo
