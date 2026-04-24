@@ -18,25 +18,25 @@ What's here is not polished. It's the real thing: nineteen phases of design, pla
 If you're evaluating me as a junior / entry-level candidate in application security, pentest, or cloud security, the most useful things to look at are:
 
 - The [Security posture](#security-posture) section below
-- `.planning/phases/05-security-hardening/` (threat model + encryption + RLS + dependency scanning + SAST)
-- `.planning/phases/18-observability-hardening/` (dual-layer auth, secrets management, audit logging)
+- `.planning/phases/05-security-hardening/` — encryption, RLS, audit log, dependency scanning
+- `.planning/phases/18-observability-hardening/` — dual-layer auth, secrets management, CF Access rollout
 - A handful of commit messages — the work is documented as it happened, not reconstructed.
 
 ## What it does
 
 - **Continuous CVE monitoring** for each client's declared stack (OS, services, versions), with daily scans against the NVD feed and automatic severity scoring.
 - **Multi-channel alerting** with per-client cooldown logic (6h per `(client, alert_type)`) to prevent alert fatigue.
-- **AI-generated summaries** aimed at the *client's owner*, not the technician — plain Portuguese explanations of what happened, what it means, and what to do, built on Gemini.
+- **AI-generated summaries** aimed at the *client's owner*, not the technician — plain Portuguese explanations of what happened, what it means, and what to do, powered by Gemini.
 - **Admin panel** (operator-facing): multi-tenant management, invite-only client onboarding, Stripe billing with setup fee + recurring trial, system health, reports.
-- **Client dashboard**: security score (0-100), alerts, CVE feed, AI summaries, LGPD evidence (Arts. 46/48/37/50), monthly PDF reports.
+- **Client dashboard**: security score (0-100), alerts, CVE feed, AI summaries, LGPD evidence (Brazil's GDPR equivalent; Arts. 46/48/37/50), monthly PDF reports.
 - **Operational monitors** — 15 Celery Beat tasks covering uptime, TLS certificate expiration, domain expiration, DNSBL blacklists, rate spikes, brute-force detection, log ingestion (nginx, Apache, Cloudflare), session cleanup.
 
-A 3-minute video tour is embedded in the section below (recorded locally against seeded test data).
-
-<!-- LOOM_PLACEHOLDER — replace after recording in Phase 8 of the OSS migration plan -->
-*A Loom walkthrough will replace this placeholder.*
+<!-- LOOM_PLACEHOLDER — a 3-minute video tour will be embedded here once recorded. -->
+*(3-minute Loom walkthrough coming soon — recorded locally against seeded test data.)*
 
 ## Architecture
+
+*Diagram below reflects the production topology as it ran between Feb–Apr 2026. The paid infrastructure is now torn down — see [Status](#status).*
 
 ```
 ┌──────────────────┐  HTTPS   ┌────────────────────┐  SQL/RLS  ┌──────────────┐
@@ -74,19 +74,20 @@ A 3-minute video tour is embedded in the section below (recorded locally against
 | AI | Google Gemini (plain-language summaries), prompt versioned per phase |
 | Observability | Sentry + Better Stack (logtail + heartbeats) |
 | Infra (while deployed) | Fly.io (backend + worker) + Vercel (frontend) + Cloudflare (CDN + Access + Turnstile) |
-| CI/CD | GitHub Actions — typecheck, tests, migration sanity, deploy preview |
+| CI/CD | GitHub Actions — frontend lint + type-check + build, backend ruff; Dependabot on dependencies |
 
 ## Security posture
 
-Every phase of development included a security review — these are *not* bolted on. See `.planning/phases/*/SECURITY.md` and the dedicated [Phase 5 — Security Hardening](./.planning/phases/05-security-hardening/) for the full narrative. A sampling:
+Every phase of development treated security as a first-class concern, not a final-sprint bolt-on. Each `.planning/phases/*/` directory contains the `CONTEXT`, `RESEARCH`, and `VERIFICATION` / `VALIDATION` / `REVIEW` artifacts that document the threat surface and mitigations considered at that phase. The dedicated [Phase 5 — Security Hardening](./.planning/phases/05-security-hardening/) and [Phase 18 — Observability Hardening](./.planning/phases/18-observability-hardening/) are the densest entry points. A sampling of what actually landed in code:
 
-- **Authentication / authorization.** Operators authenticate over JWT with session cookies; the `/admin` route is additionally gated behind Cloudflare Access (`requires Google SSO`). Clients authenticate via Supabase Auth. Admin actions mutate behind an append-only audit log (`audit_logs` table, enforced at the repository layer).
+- **Authentication / authorization.** Operators authenticate over JWT with session cookies; the `/admin` route was additionally gated behind Cloudflare Access requiring Google SSO while the app was deployed. Clients authenticate via Supabase Auth. Admin actions mutate behind an append-only audit log (`audit_logs` table, enforced at the repository layer).
 - **Multi-tenant isolation.** Tenant boundaries are enforced with Postgres Row-Level Security, not application-layer filters. See `backend/alembic/versions/010_enable_rls_all_tables.py` and `012_rls_policies.py`. Tests in `backend/tests/test_rls_isolation.py` assert that cross-tenant reads fail at the database, not the API.
-- **Secrets management.** All credentials live in environment variables (local `.env`, never committed) and Fly secrets in production. `.env.example` has only placeholders. The history was audited with `gitleaks` and `trufflehog` before open-sourcing — see `scripts/scan-secrets.sh`. Sensitive per-tenant fields (e.g. API credentials entered in the onboarding wizard) are encrypted at rest with Fernet.
-- **Threat modeling per phase.** Each phase has a STRIDE-style threat model in its planning dir. Example finding → fix: *"6h email cooldown per `(client, alert_type)` to prevent alert amplification being used for outbound spam."* (See the alert engine commit history.)
-- **Dependency scanning.** `pip-audit` + `npm audit` in CI; Dependabot alerts + security updates enabled on the repo.
-- **Static analysis.** Semgrep in CI with custom rules; GitHub Advanced Security's secret scanning + push protection active.
-- **Runtime posture.** nginx/Apache log ingestion feeds brute-force detection and rate-spike anomalies back into client alerts. Cloudflare WAF + Turnstile in front for bot/L7 protection.
+- **Secrets management.** All credentials live in environment variables (local `.env`, never committed) and Fly secrets in production. `backend/.env.example` and `frontend/.env.example` have only placeholders. The history was audited with `gitleaks` and `trufflehog` before open-sourcing — see `scripts/scan-secrets.sh`. Sensitive per-tenant fields (e.g. API credentials entered in the onboarding wizard) are encrypted at rest with Fernet.
+- **Threat modeling per phase.** Each phase documents threats and mitigations as they were identified during research and verification. One concrete example: the alert engine landed a 6h cooldown per `(client, alert_type)` to prevent an attacker (or a misconfigured monitor) from amplifying the outbound email channel. See the `f53fdd8 feat(alerts): 6h cooldown` commit and the Phase 14 validation docs for the full reasoning.
+- **Dependency and secret surveillance.** Dependabot security alerts + security updates enabled on the repo; `gitleaks` and `trufflehog` wrapped in `scripts/scan-secrets.sh` for history audits; GitHub Advanced Security secret scanning + push protection active on the public repo.
+- **Runtime posture.** nginx / Apache log ingestion feeds brute-force detection and rate-spike anomalies back into client alerts. Cloudflare WAF + Turnstile in front for bot / L7 protection while deployed.
+
+If something looks off, the [SECURITY.md](./SECURITY.md) policy applies.
 
 If something looks off, the [SECURITY.md](./SECURITY.md) policy applies.
 
@@ -155,7 +156,7 @@ Suggested reading order if you're a technical reviewer:
 - `.planning/phases/14-product-completeness/` — post-MVP gaps and closure
 - `.planning/phases/18-observability-hardening/` — Sentry + Better Stack + CF Access rollout
 
-Each phase typically contains `CONTEXT`, `RESEARCH`, `PLAN`, `SUMMARY`, `SECURITY`, `VERIFICATION`, and sometimes `RETRO`. They're working documents, not polished artifacts — typos, dead-ends, and mid-phase course corrections are preserved deliberately.
+Each phase typically contains `CONTEXT`, `RESEARCH`, `PLAN`, `SUMMARY`, `VERIFICATION`, `VALIDATION`, and sometimes `REVIEW` / `RETRO`. They're working documents, not polished artifacts — typos, dead-ends, and mid-phase course corrections are preserved deliberately.
 
 ## License
 
@@ -163,4 +164,4 @@ MIT — see [LICENSE](./LICENSE).
 
 ## Status
 
-**No longer maintained commercially.** The live infrastructure has been torn down and all credentials rotated. The only deployed surface that remains is the marketing landing page at [cyphronsec.com](https://cyphronsec.com), which now redirects app routes to this repository. Issues and PRs are not actively triaged — see [CONTRIBUTING.md](./CONTRIBUTING.md).
+**No longer maintained commercially.** The live infrastructure has been torn down and all credentials rotated. The only deployed surface that remains is the marketing landing page at [cyphronsec.com](https://cyphronsec.com); any attempt to reach the former `/admin` or `/dashboard` routes redirects back to this repository. Issues and PRs are not actively triaged — see [CONTRIBUTING.md](./CONTRIBUTING.md).
