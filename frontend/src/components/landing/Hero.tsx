@@ -132,12 +132,7 @@ export function Hero() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const handleCTA = () => {
-    const el = document.querySelector("#contato");
-    if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - 72;
-    window.scrollTo({ top, behavior: "smooth" });
-  };
+  const GITHUB_URL = "https://github.com/haporfirio/cyphron";
 
   return (
     <section
@@ -217,15 +212,17 @@ export function Hero() {
             qualquer pessoa entende. Conformidade com a LGPD automatizada.
           </p>
           <div style={{ display: "flex", gap: 12, marginTop: 36 }}>
-            <button
-              onClick={handleCTA}
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
               className="cy-btn cy-btn--primary"
             >
-              Solicitar Demonstração
+              View on GitHub
               <span className="cy-arrow">
                 <ArrowIcon size={14} color="#0A1500" />
               </span>
-            </button>
+            </a>
           </div>
 
           <div

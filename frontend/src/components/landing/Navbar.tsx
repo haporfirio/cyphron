@@ -80,16 +80,18 @@ export function Navbar() {
               {link.label}
             </button>
           ))}
-          <button
-            onClick={() => handleAnchorClick("#contato")}
+          <a
+            href="https://github.com/haporfirio/cyphron"
+            target="_blank"
+            rel="noopener noreferrer"
             className="cy-btn cy-btn--primary"
             style={{ padding: "10px 18px", fontSize: 14 }}
           >
-            Solicitar Demonstração
+            View on GitHub
             <span className="cy-arrow">
               <ArrowIcon size={12} color="#0A1500" />
             </span>
-          </button>
+          </a>
         </div>
 
         {/* Mobile hamburger */}
@@ -142,18 +144,21 @@ export function Navbar() {
                   {link.label}
                 </button>
               ))}
-              <button
-                onClick={() => handleAnchorClick("#contato")}
+              <a
+                href="https://github.com/haporfirio/cyphron"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="cy-btn cy-btn--primary"
                 style={{
                   marginTop: 8,
                   justifyContent: "center",
                   padding: "12px 18px",
                   fontSize: 14,
+                  textAlign: "center",
                 }}
               >
-                Solicitar Demonstração
-              </button>
+                View on GitHub
+              </a>
             </div>
           </motion.div>
         )}
