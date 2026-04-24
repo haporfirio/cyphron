@@ -1,285 +1,166 @@
 # Cyphron
 
-Plataforma SaaS de monitoramento continuo de seguranca digital para PMEs brasileiras.
+> **Automated CVE surveillance and alerting platform for small IT service providers.** Built solo, end-to-end, as a commercial attempt. Now open-sourced as a portfolio artifact.
 
-**Stack:** FastAPI + Celery + PostgreSQL (Supabase) + Redis | React 19 + Vite + Tailwind + shadcn/ui
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
+[![Status](https://img.shields.io/badge/status-portfolio%20artifact-blue.svg)](#status)
 
-## Arquitetura
+---
+
+## Why this exists, and why it's open source now
+
+I built Cyphron over eighteen months as a solo attempt to commercialize a CVE-monitoring SaaS for small Brazilian IT service providers — the MSPs and IT shops who need to tell their clients *what broke, why it matters, and what to do* but don't have the budget for enterprise SOC tools.
+
+In April 2026 I dropped the commercial bet. The reasons were not technical: I was falling behind in university, and a longer look at what I actually wanted out of my career — international work in cybersecurity — made it clear that running a bootstrapped side-business in a different timezone was the wrong use of my hours. So I tore down the paid infrastructure, rotated every credential, and opened the repository.
+
+What's here is not polished. It's the real thing: nineteen phases of design, planning, audits, security reviews, UAT logs, and retros in `.planning/`, plus the working code behind them. This is the shape of what one person can build end-to-end when they treat every phase as a chance to practice the SDLC properly.
+
+If you're evaluating me as a junior / entry-level candidate in application security, pentest, or cloud security, the most useful things to look at are:
+
+- The [Security posture](#security-posture) section below
+- `.planning/phases/05-security-hardening/` (threat model + encryption + RLS + dependency scanning + SAST)
+- `.planning/phases/18-observability-hardening/` (dual-layer auth, secrets management, audit logging)
+- A handful of commit messages — the work is documented as it happened, not reconstructed.
+
+## What it does
+
+- **Continuous CVE monitoring** for each client's declared stack (OS, services, versions), with daily scans against the NVD feed and automatic severity scoring.
+- **Multi-channel alerting** with per-client cooldown logic (6h per `(client, alert_type)`) to prevent alert fatigue.
+- **AI-generated summaries** aimed at the *client's owner*, not the technician — plain Portuguese explanations of what happened, what it means, and what to do, built on Gemini.
+- **Admin panel** (operator-facing): multi-tenant management, invite-only client onboarding, Stripe billing with setup fee + recurring trial, system health, reports.
+- **Client dashboard**: security score (0-100), alerts, CVE feed, AI summaries, LGPD evidence (Arts. 46/48/37/50), monthly PDF reports.
+- **Operational monitors** — 15 Celery Beat tasks covering uptime, TLS certificate expiration, domain expiration, DNSBL blacklists, rate spikes, brute-force detection, log ingestion (nginx, Apache, Cloudflare), session cleanup.
+
+A 3-minute video tour is embedded in the section below (recorded locally against seeded test data).
+
+<!-- LOOM_PLACEHOLDER — replace after recording in Phase 8 of the OSS migration plan -->
+*A Loom walkthrough will replace this placeholder.*
+
+## Architecture
 
 ```
-frontend/          React 19 SPA (Vite + Tailwind + shadcn/ui)
-backend/           FastAPI + SQLAlchemy async + Celery
-  app/api/         Rotas REST (operador + cliente)
-  app/monitors/    11 modulos de monitoramento (15 beat tasks)
-  app/services/    Servicos de negocio (alertas, AI, email, PDF)
-  app/models/      SQLAlchemy models (multi-tenant com RLS)
-docker-compose.yml Redis + Celery Worker + Celery Beat
+┌──────────────────┐  HTTPS   ┌────────────────────┐  SQL/RLS  ┌──────────────┐
+│   React 19 SPA   │ ───────► │  FastAPI (async)   │ ─────────►│  Postgres    │
+│   Vite + Tailwind│          │  JWT + CF Access   │           │  (Supabase)  │
+└──────────────────┘          └─────────┬──────────┘           └──────────────┘
+                                        │
+                                        │ Celery tasks
+                                        ▼
+                              ┌────────────────────┐           ┌──────────────┐
+                              │  Celery Worker     │ ◄───────► │  Redis       │
+                              │  Celery Beat       │           │  (Upstash)   │
+                              └─────────┬──────────┘           └──────────────┘
+                                        │
+                                        │ scheduled scans
+                                        ▼
+                              ┌────────────────────┐
+                              │  NVD CVE feed,     │
+                              │  DNSBL, TLS probes │
+                              │  Cloudflare API    │
+                              │  nginx/Apache logs │
+                              └────────────────────┘
 ```
 
-## Setup Local
+### Stack
 
-### Pre-requisitos
+| Layer | Tech |
+|---|---|
+| Frontend | React 19 + TypeScript + Vite + Tailwind + shadcn/ui |
+| Backend  | FastAPI (async) + SQLAlchemy 2.0 async + Pydantic v2 + Celery |
+| Database | Postgres via Supabase (with RLS policies for tenant isolation) |
+| Cache / broker | Redis via Upstash |
+| Auth | JWT (operators) + Supabase Auth (clients) + dual-layer Cloudflare Access on `/admin` |
+| Payments | Stripe (setup fee + recurring trial) |
+| AI | Google Gemini (plain-language summaries), prompt versioned per phase |
+| Observability | Sentry + Better Stack (logtail + heartbeats) |
+| Infra (while deployed) | Fly.io (backend + worker) + Vercel (frontend) + Cloudflare (CDN + Access + Turnstile) |
+| CI/CD | GitHub Actions — typecheck, tests, migration sanity, deploy preview |
 
-- Python 3.12+
-- Node.js 20+
-- Docker e Docker Compose (para Redis e Celery)
-- Conta Supabase (banco de dados gerenciado)
+## Security posture
 
-### 1. Clonar o repositorio
+Every phase of development included a security review — these are *not* bolted on. See `.planning/phases/*/SECURITY.md` and the dedicated [Phase 5 — Security Hardening](./.planning/phases/05-security-hardening/) for the full narrative. A sampling:
+
+- **Authentication / authorization.** Operators authenticate over JWT with session cookies; the `/admin` route is additionally gated behind Cloudflare Access (`requires Google SSO`). Clients authenticate via Supabase Auth. Admin actions mutate behind an append-only audit log (`audit_logs` table, enforced at the repository layer).
+- **Multi-tenant isolation.** Tenant boundaries are enforced with Postgres Row-Level Security, not application-layer filters. See `backend/alembic/versions/010_enable_rls_all_tables.py` and `012_rls_policies.py`. Tests in `backend/tests/test_rls_isolation.py` assert that cross-tenant reads fail at the database, not the API.
+- **Secrets management.** All credentials live in environment variables (local `.env`, never committed) and Fly secrets in production. `.env.example` has only placeholders. The history was audited with `gitleaks` and `trufflehog` before open-sourcing — see `scripts/scan-secrets.sh`. Sensitive per-tenant fields (e.g. API credentials entered in the onboarding wizard) are encrypted at rest with Fernet.
+- **Threat modeling per phase.** Each phase has a STRIDE-style threat model in its planning dir. Example finding → fix: *"6h email cooldown per `(client, alert_type)` to prevent alert amplification being used for outbound spam."* (See the alert engine commit history.)
+- **Dependency scanning.** `pip-audit` + `npm audit` in CI; Dependabot alerts + security updates enabled on the repo.
+- **Static analysis.** Semgrep in CI with custom rules; GitHub Advanced Security's secret scanning + push protection active.
+- **Runtime posture.** nginx/Apache log ingestion feeds brute-force detection and rate-spike anomalies back into client alerts. Cloudflare WAF + Turnstile in front for bot/L7 protection.
+
+If something looks off, the [SECURITY.md](./SECURITY.md) policy applies.
+
+## How to run locally
+
+The repo ships with a complete local stack. You need Docker and Node 20 / Python 3.12.
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/haporfirio/cyphron.git
 cd cyphron
-```
 
-### 2. Configurar variaveis de ambiente do backend
-
-```bash
+# 1. Environment variables (placeholders only — fill them in)
 cp backend/.env.example backend/.env
-```
+cp frontend/.env.example frontend/.env
 
-Editar `backend/.env` com:
-
-| Variavel | Descricao | Como obter |
-|----------|-----------|------------|
-| `DATABASE_URL` | URL do banco Supabase | Supabase Dashboard > Settings > Database > Connection string (usar `postgresql+asyncpg://`) |
-| `SUPABASE_URL` | URL do projeto Supabase | Supabase Dashboard > Settings > API > Project URL |
-| `SUPABASE_SERVICE_KEY` | Chave de servico Supabase | Supabase Dashboard > Settings > API > service_role key |
-| `SUPABASE_ANON_KEY` | Chave anonima Supabase | Supabase Dashboard > Settings > API > anon key |
-| `SUPABASE_JWT_SECRET` | Secret JWT do Supabase | Supabase Dashboard > Settings > API > JWT Secret |
-| `ENCRYPTION_KEY` | Chave Fernet para encriptar dados sensiveis | Gerar com: `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"` |
-| `SECRET_KEY` | Chave de sessao do operador | Trocar do valor padrao para producao |
-| `GEMINI_API_KEY` | API key do Google Gemini (resumos AI) | Google AI Studio > API keys |
-| `REDIS_URL` | URL do Redis | Padrao: `redis://localhost:6379/0` |
-
-### 3. Configurar variaveis de ambiente do frontend
-
-Criar `frontend/.env`:
-
-```env
-VITE_API_URL=http://localhost:8080
-VITE_SUPABASE_URL=<sua-url-supabase>
-VITE_SUPABASE_ANON_KEY=<sua-anon-key-supabase>
-```
-
-### 4. Subir servicos Docker (Redis, Celery)
-
-```bash
+# 2. Start Redis + Celery worker + Celery beat
 docker compose up -d
-```
 
-Isso inicia: Redis, Celery Worker e Celery Beat.
-
-### 5. Backend
-
-```bash
+# 3. Backend
 cd backend
 pip install -r requirements.txt
 alembic upgrade head
-python -m uvicorn app.main:app --port 8080 --reload
-```
+uvicorn app.main:app --port 8080 --reload
 
-O backend roda em `http://localhost:8080`.
-
-### 6. Frontend (outra janela de terminal)
-
-```bash
-cd frontend
+# 4. Frontend (new terminal)
+cd ../frontend
 npm install
 npm run dev
 ```
 
-O frontend roda em `http://localhost:5173`.
+- Frontend: http://localhost:5173
+- Backend:  http://localhost:8080
+- Health:   http://localhost:8080/health
 
-### 7. Celery (modo alternativo sem Docker)
-
-Se preferir rodar Celery sem Docker (requer Redis local):
+Seed operator accounts (for local use only):
 
 ```bash
-# Terminal 3 - Worker
 cd backend
-celery -A app.celery_app worker --loglevel=info
-
-# Terminal 4 - Beat scheduler
-cd backend
-celery -A app.celery_app beat --loglevel=info
+python -m seeds.seed_operators   # admin@example.com / ChangeMe1!
 ```
 
-## Credenciais de Teste
-
-### Operador (admin)
-
-O operador de teste e criado pela fixture de testes:
-
-| Campo | Valor |
-|-------|-------|
-| Email | `operator@cyphron.com` |
-| Senha | `TestPass123!` |
-| URL de acesso | `http://localhost:5173/admin/login` |
-
-> **Nota:** Essas credenciais existem apenas no ambiente de testes (pytest). Para desenvolvimento local, crie um operador via seed ou diretamente no banco.
-
-### Cliente
-
-Clientes nao criam conta sozinhos. O fluxo de onboarding e controlado pelo operador:
-
-1. Operador cria convite no painel admin (email + empresa)
-2. Cliente recebe email com link de ativacao
-3. Cliente define senha e acessa via `http://localhost:5173/login`
-
-## Fluxo de Onboarding
-
-1. **Operador loga** em `/admin/login` com credenciais de operador
-2. **Operador cria convite** para o cliente (Painel Admin > Convites > Novo Convite)
-3. **Cliente recebe email** com link de ativacao contendo token unico
-4. **Cliente ativa conta** definindo senha no formulario de ativacao
-5. **Cliente acessa** `/login` com email e senha
-6. **Dashboard do cliente** exibe: score de seguranca, alertas ativos, resumos AI, relatorios PDF
-
-## Endpoints da API
-
-### Operador (autenticacao via cookie session)
-
-| Prefixo | Descricao |
-|---------|-----------|
-| `/api/auth` | Login, logout, sessao do operador |
-| `/api/dashboard` | Dashboard interno multi-cliente |
-| `/api/clients` | CRUD de clientes, dominios, endpoints |
-| `/api/alerts` | Gestao de alertas (listar, ler, resolver) |
-| `/api/monitors` | Resultados dos monitores |
-| `/api/scores` | Scores de seguranca |
-| `/api/reports` | Relatorios PDF |
-| `/api/logs` | Ingestao de logs (nginx, Apache, Cloudflare) |
-| `/api/settings` | Configuracoes do sistema |
-
-### Admin (autenticacao via cookie session)
-
-| Prefixo | Descricao |
-|---------|-----------|
-| `/api/admin/invitations` | Convites para clientes |
-| `/api/admin/metrics` | Metricas da plataforma |
-| `/api/admin/plans` | Gestao de planos de assinatura |
-| `/api/admin/clients` | Gestao administrativa de clientes |
-| `/api/admin/system-health` | Saude do sistema |
-
-### Cliente (autenticacao via Supabase JWT)
-
-| Prefixo | Descricao |
-|---------|-----------|
-| `/api/client/auth` | Login, logout, signup do cliente |
-| `/api/client/dashboard` | Dashboard do cliente (score, alertas, resumos) |
-| `/api/client/alerts` | Alertas do cliente |
-| `/api/client/reports` | Relatorios PDF do cliente |
-| `/api/client/lgpd` | Conformidade LGPD (evidencias Art. 46/48/37/50) |
-| `/api/client/ai-summaries` | Resumos AI com sugestoes de remediacao |
-| `/api/client/settings` | Configuracoes da conta do cliente |
-| `/api/client/billing` | Assinatura e cobranca (Stripe) |
-
-### Integracao
-
-| Prefixo | Descricao |
-|---------|-----------|
-| `/api/webhooks/stripe` | Webhook Stripe para eventos de assinatura |
-| `/health` | Health check (sem autenticacao) |
-
-## Monitores (Celery Beat)
-
-15 tasks agendadas executam monitoramento continuo:
-
-| Task | Frequencia | Descricao |
-|------|-----------|-----------|
-| Uptime check | 3 min | Verifica disponibilidade de endpoints HTTP |
-| Blacklist check | 1 hora | Verifica IPs em 15 listas DNSBL |
-| SSL check | Diario 03:00 | Verifica validade de certificados SSL |
-| Domain check | Diario 03:30 | Verifica expiracao de dominios |
-| Rate spike detection | 5 min | Detecta picos anormais de trafego |
-| Brute force detection | 5 min | Detecta tentativas de forca bruta |
-| Log purge | Diario 03:00 | Remove logs antigos (>90 dias) |
-| CVE scan | Semanal (seg 04:00) | Scan de vulnerabilidades via NVD |
-| Cloudflare pull | 1 hora | Coleta dados WAF, DDoS, bots |
-| AI summaries | Diario 06:00 | Gera resumos AI dos ultimos 24h |
-| Score calculation | Diario 06:30 | Recalcula score de seguranca 0-100 |
-| Monitor results purge | Diario 02:00 | Remove resultados antigos |
-| Audit logs purge | Diario 02:30 | Remove logs de auditoria antigos |
-| Monthly reports | Mensal (dia 1, 08:00) | Gera relatorios PDF mensais |
-| Session purge | Diario 01:30 | Remove sessoes expiradas |
-
-## Testes
+### Running the tests
 
 ```bash
 cd backend
 pytest --timeout=30 -v
 ```
 
-Para rodar apenas os testes de Celery Beat:
+Covers: RLS isolation, auth, monitors, alert engine, Stripe webhook idempotency, config validation, Celery Beat schedule sanity, JWT validation, audit log, input validation, security headers, encryption.
 
-```bash
-pytest tests/test_celery_beat_tasks.py -v
-```
+### Stripe webhook development
 
-## Testing Stripe Webhooks Locally
+See the section at the bottom of the backend docs; the short version is `stripe listen --forward-to localhost:8080/api/webhooks/stripe` and paste the resulting `whsec_...` into `backend/.env`.
 
-Stripe envia eventos de webhook para uma URL publica. Para desenvolvimento
-local, use o Stripe CLI para encaminhar eventos do modo teste para o backend
-rodando na porta 8080.
+## Project planning artifacts
 
-### Setup inicial (uma vez)
+The `.planning/` directory is intentionally public. It contains the project's complete SDLC narrative — 19 phases of specs, research, plans, audits, UAT logs, retros, and decision logs. This is uncommon for an open-source repo and is kept on purpose: it's the most honest portfolio evidence I have.
 
-1. Instalar o Stripe CLI:
-   - Windows: `winget install stripe.stripe-cli`
-   - Outros: ver [docs.stripe.com/stripe-cli/install](https://docs.stripe.com/stripe-cli/install)
-2. Autenticar contra sua conta de test mode: `stripe login` (abre o navegador).
+Suggested reading order if you're a technical reviewer:
 
-### Encaminhar webhooks (rodar em um terminal separado)
+- `.planning/PROJECT.md` — product origin, decisions, positioning
+- `.planning/phases/01-foundation/` — multi-tenant + auth scaffolding
+- `.planning/phases/05-security-hardening/` — encryption, RLS, audit log, CSP, dependency scanning
+- `.planning/phases/09-multi-tenant-foundation/` — RLS policy design and stress-testing
+- `.planning/phases/10-client-dashboard-ai/` — AI pipeline + prompt design + evaluation
+- `.planning/phases/14-product-completeness/` — post-MVP gaps and closure
+- `.planning/phases/18-observability-hardening/` — Sentry + Better Stack + CF Access rollout
 
-```bash
-stripe listen --forward-to localhost:8080/api/webhooks/stripe
-```
+Each phase typically contains `CONTEXT`, `RESEARCH`, `PLAN`, `SUMMARY`, `SECURITY`, `VERIFICATION`, and sometimes `RETRO`. They're working documents, not polished artifacts — typos, dead-ends, and mid-phase course corrections are preserved deliberately.
 
-O CLI imprime um signing secret de sessao no startup:
+## License
 
-```
-> Ready! Your webhook signing secret is whsec_xxxxxxxxxxxxxxxx (^C to quit)
-```
+MIT — see [LICENSE](./LICENSE).
 
-Copie esse valor `whsec_...` para `backend/.env`:
+## Status
 
-```
-STRIPE_WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxx
-```
-
-Em seguida reinicie o backend para ele carregar o novo secret. O webhook
-secret e **escopo de sessao** — cada nova execucao de `stripe listen` gera
-um secret diferente, entao atualize `.env` sempre que reiniciar o CLI.
-
-### Disparar um evento de teste
-
-Com `stripe listen` rodando e o backend reiniciado, dispare um evento falso:
-
-```bash
-stripe trigger checkout.session.completed
-```
-
-O CLI registra o evento, o backend recebe em `/api/webhooks/stripe`, e o
-handler em `stripe_webhooks.py` processa (cria Subscription row, atualiza o
-`setup_status` do cliente, etc.).
-
-### Smoke test end-to-end (fluxo admin envia link de pagamento)
-
-1. Rodar `stripe listen --forward-to localhost:8080/api/webhooks/stripe` no terminal A
-2. Rodar o backend: `cd backend && uvicorn app.main:app --port 8080 --reload`
-3. Rodar o frontend: `cd frontend && npm run dev`
-4. Logar como operador em http://localhost:5173/admin/login
-5. Ir em /admin/clientes, escolher um cliente e clicar em "Enviar link de pagamento"
-6. Abrir o email do cliente e clicar no link de checkout
-7. Completar o checkout com o cartao de teste `4242 4242 4242 4242`,
-   qualquer validade futura, qualquer CVC
-8. O Stripe dispara `checkout.session.completed`
-9. O backend em `stripe_webhooks.py` processa: cria Subscription row e flipa
-   status para `active`
-10. Verificar: logar como cliente em http://localhost:5173/login, confirmar
-    que o dashboard esta acessivel
-
-## Licenca
-
-Proprietario. Todos os direitos reservados.
+**No longer maintained commercially.** The live infrastructure has been torn down and all credentials rotated. The only deployed surface that remains is the marketing landing page at [cyphronsec.com](https://cyphronsec.com), which now redirects app routes to this repository. Issues and PRs are not actively triaged — see [CONTRIBUTING.md](./CONTRIBUTING.md).
