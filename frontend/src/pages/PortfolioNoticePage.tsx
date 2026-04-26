@@ -44,15 +44,37 @@ export function PortfolioNoticePage() {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="cy-btn cy-btn--primary"
-            style={{ padding: "12px 20px", fontSize: 14 }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              padding: "12px 22px",
+              fontSize: 14,
+              fontWeight: 600,
+              borderRadius: 999,
+              background: "#84FF00",
+              color: "#0A1500",
+              textDecoration: "none",
+              boxShadow:
+                "0 0 0 1px rgba(132, 255, 0, 0.35), 0 10px 30px -10px rgba(132, 255, 0, 0.55)",
+            }}
           >
-            View on GitHub
+            View on GitHub →
           </a>
           <Link
             to="/"
-            className="cy-btn cy-btn--secondary"
-            style={{ padding: "12px 20px", fontSize: 14 }}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              padding: "12px 22px",
+              fontSize: 14,
+              fontWeight: 500,
+              borderRadius: 999,
+              background: "transparent",
+              color: "#F8FAFC",
+              border: "1px solid rgba(255, 255, 255, 0.18)",
+              textDecoration: "none",
+            }}
           >
             Back to landing
           </Link>
