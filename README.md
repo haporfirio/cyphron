@@ -31,8 +31,21 @@ If you're evaluating me as a junior / entry-level candidate in application secur
 - **Client dashboard**: security score (0-100), alerts, CVE feed, AI summaries, LGPD evidence (Brazil's GDPR equivalent; Arts. 46/48/37/50), monthly PDF reports.
 - **Operational monitors** — 15 Celery Beat tasks covering uptime, TLS certificate expiration, domain expiration, DNSBL blacklists, rate spikes, brute-force detection, log ingestion (nginx, Apache, Cloudflare), session cleanup.
 
-<!-- LOOM_PLACEHOLDER — a 3-minute video tour will be embedded here once recorded. -->
-*(3-minute Loom walkthrough coming soon — recorded locally against seeded test data.)*
+## Product preview
+
+Screenshots below are from the client dashboard running with seeded demo data ("Acme Security"). The platform is no longer deployed, but this is the same UI that paying clients used between Feb–Apr 2026.
+
+**Overview** — security score, AI-generated digest, integration health (Cloudflare, DNSBL, SSL):
+![Client dashboard overview](docs/screenshots/dashboard-overview.png)
+
+**Alerts** — multi-severity feed with per-client cooldown to prevent alert fatigue:
+![Alerts feed](docs/screenshots/dashboard-alerts.png)
+
+**AI summaries** — daily security-posture digest in plain Portuguese, powered by Gemini, written for the client's owner (non-technical):
+![AI summaries](docs/screenshots/dashboard-ai-summary.png)
+
+**Vulnerabilities** — per-technology CVE feed with CVSS scoring, sourced from the NVD feed:
+![Vulnerabilities / CVE feed](docs/screenshots/dashboard-vulnerabilities.png)
 
 ## Architecture
 
